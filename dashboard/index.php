@@ -78,7 +78,7 @@
 <?php if(checkForEquality(getUserRoleUsingUsercode($_SESSION['usercode']), 'student', 'strict')): ?>
   <!-- Student Dashboard Here -->
   <?php if(checkForEquality((int)$userRecord['student_has_updated_account_profile'], 0, 'strict')): ?>
-    <section>
+    <section class="my-auto min-vh-100">
       <main class="pt-8 pt-md-11 pb-10 pb-md-15 bg-primary">
         <div class="shape shape-blur-3 text-white">
           <svg viewBox="0 0 1738 487" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -110,7 +110,7 @@
     </section>
 
   <?php elseif(checkForEquality((int)$userRecord['student_has_updated_account_profile'], 1, 'strict')): ?>
-    <section class="my-auto --100">
+    <section class="my-auto min-vh-100">
       <main class="pt-8 pt-md-11 pb-10 pb-md-15 bg-primary">
         <div class="shape shape-blur-3 text-white">
           <svg viewBox="0 0 1738 487" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -368,7 +368,7 @@
 
 
     <main class="mt-n8 mt-md-n14 pb-10">
-      <div class="container mt-5">
+      <div class="container">
         <div class="row gx-4">
 
           <div class="col-12 col-lg-4">
@@ -381,19 +381,37 @@
                 </div>
                 <div class="d-flex my-5">
                   <div class="badge badge-rounded-circle text-bg-success-subtle mt-1 me-4">
-                    <i class="fe fe-arrow-right"></i>
+                    <svg style="position: relative; top: -2px;" width="16px" height="16px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                      <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                      <g id="SVGRepo_iconCarrier"> 
+                        <path d="M9 6L15 12L9 18" stroke="#1d8b30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path> 
+                      </g>
+                    </svg>
                   </div>
                   <a class="text-decoration-none text-dark lead" href="../attendance/">Batch Attendance Viewer</a>
                 </div>
                 <div class="d-flex my-5">
                   <div class="badge badge-rounded-circle text-bg-success-subtle mt-1 me-4">
-                    <i class="fe fe-arrow-right"></i>
+                    <svg style="position: relative; top: -2px;" width="16px" height="16px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                      <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                      <g id="SVGRepo_iconCarrier"> 
+                        <path d="M9 6L15 12L9 18" stroke="#1d8b30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path> 
+                      </g>
+                    </svg>
                   </div>
                   <a class="text-decoration-none text-dark lead" href="../routines/">Routine Viewer</a>
                 </div>
                 <div class="d-flex my-5">
                   <div class="badge badge-rounded-circle text-bg-success-subtle mt-1 me-4">
-                    <i class="fe fe-arrow-right"></i>
+                    <svg style="position: relative; top: -2px;" width="16px" height="16px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                      <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                      <g id="SVGRepo_iconCarrier"> 
+                        <path d="M9 6L15 12L9 18" stroke="#1d8b30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path> 
+                      </g>
+                    </svg>
                   </div>
                   <a class="text-decoration-none text-dark lead" href="../dailyClassRecords/">Daily Class Records</a>
                 </div>
@@ -411,19 +429,37 @@
                 </div>
                 <div class="d-flex my-5">
                   <div class="badge badge-rounded-circle text-bg-success-subtle mt-1 me-4">
-                    <i class="fe fe-arrow-right"></i>
+                    <svg style="position: relative; top: -2px;" width="16px" height="16px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                      <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                      <g id="SVGRepo_iconCarrier"> 
+                        <path d="M9 6L15 12L9 18" stroke="#1d8b30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path> 
+                      </g>
+                    </svg>
                   </div>
                   <a class="text-decoration-none text-dark lead" href="../profile/">Account Profile</a>
                 </div>
                 <div class="d-flex my-5">
                   <div class="badge badge-rounded-circle text-bg-success-subtle mt-1 me-4">
-                    <i class="fe fe-arrow-right"></i>
+                    <svg style="position: relative; top: -2px;" width="16px" height="16px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                      <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                      <g id="SVGRepo_iconCarrier"> 
+                        <path d="M9 6L15 12L9 18" stroke="#1d8b30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path> 
+                      </g>
+                    </svg>
                   </div>
                   <a class="text-decoration-none text-dark lead" href="../changePassword/">Change Password</a>
                 </div>
                 <div class="d-flex my-5">
                   <div class="badge badge-rounded-circle text-bg-success-subtle mt-1 me-4">
-                    <i class="fe fe-arrow-right"></i>
+                    <svg style="position: relative; top: -2px;" width="16px" height="16px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                      <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                      <g id="SVGRepo_iconCarrier"> 
+                        <path d="M9 6L15 12L9 18" stroke="#1d8b30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path> 
+                      </g>
+                    </svg>
                   </div>
                   <a class="text-decoration-none text-dark lead" href="../logout/">Logout</a>
                 </div>
@@ -436,28 +472,23 @@
               <div class="card-body">
                 <div class="text-center mb-7">
                   <span class="badge rounded-pill text-bg-primary-subtle">
-                    <span class="h6 text-uppercase">Current Status</span>
+                    <span class="h6 text-uppercase">Account Status</span>
                   </span>
                 </div>
-                <p class="lead text-dark mb-3">
-                  Username:
-                  <span class="fw-bolder">
-                    <?php echo escapeOutput($userRecord['faculty_username'] ?? 'Not set'); ?>
+                <p class="text-gray-700 mb-5">
+                  Profile Setup:
+                  <span class="fw-semibold">
+                    <?php echo checkForEquality((int) ($userRecord['faculty_has_updated_account_profile'] ?? 0), 1, 'strict')
+                      ? '<span class="text-success">Completed</span>' 
+                      : '<span class="text-danger">Incomplete</span>'; ?>
                   </span>
                 </p>
-                <p class="text-gray-700 mb-3">
-                  Email: <?php echo escapeOutput($userRecord['faculty_email'] ?? 'Not available'); ?>
-                </p>
-                <p class="text-gray-700 mb-3">
-                  Profile setup:
+                <p class="text-gray-700 mb-5">
+                  Password status:
                   <span class="fw-semibold">
-                    <?php echo checkForEquality((int) ($userRecord['faculty_has_updated_account_profile'] ?? 0), 1, 'strict') ? 'Completed' : 'Needs review'; ?>
-                  </span>
-                </p>
-                <p class="text-gray-700 mb-0">
-                  Email updates:
-                  <span class="fw-semibold">
-                    <?php echo checkForEquality((int) ($userRecord['faculty_has_opted_email_communication'] ?? 0), 1, 'strict') ? 'Enabled' : 'Disabled'; ?>
+                    <?php echo checkForEquality((int) ($userRecord['faculty_has_updated_password'] ?? 0), 1, 'strict') 
+                      ? '<span class="text-success">Safe</span>' 
+                      : '<span class="text-danger text-nowrap">Update required</span>'; ?>
                   </span>
                 </p>
               </div>

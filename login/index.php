@@ -212,8 +212,9 @@
                                         </span>';
                 }
               }
-              elseif (checkForEquality($userRole, 'faculty', 'strict')) { $continueLoginWithPasswordVerification = true; }
-              else $continueLoginWithPasswordVerification = false;
+              elseif (checkForEquality($userRole, 'faculty', 'strict')) { 
+                $continueLoginWithPasswordVerification = true; 
+              }
 
               if ($continueLoginWithPasswordVerification) {
                 if (password_verify($enteredPassword, $storedPassword)) {
@@ -253,7 +254,7 @@
                       queueLoginAttemptNotification($db2, $userRole, $userRecord);
                       clearDatabaseRateLimit($db2, $loginRateLimitKey, $loginRateLimitIdentity);
                       setToast('Login successful. Taking you to Dashboard.', 'success', 7000);
-                      redirectTo('../dashboard/', 3);
+                      redirectTo('../dashboard/', 1.5);
                     }
                     else {
                       setToast('Error occured while creating your login session. Contact Admin.', 'danger', 7000);
