@@ -515,7 +515,8 @@ if (isset($_POST['generateOTPButton'])) {
       clearPasswordResetChallenge();
       setToast('Your reset session expired. Please request a new OTP.', 'warning', 7000);
       redirectTo('./?stage=requestOTP', 0);
-    } else {
+    } 
+    else {
       $roleMap = getRoleDatabaseMap($resetIdentity['role']);
       $hashedPassword = password_hash($updatedNewPassword, PASSWORD_DEFAULT);
 
@@ -526,6 +527,17 @@ if (isset($_POST['generateOTPButton'])) {
            LIMIT 1"
       );
 
+      if(checkForEquality($resetIdentity['role'], 'faculty', 'strict')) {
+        $changePasswordUpdationStatus = $db1->prepare(
+          "UPDATE {$roleMap['config_table']}
+             SET {$roleMap['password_updated_column']} = :passwordUpdated
+             WHERE {$roleMap['usercode_column']} = :usercode
+             LIMIT 1"
+        );
+        $changePasswordUpdationStatus->bindValue(':passwordUpdated', 1, PDO::PARAM_INT);
+        $changePasswordUpdationStatus->bindValue(':usercode', $resetIdentity['usercode'], PDO::PARAM_STR);
+      }
+
       $updateUserPassword->bindValue(':updatedPassword', $hashedPassword, PDO::PARAM_STR);
       $updateUserPassword->bindValue(':usercode', $resetIdentity['usercode'], PDO::PARAM_STR);
 
@@ -534,22 +546,37 @@ if (isset($_POST['generateOTPButton'])) {
 
       while ($currentAttemptForUpdatingUserPassword < $maxRetriesForUpdatingUserPassword) {
         try {
-          if ($updateUserPassword->execute()) {
-            clearPasswordResetChallenge();
-            clearRateLimit($passwordResetVerifyRateLimitKey);
+          $db1->beginTransaction();
 
-            // Queue BEFORE any redirect so it runs for both logged-in and logged-out
-            queuePasswordResetSuccessNotification($db2, $resetIdentity['role'], $resetIdentity['record']);
-
-            if (!checkLoginStatus($db1)) {
-              setToast('Your password has been updated successfully. You can now sign in.', 'success', 7000);
-              redirectTo('../login/', 0);
-            }
-
-            setToast('Your password has been updated successfully.', 'success', 7000);
-            redirectTo('./?stage=requestOTP', 0);
+          if (checkForEquality($resetIdentity['role'], 'faculty', 'strict') 
+                &&
+              checkForEquality($resetIdentity['password_updated_column'], 0, 'strict')) {
+            $changePasswordUpdationStatus->execute();
           }
-        } catch (PDOException $ex) {
+          
+          $updateUserPassword->execute();
+
+          $db1->commit();
+
+          clearPasswordResetChallenge();
+          clearRateLimit($passwordResetVerifyRateLimitKey);
+
+          // Queue BEFORE any redirect so it runs for both logged-in and logged-out
+          queuePasswordResetSuccessNotification($db2, $resetIdentity['role'], $resetIdentity['record']);
+
+          if (!checkLoginStatus($db1)) {
+            setToast('Your password has been updated successfully. You can now sign in.', 'success', 7000);
+            redirectTo('../login/', 0);
+          }
+
+          setToast('Your password has been updated successfully.', 'success', 7000);
+          redirectTo('./?stage=requestOTP', 0);
+
+          break;
+        } 
+        catch (PDOException $ex) {
+          if($db1->inTransaction()) $db1->rollBack();
+
           if (!isRetryablePdoException($ex)) {
             setToast('Error occurred while updating your password. Contact Admin.', 'danger', 7000);
             logAppError($db2, $resetIdentity['usercode'], getCurrentURL(), 'DATABASE', 'Error occured while updating user password: ' . $ex->getMessage());
