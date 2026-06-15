@@ -119,7 +119,7 @@
   <div class="container d-flex flex-column">
     <div class="row gx-0 align-items-center justify-content-center">
       <div class="col-12 px-8 py-8">
-        <h1 class="display-4 fw-bolder">
+        <h1 class="display-4 fw-bold">
           Are you sure you want to deactivate your account?
         </h1>
         <p class="mb-10">

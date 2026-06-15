@@ -12005,13 +12005,20 @@ fieldset:disabled .btn {
   font-weight: 500 !important
 }
 
-.fw-bolder,
 .fw-semibold {
   font-weight: 600 !important
 }
 
-.fw-bolderer {
+.fw-bold {
   font-weight: 700 !important
+}
+
+.fw-bold {
+  font-weight: 800 !important
+}
+
+.fw-boldest {
+  font-weight: 900 !important
 }
 
 .lh-1 {
@@ -26203,6 +26210,10 @@ a.card:hover {
 .shape {
   pointer-events: none;
   position: absolute
+}
+
+main:has(.shape) {
+  overflow: hidden;
 }
 
 .shape>* {

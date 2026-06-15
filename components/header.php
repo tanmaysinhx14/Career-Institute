@@ -34,7 +34,7 @@
         <a class="navbar-brand text-white" href="<?php echo isset($logo_href) ? escapeOutput($logo_href) : '#'; ?>">
           <span class="logo-text"><?php echo isset($logo_text) ? escapeOutput($logo_text) : 'Career Institute'; ?></span>
         </a>
-        <span class="bg-primary p-2 px-5 rounded-pill text-white ms-auto fw-bolder">Accounts Portal</span>
+        <span class="bg-primary p-2 px-5 rounded-pill text-white ms-auto fw-bold">Accounts Portal</span>
       </div>
     </nav>
 

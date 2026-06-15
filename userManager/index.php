@@ -738,7 +738,7 @@ require_once '../components/breadcrumb.php';
       <div class="col-12 px-8 py-8">
         <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-6">
           <div>
-            <h2 class="fw-bolder mb-1"><?php echo ciEscape($pageHeading); ?></h2>
+            <h2 class="fw-bold mb-1"><?php echo ciEscape($pageHeading); ?></h2>
             <p class="text-body-secondary mb-0"><?php echo ciEscape($pageSubheading); ?></p>
           </div>
           <?php if ($viewParameter !== null): ?>

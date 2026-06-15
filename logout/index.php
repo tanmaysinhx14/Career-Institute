@@ -73,7 +73,7 @@
           <span class="badge rounded-pill text-bg-primary-subtle mb-4">
             <?php echo ucfirst((string) $currentUserRole); ?> Account
           </span>
-          <h1 class="display-4 fw-bolder">
+          <h1 class="display-4 fw-bold">
           Sign out from this session?
         </h1>
         <p class="mb-4 text-body-secondary">

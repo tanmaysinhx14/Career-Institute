@@ -27,7 +27,7 @@
           </g>
         </svg>
 
-        <h1 class="mb-0 fw-bolder text-center">
+        <h1 class="mb-0 fw-bold text-center">
           Maintenance Mode
         </h1>
 

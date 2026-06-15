@@ -30,7 +30,7 @@ th {
 }
 .attendance-cell.present {
   background-color: #d1e7dd;
-  color: #0f5132;
+  color: #0f5128;
   font-weight: 700;
 }
 
@@ -89,29 +89,30 @@ th {
   font-size: .875rem;
   cursor: pointer;
   border: 1px solid transparent;
+  background: #e2e6ea;
   transition: background .1s, border-color .1s;
   user-select: none;
 }
 
 .att-day:hover:not(.att-day--empty) {
-  border-color: var(--bs-primary, #0d6efd);
-  background: rgba(13, 110, 253, .06);
+  border-color: #495057;
+  background: #dee2e6;
 }
 
 .att-day--has {
-  background: #d1fae5;
+  background: #86efac;
   color: #065f46;
   font-weight: 700;
 }
 
 .att-day--has:hover {
-  background: #a7f3d0 !important;
+  background: #4ade80 !important;
 }
 
 .att-day--today {
-  border-color: var(--bs-primary, #0d6efd) !important;
+  border: 2.5px solid #0d6efd !important;
 }
 
 .att-day--empty {
-  cursor: default;
+  background: transparent;
 }

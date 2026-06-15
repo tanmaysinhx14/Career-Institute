@@ -78,7 +78,7 @@
 <?php if(checkForEquality(getUserRoleUsingUsercode($_SESSION['usercode']), 'student', 'strict')): ?>
   <!-- Student Dashboard Here -->
   <?php if(checkForEquality((int)$userRecord['student_has_updated_account_profile'], 0, 'strict')): ?>
-    <section class="my-auto min-vh-100">
+    <section class="flex-grow-1 justify-content-start">
       <main class="pt-8 pt-md-11 pb-10 pb-md-15 bg-primary">
         <div class="shape shape-blur-3 text-white">
           <svg viewBox="0 0 1738 487" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -95,7 +95,7 @@
         <div class="container-lg text-white">
           <div class="row justify-content-center px-5">
             <div class="col-12 col-md-10">
-              <p class="display-2 mb-3 fw-bolder text-white">Complete your profile to get started!</p>
+              <p class="display-2 mb-3 fw-bold text-white">Complete your profile to get started!</p>
               <p class="my-7 lead">
                 Welcome! Before you dive into our services, we just need a few details to personalize your experience.
               </p>
@@ -110,8 +110,8 @@
     </section>
 
   <?php elseif(checkForEquality((int)$userRecord['student_has_updated_account_profile'], 1, 'strict')): ?>
-    <section class="my-auto min-vh-100">
-      <main class="pt-8 pt-md-11 pb-10 pb-md-15 bg-primary">
+    <section class="flex-grow-1 justify-content-start">
+      <main class="pt-8 pb-7 pb-md-14 bg-primary">
         <div class="shape shape-blur-3 text-white">
           <svg viewBox="0 0 1738 487" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M0 0h1420.92s713.43 457.505 0 485.868C707.502 514.231 0 0 0 0z" fill="url(#paint0_linear)"></path>
@@ -127,7 +127,7 @@
         <div class="container">
           <div class="row justify-content-center px-5">
             <div class="col-12 col-md-10">
-              <span class="badge py-2 px-4 mb-5 bg-white rounded-pill text-primary fs-sm fw-bolder me-4">
+              <span class="badge py-2 px-4 mb-5 bg-white rounded-pill text-primary fs-sm fw-bold me-4">
                 Student Dashboard
               </span>
               <style>
@@ -139,7 +139,7 @@
                   100% { transform: translate(0, 0); opacity: 1; }
                 }
               </style>
-              <button class="badge bg-success rounded-pill border-0 px-4 mb-5 fs-sm fw-bolder"
+              <button class="badge bg-success rounded-pill border-0 px-4 mb-5 fs-sm fw-bold"
                       onclick="openDialog('notifDialog')">
                 Notifications
                 <svg class="notif-arrow"width="24px" height="24px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -148,7 +148,7 @@
               </button>
               <h1 class="display-2 text-white">
                 Welcome, 
-                <span class="fw-bolder">
+                <span class="fw-bold">
                   <?php echo escapeOutput($userRecord['student_username'] ?? 'User!'); ?>
                 </span>
               </h1>
@@ -163,14 +163,13 @@
       <div class="position-relative">
         <div class="shape shape-bottom shape-fluid-x text-light">
           <svg viewBox="0 0 2880 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M0 48h2880V0h-720C1442.5 52 720 0 720 0H0v48z" fill="currentColor"></path>
+            <path d="M0 48h2880V0h-720C1442.5 52 720 0 720 0H0v48z" fill="#ffffff"></path>
           </svg>      
         </div>
       </div>
 
-
-      <main class="mt-n7 mt-md-n15 mb-10">
-        <div class="container mt-5">
+      <main class="mt-n8 mt-md-n14 pb-5 pb-md-10">
+        <div class="container">
           <div class="row justify-content-center gx-4 gap-5 gap-lg-0">
 
           <!-- STUDENT ACADEMIC SERVICES -->
@@ -308,8 +307,8 @@
 
 <?php elseif(checkForEquality(getUserRoleUsingUsercode($_SESSION['usercode']), 'faculty', 'strict')): ?>
   <!-- Faculty Dashboard Here -->
-  <section class="my-auto min-vh-100">
-    <main class="pt-8 pt-md-11 pb-10 pb-md-15 bg-primary">
+  <section class="flex-grow-1 justify-content-start">
+    <main class="pt-8 pb-7 pb-md-14 bg-primary">
       <div class="shape shape-blur-3 text-white">
         <svg viewBox="0 0 1738 487" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M0 0h1420.92s713.43 457.505 0 485.868C707.502 514.231 0 0 0 0z" fill="url(#paint0_linear)"></path>
@@ -325,7 +324,7 @@
       <div class="container">
         <div class="row justify-content-center px-5">
           <div class="col-12 col-md-10">
-            <span class="badge py-2 px-4 mb-5 bg-white rounded-pill text-primary fs-sm fw-bolder">
+            <span class="badge py-2 px-4 mb-5 bg-white rounded-pill text-primary fs-sm fw-bold">
               Faculty Dashboard
             </span>
             <style>
@@ -337,7 +336,7 @@
                 100% { transform: translate(0, 0); opacity: 1; }
               }
             </style>
-            <button class="badge bg-success rounded-pill border-0 px-4 mb-5 fs-sm fw-bolder"
+            <button class="badge bg-success rounded-pill border-0 px-4 mb-5 fs-sm fw-bold"
                     onclick="openDialog('notifDialog')">
               Notifications
               <svg class="notif-arrow"width="24px" height="24px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -346,7 +345,7 @@
             </button>
             <h1 class="display-2 text-white">
               Welcome,
-              <span class="fw-bolder">
+              <span class="fw-bold">
                 <?php echo escapeOutput($userRecord['faculty_name'] ?? 'Faculty'); ?>
               </span>
             </h1>
@@ -361,13 +360,12 @@
     <div class="position-relative">
       <div class="shape shape-bottom shape-fluid-x text-light">
         <svg viewBox="0 0 2880 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0 48h2880V0h-720C1442.5 52 720 0 720 0H0v48z" fill="currentColor"></path>
+          <path d="M0 48h2880V0h-720C1442.5 52 720 0 720 0H0v48z" fill="#ffffff"></path>
         </svg>
       </div>
     </div>
 
-
-    <main class="mt-n8 mt-md-n14 pb-10">
+    <main class="mt-n8 mt-md-n14 pb-5 pb-md-10">
       <div class="container">
         <div class="row gx-4">
 
@@ -502,8 +500,8 @@
 
 <?php elseif(checkForEquality(getUserRoleUsingUsercode($_SESSION['usercode']), 'admin', 'strict')): ?>
   <!-- Admin Dashboard Here -->
-  <section class="my-auto min-vh-100">
-    <main class="pt-8 pt-md-11 pb-10 pb-md-15 bg-primary">
+  <section class="flex-grow-1 justify-content-start">
+    <main class="pt-8 pb-7 pb-md-14 bg-primary">
       <div class="shape shape-blur-3 text-white">
         <svg viewBox="0 0 1738 487" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M0 0h1420.92s713.43 457.505 0 485.868C707.502 514.231 0 0 0 0z" fill="url(#paint0_linear)"></path>
@@ -519,12 +517,12 @@
       <div class="container">
         <div class="row justify-content-center px-5">
           <div class="col-12 col-md-10">
-            <span class="badge py-2 px-4 mb-5 bg-white rounded-pill text-primary fs-sm fw-bolder">
+            <span class="badge py-2 px-4 mb-5 bg-white rounded-pill text-primary fs-sm fw-bold">
             Admin Dashboard
           </span>
             <h1 class="display-2 text-white">
               Welcome, 
-              <span class="fw-bolder">
+              <span class="fw-bold">
                 <?php echo escapeOutput($userRecord['admin_name'] ?? 'User!'); ?>
               </span>
             </h1>
@@ -539,12 +537,12 @@
     <div class="position-relative">
       <div class="shape shape-bottom shape-fluid-x text-light">
         <svg viewBox="0 0 2880 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M0 48h2880V0h-720C1442.5 52 720 0 720 0H0v48z" fill="currentColor"></path>
+          <path d="M0 48h2880V0h-720C1442.5 52 720 0 720 0H0v48z" fill="#ffffff"></path>
         </svg>
       </div>
     </div>
 
-    <main class="mt-n8 mt-md-n14 pb-10">
+    <main class="mt-n8 mt-md-n14 pb-0 pb-md-10">
       <div class="container">
         <div class="row gx-4">
 
@@ -811,7 +809,7 @@
   }
 </script>
 
-<script>
+<script type="text/javascript">
   function dismissNotif(index) {
     const el = document.getElementById('notif-' + index);
     if (el) {
