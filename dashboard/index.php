@@ -485,7 +485,7 @@
                   Password status:
                   <span class="fw-semibold">
                     <?php echo checkForEquality((int) ($userRecord['faculty_has_updated_password'] ?? 0), 1, 'strict') 
-                      ? '<span class="text-success">Safe</span>' 
+                      ? '<span class="text-success">Already Updated</span>' 
                       : '<span class="text-danger text-nowrap">Update required</span>'; ?>
                   </span>
                 </p>

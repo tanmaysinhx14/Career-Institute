@@ -522,24 +522,20 @@ if (isset($_POST['generateOTPButton'])) {
 
       $updateUserPassword = $db1->prepare(
         "UPDATE {$roleMap['details_table']}
-           SET {$roleMap['password_column']} = :updatedPassword
-           WHERE {$roleMap['usercode_column']} = :usercode
-           LIMIT 1"
+              SET {$roleMap['password_column']} = :updatedPassword
+              WHERE {$roleMap['usercode_column']} = :usercode
+              LIMIT 1"
       );
-
-      if(checkForEquality($resetIdentity['role'], 'faculty', 'strict')) {
-        $changePasswordUpdationStatus = $db1->prepare(
-          "UPDATE {$roleMap['config_table']}
-             SET {$roleMap['password_updated_column']} = :passwordUpdated
-             WHERE {$roleMap['usercode_column']} = :usercode
-             LIMIT 1"
-        );
-        $changePasswordUpdationStatus->bindValue(':passwordUpdated', 1, PDO::PARAM_INT);
-        $changePasswordUpdationStatus->bindValue(':usercode', $resetIdentity['usercode'], PDO::PARAM_STR);
-      }
-
       $updateUserPassword->bindValue(':updatedPassword', $hashedPassword, PDO::PARAM_STR);
       $updateUserPassword->bindValue(':usercode', $resetIdentity['usercode'], PDO::PARAM_STR);
+
+      $updatePasswordFlag = $db1->prepare(
+        "UPDATE {$roleMap['config_table']}
+              SET {$roleMap['password_updated_column']} = 1
+              WHERE {$roleMap['usercode_column']} = :usercode
+              LIMIT 1"
+      );
+      $updatePasswordFlag->bindValue(':usercode', $resetIdentity['usercode'], PDO::PARAM_STR);
 
       $currentAttemptForUpdatingUserPassword = 0;
       $maxRetriesForUpdatingUserPassword = 3;
@@ -548,20 +544,14 @@ if (isset($_POST['generateOTPButton'])) {
         try {
           $db1->beginTransaction();
 
-          if (checkForEquality($resetIdentity['role'], 'faculty', 'strict') 
-                &&
-              checkForEquality($resetIdentity['password_updated_column'], 0, 'strict')) {
-            $changePasswordUpdationStatus->execute();
-          }
-          
           $updateUserPassword->execute();
+          $updatePasswordFlag->execute();
 
           $db1->commit();
 
           clearPasswordResetChallenge();
           clearRateLimit($passwordResetVerifyRateLimitKey);
 
-          // Queue BEFORE any redirect so it runs for both logged-in and logged-out
           queuePasswordResetSuccessNotification($db2, $resetIdentity['role'], $resetIdentity['record']);
 
           if (!checkLoginStatus($db1)) {
@@ -573,9 +563,8 @@ if (isset($_POST['generateOTPButton'])) {
           redirectTo('./?stage=requestOTP', 0);
 
           break;
-        } 
-        catch (PDOException $ex) {
-          if($db1->inTransaction()) $db1->rollBack();
+        } catch (PDOException $ex) {
+          if ($db1->inTransaction()) $db1->rollBack();
 
           if (!isRetryablePdoException($ex)) {
             setToast('Error occurred while updating your password. Contact Admin.', 'danger', 7000);
@@ -592,9 +581,7 @@ if (isset($_POST['generateOTPButton'])) {
         logAppError($db2, $resetIdentity['usercode'], getCurrentURL(), 'DATABASE', 'Max retries reached while updating user password.');
       }
     }
-  } else {
-    setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
-  }
+  } else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
 }
 ?>
 
