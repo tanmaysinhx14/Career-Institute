@@ -3,7 +3,7 @@
 
   $bootstrapData = bootstrapAccounts([
     'require_login' => true,
-    'required_roles' => ['student', 'admin']
+    'required_roles' => ['student', 'faculty', 'admin']
   ]);
 
   extract($bootstrapData, EXTR_OVERWRITE);
@@ -56,15 +56,23 @@
   if(checkForEquality($currentUserRole, 'student', 'strict')) {
     $selectedBatch = $userRecord['student_batch_details'] ?? null;
   } 
-  else {
+  elseif(checkForEquality($currentUserRole, 'faculty', 'strict')) {
     $selectedBatch = $_GET['batch'] ?? null;
+
+    $batchListConfig = $userRecord['faculty_batch_list'] ?? null;
+    $activeBatchList = json_decode((string) ($batchListConfig ?? '[]'), true);
+  } 
+  elseif(checkForEquality($currentUserRole, 'admin', 'strict')) {
+    $selectedBatch = $_GET['batch'] ?? null;
+
+    $batchListConfig = retrieveActiveBatchlist($db2);
+    $activeBatchList = json_decode((string) ($batchListConfig['value'] ?? '[]'), true);
   }
 
   $selectedBatch = normalizeBatchCode($selectedBatch);
   $selectedRoutineUrl = getRoutineEmbedUrl($selectedBatch);
 
-  $batchListConfig = retrieveActiveBatchlist($db2);
-  $activeBatchList = json_decode((string) ($batchListConfig['value'] ?? '[]'), true);
+  
   if (!is_array($activeBatchList)) {
     $activeBatchList = [];
   }
@@ -85,6 +93,71 @@
 ?>
 
 <?php if(checkForEquality($currentUserRole, 'admin', 'strict')): ?>
+  <section class="flex-grow-1 justify-content-start">
+    <div class="container d-flex flex-column">
+      <div class="row gx-0 align-items-center justify-content-center">
+        <div class="col-12 col-lg-8 col-md-10 px-0 px-lg-8 py-8 text-center">
+          <p class="mb-4 display-4 fw-bold">
+            Routine Viewer
+            <span class="fs-3 mt-3">for <?php echo date('F') . ' ' . date('Y'); ?></span>
+          </p>
+
+          <p class="my-5 mb-7 text-gray-800 fs-lg" style="max-width:48rem;">
+            Choose a batch to review its published routine. This is useful for faculty planning and admin oversight across active batches.
+          </p>
+
+          <?php if (checkForEquality($activeBatchList, [], 'strict')): ?>
+            <div class="alert alert-light border text-center px-4 py-3 my-4" style="max-width:42rem;">
+              <strong>No active batches are configured yet.</strong>
+              Add batches from the admin panel to use the routine viewer here.
+            </div>
+
+          <div class="d-flex flex-wrap align-items-center justify-content-center w-100">
+            <?php else: ?>
+              <form method="GET" action="./" class="mb-5 d-flex flex-column">
+                <div class="row g-3 align-items-start justify-content-center w-100">
+                  <label class="form-label fw-semibold">Select Batch</label>
+                  <div class="col">
+                    <select class="form-select form-select-lg" name="batch" required>
+                      <option value="" disabled <?php echo $selectedBatch === null ? 'selected' : ''; ?>>
+                        Choose Batch for Routine Viewing
+                      </option>
+                      <?php foreach ($activeBatchList as $batch): ?>
+                        <?php $normalizedBatch = normalizeBatchCode((string) $batch); ?>
+                        <option value="<?php echo escapeOutput((string) $normalizedBatch); ?>" <?php echo checkForEquality($selectedBatch, $normalizedBatch, 'strict') ? 'selected' : ''; ?>>
+                          <?php echo prettyPrintClassCode((string) $normalizedBatch); ?>
+                        </option>
+                      <?php endforeach; ?>
+                    </select>
+                  </div>
+                  <div class="col-12 col-md-auto">
+                    <button class="btn btn-primary rounded-pill" type="submit">
+                      Load Routine
+                    </button>
+                  </div>
+                </div>
+              </form>
+
+            <?php endif; ?>
+
+            <?php if (!checkForEquality($selectedBatch, null, 'strict') && !checkForEquality($selectedRoutineUrl, null, 'strict')): ?>
+              
+              <div class="d-flex justify-content-center w-100">
+                <iframe class="my-5"
+                        style="width:100%; max-width:600px; height:750px;"
+                        frameborder="0"
+                        src="<?php echo escapeOutput($selectedRoutineUrl); ?>">
+                </iframe>
+              </div>
+              
+            <?php endif; ?>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<?php elseif(checkForEquality($currentUserRole, 'faculty', 'strict')): ?>
   <section class="flex-grow-1 justify-content-start">
     <div class="container d-flex flex-column">
       <div class="row gx-0 align-items-center justify-content-center">
