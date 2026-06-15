@@ -66,7 +66,7 @@
   require_once '../components/breadcrumb.php';
 ?>
 
-<section>
+<section class="flex-grow-1 justify-content-start">
   <div class="container d-flex flex-column">
     <div class="row gx-0 align-items-start justify-content-start">
       <div class="col-12 col-lg-8 col-md-10 px-8 py-8">
@@ -76,7 +76,7 @@
           <h1 class="display-4 fw-bold">
           Sign out from this session?
         </h1>
-        <p class="mb-4 text-body-secondary">
+        <p class="mb-7 text-body-secondary">
           You are signed in as
           <span class="fw-semibold"><?php echo escapeOutput($_SESSION['email'] ?? ''); ?></span>.
           <?php if ($rememberMeEnabled): ?>
@@ -92,21 +92,21 @@
                 value="<?php echo htmlspecialchars(generateCsrfToken()); ?>">
 
           <div class="d-flex flex-wrap align-items-start gap-3 mb-4">
-            <button class="btn btn-danger lead col-auto"
+            <button class="btn btn-danger lead py-2 px-3"
                     name="logoutUser"
                     type="submit">
               Logout only
             </button>
 
             <?php if (isset($_COOKIE['rememberMe'])): ?>
-              <button class="btn btn-warning lead col-auto"
+              <button class="btn btn-warning lead py-2 px-3"
                       name="clearRememberMe"
                       type="submit">
                 Logout and Clear Saved Login Details
               </button>
             <?php endif; ?>
 
-            <a class="btn btn-outline-primary lead col-auto" href="../dashboard/">
+            <a class="btn btn-outline-primary lead py-2 px-3" href="../dashboard/">
               Back to Dashboard
             </a>
           </div>

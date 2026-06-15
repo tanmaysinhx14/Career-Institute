@@ -85,13 +85,13 @@
 ?>
 
 <?php if(checkForEquality($currentUserRole, 'admin', 'strict')): ?>
-  <section>
+  <section class="flex-grow-1 justify-content-start">
     <div class="container d-flex flex-column">
       <div class="row gx-0 align-items-center justify-content-center">
-        <div class="col-12 px-0 px-lg-8 py-8">
+        <div class="col-12 col-lg-8 col-md-10 px-0 px-lg-8 py-8 text-center">
           <p class="mb-4 display-4 fw-bold">
             Routine Viewer
-            <span class="d-block fs-3 mt-3">for <?php echo date('F') . ' ' . date('Y'); ?></span>
+            <span class="fs-3 mt-3">for <?php echo date('F') . ' ' . date('Y'); ?></span>
           </p>
 
           <p class="my-5 mb-7 text-gray-800 fs-lg" style="max-width:48rem;">
@@ -109,7 +109,7 @@
               <form method="GET" action="./" class="mb-5 d-flex flex-column">
                 <div class="row g-3 align-items-start justify-content-center w-100">
                   <label class="form-label fw-semibold">Select Batch</label>
-                  <div class="col-auto col-lg">
+                  <div class="col">
                     <select class="form-select form-select-lg" name="batch" required>
                       <option value="" disabled <?php echo $selectedBatch === null ? 'selected' : ''; ?>>
                         Choose Batch for Routine Viewing
@@ -122,16 +122,10 @@
                       <?php endforeach; ?>
                     </select>
                   </div>
-                  <div class="col-12 col-md-auto d-flex flex-wrap gap-1">
+                  <div class="col-12 col-md-auto">
                     <button class="btn btn-primary rounded-pill" type="submit">
                       Load Routine
                     </button>
-                    <a class="btn btn-primary rounded-pill mx-2" href="./">
-                      Refresh the Page
-                    </a>
-                    <a class="btn btn-primary rounded-pill mx-2" href="../dashboard/">
-                      Dashboard
-                    </a>
                   </div>
                 </div>
               </form>
@@ -156,7 +150,7 @@
   </section>
 
 <?php elseif(checkForEquality($currentUserRole, 'student', 'strict')): ?>
-  <section>
+  <section class="flex-grow-1 justify-content-start">
     <div class="container d-flex flex-column">
       <div class="row gx-0 align-items-start justify-content-center">
         <div class="col-12 px-0 px-lg-8 py-8">

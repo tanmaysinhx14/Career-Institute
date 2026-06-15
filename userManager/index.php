@@ -732,7 +732,7 @@ require_once '../components/breadcrumb.php';
 
 <link rel="stylesheet" type="text/css" href="./userManager.css">
 
-<section>
+<section class="flex-grow-1 justify-content-start">
   <div class="container-xxl d-flex flex-column">
     <div class="row gx-0 align-items-start justify-content-center">
       <div class="col-12 px-8 py-8">

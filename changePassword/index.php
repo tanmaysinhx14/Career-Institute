@@ -9,7 +9,8 @@ extract($bootstrapData, EXTR_OVERWRITE);
 ?>
 
 <?php // Backend for Change Password
-function clearPasswordResetChallenge(bool $preserveFormStatus = false): void {
+function clearPasswordResetChallenge(bool $preserveFormStatus = false): void
+{
   unset(
     $_SESSION['passwordResetChallenge'],
     $_SESSION['passwordResetUserRole'],
@@ -23,7 +24,8 @@ function clearPasswordResetChallenge(bool $preserveFormStatus = false): void {
   }
 }
 
-function getPasswordResetChallenge(): ?array {
+function getPasswordResetChallenge(): ?array
+{
   $challenge = $_SESSION['passwordResetChallenge'] ?? null;
 
   if (!is_array($challenge)) {
@@ -51,15 +53,18 @@ function getPasswordResetChallenge(): ?array {
   return $challenge;
 }
 
-function storePasswordResetChallenge(array $challenge): void {
+function storePasswordResetChallenge(array $challenge): void
+{
   $_SESSION['passwordResetChallenge'] = $challenge;
 }
 
-function isPasswordResetChallengeExpired(array $challenge): bool {
+function isPasswordResetChallengeExpired(array $challenge): bool
+{
   return (int) ($challenge['otp_expires_at'] ?? 0) <= time();
 }
 
-function buildPasswordResetChallenge(string $role, ?string $userCode, string $email, int $otp, bool $knownIdentity, int $ttlSeconds = 600): array {
+function buildPasswordResetChallenge(string $role, ?string $userCode, string $email, int $otp, bool $knownIdentity, int $ttlSeconds = 600): array
+{
   return [
     'role' => $role,
     'usercode' => $userCode,
@@ -73,7 +78,8 @@ function buildPasswordResetChallenge(string $role, ?string $userCode, string $em
   ];
 }
 
-function getPasswordResetIdentity(PDO $db1, ?array $currentUserRecord = null): ?array {
+function getPasswordResetIdentity(PDO $db1, ?array $currentUserRecord = null): ?array
+{
   if (checkLoginStatus($db1)) {
     $role = getUserRoleUsingUsercode($_SESSION['usercode'] ?? null);
 
@@ -128,7 +134,8 @@ function getPasswordResetIdentity(PDO $db1, ?array $currentUserRecord = null): ?
   ];
 }
 
-function sendPasswordResetOtp(string $email, int $otp): bool{
+function sendPasswordResetOtp(string $email, int $otp): bool
+{
   $mail = createConfiguredMailer();
   $mail->addAddress($email);
   $mail->isHTML(true);
@@ -184,7 +191,8 @@ function sendPasswordResetOtp(string $email, int $otp): bool{
   return $mail->send();
 }
 
-function queuePasswordResetSuccessNotification(PDO $db2, string $role, array $userRecord): void {
+function queuePasswordResetSuccessNotification(PDO $db2, string $role, array $userRecord): void
+{
   $roleMap = getRoleDatabaseMap($role);
 
   if ($roleMap === null) {
@@ -202,8 +210,7 @@ function queuePasswordResetSuccessNotification(PDO $db2, string $role, array $us
     if (!queuePasswordResetSuccessEmail($db2, $userCode, $email, getUserLoginEnvironment())) {
       logAppError($db2, $userCode, getCurrentURL(), 'MAIL_QUEUE', 'Unable to queue new password reset attempt email.');
     }
-  }
-  catch (Throwable $ex) {
+  } catch (Throwable $ex) {
     logAppError($db2, $userCode, getCurrentURL(), 'MAIL_QUEUE', 'Error occured while queueing new password reset attempt email: ' . substr($ex->getMessage(), 0, 170));
   }
 }
@@ -394,8 +401,7 @@ if (isset($_POST['generateOTPButton'])) {
   } else {
     setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
   }
-} 
-elseif (isset($_POST['verifyOTPButton'])) {
+} elseif (isset($_POST['verifyOTPButton'])) {
   $enteredOTP = escapeOutput($_POST['OTP'] ?? null);
   $csrfToken  = escapeOutput($_POST['csrf_token']) ?? null;
 
@@ -471,8 +477,7 @@ elseif (isset($_POST['verifyOTPButton'])) {
   } else {
     setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
   }
-} 
-elseif (isset($_POST['submitPasswordChanges'])) {
+} elseif (isset($_POST['submitPasswordChanges'])) {
   $updatedNewPassword     = escapeOutput($_POST['new_password']) ?? null;
   $updatedConfirmPassword = escapeOutput($_POST['confirm_password']) ?? null;
   $csrfToken              = escapeOutput($_POST['csrf_token']) ?? null;
@@ -590,19 +595,19 @@ require_once '../components/breadcrumb.php';
 <?php if (checkForEquality($_SESSION['changePasswordFormStatus'], 'OTP_REQUEST_PENDING', 'strict')): ?>
   <?php if (checkForEquality(checkLoginStatus($db1), true, 'strict')): // User Logged In 
   ?>
-    <section class="my-auto min-vh-100">
+    <section class="flex-grow-1 justify-content-start">
       <div class="container d-flex flex-column">
-        <div class="row gx-0 align-items-start justify-content-center">
-          <div class="col-12 col-lg-6 col-md-8 px-8 py-8">
-            <h1 class="mb-0 fw-bold text-center">Reset Password</h1>
-            <p class="lead mb-7 text-center text-body-secondary">
+        <div class="row gx-0 align-items-center justify-content-center">
+          <div class="col-12 col-lg-6 col-md-8 px-8 py-8 text-center">
+            <h1 class="mb-0 fw-bold">Reset Password</h1>
+            <p class="lead mb-7 text-body-secondary">
               To update your account password, we first need to verify your identity.
             </p>
-            <p class="text-center text-body-secondary">
+            <p class="text-body-secondary">
               Click the button below to receive a One-Time Password (OTP) on your registered email address.
             </p>
             <form class="my-5 mt-7" method="POST" action="./?stage=requestOTP">
-              <button class="btn btn-primary w-100"
+              <button class="btn btn-primary"
                 name="generateOTPButton"
                 type="submit">
                 Request an OTP on <?= escapeOutput($_SESSION['email'] ?? '') ?>
@@ -622,7 +627,7 @@ require_once '../components/breadcrumb.php';
 
   <?php else: // User Logged Out 
   ?>
-    <section class="my-auto min-vh-100">
+    <section class="flex-grow-1 justify-content-start">
       <div class="container d-flex flex-column">
         <div class="row gx-0 align-items-center justify-content-center">
           <div class="col-12 col-lg-6 col-md-8 px-8 py-8">
@@ -685,7 +690,7 @@ require_once '../components/breadcrumb.php';
   <?php endif; ?>
 
 <?php elseif (checkForEquality($_SESSION['changePasswordFormStatus'], 'OTP_VERIFICATION_PENDING', 'strict')): ?>
-  <section class="my-auto min-vh-100">
+  <section class="flex-grow-1 justify-content-start">
     <div class="container d-flex flex-column">
       <div class="row gx-0 align-items-center justify-content-center">
         <div class="col-12 col-lg-6 col-md-8 px-8 py-8">
@@ -738,7 +743,7 @@ require_once '../components/breadcrumb.php';
   </section>
 
 <?php elseif (checkForEquality($_SESSION['changePasswordFormStatus'], 'CHANGE_PASSWORD_PENDING', 'strict')): ?>
-  <section class="my-auto min-vh-100">
+  <section class="flex-grow-1 justify-content-start">
     <div class="container d-flex flex-column">
       <div class="row gx-0 align-items-center justify-content-center">
         <div class="col-12 col-lg-6 col-md-8 px-8 py-8">
