@@ -69,6 +69,19 @@
       }
     }
 
+    $malpracticeThreshold = $options['malpractice_threshold'] ?? 3;
+
+    if (
+      $isLoggedIn &&
+      checkForEquality($currentUserRole, 'student', 'strict') &&
+      $userRecord !== null &&
+      empty($options['skip_malpractice_check']) &&
+      (int) ($userRecord['student_malpractice_counter'] ?? 0) >= $malpracticeThreshold
+    ) {
+      setToast('Your account has been restricted due to repeated unauthorized access attempts. Contact the administration.', 'danger', 9000);
+      redirectTo($options['malpractice_redirect'] ?? '../restricted/', 0);
+    }
+
     $requiredRoles = $options['required_roles'] ?? [];
     if (is_string($requiredRoles)) {
       $requiredRoles = [$requiredRoles];
@@ -87,6 +100,15 @@
     }
 
     if ($requiredRoles !== [] && !in_array($currentUserRole, $requiredRoles, true)) {
+      if (checkForEquality($currentUserRole, 'student', 'strict')) {
+        $newCount = incrementStudentMalpracticeCounter($db1, $_SESSION['usercode']);
+
+        if ($newCount >= $malpracticeThreshold) {
+          setToast('Your account has been restricted due to repeated unauthorized access attempts. Contact the administration.', 'danger', 9000);
+          redirectTo($options['malpractice_redirect'] ?? '../restricted/', 0);
+        }
+      }
+
       setToast('You do not have permission to access that page. Unauthorized access are being monitored.', 'danger', 7000);
       redirectTo($options['forbidden_redirect'] ?? '../dashboard/', 0);
     }
