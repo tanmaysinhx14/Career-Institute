@@ -207,7 +207,7 @@
 
                   $passwordValidationStatus = 'is-invalid';
                   $passwordHelpText = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
-                                        <span class="material-symbols-outlined me-1">info</span>
+                                        <span class="material-symbols-outlined me-2">error</span>
                                         Invalid Password Entered.
                                         </span>';
                 }
@@ -268,7 +268,7 @@
 
                   $passwordValidationStatus = 'is-invalid';
                   $passwordHelpText = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
-                                        <span class="material-symbols-outlined me-1">info</span>
+                                        <span class="material-symbols-outlined me-2">error</span>
                                         Invalid Password Entered
                                       </span>';
                 }
@@ -279,10 +279,10 @@
               $retryAfter = registerDatabaseRateLimitFailure($db2, $loginRateLimitKey, $loginRateLimitIdentity, 5, 900, 300);
 
               $emailValidationStatus = 'is-invalid';
-              $emailHelpText = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
-                                    <span class="material-symbols-outlined me-1">info</span>
-                                    No user exists for the provided email address.
-                                  </span>';
+              $emailHelpText = '<span class="text-danger d-flex my-3">
+                                  <span class="material-symbols-outlined me-2">error</span>
+                                  No user exists for the provided email address.
+                                </span>';
             }
           }
         }
@@ -293,9 +293,9 @@
 
           $emailValidationStatus = 'is-invalid';
           $emailHelpText = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
-                                <span class="material-symbols-outlined me-1">info</span>
-                                Invalid Email Entered.
-                              </span>';
+                              <span class="material-symbols-outlined me-2">error</span>
+                              Invalid Email Entered.
+                            </span>';
         }
       }
       else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);

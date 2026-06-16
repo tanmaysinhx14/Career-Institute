@@ -55,27 +55,28 @@
 
   if(checkForEquality($currentUserRole, 'student', 'strict')) {
     $selectedBatch = $userRecord['student_batch_details'] ?? null;
-  } 
-  elseif(checkForEquality($currentUserRole, 'faculty', 'strict')) {
-    $selectedBatch = $_GET['batch'] ?? null;
+  }
+  else {
+    if(checkForEquality($currentUserRole, 'faculty', 'strict')) {
+      $selectedBatch = $_GET['batch'] ?? null;
 
-    $batchListConfig = $userRecord['faculty_batch_list'] ?? null;
-    $activeBatchList = json_decode((string) ($batchListConfig ?? '[]'), true);
-  } 
-  elseif(checkForEquality($currentUserRole, 'admin', 'strict')) {
-    $selectedBatch = $_GET['batch'] ?? null;
+      $batchListConfig = $userRecord['faculty_batch_list'] ?? null;
+      $activeBatchList = json_decode((string) ($batchListConfig ?? '[]'), true);
+    } 
+    elseif(checkForEquality($currentUserRole, 'admin', 'strict')) {
+      $selectedBatch = $_GET['batch'] ?? null;
 
-    $batchListConfig = retrieveActiveBatchlist($db2);
-    $activeBatchList = json_decode((string) ($batchListConfig['value'] ?? '[]'), true);
+      $batchListConfig = retrieveActiveBatchlist($db2);
+      $activeBatchList = json_decode((string) ($batchListConfig['value'] ?? '[]'), true);
+    }
+
+    if (!is_array($activeBatchList)) {
+      $activeBatchList = [];
+    }
   }
 
   $selectedBatch = normalizeBatchCode($selectedBatch);
   $selectedRoutineUrl = getRoutineEmbedUrl($selectedBatch);
-
-  
-  if (!is_array($activeBatchList)) {
-    $activeBatchList = [];
-  }
 ?>
 
 <?php // Headers

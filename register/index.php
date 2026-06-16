@@ -103,7 +103,7 @@ if (isset($_POST['registerStudentBtn'])) {
 
         $emailValidationStatus = 'is-invalid';
         $emailHelpText         = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
-                                      <span class="material-symbols-outlined me-1">info</span>
+                                      <span class="material-symbols-outlined me-2">error</span>
                                       Too many recent registration requests from this device or network.
                                     </span>';
       } else {
@@ -316,11 +316,11 @@ if (isset($_POST['registerStudentBtn'])) {
             $newPasswordValidationStatus     = 'is-invalid';
             $confirmPasswordValidationStatus = 'is-invalid';
             $newPasswordHelpText             = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
-                                                    <span class="material-symbols-outlined me-1">info</span>
+                                                    <span class="material-symbols-outlined me-2">error</span>
                                                     Entered Passwords do not match. Please enter the details carefully!
                                                   </span>';
             $confirmPasswordHelpText         = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
-                                                    <span class="material-symbols-outlined me-1">info</span>
+                                                    <span class="material-symbols-outlined me-2">error</span>
                                                     Entered Passwords do not match. Please enter the details carefully!
                                                   </span>';
           }
@@ -330,7 +330,7 @@ if (isset($_POST['registerStudentBtn'])) {
 
             $emailValidationStatus = 'is-invalid';
             $emailHelpText         = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
-                                          <span class="material-symbols-outlined me-1">info</span>
+                                          <span class="material-symbols-outlined me-2">error</span>
                                           This E-mail was recently used for account creation. Contact Office.
                                         </span>';
           } elseif (checkUserRecord($db1, 'student_details', ['student_email' => $enteredEmail])) {
@@ -338,7 +338,7 @@ if (isset($_POST['registerStudentBtn'])) {
 
             $emailValidationStatus = 'is-invalid';
             $emailHelpText         = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
-                                          <span class="material-symbols-outlined me-1">info</span>
+                                          <span class="material-symbols-outlined me-2">error</span>
                                           The E-mail entered is already associated with another account. Try another one.
                                         </span>';
           }
@@ -349,34 +349,34 @@ if (isset($_POST['registerStudentBtn'])) {
         if (!validateEmail($enteredEmail)) {
           $emailValidationStatus = 'is-invalid';
           $emailHelpText         = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
-                                        <span class="material-symbols-outlined me-1">info</span>
+                                        <span class="material-symbols-outlined me-2">error</span>
                                         E-Mail entered is not valid.
                                       </span>';
         } elseif (!validatePassword($enteredNewPassword) && !validatePassword($enteredConfirmPassword)) {
           $newPasswordValidationStatus     = 'is-invalid';
           $confirmPasswordValidationStatus = 'is-invalid';
           $newPasswordHelpText             = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
-                                                  <span class="material-symbols-outlined me-1">info</span>
+                                                  <span class="material-symbols-outlined me-2">error</span>
                                                   Password must be at least 8 characters with 1 symbol and 1 numeral.
                                                 </span>';
           $confirmPasswordHelpText         = $newPasswordHelpText;
         } elseif (!validatePassword($enteredNewPassword)) {
           $newPasswordValidationStatus = 'is-invalid';
           $newPasswordHelpText         = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
-                                              <span class="material-symbols-outlined me-1">info</span>
+                                              <span class="material-symbols-outlined me-2">error</span>
                                               Password must be at least 8 characters with 1 symbol and 1 numeral.
                                             </span>';
         } elseif (!validatePassword($enteredConfirmPassword)) {
           $confirmPasswordValidationStatus = 'is-invalid';
           $confirmPasswordHelpText         = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
-                                                  <span class="material-symbols-outlined me-1">info</span>
+                                                  <span class="material-symbols-outlined me-2">error</span>
                                                   Password must be at least 8 characters with 1 symbol and 1 numeral.
                                                 </span>';
         } elseif (!checkForEquality($enteredNewPassword, $enteredConfirmPassword, 'strict')) {
           $newPasswordValidationStatus     = 'is-invalid';
           $confirmPasswordValidationStatus = 'is-invalid';
           $newPasswordHelpText             = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
-                                                  <span class="material-symbols-outlined me-1">info</span>
+                                                  <span class="material-symbols-outlined me-2">error</span>
                                                   Entered Passwords do not match. Please enter the details carefully!
                                                 </span>';
           $confirmPasswordHelpText         = $newPasswordHelpText;
@@ -387,7 +387,7 @@ if (isset($_POST['registerStudentBtn'])) {
 
       $agreeTermsAndConditionsValidationStatus = 'is-invalid';
       $agreeTermsAndConditionsHelpText         = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
-                                                      <span class="material-symbols-outlined me-1">info</span>
+                                                      <span class="material-symbols-outlined me-2">error</span>
                                                       Accept to Terms and Conditions before proceeding.
                                                     </span>';
     }
@@ -664,7 +664,7 @@ require_once '../components/header.php';
                         checked
                         required>
                       <label class="form-check-label" for="agreeTermsAndConditions">
-                        Agree to <a href="https://careerinstitute.co.in/terms&Service/">Terms and Conditions</a>.
+                        Agree to <a href="https://careerinstitute.co.in/terms&Service/" class="text-decoration-none">Terms and Conditions</a>.
                       </label>
                     </div>
                     <div class="form-text"><?php echo $agreeTermsAndConditionsHelpText ?? null; ?></div>
@@ -685,7 +685,7 @@ require_once '../components/header.php';
           </form>
 
           <p class="text-center text-body-secondary mb-2">
-            Already have an account? <a href="../login/">Login</a>.
+            Already have an account? <a href="../login/" class="text-decoration-none">Login</a>.
           </p>
         <?php endif; ?>
 

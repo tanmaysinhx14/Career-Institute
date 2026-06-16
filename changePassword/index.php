@@ -300,7 +300,7 @@ if (isset($_POST['generateOTPButton'])) {
         if (!validateEmail($enteredEmail)) {
           $emailValidationStatus = 'is-invalid';
           $emailHelpText = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
-                                <span class="material-symbols-outlined me-1">info</span>
+                                <span class="material-symbols-outlined me-2">error</span>
                                 Enter a valid registered email address.
                               </span>';
           setToast('Please enter a valid registered email address.', 'danger', 7000);
@@ -453,7 +453,7 @@ if (isset($_POST['generateOTPButton'])) {
       setToast($message, 'danger', 7000);
       $OTPValidationStatus = 'is-invalid';
       $OTPHelpText = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
-                          <span class="material-symbols-outlined me-1">info</span>
+                          <span class="material-symbols-outlined me-2">error</span>
                           Incorrect OTP entered. Remaining attempts: ' . $remainingAttempts . '.
                         </span>';
     } else {
@@ -492,14 +492,14 @@ if (isset($_POST['generateOTPButton'])) {
       setToast('Password does not meet the required criteria. Please try again.', 'danger', 7000);
       $newPasswordValidationStatus = 'is-invalid';
       $newPasswordHelpText = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
-                                  <span class="material-symbols-outlined me-1">info</span>
+                                  <span class="material-symbols-outlined me-2">error</span>
                                   Incorrect Password Entered!
                                 </span>';
     } elseif (!checkForEquality($updatedNewPassword, $updatedConfirmPassword, 'strict')) {
       setToast('Passwords do not match. Please re-enter the same password.', 'danger', 7000);
       $confirmPasswordValidationStatus = 'is-invalid';
       $confirmPasswordHelpText = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
-                                      <span class="material-symbols-outlined me-1">info</span>
+                                      <span class="material-symbols-outlined me-2">error</span>
                                       Passwords do not match. Please re-enter the same password.
                                     </span>';
     } elseif (
