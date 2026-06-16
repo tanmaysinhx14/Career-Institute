@@ -71,13 +71,12 @@
 
     $malpracticeThreshold = $options['malpractice_threshold'] ?? 3;
 
-    if (
-      $isLoggedIn &&
-      checkForEquality($currentUserRole, 'student', 'strict') &&
-      $userRecord !== null &&
-      empty($options['skip_malpractice_check']) &&
-      (int) ($userRecord['student_malpractice_counter'] ?? 0) >= $malpracticeThreshold
-    ) {
+    $isMalpracticeLocked = $isLoggedIn
+      && checkForEquality($currentUserRole, 'student', 'strict')
+      && $userRecord !== null
+      && (int) ($userRecord['student_malpractice_counter'] ?? 0) >= $malpracticeThreshold;
+
+    if ($isMalpracticeLocked && empty($options['skip_malpractice_check'])) {
       setToast('Your account has been restricted due to repeated unauthorized access attempts. Contact the administration.', 'danger', 9000);
       redirectTo($options['malpractice_redirect'] ?? '../restricted/', 0);
     }
@@ -122,6 +121,7 @@
       'isLoggedIn' => $isLoggedIn,
       'currentUserRole' => $currentUserRole,
       'userRecord' => $userRecord,
+      'isMalpracticeLocked' => $isMalpracticeLocked,
     ];
   }
 ?>

@@ -1,18 +1,22 @@
 <?php
-require __DIR__ . '/../bootstrap.php';
+  require __DIR__ . '/../bootstrap.php';
 
-$bootstrapData = bootstrapAccounts([
-  'require_login' => false,
-  'skip_malpractice_check' => true
-]);
+  $bootstrapData = bootstrapAccounts([
+    'require_login' => true,
+    'skip_malpractice_check' => true
+  ]);
 
-extract($bootstrapData, EXTR_OVERWRITE);
+  extract($bootstrapData, EXTR_OVERWRITE);
+
+  if (!$isMalpracticeLocked) {
+    redirectTo('../dashboard/', 0);
+  }
 ?>
 
 <?php // Headers 
-$page_title = "Account Blocked | careerinstitute.co.in";
+  $page_title = "Account Blocked | careerinstitute.co.in";
 
-require_once '../components/header.php';
+  require_once '../components/header.php';
 ?>
 
 <section>
