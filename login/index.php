@@ -206,7 +206,7 @@
                   setToast('Please enter a valid password.', 'danger', 7000);
 
                   $passwordValidationStatus = 'is-invalid';
-                  $passwordHelpText = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
+                  $passwordHelpText = '<span class="text-danger d-flex my-3">
                                         <span class="material-symbols-outlined me-2">error</span>
                                         Invalid Password Entered.
                                         </span>';
@@ -267,7 +267,7 @@
                   $retryAfter = registerDatabaseRateLimitFailure($db2, $loginRateLimitKey, $loginRateLimitIdentity, 5, 900, 300);
 
                   $passwordValidationStatus = 'is-invalid';
-                  $passwordHelpText = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
+                  $passwordHelpText = '<span class="text-danger d-flex my-3">
                                         <span class="material-symbols-outlined me-2">error</span>
                                         Invalid Password Entered
                                       </span>';
@@ -292,7 +292,7 @@
           setToast('Please enter a valid email address.', 'danger', 7000);
 
           $emailValidationStatus = 'is-invalid';
-          $emailHelpText = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
+          $emailHelpText = '<span class="text-danger d-flex my-3">
                               <span class="material-symbols-outlined me-2">error</span>
                               Invalid Email Entered.
                             </span>';

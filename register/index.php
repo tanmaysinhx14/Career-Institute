@@ -102,7 +102,7 @@ if (isset($_POST['registerStudentBtn'])) {
         setToast('Too many registration requests were submitted from this device or network. Please wait about ' . $retryAfterMinutes . ' minutes before trying again.', 'danger', 7000);
 
         $emailValidationStatus = 'is-invalid';
-        $emailHelpText         = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
+        $emailHelpText         = '<span class="text-danger d-flex my-3">
                                       <span class="material-symbols-outlined me-2">error</span>
                                       Too many recent registration requests from this device or network.
                                     </span>';
@@ -315,11 +315,11 @@ if (isset($_POST['registerStudentBtn'])) {
 
             $newPasswordValidationStatus     = 'is-invalid';
             $confirmPasswordValidationStatus = 'is-invalid';
-            $newPasswordHelpText             = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
+            $newPasswordHelpText             = '<span class="text-danger d-flex my-3">
                                                     <span class="material-symbols-outlined me-2">error</span>
                                                     Entered Passwords do not match. Please enter the details carefully!
                                                   </span>';
-            $confirmPasswordHelpText         = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
+            $confirmPasswordHelpText         = '<span class="text-danger d-flex my-3">
                                                     <span class="material-symbols-outlined me-2">error</span>
                                                     Entered Passwords do not match. Please enter the details carefully!
                                                   </span>';
@@ -329,7 +329,7 @@ if (isset($_POST['registerStudentBtn'])) {
             setToast('This E-mail was recently used for account creation. Try another one.', 'danger', 7000);
 
             $emailValidationStatus = 'is-invalid';
-            $emailHelpText         = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
+            $emailHelpText         = '<span class="text-danger d-flex my-3">
                                           <span class="material-symbols-outlined me-2">error</span>
                                           This E-mail was recently used for account creation. Contact Office.
                                         </span>';
@@ -337,7 +337,7 @@ if (isset($_POST['registerStudentBtn'])) {
             setToast('The E-mail entered is already associated with another account. Try another one.', 'danger', 7000);
 
             $emailValidationStatus = 'is-invalid';
-            $emailHelpText         = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
+            $emailHelpText         = '<span class="text-danger d-flex my-3">
                                           <span class="material-symbols-outlined me-2">error</span>
                                           The E-mail entered is already associated with another account. Try another one.
                                         </span>';
@@ -348,34 +348,34 @@ if (isset($_POST['registerStudentBtn'])) {
 
         if (!validateEmail($enteredEmail)) {
           $emailValidationStatus = 'is-invalid';
-          $emailHelpText         = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
+          $emailHelpText         = '<span class="text-danger d-flex my-3">
                                         <span class="material-symbols-outlined me-2">error</span>
                                         E-Mail entered is not valid.
                                       </span>';
         } elseif (!validatePassword($enteredNewPassword) && !validatePassword($enteredConfirmPassword)) {
           $newPasswordValidationStatus     = 'is-invalid';
           $confirmPasswordValidationStatus = 'is-invalid';
-          $newPasswordHelpText             = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
+          $newPasswordHelpText             = '<span class="text-danger d-flex my-3">
                                                   <span class="material-symbols-outlined me-2">error</span>
                                                   Password must be at least 8 characters with 1 symbol and 1 numeral.
                                                 </span>';
           $confirmPasswordHelpText         = $newPasswordHelpText;
         } elseif (!validatePassword($enteredNewPassword)) {
           $newPasswordValidationStatus = 'is-invalid';
-          $newPasswordHelpText         = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
+          $newPasswordHelpText         = '<span class="text-danger d-flex my-3">
                                               <span class="material-symbols-outlined me-2">error</span>
                                               Password must be at least 8 characters with 1 symbol and 1 numeral.
                                             </span>';
         } elseif (!validatePassword($enteredConfirmPassword)) {
           $confirmPasswordValidationStatus = 'is-invalid';
-          $confirmPasswordHelpText         = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
+          $confirmPasswordHelpText         = '<span class="text-danger d-flex my-3">
                                                   <span class="material-symbols-outlined me-2">error</span>
                                                   Password must be at least 8 characters with 1 symbol and 1 numeral.
                                                 </span>';
         } elseif (!checkForEquality($enteredNewPassword, $enteredConfirmPassword, 'strict')) {
           $newPasswordValidationStatus     = 'is-invalid';
           $confirmPasswordValidationStatus = 'is-invalid';
-          $newPasswordHelpText             = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
+          $newPasswordHelpText             = '<span class="text-danger d-flex my-3">
                                                   <span class="material-symbols-outlined me-2">error</span>
                                                   Entered Passwords do not match. Please enter the details carefully!
                                                 </span>';
@@ -386,7 +386,7 @@ if (isset($_POST['registerStudentBtn'])) {
       setToast('Agree to Terms and Conditions before proceeding ahead.', 'danger', 7000);
 
       $agreeTermsAndConditionsValidationStatus = 'is-invalid';
-      $agreeTermsAndConditionsHelpText         = '<span class="text-danger d-flex align-items-center justify-content-center my-3">
+      $agreeTermsAndConditionsHelpText         = '<span class="text-danger d-flex my-3">
                                                       <span class="material-symbols-outlined me-2">error</span>
                                                       Accept to Terms and Conditions before proceeding.
                                                     </span>';
