@@ -118,13 +118,14 @@
             $insertFacultyConfig->bindValue(':faculty_batch_list',  $batchValue,      PDO::PARAM_STR);
             $insertFacultyConfig->execute();
 
-            $STMT_insertFacultyTimestamps = 'INSERT INTO faculty_timestamps (faculty_id, faculty_usercode, faculty_email, faculty_account_creation_timestamp)
-                                                                      VALUES (:faculty_id, :faculty_usercode, :faculty_email, :faculty_account_creation_timestamp)';
+            $STMT_insertFacultyTimestamps = 'INSERT INTO faculty_timestamps (faculty_id, faculty_usercode, faculty_email, faculty_account_creation_timestamp, faculty_profile_updating_timestamp)
+                                                                      VALUES (:faculty_id, :faculty_usercode, :faculty_email, :faculty_account_creation_timestamp, :faculty_profile_updating_timestamp)';
             $insertFacultyTimestamps = $db1->prepare($STMT_insertFacultyTimestamps);
             $insertFacultyTimestamps->bindValue(':faculty_id',                         $facultyId,         PDO::PARAM_INT);
             $insertFacultyTimestamps->bindValue(':faculty_usercode',                   $facultyUsercode,   PDO::PARAM_STR);
             $insertFacultyTimestamps->bindValue(':faculty_email',                      $enteredEmail,      PDO::PARAM_STR);
             $insertFacultyTimestamps->bindValue(':faculty_account_creation_timestamp', $creationTimestamp, PDO::PARAM_STR);
+            $insertFacultyTimestamps->bindValue(':faculty_profile_updating_timestamp', $creationTimestamp, PDO::PARAM_STR);
             $insertFacultyTimestamps->execute();
 
             $db1->commit();
