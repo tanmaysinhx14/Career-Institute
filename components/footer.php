@@ -12,7 +12,7 @@
             Tanmay Sinha
           </a>
           <br>
-          Copyright &copy; <?php echo date("Y") . "-" . (date("Y") + 5); ?>. All Rights Reserved.
+          All Rights Reserved.
         </span>
       </div>
     </footer>
