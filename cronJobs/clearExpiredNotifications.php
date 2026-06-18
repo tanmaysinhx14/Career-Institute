@@ -1,4 +1,3 @@
-
 <?php
   $functionsRoot = __DIR__ . '/../functions';
 
@@ -8,7 +7,6 @@
 
   loadEnv($functionsRoot . '/security/credentials.env');
 
-  date_default_timezone_set('Asia/Kolkata');
   echo "[START] Cron started at " . date('Y-m-d H:i:s') . PHP_EOL;
 
   $db2 = connectDatabase('DB2', PDO::ERRMODE_SILENT);
