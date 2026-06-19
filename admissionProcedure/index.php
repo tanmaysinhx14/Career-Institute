@@ -1,11 +1,8 @@
 <?php 
-  $root_directory = "/";
   $page_title     = "Admission Procedure | careerinstitute.co.in";
-  $logo_href      = "../";
-  $logo_text      = "Career Institute";
 
-  require_once '../configurations/main.php';
-  require_once '../components/header.php';
+  require_once '../configurations/web/main.php';
+  require_once '../components/web/header.php';
 ?>
 
 <?php // Breadrumb
@@ -15,10 +12,10 @@
   $breadcrumb_url_active = './';
   $breadcrumb_title_active = 'Admission Procedure';
 
-  require_once ('../components/breadcrumb.php');
+  require_once '../components/breadcrumb.php';
 ?>
 
-<section class="py-7 pt-md-7">
+<section class="p-5">
   <div class="container">
     <div class="row align-items-center">
       <div class="col-12 col-md">
@@ -88,7 +85,7 @@
   </div>
 </section>
 
-<?php // Footers
-  require_once ('../components/bottom_credits.php');
-  require_once ('../components/footer.php');
+<?php
+  require_once '../components/bottom_credits.php';
+  require_once '../components/web/footer.php';
 ?>

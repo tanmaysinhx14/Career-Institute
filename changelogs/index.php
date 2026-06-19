@@ -1,11 +1,8 @@
 <?php 
-  $root_directory = "/";
-  $page_title     = "Changelogs | careerinstitute.co.in";
-  $logo_href      = "../";
-  $logo_text      = "Career Institute";
+  $page_title = "Changelogs | careerinstitute.co.in";
 
-  require_once '../configurations/main.php';
-  require_once '../components/header.php';
+  require_once '../configurations/web/main.php';
+  require_once '../components/web/header.php';
 ?>
 
 <?php // Breadrumb
@@ -15,7 +12,7 @@
   $breadcrumb_url_active = './';
   $breadcrumb_title_active = 'Changelogs';
 
-  require_once ('../components/breadcrumb.php');
+  require_once '../components/breadcrumb.php';
 ?>
 
 <section class="py-10 py-md-12 py-lg-12 bg-primary">
@@ -48,7 +45,8 @@
   </div>
 </div>
 
-<section class="pt-8 pt-md-10 overlay overlay-white overlay-90" style="background-image: url(../library/favicon/original512.png); background-size: auto 100%; background-repeat: no-repeat; background-position: center;" id="about">
+<section class="pt-8 pt-md-10 overlay overlay-white overlay-90" 
+         style="background-image: url(/library/favicon/original512.png); background-size: auto 100%; background-repeat: no-repeat; background-position: center; overlay: 95%" id="about">
   <div class="container">
     <div class="row">
       <div class="col-12 text-center">
@@ -96,7 +94,7 @@
   </div>
 </section>
 
-<?php // Footers
-  require_once ('../components/bottom_credits.php');
-  require_once ('../components/footer.php');
+<?php
+  require_once '../components/bottom_credits.php';
+  require_once '../components/web/footer.php';
 ?>

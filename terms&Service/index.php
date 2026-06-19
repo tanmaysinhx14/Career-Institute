@@ -4,8 +4,8 @@
   $logo_href      = "../";
   $logo_text      = "Career Institute";
 
-  require_once '../configurations/main.php';
-  require_once '../components/header.php';
+  require_once '../configurations/web/main.php';
+  require_once '../components/web/header.php';
 ?>
 
 <?php
@@ -15,7 +15,7 @@
   $breadcrumb_url_active = './';
   $breadcrumb_title_active = 'Terms & Service';
 
-  require_once ('../components/breadcrumb.php');
+  require_once '../components/breadcrumb.php';
 ?>
 
 <section class="pt-7 mb-7 pt-md-7">
@@ -280,6 +280,6 @@
 </section>
 
 <?php
-  require_once ('../components/bottom_credits.php');
-  require_once ('../components/footer.php');
+  require_once '../components/bottom_credits.php';
+  require_once '../components/web/footer.php';
 ?>

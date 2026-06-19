@@ -4,8 +4,8 @@
   $logo_href      = "../";
   $logo_text      = "Career Institute";
 
-  require_once '../configurations/main.php';
-  require_once '../components/header.php';
+  require_once '../configurations/web/main.php';
+  require_once '../components/web/header.php';
 ?>
 
 <?php // Breadrumb
@@ -15,7 +15,7 @@
   $breadcrumb_url_active = './';
   $breadcrumb_title_active = 'Courses';
 
-  require_once ('../components/breadcrumb.php');
+  require_once '../components/breadcrumb.php';
 ?>
 
 <section class="pt-5 pb-8 pt-md-9 pb-md-12 py-lg-14 bg-light bg-between" style="background-image: url(../library/img/illustration-6-cropped.png), url(../library/img/illustration-4-cropped.png);">
@@ -144,7 +144,7 @@
   </div>
 </section>
 
-<?php // Footers
-  require_once ('../components/bottom_credits.php');
-  require_once ('../components/footer.php');
+<?php
+  require_once '../components/bottom_credits.php';
+  require_once '../components/web/footer.php';
 ?>

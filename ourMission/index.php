@@ -1,11 +1,8 @@
 <?php 
-  $root_directory = "/";
   $page_title     = "Our Mission | careerinstitute.co.in";
-  $logo_href      = "../";
-  $logo_text      = "Career Institute";
 
-  require_once '../configurations/main.php';
-  require_once '../components/header.php';
+  require_once '../configurations/web/main.php';
+  require_once '../components/web/header.php';
 ?>
 
 <?php // Breadrumb
@@ -15,10 +12,10 @@
   $breadcrumb_url_active = './';
   $breadcrumb_title_active = 'Our Mission';
 
-  require_once ('../components/breadcrumb.php');
+  require_once '../components/breadcrumb.php';
 ?>
 
-<section data-jarallax data-speed=".8" class="pt-12 pb-10 pt-md-15 pb-md-14" style="background-image: url(../library/img/student_studying.jpg)">
+<section data-jarallax data-speed=".8" class="pt-12 pb-10 pt-md-15 pb-md-14" style="background-image: url(/library/img/student_studying.jpg)">
   <div class="container">
     <div class="row align-items-center">
       <div class="col-12 col-md-8 col-lg-6">
@@ -45,17 +42,17 @@
         <div class="row gx-0">
           <div class="col-4">
             <div class="w-150 mt-9 p-1 bg-white shadow-lg" data-aos="fade-up" data-aos-delay="100">
-              <img src="../library/img/photo-13.jpg" class="img-fluid" alt="...">
+              <img src="/library/img/photo-13.jpg" class="img-fluid" alt="...">
             </div>
           </div>
           <div class="col-4">
             <div class="w-150 p-1 bg-white shadow-lg" data-aos="fade-up">
-              <img src="../library/img/photo-14.jpg" class="img-fluid" alt="...">
+              <img src="/library/img/photo-14.jpg" class="img-fluid" alt="...">
             </div>
           </div>
           <div class="col-4 position-relative">
             <div class="w-150 mt-11 float-end p-1 bg-white shadow-lg" data-aos="fade-up" data-aos-delay="150">
-              <img src="../library/img/photo-15.jpg" class="img-fluid" alt="...">
+              <img src="/library/img/photo-15.jpg" class="img-fluid" alt="...">
             </div>
           </div>
         </div>
@@ -112,7 +109,7 @@
   </div>
 </section>
 
-<?php // Footers
-  require_once ('../components/bottom_credits.php');
-  require_once ('../components/footer.php');
+<?php
+  require_once '../components/bottom_credits.php';
+  require_once '../components/web/footer.php';
 ?>

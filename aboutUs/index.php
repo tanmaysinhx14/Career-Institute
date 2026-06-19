@@ -1,24 +1,21 @@
 <?php 
-  $root_directory = "/";
-  $page_title     = "About Us | careerinstitute.co.in";
-  $logo_href      = "../";
-  $logo_text      = "Career Institute";
+  $page_title = "About Us | Career Institute";
 
-  require_once '../configurations/main.php';
-  require_once '../components/header.php';
+  require_once '../configurations/web/main.php';
+  require_once '../components/web/header.php';
 ?>
 
 <?php // Breadrumb
-  $breadcrumb_url_1 = '../';
+  $breadcrumb_url_1 = '/';
   $breadcrumb_title_1 = 'Information Pages';
 
-  $breadcrumb_url_active = './';
+  $breadcrumb_url_active = '/aboutUs/';
   $breadcrumb_title_active = 'About Us';
 
-  require_once ('../components/breadcrumb.php');
+  require_once '../components/breadcrumb.php';
 ?>
 
-<section class="py-7 pt-md-7">
+<section class="p-5">
   <div class="container">
     <div class="row align-items-center">
       <div class="col-12 col">
@@ -50,7 +47,7 @@
         <?php foreach ($features as $i => $text): ?>
           <div class="d-flex">
             <div class="badge badge-rounded-circle bg-primary-subtle text-primary mt-1 me-4">
-              <i style="font-size: 12px; left: -0.5px; position: relative;" class="fa-solid fa-star"></i>
+              <i style="font-size: 12px; top: -0.5px; left: -1px; position: relative;" class="fa-solid fa-star"></i>
             </div>
             <p class="text-gray-800 <?= $i === count($features) - 1 ? 'mb-6 mb-md-8' : '' ?>">
               <?= $text ?>
@@ -108,7 +105,7 @@
   </div>
 </section>
 
-<?php // Footers
-  require_once ('../components/bottom_credits.php');
-  require_once ('../components/footer.php');
+<?php
+  require_once '../components/bottom_credits.php';
+  require_once '../components/web/footer.php';
 ?>

@@ -11,7 +11,7 @@
   $breadcrumb_url_active = './';
   $breadcrumb_title_active = 'Unavailable';
 
-  require_once ('../components/breadcrumb.php');
+  require_once '../components/breadcrumb.php';
 ?>
 
 <section class="section">
@@ -30,7 +30,7 @@
 </section>
 
 
-<?php // Footers
-  require_once ('../components/bottom_credits.php');
-  require_once ('../components/footer.php');
+<?php
+  require_once '../components/bottom_credits.php';
+  require_once '../components/web/footer.php';
 ?>

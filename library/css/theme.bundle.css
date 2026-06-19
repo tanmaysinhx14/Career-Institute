@@ -52,7 +52,7 @@
   --bs-danger-text-emphasis: #591c24;
   --bs-light-text-emphasis: #506690;
   --bs-dark-text-emphasis: #506690;
-  --bs-primary-bg-subtle: rgba(51, 94, 234, .1);
+  --bs-primary-bg-subtle: rgba(51, 94, 234, .25);
   --bs-primary-desat-bg-subtle: rgba(51, 94, 234, .1);
   --bs-secondary-bg-subtle: rgba(80, 102, 144, .1);
   --bs-success-bg-subtle: rgba(66, 186, 150, .1);
@@ -12005,13 +12005,20 @@ fieldset:disabled .btn {
   font-weight: 500 !important
 }
 
-.fw-bold,
 .fw-semibold {
   font-weight: 600 !important
 }
 
-.fw-bolder {
+.fw-bold {
   font-weight: 700 !important
+}
+
+.fw-bolder {
+  font-weight: 800 !important
+}
+
+.fw-boldest {
+  font-weight: 900 !important
 }
 
 .lh-1 {
@@ -24972,17 +24979,6 @@ code {
   text-transform: uppercase
 }
 
-.dropdown-toggle:after {
-  border: none !important;
-  content: "";
-  font-family: Feather;
-  vertical-align: middle
-}
-
-.dropend>.dropdown-toggle:after {
-  content: ""
-}
-
 .dropdown-menu-xs {
   --bs-dropdown-min-width: 0;
   --prefixdropdown-padding-y: 1rem;
@@ -26214,6 +26210,10 @@ a.card:hover {
 .shape {
   pointer-events: none;
   position: absolute
+}
+
+main:has(.shape) {
+  overflow: hidden;
 }
 
 .shape>* {

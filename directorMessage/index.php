@@ -1,11 +1,8 @@
 <?php 
-  $root_directory = "/";
   $page_title     = "Director's Message | careerinstitute.co.in";
-  $logo_href      = "../";
-  $logo_text      = "Career Institute";
 
-  require_once '../configurations/main.php';
-  require_once '../components/header.php';
+  require_once '../configurations/web/main.php';
+  require_once '../components/web/header.php';
 ?>
 
 <?php // Breadrumb
@@ -15,7 +12,7 @@
   $breadcrumb_url_active = './';
   $breadcrumb_title_active = 'Director\'s Message';
 
-  require_once ('../components/breadcrumb.php');
+  require_once '../components/breadcrumb.php';
 ?>
 
 <section class="pt-7 pt-md-7">
@@ -23,7 +20,7 @@
     <div class="row align-items-center">
       <div class="col-12 col-md">
         <a class="fs-sm text-decoration-none mb-3"><i class="fe fe-arrow-start"></i>Information Page</a>
-        <h1 class="display-4 mb-2">Director's Message</h1>
+        <h1 class="display-4 mb-2 fw-bold">Director's Message</h1>
         <p class="fs-sm text-gray-700">Last Updated <span><?php echo (new DateTime('01-06-2026'))->diff(new DateTime())->days; ?> days</span> ago  by Tanmay Sinha</p>
       </div>
     </div>
@@ -74,7 +71,7 @@
   </div>
 </section>
 
-<?php // Footers
-  require_once ('../components/bottom_credits.php');
-  require_once ('../components/footer.php');
+<?php
+  require_once '../components/bottom_credits.php';
+  require_once '../components/web/footer.php';
 ?>

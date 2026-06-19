@@ -1,122 +1,56 @@
-<?php //Backend for Routine Sitemap
-  // Function for producing Encrypted Tokens based on Class-Board Selection
-  function encrypt($data, $key, $iv) { 
-    return base64_encode(openssl_encrypt($data, 'aes-256-cbc', $key, 0, $iv));
-  }
+<?php
+  require __DIR__ . '/../bootstrap.php';
 
-  $key = 'sbv6v1fd32v1a9v8'; $iv = 'vqfv1q32ev0qfe1q'; // Important (Need to be same as Routines Page) !!
+  $bootstrapData = bootstrapAccounts([
+    'require_login' => false,
+  ]);
 
-  if (isset($_POST['redirectToRoutinesPage'])) {
-    // Fetch Board and Class values from Dynamically-Controlled JS Form
-    $class = $_POST['class'] ?? null;
-
-    // Board and Class Input Detected, Produce Routine URL and Redirect
-    if (!is_null($class)) { 
-      $link = '../routines/index.php?routine=' . encrypt($class, $key, $iv);
-      header('Location: ' . $link);
-      exit;
-    } 
-    else { // Class and Board Input absent. Produce Error.
-      echo '<script>alert("Invalid selection. Please select both board and class.")</script>';
-    }
-  }
+  extract($bootstrapData, EXTR_OVERWRITE);
 ?>
 
-<?php 
-  $root_directory = "/";
-  $page_title     = "Routine Sitemap | careerinstitute.co.in";
-  $logo_href      = "../";
-  $logo_text      = "Career Institute";
+<?php // Headers 
+  $page_title = "Routine Sitemap | careerinstitute.co.in";
 
-  require_once '../configurations/main.php';
-  require_once '../components/header.php';
-?>
+  require_once '../components/accounts/header.php';
 
-<?php // Breadrumb
-  $breadcrumb_url_1 = '../';
-  $breadcrumb_title_1 = 'Service Pages';
+  $breadcrumb_url_1 = '../dashboard/';
+  $breadcrumb_title_1 = 'Dashboard';
 
   $breadcrumb_url_active = './';
   $breadcrumb_title_active = 'Routine Sitemap';
 
-  require_once ('../components/breadcrumb.php');
+  require_once '../components/breadcrumb.php';
 ?>
 
-<section class="justify-content-center text-center mt-6 overlay overlay-white overlay-90 min-vh-100" 
-        style="background-image: url(../library/favicon/original512.png); 
-                background-size: auto 100%; 
-                background-repeat: no-repeat; 
-                background-position: top;">
-  <div class="container">
-    <h2 class="display-3 fw-bold mb-0">Routine Sitemap</h2>
-    <div class="d-flex row py-7 pt-10">
-      <div class="col-6 col-auto">
-        <label for="board">Select Board:</label>
-        <select id="board" 
-                name="board" 
-                onchange="updateClasses()">
-          <option value="" selected disabled>Select Board</option>
-          <option value="cbse">CBSE</option>
-          <option value="bseb">BSEB</option>
-          <option value="arts">Arts</option>
-          <option value="humanities">Humanities</option>
-        </select>
-      </div>
-      <div class="col-6 col-auto">
-        <label for="class">Select Class:</label>
-        <select id="class" name="class">
-          <option value="" selected disabled>Select Class</option>
-        </select>
+<!-- ACCESS DENIED: PAGE UNDER DEVELOPMENT -->
+<section>
+  <div class="container-lg">
+    <div class="d-flex flex-column align-items-center justify-content-center">
+      <svg fill="#000000" width="100px" height="100px" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+        <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+        <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+        <g id="SVGRepo_iconCarrier">
+          <path d="M2.84375 13C1.273438 13 0 14.277344 0 15.84375L0 42C0 43.566406 1.429688 45 3 45L7.09375 45C7.570313 47.835938 10.03125 50 13 50C15.96875 50 18.429688 47.835938 18.90625 45L28.15625 45C29.722656 45 31 43.722656 31 42.15625L31 15.90625C31 14.304688 29.738281 13 28.1875 13 Z M 33 20L33 45C33.480469 47.832031 36.03125 50 39 50C41.96875 50 44.429688 47.832031 44.90625 45L47 45C48.570313 45 50 43.570313 50 42L50 32.375C50 30.363281 48.550781 28.308594 48.375 28.0625L44.21875 22.5C43.265625 21.351563 41.769531 20 40 20 Z M 38 25L43.59375 25L46.78125 29.25C47.121094 29.730469 48 31.203125 48 32.375L48 33L38 33C37 33 36 32 36 31L36 27C36 25.894531 37 25 38 25 Z M 13 40C15.207031 40 17 41.792969 17 44C17 46.207031 15.207031 48 13 48C10.792969 48 9 46.207031 9 44C9 41.792969 10.792969 40 13 40 Z M 39 40C41.207031 40 43 41.792969 43 44C43 46.207031 41.207031 48 39 48C36.792969 48 35 46.207031 35 44C35 41.792969 36.792969 40 39 40Z"></path>
+        </g>
+      </svg>
+      <div class="col-12 col-lg-9 col-md-10 px-8 px-md-8 py-8 py-md-8">
+        <h1 class="display-3 fw-bold text-center">
+          Page moved to new location.
+        </h1>
+        <p class="mb-5 text-center text-body-secondary">
+          Redirecting you in 3 seconds ...
+        </p>
+        <div class="text-center my-7">
+          <a class="btn btn-primary rounded-pill" href="../routines/">
+            Redirect Now
+          </a>
+        </div>
       </div>
     </div>
-
-    <!-- PSEUDO FORM -->
-    <form action="" method="POST">
-      <input type="hidden" id="hiddenBoard" name="board" />
-      <input type="hidden" id="hiddenClass" name="class" />
-      <button class="mx-5 mb-12 px-5 py-3 text-bg-primary rounded-pill border-0" 
-              type="submit"
-              name="redirectToRoutinesPage">Preview Class Routine</button>
-    </form>
   </div>
 </section>
 
-<script>
-  function updateClasses() { // JS Form Controller
-    const boardSelect = document.getElementById('board');
-    const classSelect = document.getElementById('class');
-    const hiddenBoard = document.getElementById('hiddenBoard');
-    const hiddenClass = document.getElementById('hiddenClass');
-    
-    classSelect.innerHTML = '<option value="" selected disabled>Select Class</option>';
-
-    const selectedBoard = boardSelect.value;
-    hiddenBoard.value = selectedBoard; // Store the selected board in hidden input
-
-    const classes = {
-      cbse: ['5 CBSE', '6 CBSE', '7 CBSE', '8 CBSE', '9 CBSE (A)', '9 CBSE (B)', '10 CBSE (A)', '10 CBSE (B)', '11 CBSE', '12 CBSE'],
-      bseb: ['7 BSEB', '8 BSEB', '9 BSEB', '10 BSEB', '11 BSEB', '12 BSEB'],
-      arts: ['11 Arts', '12 Arts'],
-      humanities: ['11 Humanities', '12 Humanities']
-    };
-
-    classes[selectedBoard]?.forEach(className => {
-      const option = document.createElement('option');
-      option.value = className.toLowerCase().replace(' ', '-');
-      option.text = className;
-      classSelect.add(option);
-    });
-  }
-
-  // Add an event listener for class selection
-  document.getElementById('class').addEventListener('change', function() {
-    const classSelect = document.getElementById('class');
-    const hiddenClass = document.getElementById('hiddenClass');
-    hiddenClass.value = classSelect.value; // Store the selected class in hidden input
-  });
-</script>
-
-<?php // Footers
-  require_once ('../components/bottom_credits.php');
-  require_once ('../components/footer.php');
+<?php 
+  require_once __DIR__ . '/../components/accounts/footer.php'; 
+  redirectTo('../routines/', 3);
 ?>
