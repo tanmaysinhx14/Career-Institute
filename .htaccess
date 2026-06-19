@@ -1,0 +1,30 @@
+RewriteEngine On
+
+# Force HTTPS
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Block access to sensitive directories
+RewriteRule ^functions/ - [F,L]
+RewriteRule ^cronJobs/ - [F,L]
+RewriteRule ^configurations/ - [F,L]
+
+# Block access to env / config files
+<FilesMatch "\.(env|ini|log|sh|sql)$">
+    Require all denied
+</FilesMatch>
+
+# Block direct access to PHP files inside internal directories
+RewriteRule ^(functions|cronJobs|components)/.*\.php$ - [F,L]
+
+# Prevent directory listing
+Options -Indexes
+
+# Route everything through index.php (optional if you want clean URLs)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L]
+
+<FilesMatch "^(bootstrap\.php|composer\.json|composer\.lock)$">
+    Require all denied
+</FilesMatch>

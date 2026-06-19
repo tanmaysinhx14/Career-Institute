@@ -1,0 +1,6 @@
+{
+    "require": {
+        "donatj/phpuseragentparser": "^1.10",
+        "monolog/monolog": "^3.9"
+    }
+}
