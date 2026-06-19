@@ -10,7 +10,7 @@
 ?>
 
 <?php // Headers 
-  $page_title = "Test Marksheets | careerinstitute.co.in";
+  $page_title = "Test Marksheets | Career Institute";
   
   require_once '../components/accounts/header.php'; 
   

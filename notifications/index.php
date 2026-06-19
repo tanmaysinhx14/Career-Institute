@@ -242,7 +242,7 @@
 ?>
 
 <?php // Headers
-  $page_title = "Notification Manager | careerinstitute.co.in";
+  $page_title = "Notification Manager | Career Institute";
   require_once '../components/accounts/header.php'; 
 
   $breadcrumb_url_1   = '../dashboard/';

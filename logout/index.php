@@ -53,7 +53,7 @@
 ?>
 
 <?php // Headers
-  $page_title = "Logout | careerinstitute.co.in";
+  $page_title = "Logout | Career Institute";
 
   require_once '../components/accounts/header.php'; 
 

@@ -1,5 +1,5 @@
 <?php 
-  $page_title     = "Director's Message | careerinstitute.co.in";
+  $page_title     = "Director's Message | Career Institute";
 
   require_once '../configurations/web/main.php';
   require_once '../components/web/header.php';

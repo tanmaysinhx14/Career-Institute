@@ -1,5 +1,5 @@
 <?php
-  $page_title = "Contact Us | careerinstitute.co.in";
+  $page_title = "Contact Us | Career Institute";
 
   require_once '../configurations/web/main.php';
   require_once '../components/web/header.php';

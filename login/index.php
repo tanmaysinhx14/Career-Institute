@@ -383,7 +383,7 @@
 ?>
 
 <?php // Headers 
-  $page_title = "Login | careerinstitute.co.in";
+  $page_title = "Login | Career Institute";
   
   require_once __DIR__ . '/../components/accounts/header.php'; 
 ?>

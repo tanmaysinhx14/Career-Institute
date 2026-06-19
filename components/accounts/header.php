@@ -20,9 +20,9 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,1,0" />
     
     <!-- CSS Libraries -->
-    <link rel="stylesheet" href="../library/css/libs.bundle.css">
-    <link rel="stylesheet" href="../library/css/theme.bundle.css">
-    <link rel="stylesheet" href="../library/css/universal.css" />
+    <link rel="stylesheet" href="/library/css/libs.bundle.css">
+    <link rel="stylesheet" href="/library/css/theme.bundle.css">
+    <link rel="stylesheet" href="/library/css/universal.css" />
     <title>
       <?php echo isset($page_title) ? escapeOutput($page_title) : 'Unknown Page Title'; ?>
     </title>
@@ -31,8 +31,10 @@
   <body class="d-flex flex-column min-vh-100">
     <nav class="navbar navbar-expand-lg bg-dark border-bottom d-none d-lg-flex">
       <div class="container">
-        <a class="navbar-brand text-white" href="<?php echo isset($logo_href) ? escapeOutput($logo_href) : '#'; ?>">
-          <span class="logo-text"><?php echo isset($logo_text) ? escapeOutput($logo_text) : 'Career Institute'; ?></span>
+        <a class="navbar-brand text-white" href="\">
+          <span class="logo-text">
+            Career Institute
+          </span>
         </a>
         <span class="bg-primary p-2 px-5 rounded-pill text-white ms-auto fw-bold">Accounts Portal</span>
       </div>
@@ -40,8 +42,10 @@
 
     <nav class="navbar navbar-expand-lg bg-dark border-bottom d-flex d-lg-none">
       <div class="container">
-        <a class="navbar-brand text-white" href="<?php echo isset($logo_href) ? escapeOutput($logo_href) : '#'; ?>">
-          <span class="logo-text"><?php echo isset($logo_text) ? escapeOutput($logo_text) : 'Career Institute'; ?></span>
+        <a class="navbar-brand text-white" href="\">
+          <span class="logo-text">
+            Career Institute
+          </span>
         </a>
       </div>
     </nav>

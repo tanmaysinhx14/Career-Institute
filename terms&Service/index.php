@@ -1,6 +1,6 @@
 <?php 
   $root_directory = "/";
-  $page_title     = "Terms & Service | careerinstitute.co.in";
+  $page_title     = "Terms & Service | Career Institute";
   $logo_href      = "../";
   $logo_text      = "Career Institute";
 

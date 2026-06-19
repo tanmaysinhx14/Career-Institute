@@ -14,7 +14,7 @@
 ?>
 
 <?php // Headers 
-  $page_title = "Account Blocked | careerinstitute.co.in";
+  $page_title = "Account Blocked | Career Institute";
 
   require_once '../components/accounts/header.php'; 
 ?>

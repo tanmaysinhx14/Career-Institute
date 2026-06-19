@@ -102,7 +102,7 @@
 ?>
 
 <?php // Headers
-  $page_title = "Deactivation | careerinstitute.co.in";
+  $page_title = "Deactivation | Career Institute";
   
   require_once '../components/accounts/header.php'; 
   

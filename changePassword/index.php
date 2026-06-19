@@ -586,7 +586,7 @@ if (isset($_POST['generateOTPButton'])) {
 ?>
 
 <?php // Headers 
-$page_title = "Change Password | careerinstitute.co.in";
+$page_title = "Change Password | Career Institute";
 
 require_once '../components/accounts/header.php'; 
 

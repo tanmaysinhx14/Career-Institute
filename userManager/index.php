@@ -717,7 +717,7 @@ $csrfTokenValue = htmlspecialchars(generateCsrfToken(), ENT_QUOTES, 'UTF-8');
 ?>
 
 <?php // Headers
-$page_title = "View Users List | careerinstitute.co.in";
+$page_title = "View Users List | Career Institute";
 
 require_once '../components/accounts/header.php'; 
 

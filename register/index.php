@@ -396,7 +396,7 @@
 ?>
 
 <?php // Headers
-  $page_title = "Register | careerinstitute.co.in";
+  $page_title = "Register | Career Institute";
 
   require_once '../components/accounts/header.php'; 
 ?>

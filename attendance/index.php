@@ -218,7 +218,7 @@
 ?>
 
 <?php // Headers
-  $page_title = "Attendance | careerinstitute.co.in";
+  $page_title = "Attendance | Career Institute";
 
   require_once '../components/accounts/header.php'; 
 

@@ -25,9 +25,6 @@
   $currentScriptDirectory = str_replace('\\', '/', dirname($currentScriptPath));
   $isMaintenancePage = checkForEquality(basename($currentScriptDirectory), 'maintenance', 'strict');
 
-  $logo_href = 'https://careerinstitute.co.in/';
-  $logo_text = 'Career Institute';
-
   if (checkForEquality($appStatus['value'], 'MAINTENANCE_MODE', 'strict')) {
     if (!$isMaintenancePage) {
       redirectTo('../maintenance/', 0);

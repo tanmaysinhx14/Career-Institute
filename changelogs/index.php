@@ -1,5 +1,5 @@
 <?php 
-  $page_title = "Changelogs | careerinstitute.co.in";
+  $page_title = "Changelogs | Career Institute";
 
   require_once '../configurations/web/main.php';
   require_once '../components/web/header.php';

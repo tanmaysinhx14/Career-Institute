@@ -1,5 +1,5 @@
 <?php 
-  $page_title     = "Admission Procedure | careerinstitute.co.in";
+  $page_title     = "Admission Procedure | Career Institute";
 
   require_once '../configurations/web/main.php';
   require_once '../components/web/header.php';

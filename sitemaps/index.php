@@ -1,5 +1,5 @@
 <?php 
-  $page_title = "Sitemaps | careerinstitute.co.in";
+  $page_title = "Sitemaps | Career Institute";
 
   require_once '../configurations/web/main.php';
   require_once '../components/web/header.php';

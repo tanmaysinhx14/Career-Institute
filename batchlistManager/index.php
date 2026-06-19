@@ -85,7 +85,7 @@
 ?>
 
 <?php // Headers 
-  $page_title = "Batchlist Manager | careerinstitute.co.in";
+  $page_title = "Batchlist Manager | Career Institute";
   
   require_once '../components/accounts/header.php'; 
   

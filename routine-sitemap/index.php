@@ -9,7 +9,7 @@
 ?>
 
 <?php // Headers 
-  $page_title = "Routine Sitemap | careerinstitute.co.in";
+  $page_title = "Routine Sitemap | Career Institute";
 
   require_once '../components/accounts/header.php';
 

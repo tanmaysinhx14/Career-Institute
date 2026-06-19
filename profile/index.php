@@ -503,7 +503,7 @@
 ?>
 
 <?php // Headers 
-  $page_title = "Profile | careerinstitute.co.in";
+  $page_title = "Profile | Career Institute";
   
   require_once '../components/accounts/header.php'; 
   

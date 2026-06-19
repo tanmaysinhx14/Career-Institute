@@ -137,7 +137,7 @@
 ?>
 
 <?php
-  $page_title = "Enquiry Manager | careerinstitute.co.in";
+  $page_title = "Enquiry Manager | Career Institute";
   require_once '../components/accounts/header.php'; 
 
   $breadcrumb_url_1        = '../dashboard/';

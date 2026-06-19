@@ -52,7 +52,7 @@
     return $batchCode !== null ? ($routineMap[$batchCode] ?? null) : null;
   }
 
-  if(checkForEquality(checkLoginStatus($db1), true, 'strict')) {
+  if(checkForEquality(checkLoginStatus($db1), true, 'strict')) { // User Logged In
     if(checkForEquality($currentUserRole, 'student', 'strict')) {
       $selectedBatch = $userRecord['student_batch_details'] ?? null;
     }
@@ -75,7 +75,7 @@
       }
     }
   }
-  else {
+  else { // User Logged Out
     $selectedBatch = $_GET['batch'] ?? null;
 
     $batchListConfig = retrieveActiveBatchlist($db2);
@@ -87,12 +87,18 @@
 ?>
 
 <?php // Headers
-  $page_title = "Routines | careerinstitute.co.in";
+  $page_title = "Routines | Career Institute";
 
   require_once '../components/accounts/header.php'; 
 
-  $breadcrumb_url_1 = '../dashboard/';
-  $breadcrumb_title_1 = 'Dashboard';
+  if(checkForEquality(checkLoginStatus($db1), true, 'strict')) {
+    $breadcrumb_url_1 = '../dashboard/';
+    $breadcrumb_title_1 = 'Dashboard';
+  } 
+  else {
+    $breadcrumb_url_1 = '../';
+    $breadcrumb_title_1 = 'Service Pages';
+  }
 
   $breadcrumb_url_active = './';
   $breadcrumb_title_active = 'Routines';
@@ -327,8 +333,10 @@
     </section>
 
   <?php endif; ?>
+
 <?php elseif(checkForEquality(checkLoginStatus($db1), false, 'strict')): ?>
-  <section class="flex-grow-1 justify-content-start">
+  <section class="flex-grow-1 justify-content-start"
+           class="">
     <div class="container d-flex flex-column">
       <div class="row gx-0 align-items-center justify-content-center">
         <div class="col-12 col-lg-8 col-md-10 px-0 px-lg-8 py-8">

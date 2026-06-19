@@ -66,7 +66,7 @@ $dashboardNotifications = fetchDashboardNotifications($db2, getUserRoleUsingUser
 ?>
 
 <?php // Headers
-$page_title = "Dashboard | careerinstitute.co.in";
+$page_title = "Dashboard | Career Institute";
 
 require_once '../components/accounts/header.php';
 ?>
