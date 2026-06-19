@@ -87,8 +87,9 @@
     }
 
     $requiresLogin = ($options['require_login'] ?? false) || $requiredRoles !== [];
+    $isGuest = $options['guest_only'] ?? false;
 
-    if (!empty($options['guest_only']) && $isLoggedIn) {
+    if ($isGuest && $isLoggedIn) {
       setToast('You are already logged in. Please log out to access this page.', 'info', 7000);
       redirectTo($options['redirect_if_logged_in'] ?? '../dashboard/', 0);
     }

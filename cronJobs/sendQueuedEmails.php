@@ -41,13 +41,6 @@
 ?>
 
 <?php
-  if (PHP_SAPI !== 'cli') {
-    if (!isset($_GET['key']) || $_GET['key'] !== 'a8f93x7pQ2LmZ') {
-      http_response_code(403);
-      exit;
-    }
-  }
-
   if (function_exists('set_time_limit')) {
     set_time_limit(0);
   }

@@ -24,7 +24,7 @@
       $roleMap = getRoleDatabaseMap($role);
       $sessionStorage = getcurrent_active_sessionStorage($role);
 
-      if ($roleMap === null || $sessionStorage === null) {
+      if (is_null($roleMap) || is_null($sessionStorage)) {
         continue;
       }
 
