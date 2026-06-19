@@ -1,13 +1,13 @@
-<div class="text-primary-emphasis bg-primary-subtle">
+<div class="text-primary-emphasis bg-dark-subtle">
   <div class="container">
     <nav aria-label="breadcrumb">
-      <ol class="breadcrumb">
+      <ol class="breadcrumb ff-inter">
 
         <?php if(isset($breadcrumb_url_1)): ?>
           <li class="breadcrumb-item">
             <a class="text-decoration-none"
-                href="<?php echo escapeOutput($breadcrumb_url_1 ?? null); ?>">
-              <?php echo escapeOutput($breadcrumb_title_1 ?? null); ?>
+                href="<?php echo ($breadcrumb_url_1 ?? null); ?>">
+              <?php echo ($breadcrumb_title_1 ?? null); ?>
             </a>
           </li>
         <?php endif; ?>
@@ -15,8 +15,8 @@
         <?php if(isset($breadcrumb_url_2)): ?>
           <li class="breadcrumb-item">
             <a class="text-decoration-none"
-                href="<?php echo escapeOutput($breadcrumb_url_2 ?? null); ?>">
-              <?php echo escapeOutput($breadcrumb_title_2 ?? null); ?>
+                href="<?php echo ($breadcrumb_url_2 ?? null); ?>">
+              <?php echo ($breadcrumb_title_2 ?? null); ?>
             </a>
           </li>
         <?php endif; ?>
@@ -24,7 +24,7 @@
         <?php if(isset($breadcrumb_title_active)): ?>
           <li class="breadcrumb-item active" aria-current="page">
             <span>
-              <?php echo escapeOutput($breadcrumb_title_active ?? null); ?>
+              <?php echo ($breadcrumb_title_active ?? null); ?>
             </span>
           </li>
         <?php endif; ?>
