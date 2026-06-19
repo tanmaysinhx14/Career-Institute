@@ -52,7 +52,7 @@ The **Career Institute Accounts Portal** is a multi-role academic management sys
 - Student registration approval queue
 - Attendance creation, editing, and deletion per batch
 - Notification management (targeted by role and batch)
-- Batchlist manager (CBSE / BSEB / ICSE)
+- App Configurator (CBSE / BSEB / ICSE)
 - Enquiry management (submit, view, archive)
 - Test marksheets (in development)
 - Course materials (in development)
@@ -78,7 +78,7 @@ The **Career Institute Accounts Portal** is a multi-role academic management sys
 /
 ├── approvalManager/        # Admin: student registration approvals
 ├── attendance/             # Attendance management (admin) and viewer (student/faculty)
-├── batchlistManager/       # Admin: configure active batches
+├── appConfigurator/       # Admin: configure active batches
 ├── changePassword/         # OTP-based password reset for all roles
 ├── components/             # Shared header, footer, breadcrumb partials
 ├── configurations/         # App-level configuration (maintenance mode, logo)

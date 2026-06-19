@@ -723,7 +723,7 @@ require_once '../components/accounts/header.php';
                       </g>
                     </svg>
                   </div>
-                  <a class="text-decoration-none text-dark lead" href="/batchlistManager/">Batchlist Manager</a>
+                  <a class="text-decoration-none text-dark lead" href="/appConfigurator/">App Configurator</a>
                 </div>
                 <div class="d-flex my-5">
                   <div class="badge badge-rounded-circle text-bg-success-subtle mt-1 me-4">

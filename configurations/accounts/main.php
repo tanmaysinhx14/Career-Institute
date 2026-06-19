@@ -25,7 +25,11 @@
   $currentScriptDirectory = str_replace('\\', '/', dirname($currentScriptPath));
   $isMaintenancePage = checkForEquality(basename($currentScriptDirectory), 'maintenance', 'strict');
 
-  if (checkForEquality($appStatus['value'], 'MAINTENANCE_MODE', 'strict')) {
+  $isAdminBypass = !empty($_SESSION['usercode'])
+    && checkLoginStatus($db1)
+    && checkForEquality(getUserRoleUsingUsercode($_SESSION['usercode']), 'admin', 'strict');
+
+  if (checkForEquality($appStatus['value'], 'MAINTENANCE_MODE', 'strict') && !$isAdminBypass) {
     if (!$isMaintenancePage) {
       redirectTo('../maintenance/', 0);
     }
@@ -36,7 +40,7 @@
       header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     }
   }
-  elseif ($isMaintenancePage) {
+  elseif ($isMaintenancePage && !$isAdminBypass) {
     redirectTo('../dashboard/', 0);
   }
 ?>

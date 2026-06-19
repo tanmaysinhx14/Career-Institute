@@ -188,7 +188,7 @@ try {
 | **enquiryManager/** | 1 | Enquiry CRUD | Small |
 | **notifications/** | 1 | Broadcast notifications | Small |
 | **deactivation/** | 1 | Account deactivation (30-day grace) | Small |
-| **batchlistManager/** | 1 | Batch configuration | Small |
+| **appConfigurator/** | 1 | Batch configuration | Small |
 | **routines/** | 1 | Class routine viewer (iframe) | Small |
 | **testMarksheets/** | 1 | Exam result viewer | Small |
 | **courseMaterials/** | 1 | Course material library (dev) | Small |
@@ -915,8 +915,8 @@ GET  /userManager/        → User management dashboard (admin)
 POST /userManager/        → Manage users
 GET  /notifications/      → Notification list (admin)
 POST /notifications/      → Create/send notifications
-GET  /batchlistManager/   → Batch configuration (admin)
-POST /batchlistManager/   → Configure batches
+GET  /appConfigurator/   → Batch configuration (admin)
+POST /appConfigurator/   → Configure batches
 GET  /enquiryManager/     → Enquiry list (admin)
 POST /enquiryManager/     → Manage enquiries
 GET  /routines/           → Class routine viewer

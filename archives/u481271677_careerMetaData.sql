@@ -61,7 +61,7 @@ INSERT INTO `app_errorLog` (`error_usercode`, `error_url`, `error_type`, `error_
 (NULL, 'http://localhost/notifications/', 'DATABASE', 'Error creating notification: SQLSTATE[42S02]: Base table or view not found: 1146 Table \'u481271677_careerUser.notification_recorrds\' doesn\'t exist'),
 (NULL, 'http://localhost/notifications/', 'DATABASE', 'Error creating notification: SQLSTATE[42S02]: Base table or view not found: 1146 Table \'u481271677_careerUser.notification_recorrds\' doesn\'t exist'),
 (NULL, 'http://localhost/notifications/', 'DATABASE', 'Error creating notification: SQLSTATE[42S02]: Base table or view not found: 1146 Table \'u481271677_careerUser.notification_recorrds\' doesn\'t exist'),
-('CI-AD20250001', 'http://localhost/batchlistManager/', 'DATABASE', 'Error occured while Updating Batchlist: SQLSTATE[42S02]: Base table or view not found: 1146 Table \'u481271677_careerUser.app_configurations\' doesn\'t exist'),
+('CI-AD20250001', 'http://localhost/appConfigurator/', 'DATABASE', 'Error occured while Updating Batchlist: SQLSTATE[42S02]: Base table or view not found: 1146 Table \'u481271677_careerUser.app_configurations\' doesn\'t exist'),
 (NULL, 'http://localhost/facultyManager/', 'DATABASE', 'Error creating faculty record: SQLSTATE[42S22]: Column not found: 1054 Unknown column \'faculty_batch_list\' in \'INSERT INTO\'');
 
 -- --------------------------------------------------------

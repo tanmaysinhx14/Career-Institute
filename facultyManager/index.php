@@ -763,7 +763,7 @@
                   <?php else: ?>
                     <div class="text-body-secondary fs-sm border rounded-3 p-3">
                       <span class="material-symbols-outlined align-middle" style="font-size:1rem;">info</span>
-                      No active batches found. Please activate batches from the Batchlist Manager first.
+                      No active batches found. Please activate batches from the App Configurator first.
                     </div>
                   <?php endif; ?>
                 </div>
@@ -897,7 +897,7 @@
         <?php else: ?>
           <div class="text-body-secondary fs-sm border rounded-3 p-3">
             <span class="material-symbols-outlined align-middle" style="font-size:1rem;">info</span>
-            No active batches available. Activate batches from the Batchlist Manager first.
+            No active batches available. Activate batches from the App Configurator first.
           </div>
         <?php endif; ?>
       </div>

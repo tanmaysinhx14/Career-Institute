@@ -185,7 +185,7 @@ function fetchUserRecordByRoleAndLookup(PDO $db, string $role, string $lookupCol
   }
 }
 
-# Retrieves the 'active_batchlist' configuration with retry logic; returns null on failure or if not found.
+# Retrieves the 'ACTIVE_BATCHLIST' configuration with retry logic; returns null on failure or if not found.
 function retrieveActiveBatchlist(PDO $db): ?array
 {
   $currentAttemptForRetrieveActiveBatchlist = 0;
@@ -210,6 +210,68 @@ function retrieveActiveBatchlist(PDO $db): ?array
     }
 
     $currentAttemptForRetrieveActiveBatchlist++;
+    sleep(5);
+  }
+
+  return null;
+}
+
+# Retrieves the 'APP_STATUS' configuration with retry logic; returns null on failure or if not found.
+function retrieveAppStatus(PDO $db): ?array
+{
+  $currentAttemptForRetrieveAppStatus = 0;
+  $maxRetriesForRetrieveAppStatus = 3;
+
+  while ($currentAttemptForRetrieveAppStatus < $maxRetriesForRetrieveAppStatus) {
+    try {
+      $retrieveAppStatus  = $db->prepare(
+        "SELECT * FROM app_configurations 
+              WHERE parameter = :parameter 
+              LIMIT 1"
+      );
+      $retrieveAppStatus->bindValue(':parameter', 'app_status', PDO::PARAM_STR);
+      $retrieveAppStatus->execute();
+
+      $result = $retrieveAppStatus->fetch(PDO::FETCH_ASSOC);
+      return $result ?: null;
+    } catch (PDOException $ex) {
+      if (!isRetryablePdoException($ex) || ($currentAttemptForRetrieveAppStatus >= $maxRetriesForRetrieveAppStatus)) {
+        return null;
+      }
+    }
+
+    $currentAttemptForRetrieveAppStatus++;
+    sleep(5);
+  }
+
+  return null;
+}
+
+# Retrieves the 'ACTIVE_SUBJECTLIST' configuration with retry logic; returns null on failure or if not found.
+function retrieveActiveSubjectlist(PDO $db): ?array
+{
+  $currentAttemptForRetrieveActiveSubjectlist = 0;
+  $maxRetriesForRetrieveActiveSubjectlist = 3;
+
+  while ($currentAttemptForRetrieveActiveSubjectlist < $maxRetriesForRetrieveActiveSubjectlist) {
+    try {
+      $retrieveActiveSubjectlist  = $db->prepare(
+        "SELECT * FROM app_configurations 
+              WHERE parameter = :parameter 
+              LIMIT 1"
+      );
+      $retrieveActiveSubjectlist->bindValue(':parameter', 'active_subjectlist', PDO::PARAM_STR);
+      $retrieveActiveSubjectlist->execute();
+
+      $result = $retrieveActiveSubjectlist->fetch(PDO::FETCH_ASSOC);
+      return $result ?: null;
+    } catch (PDOException $ex) {
+      if (!isRetryablePdoException($ex) || ($currentAttemptForRetrieveActiveSubjectlist >= $maxRetriesForRetrieveActiveSubjectlist)) {
+        return null;
+      }
+    }
+
+    $currentAttemptForRetrieveActiveSubjectlist++;
     sleep(5);
   }
 

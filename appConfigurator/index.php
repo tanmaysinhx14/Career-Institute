@@ -73,6 +73,81 @@
     else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
   }
 
+  if (isset($_POST['submitAppStatus'])) {
+  $csrf_token = escapeOutput($_POST['csrf_token']) ?? null;
+  if (validateCsrfToken($csrf_token)) {
+    unsetCsrfToken();
+
+    $newStatus = isset($_POST['appStatusToggle']) ? 'MAINTENANCE_MODE' : 'DEPLOYED_MODE';
+
+    $currentAttempt = 0;
+    $maxAttempts = 3;
+    while ($currentAttempt < $maxAttempts) {
+      try {
+        $STMT = "UPDATE app_configurations SET value = :value WHERE parameter = :parameter";
+        $stmt = $db2->prepare($STMT);
+        $stmt->bindValue(':value', $newStatus, PDO::PARAM_STR);
+        $stmt->bindValue(':parameter', 'app_status', PDO::PARAM_STR);
+        if ($stmt->execute()) {
+          setToast('App Status Updated Successfully.', 'success', 7000);
+          break;
+        }
+      } catch (PDOException $ex) {
+        if (!isRetryablePdoException($ex)) {
+          setToast('Error occured while Updating App Status. Contact Admin.', 'danger', 7000);
+          logAppError($db2, $_SESSION['usercode'], getCurrentURL(), 'DATABASE', 'Error occured while Updating App Status: ' . $ex->getMessage());
+          break;
+        }
+      }
+      $currentAttempt++;
+      sleep(5);
+    }
+    if ($currentAttempt >= $maxAttempts) {
+      setToast('Error occured while Updating App Status. Contact Admin.', 'danger', 7000);
+    }
+  } else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+  }
+
+  if (isset($_POST['submitActiveSubjectlist'])) {
+  $csrf_token = escapeOutput($_POST['csrf_token']) ?? null;
+  if (validateCsrfToken($csrf_token)) {
+    unsetCsrfToken();
+
+    $activeSubjectlist = [];
+    if (isset($_POST['SubjectOptions'])) {
+      foreach ($_POST['SubjectOptions'] as $subjectOption) {
+        array_push($activeSubjectlist, $subjectOption);
+      }
+    }
+
+    $currentAttempt = 0;
+    $maxAttempts = 3;
+    while ($currentAttempt < $maxAttempts) {
+      try {
+        $STMT = "UPDATE app_configurations SET value = :value WHERE parameter = :parameter";
+        $stmt = $db2->prepare($STMT);
+        $stmt->bindValue(':value', json_encode($activeSubjectlist), PDO::PARAM_STR);
+        $stmt->bindValue(':parameter', 'active_subjectlist', PDO::PARAM_STR);
+        if ($stmt->execute()) {
+          setToast('Subjectlist Updated Successfully.', 'success', 7000);
+          break;
+        }
+      } catch (PDOException $ex) {
+        if (!isRetryablePdoException($ex)) {
+          setToast('Error occured while Updating Subjectlist. Contact Admin.', 'danger', 7000);
+          logAppError($db2, $_SESSION['usercode'], getCurrentURL(), 'DATABASE', 'Error occured while Updating Subjectlist: ' . $ex->getMessage());
+          break;
+        }
+      }
+      $currentAttempt++;
+      sleep(5);
+    }
+    if ($currentAttempt >= $maxAttempts) {
+      setToast('Error occured while Updating Subjectlist. Contact Admin.', 'danger', 7000);
+    }
+  } else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+  }
+
   function checkForActiveBatches(array $currentActiveBatches, string $batchToCheck) {
     foreach ($currentActiveBatches as $activeBatch) {
       if (checkForEquality($activeBatch, $batchToCheck, 'strict')) {
@@ -81,11 +156,13 @@
     }
   }
 
-  $currentActiveBatches = retrieveActiveBatchlist($db2);
+  $currentActiveBatches  = retrieveActiveBatchlist($db2);
+  $currentAppStatus      = retrieveAppStatus($db2);
+  $currentActiveSubjects = retrieveActiveSubjectlist($db2);
 ?>
 
 <?php // Headers 
-  $page_title = "Batchlist Manager | Career Institute";
+  $page_title = "App Configurator | Career Institute";
   
   require_once '../components/accounts/header.php'; 
   
@@ -93,7 +170,7 @@
   $breadcrumb_title_1 = 'Dashboard';
 
   $breadcrumb_url_active = './';
-  $breadcrumb_title_active = 'Active Batchlist';
+  $breadcrumb_title_active = 'App Configurator';
   
   require_once '../components/breadcrumb.php';
 ?>
@@ -101,20 +178,31 @@
 <section>
   <div class="container-xxl d-flex flex-column">
     <div class="row gx-0 align-items-center justify-content-center px-8 py-8">
-      <form method="POST" action="./">
-        <div class="d-flex row mb-6">
-          <div class="col">
-            <h2 class="fw-bold mb-1">Active Batchlist Manager</h2>
-            <p class="text-body-secondary mb-6">Select the active batches for your institute.</p>
-          </div>
-          <div class="col-auto">
-            <button type="submit" 
-                    name="submitActiveBatchlist" 
-                    class="btn btn-primary rounded-pill mt-3">
-              Update Active Batchlist
-            </button>
-          </div>
+
+      <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-6">
+        <div>
+          <h2 class="fw-bold mb-1">App Configurator</h2>
+          <p class="text-body-secondary mb-0">Select the active batches for your institute.</p>
         </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-4"
+                  onclick="openDialog('appStatusDialog')">
+            <span class="material-symbols-outlined align-middle fs-sm"
+                  style="font-size:1.1rem;">
+              <?php echo $currentAppStatus['value'] === 'MAINTENANCE_MODE' ? 'build' : 'check_circle'; ?>
+            </span>
+            App Status:
+            <?php echo $currentAppStatus['value'] === 'MAINTENANCE_MODE' ? 'Maintenance' : 'Deployed'; ?>
+          </button>
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-4"
+                  onclick="openDialog('subjectListDialog')">
+            <span class="material-symbols-outlined align-middle fs-sm" style="font-size:1.1rem;">book</span>
+            Manage Subjects
+          </button>
+        </div>
+      </div>
+
+      <form method="POST" action="./" class="w-100">
         <div class="d-flex flex-wrap gap-3">
           <!-- CBSE Batch Options -->
           <div class="card col px-8 py-8 bg-white shadow-lg rounded-3">
@@ -397,14 +485,77 @@
             </div>
           </div>
         </div>
-
-        <input type="hidden" 
-                name="csrf_token" 
-                value="<?php echo htmlspecialchars(generateCsrfToken()); ?>"
-        />
+        <div class="d-flex justify-content-end mt-6">
+          <button type="submit" name="submitActiveBatchlist" class="btn btn-primary rounded-pill px-4">
+            Update Active Batchlist
+          </button>
+        </div>
+        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>" />
       </form>
+
     </div>
   </div>
 </section>
+
+<!-- App Status Dialog -->
+<dialog class="ci-dialog ci-dialog--sm" id="appStatusDialog" aria-labelledby="appStatusDialogTitle">
+  <form method="POST" action="./">
+    <div class="ci-dialog__header">
+      <h5 class="fw-semibold mb-0" id="appStatusDialogTitle">App Status</h5>
+      <button type="button" class="ci-dialog__close" onclick="closeDialog('appStatusDialog')" aria-label="Close"></button>
+    </div>
+    <div class="ci-dialog__body">
+      <p class="text-body-secondary fs-sm mb-3">
+        Enabling maintenance mode blocks access for all non-admin users.
+      </p>
+      <div class="border rounded-3 px-3 py-3">
+        <input class="form-check-input me-2" type="checkbox" id="appStatusToggle" name="appStatusToggle"
+               <?php echo $currentAppStatus['value'] === 'MAINTENANCE_MODE' ? 'checked' : ''; ?> />
+        <label class="form-check-label fw-semibold" for="appStatusToggle">Maintenance Mode</label>
+      </div>
+    </div>
+    <div class="ci-dialog__footer">
+      <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('appStatusDialog')">Cancel</button>
+      <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>" />
+      <button type="submit" name="submitAppStatus" class="btn btn-primary rounded-pill px-4">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Subject List Dialog -->
+<dialog class="ci-dialog" id="subjectListDialog" aria-labelledby="subjectListDialogTitle">
+  <form method="POST" action="./">
+    <div class="ci-dialog__header">
+      <h5 class="fw-semibold mb-0" id="subjectListDialogTitle">Active Subject List</h5>
+      <button type="button" class="ci-dialog__close" onclick="closeDialog('subjectListDialog')" aria-label="Close"></button>
+    </div>
+    <div class="ci-dialog__body">
+      <div class="row row-cols-2 row-cols-md-3 g-2">
+        <?php foreach ([
+          "Science","Physics","Chemistry","Biology","Social Science","History","Civics",
+          "Geography","Economics","English","Mathematics","Hindi","Sanskrit",
+          "Political Science","Psychology","Sociology","Home Sciences"
+        ] as $subject): ?>
+          <div class="col form-check">
+            <input class="form-check-input" type="checkbox" name="SubjectOptions[]"
+                   id="subject_<?php echo str_replace(' ', '_', $subject); ?>"
+                   value="<?php echo $subject; ?>"
+                   <?php echo checkForActiveBatches(json_decode($currentActiveSubjects['value']), $subject) ? 'checked' : ''; ?> />
+            <label class="form-check-label fs-sm" for="subject_<?php echo str_replace(' ', '_', $subject); ?>">
+              <?php echo $subject; ?>
+            </label>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    </div>
+    <div class="ci-dialog__footer">
+      <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('subjectListDialog')">Cancel</button>
+      <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>" />
+      <button type="submit" name="submitActiveSubjectlist" class="btn btn-primary rounded-pill px-4">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="text/javascript" src="../library/js/utils.js"></script>
 
 <?php require_once __DIR__ . '/../components/accounts/footer.php'; ?>

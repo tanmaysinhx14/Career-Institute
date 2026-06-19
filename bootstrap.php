@@ -57,6 +57,13 @@
     $currentUserRole = $isLoggedIn && !empty($_SESSION['usercode'])
       ? getUserRoleUsingUsercode($_SESSION['usercode'])
       : null;
+
+    if (checkForEquality($appStatus, 'MAINTENANCE_MODE', 'strict')
+        && !checkForEquality($currentUserRole, 'admin', 'strict')
+        && empty($options['skip_maintenance_check'])) {
+      redirectTo('../maintenance/', 0);
+    }
+
     $userRecord = null;
 
     if ($isLoggedIn && $currentUserRole !== null && ($options['hydrate_user'] ?? true)) {
