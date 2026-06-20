@@ -23,9 +23,8 @@
   if ($db1 instanceof PDO) {
     foreach (['student', 'faculty', 'admin'] as $role) {
       $roleMap = getRoleDatabaseMap($role);
-      $sessionStorage = getcurrent_active_sessionStorage($role);
 
-      if (is_null($roleMap) || is_null($sessionStorage)) {
+      if (is_null($roleMap)) {
         continue;
       }
 
@@ -44,19 +43,6 @@
         }
 
         try {
-          $db1->beginTransaction();
-
-          $clearSession = $db1->prepare(
-            'UPDATE ' . $sessionStorage['table'] . '
-             SET ' . $sessionStorage['column'] . ' = :currentSession
-             WHERE ' . $roleMap['usercode_column'] . ' = :usercode
-               AND ' . $sessionStorage['column'] . ' = :sessionID'
-          );
-          $clearSession->bindValue(':currentSession', null, PDO::PARAM_NULL);
-          $clearSession->bindValue(':usercode', $session['usercode'], PDO::PARAM_STR);
-          $clearSession->bindValue(':sessionID', $session['session_id'], PDO::PARAM_STR);
-          $clearSession->execute();
-
           $deleteSession = $db1->prepare(
             'DELETE FROM ' . $roleMap['device_table'] . '
              WHERE ' . $roleMap['usercode_column'] . ' = :usercode
@@ -66,14 +52,9 @@
           $deleteSession->bindValue(':sessionID', $session['session_id'], PDO::PARAM_STR);
           $deleteSession->execute();
 
-          $db1->commit();
           $deletedCount++;
         }
         catch (Throwable $ex) {
-          if ($db1->inTransaction()) {
-            $db1->rollBack();
-          }
-
           if ($db2 instanceof PDO) {
             logAppError($db2, $session['usercode'] ?? null, 'cron://cleardevice_details', 'DATABASE', ucfirst($role) . ' session cleanup failed: ' . $ex->getMessage());
           }

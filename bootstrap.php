@@ -48,9 +48,23 @@
     require __DIR__ . '/configurations/accounts/main.php';
 
     $hasAuthenticationState = !empty($_SESSION['login_status']) || !empty($_SESSION['usercode']) || !empty($_SESSION['sessionID']);
+    $staleUsercode = $_SESSION['usercode'] ?? null;
+    $staleSessionID = $_SESSION['sessionID'] ?? null;
+
     $isLoggedIn = checkLoginStatus($db1);
 
     if (!$isLoggedIn && $hasAuthenticationState) {
+      if ($staleUsercode !== null && $staleSessionID !== null && !isset($_COOKIE['rememberMe'])) {
+        $staleRole = getUserRoleUsingUsercode($staleUsercode);
+        if ($staleRole !== null) {
+          $staleDeviceRecord = fetchDeviceSessionRecord($db1, $staleRole, $staleUsercode, $staleSessionID);
+          $staleRoleMap = getRoleDatabaseMap($staleRole);
+          if ($staleDeviceRecord !== null && (int) ($staleDeviceRecord[$staleRoleMap['remember_me_column']] ?? 0) === 1) {
+            removeRememberMeDevice($db1, $db2, $staleRole, $staleUsercode, $staleSessionID);
+          }
+        }
+      }
+
       clearAuthenticationSession();
     }
 

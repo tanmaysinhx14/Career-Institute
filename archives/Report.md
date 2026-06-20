@@ -1331,11 +1331,11 @@ function fetchUserRecord(PDO $db, string $table, string $column, mixed $value): 
 **4. Hardcoded Configuration**
 ```php
 // In bootstrap.php:
-define('ACTIVE_SESSION_LIFETIME_SECONDS', 43200);  // Hardcoded
+define('IDLE_TIMEOUT_SECONDS', 3600);  // Hardcoded
 
 // Better:
 // Load from config file or environment:
-$sessionLifetime = getenv('SESSION_LIFETIME', 43200);
+$sessionLifetime = getenv('SESSION_LIFETIME', IDLE_TIMEOUT_SECONDS);
 ```
 
 **Fix:** Use environment variables for all configuration.
@@ -1621,11 +1621,11 @@ function fetchUserRecord(PDO $db, string $table, string $column, mixed $value): 
 **3. Extract Configuration to Environment Variables**
 ```php
 // Current (hardcoded):
-define('ACTIVE_SESSION_LIFETIME_SECONDS', 43200);
+define('IDLE_TIMEOUT_SECONDS', 3600);
 define('REMEMBER_ME_SESSION_LIFETIME_SECONDS', 604800);
 
 // Better:
-$sessionLifetime = (int) getenv('SESSION_LIFETIME', 43200);
+$sessionLifetime = (int) getenv('SESSION_LIFETIME', 3600);
 $rememberMeLifetime = (int) getenv('REMEMBER_ME_LIFETIME', 604800);
 ```
 
@@ -1907,12 +1907,12 @@ This section extracts deeper system-level insights that are not explicitly docum
 ### 1. SYSTEM CONSTRAINTS (Inferred from Code Structure)
 
 **Session Lifetime Model:**
-- Active sessions: 12 hours (`ACTIVE_SESSION_LIFETIME_SECONDS = 43200`)
+- Active sessions: 1 hour (`IDLE_TIMEOUT_SECONDS = 3600`)
 - Remember-me sessions: 7 days (`REMEMBER_ME_SESSION_LIFETIME_SECONDS = 604800`)
 - Session validation on every request via `checkLoginStatus()` → 4 sequential DB checks per page load
 - Device tracking forces 1 device per session (1:1 mapping in `*_devicedetails` tables)
 
-**Inference:** System assumes max 12-hour user activity window. Heavy reliance on session state means logout-to-new-device gaps are tight (next cron job ≤ 24h). Device tracking prevents concurrent logins; if user changes network mid-session, they're logged out.
+**Inference:** System assumes max 1-hour user activity window. Heavy reliance on session state means logout-to-new-device gaps are tight (next cron job ≤ 24h). Device tracking prevents concurrent logins; if user changes network mid-session, they're logged out.
 
 **Database Connection Constraints:**
 - PDO connection timeout: 15 seconds (`PDO::ATTR_TIMEOUT => 15`)

@@ -500,6 +500,27 @@
       else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
     }
   }
+
+  if (isset($_POST['revokeSession'])) {
+    $csrfToken = normalizeInput($_POST['csrf_token'] ?? null);
+    $targetSessionID = normalizeInput($_POST['target_session_id'] ?? null);
+
+    if (validateCsrfToken($csrfToken)) {
+      unsetCsrfToken();
+
+      if ($targetSessionID === ($_SESSION['sessionID'] ?? null)) {
+        setToast('Use the Logout page to end your current session.', 'warning', 7000);
+      }
+      else {
+        removeRememberMeDevice($db1, $db2, $currentUserRole, $_SESSION['usercode'], $targetSessionID);
+        setToast('Session revoked successfully.', 'success', 7000);
+      }
+      redirectTo('./', 0);
+    }
+    else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+  }
+
+  $activeSessions = fetchActiveSessions($db1, $currentUserRole, $_SESSION['usercode']);
 ?>
 
 <?php // Headers 
@@ -518,6 +539,7 @@
 
 <?php if(checkForEquality(getUserRoleUsingUsercode($_SESSION['usercode']), 'student', 'strict')): ?>
   <section class="flex-grow-1 justify-content-center">
+    <!-- STUDENT: TOP HEADER FOR SMALL SCREENS -->
     <header class="bg-dark pt-9 pb-11 d-md-none">
       <div class="container-lg px-7">
         <div class="d-flex flex-column">
@@ -534,6 +556,7 @@
       </div>
     </header>
 
+    <!-- STUDENT: TOP HEADER FOR LARGE SCREENS -->
     <header class="bg-dark pt-9 pb-11 d-none d-md-block">
       <div class="container-lg">
         <div class="row align-items-center">
@@ -554,6 +577,7 @@
       <div class="container-lg">
         <div class="row">
 
+        <!-- STUDENT: SIDENAV - ONLY VISIBLE WHEN PROFILE IS COMPLETE -->
           <?php if ($profileComplete): ?>
             <div class="col-12 col-lg-3 d-lg-block">
               <div class="card card-bleed shadow-light-lg">
@@ -561,9 +585,18 @@
                   <div class="card-body">
                     <h6 class="fw-bold text-uppercase mb-3">Account</h6>
                     <ul class="card-list list text-gray-700 mb-6">
-                      <li class="list-item active"><a class="list-link text-reset" href="#basic" data-scroll='{"offset": 0}'>Basic Information</a></li>
-                      <li class="list-item"><a class="list-link text-reset" href="#additional" data-scroll='{"offset": 0}'>Additional Information</a></li>
-                      <li class="list-item"><a class="list-link text-reset" href="#communication" data-scroll='{"offset": 0}'>Communication Preferences</a></li>
+                      <li class="list-item active">
+                        <a class="list-link text-reset" href="#basic" data-scroll='{"offset": 0}'>Basic Information</a>
+                      </li>
+                      <li class="list-item">
+                        <a class="list-link text-reset" href="#additional" data-scroll='{"offset": 0}'>Additional Information</a>
+                      </li>
+                      <li class="list-item">
+                        <a class="list-link text-reset" href="#communication" data-scroll='{"offset": 0}'>Communication Preferences</a>
+                      </li>
+                      <li class="list-item">
+                        <a class="list-link text-reset" href="#sessions" data-scroll='{"offset": 0}'>Active Sessions</a>
+                      </li>
                     </ul>
                   </div>
                 </div>
@@ -572,7 +605,7 @@
           <?php endif; ?>
 
           <div class="col-12 <?php echo $profileComplete ? 'col-lg-9' : ''; ?>">
-
+            <!-- STUDENT: FIRST-TIME SETUP NOTICE -->
             <?php if (!$profileComplete): ?>
               <div class="alert alert-primary mb-5" role="alert">
                 <strong>Welcome!</strong> Please complete your profile before continuing.
@@ -580,6 +613,7 @@
               </div>
             <?php endif; ?>
 
+            <!-- STUDENT: BASIC INFORMATION -->
             <div class="card card-border border-primary card-border-xl shadow-light-lg mb-5" id="basic">
               <div class="card-header"><h4 class="mb-0">Basic Information</h4></div>
               <div class="card-body">
@@ -616,6 +650,7 @@
               </div>
             </div>
 
+            <!-- STUDENT: ADDITIONAL INFORMATION -->
             <div class="card card-border border-primary card-border-xl shadow-light-lg mb-5" id="additional">
               <div class="card-header">
                 <h4 class="mb-0">Additional Information</h4>
@@ -815,33 +850,64 @@
               </div>
             </div>
 
+            <!-- STUDENT: COMMUNICATION PREFERENCES -->
             <?php if ($profileComplete): ?>
-            <div class="card card-border border-primary card-border-xl shadow-light-lg mb-5" id="communication">
-              <div class="card-header"><h4 class="mb-0">Communication Preferences</h4></div>
-              <div class="card-body">
-                <form method="POST" action="./">
-                  <div class="list-group-item">
-                    <div class="row align-items-center">
-                      <div class="col">
-                        <p class="mb-3">E-Mail Notifications on <span class="text-primary"><?php echo escapeOutput($_SESSION['email'] ?? ''); ?></span></p>
-                        <small class="text-gray-700">You will receieve promotional messages/advertisements along with important security notifications regarding your account.</small>
-                      </div>
-                      <div class="col-auto">
-                        <div class="form-check form-switch">
-                          <input class="form-check-input" type="checkbox" role="switch" id="emailNotifications" name="emailConfiguration"
-                                <?php echo (isset($userRecord['student_has_opted_email_communication']) && $userRecord['student_has_opted_email_communication'] === 1) ? 'checked' : ''; ?> />
+              <div class="card card-border border-primary card-border-xl shadow-light-lg mb-5" id="communication">
+                <div class="card-header"><h4 class="mb-0">Communication Preferences</h4></div>
+                <div class="card-body">
+                  <form method="POST" action="./">
+                    <div class="list-group-item">
+                      <div class="row align-items-center">
+                        <div class="col">
+                          <p class="mb-3">E-Mail Notifications on <span class="text-primary"><?php echo escapeOutput($_SESSION['email'] ?? ''); ?></span></p>
+                          <small class="text-gray-700">You will receieve promotional messages/advertisements along with important security notifications regarding your account.</small>
+                        </div>
+                        <div class="col-auto">
+                          <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="emailNotifications" name="emailConfiguration"
+                                  <?php echo (isset($userRecord['student_has_opted_email_communication']) && $userRecord['student_has_opted_email_communication'] === 1) ? 'checked' : ''; ?> />
+                          </div>
                         </div>
                       </div>
+                      <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>" />
+                      <?php echo $profileConfigurationFormStatus ?? null; ?>
+                      <button class="btn btn-sm btn-warning rounded-pill text-dark mt-5" type="submit" name="saveConfigurations">Save Configurations</button>
                     </div>
-                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>" />
-                    <?php echo $profileConfigurationFormStatus ?? null; ?>
-                    <button class="btn btn-sm btn-warning rounded-pill text-dark mt-5" type="submit" name="saveConfigurations">Save Configurations</button>
-                  </div>
-                </form>
+                  </form>
+                </div>
               </div>
-            </div>
             <?php endif; ?>
 
+            <!-- STUDENT: ACTIVE SESSIONS -->
+            <div class="card card-border border-primary card-border-xl shadow-light-lg mb-5" id="sessions">
+              <div class="card-header"><h4 class="mb-0">Active Sessions</h4></div>
+              <div class="card-body">
+                <?php foreach ($activeSessions as $session): ?>
+                  <?php $isCurrent = checkForEquality($session['session_id'], $_SESSION['sessionID'] ?? null, 'strict'); ?>
+                  <div class="list-group-item d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                      <strong><?php echo escapeOutput($session['browser']); ?> on <?php echo escapeOutput($session['platform']); ?></strong>
+                      <?php if ($isCurrent): ?><span class="badge bg-success ms-2">This device</span><?php endif; ?>
+                      <br>
+                      <small class="text-muted">
+                        <?php echo escapeOutput($session['device_type']); ?> ·
+                        <?php echo escapeOutput($session['ip_address']); ?> ·
+                        Created <?php echo escapeOutput(formatTimestampForDisplay($session['created_at'])); ?> ·
+                        Expires <?php echo escapeOutput(formatTimestampForDisplay($session['expires_at'])); ?>
+                        <?php echo ((int) $session['remember_me'] === 1) ? ' · Remembered' : ' · This session only'; ?>
+                      </small>
+                    </div>
+                    <?php if (!$isCurrent): ?>
+                      <form method="POST" action="./">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>">
+                        <input type="hidden" name="target_session_id" value="<?php echo escapeOutput($session['session_id']); ?>">
+                        <button class="btn btn-sm btn-outline-danger" type="submit" name="revokeSession">Revoke</button>
+                      </form>
+                    <?php endif; ?>
+                  </div>
+                <?php endforeach; ?>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -864,7 +930,7 @@
 
 <?php elseif(checkForEquality(getUserRoleUsingUsercode($_SESSION['usercode']), 'faculty', 'strict')): ?>
   <section class="flex-grow-1 justify-content-center">
-    <!-- FOR SMALL SCREENS -->
+    <!-- FACULTY: TOP HEADER FOR SMALL SCREENS -->
     <header class="bg-dark pt-9 pb-11 d-md-none">
       <div class="container-lg px-7">
         <div class="d-flex flex-column">
@@ -881,7 +947,7 @@
       </div>
     </header>
 
-    <!-- FOR LARGE SCREENS -->
+    <!-- FACULTY: TOP HEADER FOR LARGE SCREENS -->
     <header class="bg-dark pt-9 pb-11 d-none d-md-block">
       <div class="container-lg">
         <div class="row align-items-center">
@@ -902,7 +968,7 @@
       <div class="container-lg">
         <div class="row">
 
-          <!-- SIDENAV - ONLY VISIBLE WHEN PROFILE IS COMPLETE -->
+          <!-- FACULTY: SIDENAV - ONLY VISIBLE WHEN PROFILE IS COMPLETE -->
           <?php if ($profileComplete): ?>
             <div class="col-12 col-lg-3 d-lg-block">
               <div class="card card-bleed shadow-light-lg">
@@ -922,6 +988,9 @@
                       <li class="list-item">
                         <a class="list-link text-reset" href="#communication" data-scroll='{"offset": 0}'>Communication Preferences</a>
                       </li>
+                      <li class="list-item">
+                        <a class="list-link text-reset" href="#sessions" data-scroll='{"offset": 0}'>Active Sessions</a>
+                      </li>
                     </ul>
                   </div>
                 </div>
@@ -930,16 +999,15 @@
           <?php endif; ?>
 
           <div class="col-12 <?php echo $profileComplete ? 'col-lg-9' : ''; ?>">
-
-            <!-- FIRST-TIME SETUP NOTICE -->
+            <!-- FACULTY: FIRST-TIME SETUP NOTICE -->
             <?php if (!$profileComplete): ?>
-            <div class="alert alert-warning mb-5" role="alert">
-              <strong>Welcome!</strong> Please complete your profile before continuing.
-              Your <strong>Username can only be set once</strong> and cannot be changed later. Choose carefully.
-            </div>
+              <div class="alert alert-warning mb-5" role="alert">
+                <strong>Welcome!</strong> Please complete your profile before continuing.
+                Your <strong>Username can only be set once</strong> and cannot be changed later. Choose carefully.
+              </div>
             <?php endif; ?>
 
-            <!-- BASIC INFORMATION -->
+            <!-- FACULTY: BASIC INFORMATION -->
             <div class="card card-border border-primary card-border-xl shadow-light-lg mb-5" id="basic">
               <div class="card-header">
                 <h4 class="mb-0">Basic Information</h4>
@@ -979,7 +1047,7 @@
               </div>
             </div>
 
-            <!-- ADDITIONAL INFORMATION -->
+            <!-- FACULTY: ADDITIONAL INFORMATION -->
             <div class="card card-border border-primary card-border-xl shadow-light-lg mb-5" id="additional">
               <div class="card-header">
                 <h4 class="mb-0">Additional Information</h4>
@@ -1089,88 +1157,118 @@
               </div>
             </div>
 
-            <!-- ASSIGNED BATCHES -->
+            <!-- FACULTY: ASSIGNED BATCHES -->
             <?php if ($profileComplete): ?>
-            <div class="card card-border border-primary card-border-xl shadow-light-lg mb-5" id="batches">
-              <div class="card-header">
-                <h4 class="mb-0">Assigned Batches</h4>
-                <span class="text-muted small">Managed by admins — contact an admin to make changes.</span>
+              <div class="card card-border border-primary card-border-xl shadow-light-lg mb-5" id="batches">
+                <div class="card-header">
+                  <h4 class="mb-0">Assigned Batches</h4>
+                  <span class="text-muted small">Managed by admins — contact an admin to make changes.</span>
+                </div>
+                <div class="card-body">
+                  <?php
+                    $rawBatchList = $userRecord['faculty_batch_subject_map'] ?? '[]';
+                    $batchList    = json_decode($rawBatchList, true);
+                  ?>
+                  <?php if (empty($batchList)): ?>
+                    <p class="text-muted mb-0">No batches have been assigned yet.</p>
+                  <?php else: ?>
+                    <div class="table-responsive">
+                      <table class="table table-hover table-sm align-middle mb-0">
+                        <thead class="table-dark">
+                          <tr>
+                            <th scope="col">S. No.</th>
+                            <th scope="col">Batch</th>
+                            <th scope="col">Subject</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <?php foreach ($batchList as $index => $pair): ?>
+                          <tr>
+                            <td><?php echo $index + 1; ?></td>
+                            <td><code><?php echo escapeOutput(prettyPrintClassCode($pair['batch'] ?? '')); ?></code></td>
+                            <td><?php echo escapeOutput($pair['subject'] ?? '—'); ?></td>
+                          </tr>
+                          <?php endforeach; ?>
+                        </tbody>
+                      </table>
+                    </div>
+                  <?php endif; ?>
+                </div>
               </div>
-              <div class="card-body">
-                <?php
-                  $rawBatchList = $userRecord['faculty_batch_subject_map'] ?? '[]';
-                  $batchList    = json_decode($rawBatchList, true);
-                ?>
-                <?php if (empty($batchList)): ?>
-                  <p class="text-muted mb-0">No batches have been assigned yet.</p>
-                <?php else: ?>
-                  <div class="table-responsive">
-                    <table class="table table-hover table-sm align-middle mb-0">
-                      <thead class="table-dark">
-                        <tr>
-                          <th scope="col">S. No.</th>
-                          <th scope="col">Batch</th>
-                          <th scope="col">Subject</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <?php foreach ($batchList as $index => $pair): ?>
-                        <tr>
-                          <td><?php echo $index + 1; ?></td>
-                          <td><code><?php echo escapeOutput(prettyPrintClassCode($pair['batch'] ?? '')); ?></code></td>
-                          <td><?php echo escapeOutput($pair['subject'] ?? '—'); ?></td>
-                        </tr>
-                        <?php endforeach; ?>
-                      </tbody>
-                    </table>
-                  </div>
-                <?php endif; ?>
-              </div>
-            </div>
             <?php endif; ?>
 
-            <!-- COMMUNICATION PREFERENCES -->
+            <!-- FACULTY: COMMUNICATION PREFERENCES -->
             <?php if ($profileComplete): ?>
-            <div class="card card-border border-primary card-border-xl shadow-light-lg mb-5" id="communication">
-              <div class="card-header">
-                <h4 class="mb-0">Communication Preferences</h4>
-              </div>
-              <div class="card-body">
-                <form method="POST" action="./">
-                  <div class="list-group-item">
-                    <div class="row align-items-center">
-                      <div class="col">
-                        <p class="mb-3">
-                          E-Mail Notifications on
-                          <span class="text-primary"><?php echo escapeOutput($_SESSION['email'] ?? ''); ?></span>
-                        </p>
-                        <small class="text-gray-700">
-                          You will receive important security notifications and platform announcements for your account.
-                        </small>
-                      </div>
-                      <div class="col-auto">
-                        <div class="form-check form-switch">
-                          <input class="form-check-input"
-                                type="checkbox"
-                                role="switch"
-                                id="emailNotifications"
-                                name="emailConfiguration"
-                                <?php echo (isset($userRecord['faculty_has_opted_email_communication']) && $userRecord['faculty_has_opted_email_communication'] === 1) ? 'checked' : ''; ?> />
+              <div class="card card-border border-primary card-border-xl shadow-light-lg mb-5" id="communication">
+                <div class="card-header">
+                  <h4 class="mb-0">Communication Preferences</h4>
+                </div>
+                <div class="card-body">
+                  <form method="POST" action="./">
+                    <div class="list-group-item">
+                      <div class="row align-items-center">
+                        <div class="col">
+                          <p class="mb-3">
+                            E-Mail Notifications on
+                            <span class="text-primary"><?php echo escapeOutput($_SESSION['email'] ?? ''); ?></span>
+                          </p>
+                          <small class="text-gray-700">
+                            You will receive important security notifications and platform announcements for your account.
+                          </small>
+                        </div>
+                        <div class="col-auto">
+                          <div class="form-check form-switch">
+                            <input class="form-check-input"
+                                  type="checkbox"
+                                  role="switch"
+                                  id="emailNotifications"
+                                  name="emailConfiguration"
+                                  <?php echo (isset($userRecord['faculty_has_opted_email_communication']) && $userRecord['faculty_has_opted_email_communication'] === 1) ? 'checked' : ''; ?> />
+                          </div>
                         </div>
                       </div>
+                      <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>" />
+                      <button class="btn btn-sm btn-warning rounded-pill text-dark mt-5"
+                              type="submit"
+                              name="saveConfigurations">
+                        Save Configurations
+                      </button>
                     </div>
-                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>" />
-                    <button class="btn btn-sm btn-warning rounded-pill text-dark mt-5"
-                            type="submit"
-                            name="saveConfigurations">
-                      Save Configurations
-                    </button>
-                  </div>
-                </form>
+                  </form>
+                </div>
               </div>
-            </div>
             <?php endif; ?>
 
+            <!-- FACULTY: ACTIVE SESSIONS -->
+            <div class="card card-border border-primary card-border-xl shadow-light-lg mb-5" id="sessions">
+              <div class="card-header"><h4 class="mb-0">Active Sessions</h4></div>
+              <div class="card-body">
+                <?php foreach ($activeSessions as $session): ?>
+                  <?php $isCurrent = checkForEquality($session['session_id'], $_SESSION['sessionID'] ?? null, 'strict'); ?>
+                  <div class="list-group-item d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                      <strong><?php echo escapeOutput($session['browser']); ?> on <?php echo escapeOutput($session['platform']); ?></strong>
+                      <?php if ($isCurrent): ?><span class="badge bg-success ms-2">This device</span><?php endif; ?>
+                      <br>
+                      <small class="text-muted">
+                        <?php echo escapeOutput($session['device_type']); ?> ·
+                        <?php echo escapeOutput($session['ip_address']); ?> ·
+                        Created <?php echo escapeOutput(formatTimestampForDisplay($session['created_at'])); ?> ·
+                        Expires <?php echo escapeOutput(formatTimestampForDisplay($session['expires_at'])); ?>
+                        <?php echo ((int) $session['remember_me'] === 1) ? ' · Remembered' : ' · This session only'; ?>
+                      </small>
+                    </div>
+                    <?php if (!$isCurrent): ?>
+                      <form method="POST" action="./">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>">
+                        <input type="hidden" name="target_session_id" value="<?php echo escapeOutput($session['session_id']); ?>">
+                        <button class="btn btn-sm btn-outline-danger" type="submit" name="revokeSession">Revoke</button>
+                      </form>
+                    <?php endif; ?>
+                  </div>
+                <?php endforeach; ?>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1238,7 +1336,7 @@
       <div class="container-lg">
         <div class="row">
 
-          <!-- Sidenav -->
+          <!-- ADMIN: SIDENAV -->
           <div class="col-12 col-lg-3 d-lg-block">
             <div class="card card-bleed shadow-light-lg">
               <div class="collapse d-md-block" id="sidenavCollapse">
@@ -1262,7 +1360,7 @@
 
           <div class="col-12 col-lg-9">
 
-            <!-- ─── BASIC INFORMATION (all read-only) ─────────────────────── -->
+            <!-- ADMIN: BASIC INFORMATION -->
             <div class="card card-border border-primary card-border-xl shadow-light-lg mb-5" id="basic">
               <div class="card-header d-flex align-items-center gap-2">
                 <h4 class="mb-0">Basic Information</h4>
@@ -1312,7 +1410,7 @@
               </div>
             </div>
 
-            <!-- ─── COMMUNICATION PREFERENCES ──────────────────────────────── -->
+            <!-- ADMIN: COMMUNICATION PREFERENCES -->
             <div class="card card-border border-primary card-border-xl shadow-light-lg mb-5" id="communication">
               <div class="card-header">
                 <h4 class="mb-0">Communication Preferences</h4>
@@ -1352,6 +1450,36 @@
               </div>
             </div>
 
+            <!-- ADMIN: ACTIVE SESSIONS -->
+            <div class="card card-border border-primary card-border-xl shadow-light-lg mb-5" id="sessions">
+              <div class="card-header"><h4 class="mb-0">Active Sessions</h4></div>
+              <div class="card-body">
+                <?php foreach ($activeSessions as $session): ?>
+                  <?php $isCurrent = checkForEquality($session['session_id'], $_SESSION['sessionID'] ?? null, 'strict'); ?>
+                  <div class="list-group-item d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                      <strong><?php echo escapeOutput($session['browser']); ?> on <?php echo escapeOutput($session['platform']); ?></strong>
+                      <?php if ($isCurrent): ?><span class="badge bg-success ms-2">This device</span><?php endif; ?>
+                      <br>
+                      <small class="text-muted">
+                        <?php echo escapeOutput($session['device_type']); ?> ·
+                        <?php echo escapeOutput($session['ip_address']); ?> ·
+                        Created <?php echo escapeOutput(formatTimestampForDisplay($session['created_at'])); ?> ·
+                        Expires <?php echo escapeOutput(formatTimestampForDisplay($session['expires_at'])); ?>
+                        <?php echo ((int) $session['remember_me'] === 1) ? ' · Remembered' : ' · This session only'; ?>
+                      </small>
+                    </div>
+                    <?php if (!$isCurrent): ?>
+                      <form method="POST" action="./">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>">
+                        <input type="hidden" name="target_session_id" value="<?php echo escapeOutput($session['session_id']); ?>">
+                        <button class="btn btn-sm btn-outline-danger" type="submit" name="revokeSession">Revoke</button>
+                      </form>
+                    <?php endif; ?>
+                  </div>
+                <?php endforeach; ?>
+              </div>
+            </div>
           </div>
         </div>
       </div>

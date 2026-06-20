@@ -70,9 +70,8 @@
 
   function rotateRememberMeSession(PDO $db1, string $role, string $userCode, string $oldSessionID, string $newSessionID): bool {
     $roleMap = getRoleDatabaseMap($role);
-    $sessionStorage = getcurrent_active_sessionStorage($role);
 
-    if ($roleMap === null || $sessionStorage === null) {
+    if ($roleMap === null) {
       return false;
     }
 
@@ -105,18 +104,6 @@
         return false;
       }
 
-      $updateSession = $db1->prepare(
-        'UPDATE ' . $sessionStorage['table'] . '
-         SET ' . $sessionStorage['column'] . ' = :newSessionID
-         WHERE ' . $roleMap['usercode_column'] . ' = :usercode
-           AND ' . $sessionStorage['column'] . ' = :oldSessionID
-         LIMIT 1'
-      );
-      $updateSession->bindValue(':newSessionID', $newSessionID, PDO::PARAM_STR);
-      $updateSession->bindValue(':usercode', $userCode, PDO::PARAM_STR);
-      $updateSession->bindValue(':oldSessionID', $oldSessionID, PDO::PARAM_STR);
-      $updateSession->execute();
-
       if ($roleMap['timestamps_table'] !== null && $roleMap['last_login_column'] !== null) {
         $updateLastLogin = $db1->prepare(
           'UPDATE ' . $roleMap['timestamps_table'] . '
@@ -146,20 +133,13 @@
     global $rememberMeEncryptionKey;
 
     $roleMap = getRoleDatabaseMap($role);
-    $sessionStorage = getcurrent_active_sessionStorage($role);
-
-    if ($roleMap === null || $sessionStorage === null) {
+    if ($roleMap === null) {
       throw new InvalidArgumentException('Invalid role');
     }
 
-    $sessionRecord = fetchUserRecord($db1, $sessionStorage['table'], $roleMap['usercode_column'], $userCode);    
-    if (!$sessionRecord || !isset($sessionRecord[$sessionStorage['column']])) {    
-      deleteRememberMeData($db1, $db2, $role, $userCode, $sessionID);
-      return false;
-    }
-
     $deviceRecord = fetchDeviceSessionRecord($db1, $role, $userCode, $sessionID);
-    if ($deviceRecord && checkForEquality($sessionRecord[$sessionStorage['column']] ?? null, $sessionID, 'strict') && isDeviceSessionRecordValid($role, $deviceRecord, true) ) {
+
+    if ($deviceRecord && isDeviceSessionRecordValid($role, $deviceRecord, true)) {
       $rotatedSessionID = generateSessionID();
 
       if (!rotateRememberMeSession($db1, $role, $userCode, $sessionID, $rotatedSessionID)) {
@@ -185,16 +165,14 @@
     }
 
     deleteRememberMeData($db1, $db2, $role, $userCode, $sessionID);
-
     return false;
   }
 
   // Clears Current Active Session in Database + Saved Device Details in Database + Saved Login Credentials on Device. 
   function deleteRememberMeData(PDO $db1, PDO $db2, string $role, string $userCode, string $sessionID, int $maxRetries = 3): bool {
     $roleMap = getRoleDatabaseMap($role);
-    $sessionStorage = getcurrent_active_sessionStorage($role);
 
-    if ($roleMap === null || $sessionStorage === null) {
+    if ($roleMap === null) {
       throw new InvalidArgumentException('Invalid role');
     }
 
@@ -212,15 +190,6 @@
         $deleteDevice->bindValue(':usercode', $userCode, PDO::PARAM_STR);
         $deleteDevice->bindValue(':sessionID', $sessionID, PDO::PARAM_STR);
         $deleteDevice->execute();
-
-        $clearSession = $db1->prepare(
-          'UPDATE ' . $sessionStorage['table'] . '
-           SET ' . $sessionStorage['column'] . ' = :currentSession
-           WHERE ' . $roleMap['usercode_column'] . ' = :usercode'
-        );
-        $clearSession->bindValue(':currentSession', null, PDO::PARAM_NULL);
-        $clearSession->bindValue(':usercode', $userCode, PDO::PARAM_STR);
-        $clearSession->execute();
 
         $db1->commit();
         destroyCookie('rememberMe');

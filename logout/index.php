@@ -11,7 +11,7 @@
 
 <?php // Backend for Logout
   $roleMap = $currentUserRole !== null ? getRoleDatabaseMap($currentUserRole) : null;
-  $activeSessionID = $roleMap !== null ? ($userRecord[$roleMap['current_session_column']] ?? ($_SESSION['session_ID'] ?? null)) : ($_SESSION['session_ID'] ?? null);
+  $activeSessionID = $_SESSION['sessionID'] ?? null;
 
   
   if (!is_null($roleMap) && !is_null($activeSessionID)) {

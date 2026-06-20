@@ -323,9 +323,9 @@
         $rememberMeEmail = $rememberMeUserRecord[$rememberMeEmailColumn] ?? null;
 
         if (!is_null($rememberMeUserRecord) && !is_null($rememberMeEmail)) {
+          $rememberMeDeviceRecord = fetchDeviceSessionRecord($db1, $rememberMeUserRole, $rememberMeUsercode, $rememberMeSessionID);
 
-          // Current Active Session ID must match Current Saved Remember Me Session ID
-          if (checkForEquality($rememberMeSessionID, $rememberMeUserRecord[$roleMap['current_session_column']], 'strict')) {
+          if ($rememberMeDeviceRecord !== null && isDeviceSessionRecordValid($rememberMeUserRole, $rememberMeDeviceRecord, true)) {
             if (isset($_POST['loginUsingSavedUserCookie']) || isset($_POST['deleteUserCookie'])) {
               $csrfToken = normalizeInput($_POST['csrf_token'] ?? null);
 
