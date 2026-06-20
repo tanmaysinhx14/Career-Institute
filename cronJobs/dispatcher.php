@@ -1,3 +1,4 @@
+#!/usr/bin/php
 <?php
   $root = __DIR__;
   $php = PHP_BINARY;
