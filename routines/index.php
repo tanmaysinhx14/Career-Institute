@@ -335,8 +335,7 @@
   <?php endif; ?>
 
 <?php elseif(checkForEquality(checkLoginStatus($db1), false, 'strict')): ?>
-  <section class="flex-grow-1 justify-content-start"
-           class="">
+  <section class="flex-grow-1 justify-content-start">
     <div class="container d-flex flex-column">
       <div class="row gx-0 align-items-center justify-content-center">
         <div class="col-12 col-lg-8 col-md-10 px-0 px-lg-8 py-8">
@@ -401,7 +400,35 @@
       </div>
     </div>
   </section>
+
+  <!-- Migration Notice Dialog -->
+  <dialog class="ci-dialog ci-dialog--sm" id="routineMigrationDialog" aria-labelledby="routineMigrationDialogTitle">
+    <div class="ci-dialog__header">
+      <h4 class="fw-semibold mb-0" id="routineMigrationDialogTitle">Routines Are Moving</h4>
+      <button type="button" class="ci-dialog__close" onclick="closeDialog('routineMigrationDialog')" aria-label="Close"></button>
+    </div>
+    <div class="ci-dialog__body">
+      <p class="text-body-secondary fs-sm mb-0">
+        This Routine Viewer is moving into the account system. Soon, viewing routines will require you to be logged in with your student or faculty account. 
+      </p>
+      <p class="text-body-secondary fs-sm mb-0">
+        Public access to this page will be discontinued. If you don't have an account yet, go to 
+        <a href="/register" class="fw-bold text-decoration-underline">Register as Student</a> and create an account with us.
+      </p>
+    </div>
+    <div class="ci-dialog__footer">
+      <button type="button" class="btn btn-primary rounded-pill px-4" onclick="closeDialog('routineMigrationDialog')">Got it</button>
+    </div>
+  </dialog>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      openDialog('routineMigrationDialog');
+    });
+  </script>
   
 <?php endif; ?>
+
+<script type="text/javascript" src="../library/js/utils.js"></script>
 
 <?php require_once __DIR__ . '/../components/accounts/footer.php'; ?>
