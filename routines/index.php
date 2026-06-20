@@ -111,7 +111,7 @@
     <section class="flex-grow-1 justify-content-start">
       <div class="container d-flex flex-column">
         <div class="row gx-0 align-items-center justify-content-center">
-          <div class="col-12 col-lg-8 col-md-10 px-0 px-lg-8 py-8">
+          <div class="col-12 col-lg-8 col-md-10 px-5 py-8">
             <p class="mb-4 display-4 fw-bold text-center">
               Routine Viewer
               <span class="fs-3 mt-3">for <?php echo date('F') . ' ' . date('Y'); ?></span>
@@ -178,7 +178,7 @@
     <section class="flex-grow-1 justify-content-start">
       <div class="container d-flex flex-column">
         <div class="row gx-0 align-items-center justify-content-center">
-          <div class="col-12 col-lg-8 col-md-10 px-0 px-lg-8 py-8 text-center">
+          <div class="col-12 col-lg-8 col-md-10 px-5 py-8 text-center">
             <p class="mb-4 display-4 fw-bold">
               Routine Viewer
               <span class="fs-3 mt-3">for <?php echo date('F') . ' ' . date('Y'); ?></span>
@@ -243,7 +243,7 @@
     <section class="flex-grow-1 justify-content-start">
       <div class="container d-flex flex-column">
         <div class="row gx-0 align-items-start justify-content-center">
-          <div class="col-12 px-0 px-lg-8 py-8">
+          <div class="col-12 px-5 py-8">
             <p class="my-10 mb-4 display-4 fw-bold">
               <?php if (checkForEquality($currentUserRole, 'student', 'strict')): ?>
                 Routine of <?php echo prettyPrintClassCode((string) $selectedBatch); ?>
@@ -338,7 +338,7 @@
   <section class="flex-grow-1 justify-content-start">
     <div class="container d-flex flex-column">
       <div class="row gx-0 align-items-center justify-content-center">
-        <div class="col-12 col-lg-8 col-md-10 px-0 px-lg-8 py-8">
+        <div class="col-12 col-lg-8 col-md-10 px-8 py-8">
           <p class="mb-4 display-4 fw-bold text-center">
             Routine Viewer
             <span class="fs-3 mt-3">for <?php echo date('F') . ' ' . date('Y'); ?></span>
@@ -388,7 +388,7 @@
               
               <div class="d-flex justify-content-center w-100">
                 <iframe class="my-5"
-                        style="width:100%; max-width:600px; height:750px;"
+                        style="width:100%; max-width:600px; height:750px; pointer-events: none;"
                         frameborder="0"
                         src="<?php echo escapeOutput($selectedRoutineUrl); ?>">
                 </iframe>
@@ -421,7 +421,7 @@
     </div>
   </dialog>
 
-  <script>
+  <script type="text/javascript">
     document.addEventListener('DOMContentLoaded', function () {
       openDialog('routineMigrationDialog');
     });

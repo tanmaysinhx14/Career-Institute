@@ -11,6 +11,7 @@
   require_once $functionsRoot . '/utility/errorLogger.php';
   require_once $functionsRoot . '/utility/sessionHandler.php';
   require_once $functionsRoot . '/utility/utilities.php';
+  require_once $functionsRoot . '/cron/cron.php';
 
   echo "[START] Cron started at " . date('Y-m-d H:i:s') . PHP_EOL;
 
@@ -79,6 +80,10 @@
         }
       }
     }
+  }
+
+  if ($db2 instanceof PDO) {
+    updateCronRunLog($db2, 'clearDeviceDetails', 'OK', "Sessions deleted: $deletedCount");
   }
 
   echo "[END] Cron finished at " . date('Y-m-d H:i:s') .

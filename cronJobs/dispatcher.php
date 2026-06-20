@@ -32,4 +32,26 @@
   }
   if ($hour === 2 && $minute === 10) {
     runScript($root . '/deleteDeactivatedUsers.php', $php);
-}
+  }
+
+  $functionsRoot = $root . '/../functions';
+  require_once $functionsRoot . '/database/database.php';
+  require_once $functionsRoot . '/security/envLoader.php';
+  require_once $functionsRoot . '/utility/errorLogger.php';
+  require_once $functionsRoot . '/cron/cron.php';
+  loadEnv($functionsRoot . '/security/credentials.env');
+
+  $db2 = connectDatabase('DB2', PDO::ERRMODE_SILENT);
+
+  if ($db2 instanceof PDO) {
+    $logs = fetchCronRunLog($db2);
+    echo "\n----- CRON STATUS SUMMARY -----\n";
+    foreach ($logs as $row) {
+      $ts = $row['last_run_timestamp'] ?? 'NEVER';
+      $status = $row['last_status'] ?? 'UNKNOWN';
+      $summary = $row['last_summary'] ?? '-';
+      echo str_pad($row['cron_name'], 28) . " | " . str_pad($status, 8) . " | " . $ts . " | " . $summary . "\n";
+    }
+    echo "--------------------------------\n";
+  }
+?>

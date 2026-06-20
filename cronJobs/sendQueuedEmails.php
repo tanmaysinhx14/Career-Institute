@@ -1,45 +1,3 @@
-<?php 
-  function fetchQueuedEmailRecords(PDO $db, int $limit = 25): array {
-    $limit = max(1, min(100, $limit));
-
-    try {
-      $stmt = $db->query(
-        'SELECT email_usercode, email_subject, email_body, email_recipient
-         FROM email_records
-         LIMIT ' . $limit
-      );
-      $records = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-      return is_array($records) ? $records : [];
-    }
-    catch (PDOException) {
-      return [];
-    }
-  }
-
-  function deleteQueuedEmailRecord(PDO $db, array $record): bool {
-    $sql = 'DELETE FROM email_records
-            WHERE email_usercode = :usercode
-              AND email_subject = :subject
-              AND email_body = :body
-              AND email_recipient = :recipient
-            LIMIT 1';
-
-    try {
-      $stmt = $db->prepare($sql);
-      $stmt->bindValue(':usercode', (string) ($record['email_usercode'] ?? ''), PDO::PARAM_STR);
-      $stmt->bindValue(':subject', (string) ($record['email_subject'] ?? ''), PDO::PARAM_STR);
-      $stmt->bindValue(':body', (string) ($record['email_body'] ?? ''), PDO::PARAM_STR);
-      $stmt->bindValue(':recipient', (string) ($record['email_recipient'] ?? ''), PDO::PARAM_STR);
-
-      return $stmt->execute();
-    }
-    catch (PDOException) {
-      return false;
-    }
-  }
-?>
-
 <?php
   if (function_exists('set_time_limit')) {
     set_time_limit(0);
@@ -62,6 +20,7 @@
   require_once $functionsRoot . '/database/database.php';
   require_once $functionsRoot . '/utility/errorLogger.php';
   require_once $functionsRoot . '/security/envLoader.php';
+  require_once $functionsRoot . '/cron/cron.php';
 
   loadEnv($functionsRoot . '/security/credentials.env');
 
@@ -121,6 +80,7 @@
     }
   }
 
+  updateCronRunLog($db2, 'sendQueuedEmails', $failedCount > 0 ? 'PARTIAL' : 'OK', "Sent: $sentCount, Failed: $failedCount");
+
   echo 'Queued email cron completed. Sent: ' . $sentCount . '. Failed: ' . $failedCount . ".\n";
-  exit(0);
 ?>

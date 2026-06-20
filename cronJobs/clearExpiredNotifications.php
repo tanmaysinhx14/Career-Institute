@@ -4,6 +4,7 @@
   require_once $functionsRoot . '/database/database.php';
   require_once $functionsRoot . '/security/envLoader.php';
   require_once $functionsRoot . '/utility/errorLogger.php';
+  require_once $functionsRoot . '/cron/cron.php';
 
   loadEnv($functionsRoot . '/security/credentials.env');
 
@@ -44,6 +45,10 @@
     }
   }
 
+  if ($db2 instanceof PDO) {
+    updateCronRunLog($db2, 'clearExpiredNotifications', 'OK', "Notifications deleted: $deletedCount");
+  }
+  
   echo "[END] Cron finished at " . date('Y-m-d H:i:s') .
        " | Notifications deleted: $deletedCount" . PHP_EOL;
 ?>
