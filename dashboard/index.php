@@ -639,7 +639,7 @@ require_once '../components/accounts/header.php';
                       </g>
                     </svg>
                   </div>
-                  <a class="text-decoration-none text-dark lead" href="/userManager/?view=viewStudents">Student List</a>
+                  <a class="text-decoration-none text-dark lead" href="/userManager/?view=student">Student List</a>
                 </div>
                 <div class="d-flex my-5">
                   <div class="badge badge-rounded-circle text-bg-success-subtle mt-1 me-4">
@@ -699,7 +699,7 @@ require_once '../components/accounts/header.php';
                       </g>
                     </svg>
                   </div>
-                  <a class="text-decoration-none text-dark lead" href="/userManager/?view=viewFaculties">Faculty List</a>
+                  <a class="text-decoration-none text-dark lead" href="/userManager/?view=faculty">Faculty List</a>
                 </div>
               </div>
             </div>

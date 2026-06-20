@@ -67,7 +67,7 @@
 ?>
 
 <section class="flex-grow-1 justify-content-start">
-  <div class="container d-flex flex-column">
+  <div class="container-lg d-flex flex-column">
     <div class="row gx-0 align-items-start justify-content-start">
       <div class="col-12 col-lg-8 col-md-10 px-8 py-8">
           <span class="badge rounded-pill text-bg-primary-subtle mb-4">
@@ -76,13 +76,15 @@
           <h1 class="display-4 fw-bold">
           Sign out from this session?
         </h1>
+        <p class="mb-5 text-body-secondary">
+          You are signed in as <span class="fw-semibold"><?php echo escapeOutput($_SESSION['email'] ?? ''); ?></span>.
+        </p>
+
         <p class="mb-7 text-body-secondary">
-          You are signed in as
-          <span class="fw-semibold"><?php echo escapeOutput($_SESSION['email'] ?? ''); ?></span>.
           <?php if ($rememberMeEnabled): ?>
-            Saved login is active for this device, and signing out will remove it from this browser for safety.
+            <span class="fw-semibold">Logout</span> to keep your account safe from unauthorized access always.
           <?php else: ?>
-            Logging out will remove the current saved session from this device.
+            <span class="fw-semibold">Logging out by Clearing Saved Details</span> will remove the current saved session from this device. The next login will require you to enter your credentials manually.
           <?php endif; ?>
         </p>
 

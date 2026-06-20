@@ -23,7 +23,7 @@
                                     fd.faculty_bio,
                                     fd.faculty_reference_code,
                                     fc.faculty_account_activation_status,
-                                    fc.faculty_batch_list,
+                                    fc.faculty_batch_subject_map,
                                     ft.faculty_account_creation_timestamp
                               FROM faculty_details fd
                               LEFT JOIN faculty_configurations fc
@@ -52,14 +52,31 @@
     $enteredName     = escapeOutput($_POST['faculty_name'])     ?? null;
     $enteredEmail    = escapeOutput($_POST['faculty_email'])    ?? null;
     $csrfToken       = escapeOutput($_POST['csrf_token'])       ?? null;
-    $selectedBatches = isset($_POST['faculty_batches']) ? array_map('htmlspecialchars', $_POST['faculty_batches']) : [];
-    $batchValue = json_encode($selectedBatches);
+    $rawPairsJson = $_POST['faculty_batch_subject_map'] ?? '[]';
+    $rawPairs = json_decode($rawPairsJson, true) ?: [];
+
+    $activeSubjectsRaw = retrieveActiveSubjectlist($db2);
+    $activeSubjects = json_decode($activeSubjectsRaw['value'] ?? '[]', true) ?: [];
+
+    $validPairs = [];
+    $seen = [];
+    foreach ($rawPairs as $pair) {
+      $b = htmlspecialchars($pair['batch'] ?? '', ENT_QUOTES, 'UTF-8');
+      $s = htmlspecialchars($pair['subject'] ?? '', ENT_QUOTES, 'UTF-8');
+      $pairKey = $b . '|' . $s;
+      if (in_array($b, $activeBatchList, true) && in_array($s, $activeSubjects, true) && !isset($seen[$pairKey])) {
+        $seen[$pairKey] = true;
+        $validPairs[] = ['batch' => $b, 'subject' => $s];
+      }
+    }
+    $batchValue = json_encode($validPairs);
+
     if (validateCsrfToken($csrfToken)) {
       unsetCsrfToken();
 
       $isValid = true;
 
-      if (empty($selectedBatches)) {
+      if (empty($validPairs)) {
         setToast('Please select at least one batch for this faculty member.', 'danger', 6000);
         $isValid = false;
       } 
@@ -112,13 +129,13 @@
             $updateFacultyUsercode->bindValue(':faculty_id',       $facultyId,       PDO::PARAM_INT);
             $updateFacultyUsercode->execute();
 
-            $STMT_insertFacultyConfig = 'INSERT INTO faculty_configurations (faculty_id, faculty_usercode, faculty_email, faculty_account_activation_status, faculty_batch_list, faculty_has_updated_username, faculty_has_updated_account_profile, faculty_has_updated_password, faculty_has_opted_email_communication)
-                                    VALUES (:faculty_id, :faculty_usercode, :faculty_email, 1, :faculty_batch_list, 0, 0, 0, 1)';
+            $STMT_insertFacultyConfig = 'INSERT INTO faculty_configurations (faculty_id, faculty_usercode, faculty_email, faculty_account_activation_status, faculty_batch_subject_map, faculty_has_updated_username, faculty_has_updated_account_profile, faculty_has_updated_password, faculty_has_opted_email_communication)
+                        VALUES (:faculty_id, :faculty_usercode, :faculty_email, 1, :faculty_batch_subject_map, 0, 0, 0, 1)';
             $insertFacultyConfig = $db1->prepare($STMT_insertFacultyConfig);
-            $insertFacultyConfig->bindValue(':faculty_id',          $facultyId,       PDO::PARAM_INT);
-            $insertFacultyConfig->bindValue(':faculty_usercode',    $facultyUsercode, PDO::PARAM_STR);
-            $insertFacultyConfig->bindValue(':faculty_email',       $enteredEmail,    PDO::PARAM_STR);
-            $insertFacultyConfig->bindValue(':faculty_batch_list',  $batchValue,      PDO::PARAM_STR);
+            $insertFacultyConfig->bindValue(':faculty_id',                $facultyId,       PDO::PARAM_INT);
+            $insertFacultyConfig->bindValue(':faculty_usercode',          $facultyUsercode, PDO::PARAM_STR);
+            $insertFacultyConfig->bindValue(':faculty_email',             $enteredEmail,    PDO::PARAM_STR);
+            $insertFacultyConfig->bindValue(':faculty_batch_subject_map', $batchValue,      PDO::PARAM_STR);
             $insertFacultyConfig->execute();
 
             $STMT_insertFacultyTimestamps = 'INSERT INTO faculty_timestamps (faculty_id, faculty_usercode, faculty_email, faculty_account_creation_timestamp, faculty_profile_updating_timestamp)
@@ -288,8 +305,22 @@
     $editUsername   = escapeOutput($_POST['edit_faculty_username'])      ?? null;
     $editBio        = escapeOutput($_POST['edit_faculty_bio'])           ?? null;
     $editActivation = (int) isset($_POST['edit_faculty_account_activation_status']);
-    $editBatches  = isset($_POST['edit_faculty_batches']) ? array_map('htmlspecialchars', $_POST['edit_faculty_batches']) : [];
-    $editBatchValue = json_encode($editBatches);
+    $rawEditPairs = json_decode($_POST['edit_faculty_batch_subject_map'] ?? '[]', true) ?: [];
+    $activeSubjectsRaw = retrieveActiveSubjectlist($db2);
+    $activeSubjects = json_decode($activeSubjectsRaw['value'] ?? '[]', true) ?: [];
+
+    $editValidPairs = [];
+    $editSeen = [];
+    foreach ($rawEditPairs as $pair) {
+      $b = htmlspecialchars($pair['batch'] ?? '', ENT_QUOTES, 'UTF-8');
+      $s = htmlspecialchars($pair['subject'] ?? '', ENT_QUOTES, 'UTF-8');
+      $pairKey = $b . '|' . $s;
+      if (in_array($b, $activeBatchList, true) && in_array($s, $activeSubjects, true) && !isset($editSeen[$pairKey])) {
+        $editSeen[$pairKey] = true;
+        $editValidPairs[] = ['batch' => $b, 'subject' => $s];
+      }
+    }
+    $editBatchValue = json_encode($editValidPairs);
     $csrfToken      = escapeOutput($_POST['csrf_token'])                 ?? null;
 
     if (validateCsrfToken($csrfToken)) {
@@ -311,8 +342,9 @@
         setToast('Please enter a valid email address.', 'danger', 6000);
         $isValid = false;
       }
-      if ($isValid && empty($editBatches)) {
-        setToast('Please select at least one batch for this faculty member.', 'danger', 6000);
+      
+      if ($isValid && empty($editValidPairs)) {
+        setToast('Please select at least one batch and subject combination for this faculty member.', 'danger', 6000);
         $isValid = false;
       }
 
@@ -377,7 +409,7 @@
             $STMT_updateFacultyConfig = 'UPDATE faculty_configurations
                                           SET faculty_account_activation_status = :status,
                                               faculty_email                     = :email,
-                                              faculty_batch_list               = :batch_list
+                                              faculty_batch_subject_map        = :batch_list
                                           WHERE faculty_id = :id
                                           LIMIT 1';
             $updateFacultyConfig = $db1->prepare($STMT_updateFacultyConfig);
@@ -556,16 +588,16 @@
                       </thead>
                       <tbody id="facultyTableBody">
                         <?php foreach ($facultyRecords as $record):
-                          $facultyId              = (int) ($record['faculty_id']                       ?? 0);
-                          $displayFacultyName     = htmlspecialchars($record['faculty_name']           ?? '—', ENT_QUOTES, 'UTF-8');
-                          $displayFacultyEmail    = htmlspecialchars($record['faculty_email']          ?? '—', ENT_QUOTES, 'UTF-8');
-                          $displayFacultyUsercode = htmlspecialchars($record['faculty_usercode']       ?? '—', ENT_QUOTES, 'UTF-8');
-                          $displayFacultyUsername = htmlspecialchars($record['faculty_username']       ?? '',  ENT_QUOTES, 'UTF-8');
-                          $displayFacultyBio      = htmlspecialchars_decode($record['faculty_bio']     ?? '',  ENT_QUOTES);
-                          $displayReferenceCode   = htmlspecialchars($record['faculty_reference_code'] ?? '',  ENT_QUOTES, 'UTF-8');
-                          $displayBatchValue      = htmlspecialchars($record['faculty_batch_list']     ?? '[]', ENT_QUOTES, 'UTF-8');
-                          $displayCreationTs      = htmlspecialchars($record['faculty_account_creation_timestamp'] ?? '—', ENT_QUOTES, 'UTF-8');
-                          $isActivated            = (bool) ($record['faculty_account_activation_status'] ?? false);
+                          $facultyId              = (int) ($record['faculty_id']                                   ?? 0);
+                          $displayFacultyName     = htmlspecialchars($record['faculty_name']                       ?? '—',  ENT_QUOTES, 'UTF-8');
+                          $displayFacultyEmail    = htmlspecialchars($record['faculty_email']                      ?? '—',  ENT_QUOTES, 'UTF-8');
+                          $displayFacultyUsercode = htmlspecialchars($record['faculty_usercode']                   ?? '—',  ENT_QUOTES, 'UTF-8');
+                          $displayFacultyUsername = htmlspecialchars($record['faculty_username']                   ?? '',   ENT_QUOTES, 'UTF-8');
+                          $displayFacultyBio      = htmlspecialchars_decode($record['faculty_bio']                 ?? '',   ENT_QUOTES);
+                          $displayReferenceCode   = htmlspecialchars($record['faculty_reference_code']             ?? '',   ENT_QUOTES, 'UTF-8');
+                          $displayBatchValue      = htmlspecialchars($record['faculty_batch_subject_map']          ?? '[]', ENT_QUOTES, 'UTF-8');
+                          $displayCreationTs      = htmlspecialchars($record['faculty_account_creation_timestamp'] ?? '—',  ENT_QUOTES, 'UTF-8');
+                          $isActivated            = (bool) ($record['faculty_account_activation_status']           ?? false);
                           $hasCredentials         = !empty($displayReferenceCode) && $isActivated;
                         ?>
                           <tr data-search-name="<?php echo strtolower($displayFacultyName); ?>"
@@ -726,44 +758,40 @@
 
               <div class="card border shadow-lg">
                 <div class="card-header py-3">
-                  <h4 class="mb-0 fw-semibold">Assigned Batches</h4>
-                  <small class="text-body-secondary">Select the batches this faculty member teaches</small>
+                  <h4 class="mb-0 fw-semibold">Assigned Batches & Subjects</h4>
+                  <small class="text-body-secondary">Add a batch + subject pair, repeat for every class this faculty teaches</small>
                 </div>
                 <div class="card-body p-4">
-                  <?php if (!empty($activeBatchList)): ?>
-                    <div class="border rounded-3 p-3 d-flex flex-column gap-2" style="max-height:220px;overflow-y:auto;">
-                      <?php foreach ($activeBatchList as $batchCode): ?>
-                        <div class="form-check">
-                          <input class="form-check-input"
-                            type="checkbox"
-                            name="faculty_batches[]"
-                            id="faculty_batch_<?php echo htmlspecialchars($batchCode, ENT_QUOTES, 'UTF-8'); ?>"
-                            value="<?php echo htmlspecialchars($batchCode, ENT_QUOTES, 'UTF-8'); ?>"
-                            <?php echo (isset($_POST['faculty_batches']) && in_array($batchCode, $_POST['faculty_batches'])) ? 'checked' : ''; ?> />
-                          <label class="form-check-label fs-sm"
-                            for="faculty_batch_<?php echo htmlspecialchars($batchCode, ENT_QUOTES, 'UTF-8'); ?>">
-                            <?php echo htmlspecialchars(formatBatchLabel($batchCode), ENT_QUOTES, 'UTF-8'); ?>
-                          </label>
-                        </div>
-                      <?php endforeach; ?>
+                  <?php
+                    $activeSubjectsRaw = retrieveActiveSubjectlist($db2);
+                    $activeSubjectsList = json_decode($activeSubjectsRaw['value'] ?? '[]', true) ?: [];
+                  ?>
+                  <?php if (!empty($activeBatchList) && !empty($activeSubjectsList)): ?>
+                    <div class="d-flex gap-2 mb-3">
+                      <select class="form-select form-select-sm" id="pickerBatch">
+                        <option value="">Select batch...</option>
+                        <?php foreach ($activeBatchList as $code): ?>
+                          <option value="<?php echo htmlspecialchars($code, ENT_QUOTES, 'UTF-8'); ?>">
+                            <?php echo htmlspecialchars(formatBatchLabel($code), ENT_QUOTES, 'UTF-8'); ?>
+                          </option>
+                        <?php endforeach; ?>
+                      </select>
+                      <select class="form-select form-select-sm" id="pickerSubject">
+                        <option value="">Select subject...</option>
+                        <?php foreach ($activeSubjectsList as $subj): ?>
+                          <option value="<?php echo htmlspecialchars($subj, ENT_QUOTES, 'UTF-8'); ?>">
+                            <?php echo htmlspecialchars($subj, ENT_QUOTES, 'UTF-8'); ?>
+                          </option>
+                        <?php endforeach; ?>
+                      </select>
+                      <button type="button" class="btn btn-sm btn-outline-primary" onclick="addBatchSubjectPair('create')">Add</button>
                     </div>
-                    <div class="d-flex gap-2 mt-2">
-                      <button type="button"
-                        class="btn btn-link btn-sm p-0 fs-xs text-decoration-none"
-                        onclick="document.querySelectorAll('[name=\'faculty_batches[]\']').forEach(c => c.checked = true)">
-                        Select All
-                      </button>
-                      <span class="text-body-tertiary fs-xs">·</span>
-                      <button type="button"
-                        class="btn btn-link btn-sm p-0 fs-xs text-decoration-none"
-                        onclick="document.querySelectorAll('[name=\'faculty_batches[]\']').forEach(c => c.checked = false)">
-                        Deselect All
-                      </button>
-                    </div>
+                    <div id="pairChipContainer_create" class="d-flex flex-wrap gap-2 border rounded-3 p-3" style="min-height:50px;"></div>
+                    <input type="hidden" name="faculty_batch_subject_map" id="faculty_batch_subject_map">
                   <?php else: ?>
                     <div class="text-body-secondary fs-sm border rounded-3 p-3">
                       <span class="material-symbols-outlined align-middle" style="font-size:1rem;">info</span>
-                      No active batches found. Please activate batches from the App Configurator first.
+                      No active batches or subjects found. Configure both from the App Configurator first.
                     </div>
                   <?php endif; ?>
                 </div>
@@ -862,43 +890,31 @@
       </div>
 
       <div class="mt-3">
-        <label class="form-label fw-semibold fs-sm mb-2">Assigned Batches</label>
-        <?php if (!empty($activeBatchList)): ?>
-          <div class="border rounded-3 p-3 d-flex flex-column gap-2"
-            style="max-height:200px;overflow-y:auto;"
-            id="edit_faculty_batch_list">
-            <?php foreach ($activeBatchList as $batchCode): ?>
-              <div class="form-check">
-                <input class="form-check-input edit-faculty-batch-check"
-                  type="checkbox"
-                  name="edit_faculty_batches[]"
-                  id="edit_faculty_batch_<?php echo htmlspecialchars($batchCode, ENT_QUOTES, 'UTF-8'); ?>"
-                  value="<?php echo htmlspecialchars($batchCode, ENT_QUOTES, 'UTF-8'); ?>" />
-                <label class="form-check-label fs-sm"
-                  for="edit_faculty_batch_<?php echo htmlspecialchars($batchCode, ENT_QUOTES, 'UTF-8'); ?>">
-                  <?php echo htmlspecialchars(formatBatchLabel($batchCode), ENT_QUOTES, 'UTF-8'); ?>
-                </label>
-              </div>
-            <?php endforeach; ?>
+        <label class="form-label fw-semibold fs-sm mb-2">Assigned Batches & Subjects</label>
+        <?php if (!empty($activeBatchList) && !empty($activeSubjectsList)): ?>
+          <div class="d-flex gap-2 mb-3">
+            <select class="form-select form-select-sm" id="editPickerBatch">
+              <option value="">Select batch...</option>
+              <?php foreach ($activeBatchList as $code): ?>
+                <option value="<?php echo htmlspecialchars($code, ENT_QUOTES, 'UTF-8'); ?>">
+                  <?php echo htmlspecialchars(formatBatchLabel($code), ENT_QUOTES, 'UTF-8'); ?>
+                </option>
+              <?php endforeach; ?>
+            </select>
+            <select class="form-select form-select-sm" id="editPickerSubject">
+              <option value="">Select subject...</option>
+              <?php foreach ($activeSubjectsList as $subj): ?>
+                <option value="<?php echo htmlspecialchars($subj, ENT_QUOTES, 'UTF-8'); ?>">
+                  <?php echo htmlspecialchars($subj, ENT_QUOTES, 'UTF-8'); ?>
+                </option>
+              <?php endforeach; ?>
+            </select>
+            <button type="button" class="btn btn-sm btn-outline-primary" onclick="addBatchSubjectPair('edit')">Add</button>
           </div>
-          <div class="d-flex gap-2 mt-2">
-            <button type="button"
-              class="btn btn-link btn-sm p-0 fs-xs text-decoration-none"
-              onclick="document.querySelectorAll('.edit-faculty-batch-check').forEach(c => c.checked = true)">
-              Select All
-            </button>
-            <span class="text-body-tertiary fs-xs">·</span>
-            <button type="button"
-              class="btn btn-link btn-sm p-0 fs-xs text-decoration-none"
-              onclick="document.querySelectorAll('.edit-faculty-batch-check').forEach(c => c.checked = false)">
-              Deselect All
-            </button>
-          </div>
+          <div id="pairChipContainer_edit" class="d-flex flex-wrap gap-2 border rounded-3 p-3" style="min-height:50px;"></div>
+          <input type="hidden" name="edit_faculty_batch_subject_map" id="edit_faculty_batch_subject_map">
         <?php else: ?>
-          <div class="text-body-secondary fs-sm border rounded-3 p-3">
-            <span class="material-symbols-outlined align-middle" style="font-size:1rem;">info</span>
-            No active batches available. Activate batches from the App Configurator first.
-          </div>
+          <div class="text-body-secondary fs-sm border rounded-3 p-3">No active batches/subjects available.</div>
         <?php endif; ?>
       </div>
     </div>
@@ -986,6 +1002,21 @@
     return str;
   }
 
+  const pairState = { create: [], edit: [] };
+
+  function renderChips(mode) {
+    const container = document.getElementById('pairChipContainer_' + mode);
+    container.innerHTML = '';
+    pairState[mode].forEach((pair, idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'badge bg-primary-subtle text-primary rounded-pill px-3 py-2 d-flex align-items-center gap-2';
+      chip.innerHTML = `${formatBatchLabelJS(pair.batch)} — ${pair.subject}
+        <button type="button" class="btn-close btn-close-sm" style="font-size:.6rem;" onclick="removePair('${mode}', ${idx})"></button>`;
+      container.appendChild(chip);
+    });
+    document.getElementById((mode === 'create' ? 'faculty_batch_subject_map' : 'edit_faculty_batch_subject_map')).value = JSON.stringify(pairState[mode]);
+  }
+
   // Edit dialog
   function openEditModal(btn) {
     const {
@@ -1004,10 +1035,8 @@
     document.getElementById('edit_faculty_bio').value = htmlspecialchars_decode(bio);
     document.getElementById('edit_faculty_account_activation_status').checked = activated === '1';
 
-    const selectedBatches = JSON.parse(batches || '[]');
-    document.querySelectorAll('.edit-faculty-batch-check').forEach(chk => {
-      chk.checked = selectedBatches.includes(chk.value);
-    });
+    pairState.edit = JSON.parse(batches || '[]');
+    renderChips('edit');
 
     openDialog('editFacultyDialog');
   }
@@ -1021,6 +1050,32 @@
     document.getElementById('delete_faculty_id').value = id;
     document.getElementById('delete_faculty_name_display').textContent = name + '?';
     openDialog('deleteFacultyDialog');
+  }
+
+  function addBatchSubjectPair(mode) {
+    const batchSel = document.getElementById(mode === 'create' ? 'pickerBatch' : 'editPickerBatch');
+    const subjSel = document.getElementById(mode === 'create' ? 'pickerSubject' : 'editPickerSubject');
+    const batch = batchSel.value, subject = subjSel.value;
+    if (!batch || !subject) return;
+    const exists = pairState[mode].some(p => p.batch === batch && p.subject === subject);
+    if (exists) return;
+    pairState[mode].push({ batch, subject });
+    renderChips(mode);
+    batchSel.value = ''; subjSel.value = '';
+  }
+
+  function removePair(mode, idx) {
+    pairState[mode].splice(idx, 1);
+    renderChips(mode);
+  }
+
+  // crude client-side label formatter mirroring PHP's formatBatchLabel()
+  function formatBatchLabelJS(code) {
+    const roman = {5:'V',6:'VI',7:'VII',8:'VIII',9:'IX',10:'X',11:'XI',12:'XII'};
+    const [grade, board, stream] = code.split('-');
+    const g = roman[grade] || grade;
+    const s = (stream && stream !== 'NULL') ? ` (${stream.charAt(0).toUpperCase()+stream.slice(1).toLowerCase()})` : '';
+    return `${g} ${board}${s}`;
   }
 
   // Live search

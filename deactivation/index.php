@@ -110,24 +110,26 @@
   $breadcrumb_title_1 = 'Dashboard';
 
   $breadcrumb_url_active = './';
-  $breadcrumb_title_active = 'Account Deactivation';
+  $breadcrumb_title_active = 'Deactivation';
   
   require_once '../components/breadcrumb.php';
 ?>
 
-<section>
-  <div class="container d-flex flex-column">
+<section class="flex-grow-1 justify-content-start">
+  <div class="container-lg d-flex flex-column">
     <div class="row gx-0 align-items-center justify-content-center">
       <div class="col-12 px-8 py-8">
         <h1 class="display-4 fw-bold">
           Are you sure you want to deactivate your account?
         </h1>
-        <p class="mb-10">
+        <p class="mb-7">
           Deactivating your account will temporarily suspend access to all associated services for a designated grace period. If the account remains inactive for 30 days, all related data will be permanently deleted from our servers and cannot be restored.
             <br><br>
           Signing in before the grace period expires will automatically reactivate your account.
             <br><br>
           If you have changed your mind and want to keep using our services, go back to <a href="../dashboard/">Dashboard</a>.
+            <br><br>
+          Your account will be deleted on: <span class="text-primary fw-bold"><?php echo parseDeactivationTimestamp(getCurrentTimestamp()) ?? null; ?> </span>
         </p>
         
         <form method="POST" action="./">
@@ -135,7 +137,7 @@
                   name="csrf_token"
                   value="<?php echo htmlspecialchars(generateCsrfToken()); ?>">
           <div class="d-flex align-items-start gap-3 mb-4">
-            <button class="btn btn-danger lead col-auto"
+            <button class="btn btn-danger rounded-pill col-auto"
                     name="deactivateUserBtn"
                     type="submit">
               Deactivate your account

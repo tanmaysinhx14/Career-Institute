@@ -25,13 +25,13 @@
   $hour = (int) date('H');
   $minute = (int) date('i');
 
-  if ($hour === 2 && $minute === 0) {
+  if ($hour === 0 && $minute === 0) {
     runScript($root . '/clearDeviceDetails.php', $php);
   }
-  if ($hour === 2 && $minute === 5) {
+  if ($hour === 0 && $minute === 5) {
     runScript($root . '/clearExpiredNotifications.php', $php);
   }
-  if ($hour === 2 && $minute === 10) {
+  if ($hour === 0 && $minute === 10) {
     runScript($root . '/deleteDeactivatedUsers.php', $php);
   }
 

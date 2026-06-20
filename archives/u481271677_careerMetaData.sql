@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Jun 12, 2026 at 02:56 PM
+-- Generation Time: Jun 20, 2026 at 09:21 AM
 -- Server version: 11.8.6-MariaDB-log
 -- PHP Version: 7.2.34
 
@@ -38,6 +38,7 @@ CREATE TABLE `app_configurations` (
 
 INSERT INTO `app_configurations` (`parameter`, `value`) VALUES
 ('active_batchlist', '[\"5-CBSE-NULL\",\"6-CBSE-NULL\",\"7-CBSE-NULL\",\"8-CBSE-NULL\",\"9-CBSE-NULL\",\"10-CBSE-NULL\",\"11-CBSE-Science\",\"11-CBSE-Arts\",\"12-CBSE-Science\",\"12-CBSE-Arts\",\"7-BSEB-NULL\",\"8-BSEB-NULL\",\"9-BSEB-NULL\",\"10-BSEB-NULL\",\"11-BSEB-Science\",\"11-BSEB-Arts\",\"12-BSEB-Science\",\"12-BSEB-Arts\"]'),
+('active_subjectlist', '[\"Science\",\"Physics\",\"Chemistry\",\"Biology\",\"Social Science\",\"History\",\"Civics\",\"Geography\",\"Economics\",\"English\",\"Mathematics\",\"Hindi\",\"Sanskrit\",\"Political Science\",\"Psychology\",\"Sociology\",\"Home Sciences\"]'),
 ('app_status', 'DEPLOYED_MODE');
 
 -- --------------------------------------------------------
@@ -53,16 +54,73 @@ CREATE TABLE `app_errorLog` (
   `error_desc` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- --------------------------------------------------------
+
 --
--- Dumping data for table `app_errorLog`
+-- Table structure for table `app_rate_limits`
 --
 
-INSERT INTO `app_errorLog` (`error_usercode`, `error_url`, `error_type`, `error_desc`) VALUES
-(NULL, 'http://localhost/notifications/', 'DATABASE', 'Error creating notification: SQLSTATE[42S02]: Base table or view not found: 1146 Table \'u481271677_careerUser.notification_recorrds\' doesn\'t exist'),
-(NULL, 'http://localhost/notifications/', 'DATABASE', 'Error creating notification: SQLSTATE[42S02]: Base table or view not found: 1146 Table \'u481271677_careerUser.notification_recorrds\' doesn\'t exist'),
-(NULL, 'http://localhost/notifications/', 'DATABASE', 'Error creating notification: SQLSTATE[42S02]: Base table or view not found: 1146 Table \'u481271677_careerUser.notification_recorrds\' doesn\'t exist'),
-('CI-AD20250001', 'http://localhost/appConfigurator/', 'DATABASE', 'Error occured while Updating Batchlist: SQLSTATE[42S02]: Base table or view not found: 1146 Table \'u481271677_careerUser.app_configurations\' doesn\'t exist'),
-(NULL, 'http://localhost/facultyManager/', 'DATABASE', 'Error creating faculty record: SQLSTATE[42S22]: Column not found: 1054 Unknown column \'faculty_batch_list\' in \'INSERT INTO\'');
+CREATE TABLE `app_rate_limits` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `limiter_key` char(64) NOT NULL,
+  `action_key` varchar(80) NOT NULL,
+  `identity_hash` char(64) NOT NULL,
+  `attempts` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `window_started_at` datetime NOT NULL,
+  `blocked_until` datetime DEFAULT NULL,
+  `last_attempt_at` datetime NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `app_rate_limits`
+--
+
+INSERT INTO `app_rate_limits` (`id`, `limiter_key`, `action_key`, `identity_hash`, `attempts`, `window_started_at`, `blocked_until`, `last_attempt_at`, `created_at`, `updated_at`) VALUES
+(1, '0be1738bbc5d30d6a0352b0629e0010be545086ada680e5bf0060992fd70a6a3', 'accounts_student_registration', 'c9ce2a84dab3b8c47227c6bad84e1710010f0d8f1c3e0880bfffcff2c28bdfea', 1, '2026-06-12 21:09:53', NULL, '2026-06-12 21:09:53', '2026-06-12 15:39:53', '2026-06-12 21:09:53'),
+(11, '7b71ab2df6ef0ac1e9fc84f4fc14cd0145984871db07e41f0817a3fc9206ff11', 'accounts_login', 'c9d347ba396378b516ec9a10bc61b3bd491355fac29fa1706501b02823051fe3', 2, '2026-06-13 18:54:52', NULL, '2026-06-13 18:55:48', '2026-06-13 13:24:52', '2026-06-13 18:55:48'),
+(26, 'd84368f230e7e06051f43ce30ddb6475e4d065812aaedeaaab27991f6d1f9359', 'accounts_login', 'adc132e889deaf24b4598fe233852aa896b4dbd75748de6f44600f44ec59749c', 1, '2026-06-16 10:24:34', NULL, '2026-06-16 10:24:34', '2026-06-16 04:54:35', '2026-06-16 10:24:34'),
+(31, 'c22f04a22dac88b3304ccb8750b9f0840ba70b84891d601c9053300537a05a8f', 'accounts_login', '0cf37f4d25e6a8a5d88b44285c35866edb53192844bb602b774d7b75527d9112', 1, '2026-06-16 10:31:28', NULL, '2026-06-16 10:31:28', '2026-06-16 05:01:29', '2026-06-16 10:31:28'),
+(37, '476d462535c321668e355428da12ed98f65ae9d96afb696c52f18a67bbc35119', 'accounts_login', '3c51558dae6b0a0c7503601101408a08e9e08e8d46084546492d7b5e505721c2', 1, '2026-06-18 21:56:42', NULL, '2026-06-18 21:56:42', '2026-06-18 16:26:42', '2026-06-18 21:56:42'),
+(38, '2c761a9caf88f67cd92937a424884982d4b951b5300e0af680eb4c417bcd0e9f', 'accounts_login', '831e6e61e58de2789f81ccd02dfa71701cbcd182635fb8097506866fda0cb27f', 2, '2026-06-18 21:56:46', NULL, '2026-06-18 21:58:00', '2026-06-18 16:26:46', '2026-06-18 21:58:00'),
+(40, '95cd1187d90eb6c7264dd26df73eae33f4564f1e3a15a9a565593200d5de3e8f', 'accounts_login', 'b08df31cf2ab688b982a056e93440b1c9a1eeea8bb398e0a988ae982abb6055e', 3, '2026-06-18 21:58:12', NULL, '2026-06-18 21:58:46', '2026-06-18 16:28:12', '2026-06-18 21:58:46'),
+(43, 'e619c8e7986516bf8195dc8a299eb4e490074b20cf2b9edcf9e2259f78c7d2b0', 'accounts_login', '468b13683f666cd2e6ebdab56568db00d76c868e19cf3a0a7845b93ae4595cc3', 3, '2026-06-18 21:59:45', NULL, '2026-06-18 22:07:07', '2026-06-18 16:29:45', '2026-06-18 22:07:07'),
+(44, '502d9f816b939c6af4e13fbbe72dce200027f00dbd98ac7d33ba32a79f09e771', 'accounts_student_registration', '0e8973392421915dcadc52f9edc0e462205b13c58d40c63962275f0258b1407a', 4, '2026-06-18 21:59:45', NULL, '2026-06-18 22:02:53', '2026-06-18 16:29:45', '2026-06-18 22:02:53'),
+(45, 'ef34856344c423f4d6ccbcb4be9ade5c5a5c166cca0645deaf35f1b7ff2ca8ce', 'accounts_login', '029cc65d72b34466e5c43317c69e0ab03666e776226a16e00b3eb950bbdbfdfa', 1, '2026-06-18 22:00:28', NULL, '2026-06-18 22:00:28', '2026-06-18 16:30:28', '2026-06-18 22:00:28'),
+(46, '71e2d48b4a7fcaf4d0bd79da7997783a8e93f19c05e67cac161cc54d9f7f05b1', 'accounts_student_registration', 'a366798e119167cea0e33a59f9737fc0f1a754599098040035ef67ee6376f28b', 0, '2026-06-18 22:05:50', '2026-06-18 22:35:50', '2026-06-18 22:05:50', '2026-06-18 16:30:35', '2026-06-18 22:05:50'),
+(48, '5887ac3c37c8446d0f08f8774e9bbb5bc25c2ace4bbee8a10db6e98290d89186', 'accounts_student_registration', 'ee4dcd2748e763b0107fd4e68a5b490c6b5f18ae047ffcaa8741f5b08e2aa5f2', 1, '2026-06-18 22:00:51', NULL, '2026-06-18 22:00:51', '2026-06-18 16:30:51', '2026-06-18 22:00:51'),
+(51, '12f58f41f1fa66a309b31eb9970cabbfc86c4b51307e5b30dbe6ba4abd5733c9', 'accounts_student_registration', '837d120d6b7df48947c885c80c82cfa9bdf434b0c691c636ae1f09a2977edbeb', 1, '2026-06-18 22:02:04', NULL, '2026-06-18 22:02:04', '2026-06-18 16:32:04', '2026-06-18 22:02:04'),
+(52, '64b028952913017b20c2a71ea537776e742fbeab33226883c3042d0651e22c79', 'accounts_student_registration', 'eeffa250a399a61e1515b198d10661d275781420f966b8156d545903da81248f', 3, '2026-06-18 22:02:17', NULL, '2026-06-18 22:07:46', '2026-06-18 16:32:17', '2026-06-18 22:07:46'),
+(55, 'fba09bf053cacfacb40f57ec4601bd8816335d8d6574d53bdd28ed8959b4108f', 'accounts_login', '848c57434dd0de8b195fdab7fd0ce9881d8f6ce5bb116297adf070724577e8ac', 1, '2026-06-18 22:03:34', NULL, '2026-06-18 22:03:34', '2026-06-18 16:33:34', '2026-06-18 22:03:34'),
+(57, '9436badc71b8f6e8804e759f744b222bdef5c052cfabf30de7aa0471a34f4c69', 'accounts_login', '2b5e4f67e33ce6adef4b89f8b42dae2c8afd5d80f55d0e521f0d5e7f5e606e6e', 3, '2026-06-18 22:04:12', NULL, '2026-06-18 22:14:34', '2026-06-18 16:34:12', '2026-06-18 22:14:34'),
+(64, 'c09c4ef773e622e5861378c084243ae31d341c0fffc8fa49fadb687088542809', 'accounts_student_registration', 'cccc4f0426dc57d48a971365a035cdd85b392cf9e376f2b43134d430d1ebf43d', 1, '2026-06-18 22:08:17', NULL, '2026-06-18 22:08:17', '2026-06-18 16:38:17', '2026-06-18 22:08:17'),
+(65, 'dddd7bc28930208602226cb241a1a164490740aac0cda0362844ee6b9c571bf1', 'accounts_student_registration', 'd1b571113b508e4efda92afc4b0820b0b838e448948de98e97aad8329f17e7bd', 1, '2026-06-18 22:13:40', NULL, '2026-06-18 22:13:40', '2026-06-18 16:43:40', '2026-06-18 22:13:40'),
+(67, 'bb868b22d9d059ff989a9ff5051781581d8105049e9b222781c1923a03703b68', 'accounts_student_registration', 'a57d51c9e80573a0ff3a96550fb80278dd6853c685cb077aa49d059c4ca0b2a0', 4, '2026-06-18 22:15:33', NULL, '2026-06-18 22:18:51', '2026-06-18 16:45:33', '2026-06-18 22:18:51'),
+(69, 'b5d1a6e3b1907213b8846cad385e4e5520cf3acbe569b217b70799d0c97c8132', 'accounts_login', 'f911ad50d8848e38eb2896e8da340e276cf6ef3cb35affbfdc5e21298f35efa0', 1, '2026-06-18 22:17:19', NULL, '2026-06-18 22:17:19', '2026-06-18 16:47:19', '2026-06-18 22:17:19'),
+(78, '0dc43bcc7dbcc1d3acc2011a0d59b8859fb56e38878c2c60c91b0e48ae118fbe', 'accounts_student_registration', '2774eadf31689b0564ba9d944d4192556f7ae6bbaba73a4794c678e67a2bc45e', 1, '2026-06-19 16:41:50', NULL, '2026-06-19 16:41:50', '2026-06-19 07:05:31', '2026-06-19 16:41:50'),
+(79, 'd34bb4a16be2f6e2064780ba12b90feea3a159011fa4cfbaba8f135d6dccef2d', 'accounts_login', 'adc07b9b2249f400c8bde53e4a634871178e1c0ab6425835cd79bc48a257af8c', 1, '2026-06-19 16:48:28', NULL, '2026-06-19 16:48:28', '2026-06-19 07:05:48', '2026-06-19 16:48:28'),
+(80, 'af455dd6ff01cc6db85d04fddb6fce5a33fc0d668d8dde4c9eeb4c632163ba36', 'accounts_login', '5823fead500d534aecb3fc2a82ca8d2bcd57b2099cf549a3aefb1fc0614e0df1', 4, '2026-06-19 12:46:22', NULL, '2026-06-19 12:47:53', '2026-06-19 07:16:22', '2026-06-19 12:47:53'),
+(84, 'e5bcfe8487a3e87496808b27835adff14aea60bd0a083bbb70371a8c60c1127e', 'accounts_student_registration', '9eaf6d7563c66600ac7e03190d689dfbcc912f6d8b0826f18d04ab27df265b8b', 1, '2026-06-19 13:00:38', NULL, '2026-06-19 13:00:38', '2026-06-19 07:30:38', '2026-06-19 13:00:38'),
+(85, 'a0bde5b21517f9f91bd09aa4400372847740bc7869d023a419d188dd26dac6d0', 'accounts_login', 'e5ca0e5ef98bc3b33e4dcbcff609f164711b9340b877f6874fc0d18667cf123b', 0, '2026-06-19 13:46:44', '2026-06-19 13:51:44', '2026-06-19 13:46:44', '2026-06-19 08:13:37', '2026-06-19 13:46:44'),
+(89, '0d4fbe48f2e74bb5e55ae5d697297d1743109a971dbfdddb22992e55e54e85cf', 'accounts_student_registration', '76bcab7da43841c11598c43597491e5daea4bae63acd4078537a3653dd1ac76a', 4, '2026-06-19 13:45:32', NULL, '2026-06-19 13:49:07', '2026-06-19 08:15:32', '2026-06-19 13:49:07'),
+(92, 'b19b60de771bac2e65ebe9de4bfc86043d86b3d61a5d434112b42397d5b4c901', 'accounts_login', '2704d7583480f9ce4b2288129d3fc7c112dfe215db0fc8a67b250373d55c4dc8', 2, '2026-06-19 13:47:26', NULL, '2026-06-19 13:47:37', '2026-06-19 08:17:26', '2026-06-19 13:47:37'),
+(96, 'eebce7f6b01261017a8b43e7dabd5467c37ff34838f8477355bacb4aeddbe034', 'accounts_student_registration', 'af5b6d0f9d3862f1e962786bee95a51d3421b0931ce0617f00f71ba8ad1b1615', 2, '2026-06-19 14:18:47', NULL, '2026-06-19 14:26:28', '2026-06-19 08:48:47', '2026-06-19 14:26:28'),
+(97, '6ecd627bd4fdbf1b6cbfab14ffd6b704bd1ef21a382df26463904c3117244c23', 'accounts_login', '12a3909c55ad00c6d9af20f2699c4bbeed67585afdc817cdc9ebd0b0f02a0d8d', 1, '2026-06-19 14:19:39', NULL, '2026-06-19 14:19:39', '2026-06-19 08:49:39', '2026-06-19 14:19:39'),
+(99, '4d48090f6bae2e92b053357d7272cecbd74ab884f1966eefa32de09014c67a28', 'accounts_login', 'b9a12a0317584bef47684886331b5d1950d6dc96a253318cdda452be78ce0fa4', 2, '2026-06-19 14:36:57', NULL, '2026-06-19 14:37:33', '2026-06-19 09:06:57', '2026-06-19 14:37:33'),
+(101, 'a35f199d7464732c8ce5aee311527b3116df2ddf34041a7a12bc8d2e08123c3b', 'accounts_login', '28b9b0072f10e6f66a4657a910e06855a51748b1e38633b492fd21cbf57be748', 2, '2026-06-19 15:22:31', NULL, '2026-06-19 15:23:03', '2026-06-19 09:52:31', '2026-06-19 15:23:03'),
+(103, '714695ba99db0437e87561a64878ad12338b935a4fdd0ae804f586a81f9ec024', 'accounts_student_registration', '75f9a678b16d0eb74b091df23959e76bc68cba9ecc0985b4634b53f7f38918cf', 2, '2026-06-19 16:37:41', NULL, '2026-06-19 16:40:08', '2026-06-19 11:07:41', '2026-06-19 16:40:08'),
+(107, 'c4c72983ef995d94316effaf4ec578af8eca68ed0e8b72c41edf5e6b8603445d', 'accounts_login', '1a7ce4d74d9df1a94084348afd81d5d3c71d82e0968aaca4ec6dd502a83e3e23', 2, '2026-06-19 19:39:20', NULL, '2026-06-19 19:39:56', '2026-06-19 14:09:20', '2026-06-19 19:39:56'),
+(109, 'b1b49b630ea2aeca1f00a3b009d486ae63ba25ac6dcb3d65bf8e685f5f3475c2', 'accounts_login', 'a81e10e0b9a5e516cba42989d14f0695cbc17ad8aba0b241e6e0775fa9e2a435', 1, '2026-06-19 19:45:50', NULL, '2026-06-19 19:45:50', '2026-06-19 14:15:50', '2026-06-19 19:45:50'),
+(110, '2ac8b86b64194a233ee61ad8dc651b286a90505ae17e4cd81b8bedae89e6774b', 'accounts_login', '56610ad6d8cc2c88d29e514131930c89c50589627872cfb55ad6e1c0aa8587ab', 2, '2026-06-19 19:48:22', NULL, '2026-06-19 19:48:55', '2026-06-19 14:18:22', '2026-06-19 19:48:55'),
+(112, 'c7df7e1bb06a080eb6630c8d36788f70bab883b8f4b53378d56834322ca77fb9', 'accounts_login', '587d712b77c1336822c732ec36658e0d94d94c7106f0c3f04e6700c4b1125e9b', 3, '2026-06-19 19:52:44', NULL, '2026-06-19 19:54:43', '2026-06-19 14:22:44', '2026-06-19 19:54:43'),
+(115, 'b38f355afb8458bd80a64ed5de2d0521d2f4a9f49618f2e8cb92957c2499e2dc', 'accounts_student_registration', '0ae8983e4b270eb51f8818b29abc3aa40c7c6092bca539c7d5012ca06d485fe4', 2, '2026-06-19 19:56:00', NULL, '2026-06-19 19:56:47', '2026-06-19 14:26:00', '2026-06-19 19:56:47'),
+(117, '75bac69e0339107bd438d9f6ec22e1448d1e9b90a922eeab7b842005f677a76a', 'accounts_student_registration', '2e8ea4b0ffb7e637aa2fab4358fa114bba1700d03c9ecf57bd27f2b05112ff3a', 2, '2026-06-19 21:57:06', NULL, '2026-06-19 21:58:10', '2026-06-19 16:27:06', '2026-06-19 21:58:10'),
+(119, '003cbe7a4b3b524cedba637b4ee49bda3c0f13168eba679b018d36931b870f8e', 'accounts_login', 'e45c99e93e9b7cbc1f0bc40085bcba17af480cd82e98f2e0d426dbacd1dd83db', 2, '2026-06-19 23:24:37', NULL, '2026-06-19 23:29:13', '2026-06-19 17:54:37', '2026-06-19 23:29:13'),
+(121, 'd05493c46ed014b22eb9b46dd0a7beb3b1e33f48acc327ab0a61f67af44fe94d', 'accounts_login', '5f554ea8aef7ad877da66dfbfa34631c5892186695e56fae8cc7c88356687955', 1, '2026-06-20 08:26:35', NULL, '2026-06-20 08:26:35', '2026-06-20 02:56:35', '2026-06-20 08:26:35'),
+(122, '667f49be1a320dd84221cc0e7827957aa0aa80fb495a4094b542c7762b7f1441', 'accounts_login', '872457d979a5f109b339d85aa26dfedbb4c266976d2e0558f1fca3884163f4ef', 1, '2026-06-20 09:06:55', NULL, '2026-06-20 09:06:55', '2026-06-20 03:36:55', '2026-06-20 09:06:55'),
+(123, '32890aaa57bbc5632446f28838508d2b182aeeb324b8504390784291b8b68ff2', 'accounts_student_registration', '74888def8f718736eb27d28f2d1d75bad54603174e02e2e6f97f7302aaaca286', 1, '2026-06-20 09:08:53', NULL, '2026-06-20 09:08:53', '2026-06-20 03:38:53', '2026-06-20 09:08:53'),
+(124, '08b772d6aea535d04092afd6108889c38e35b93793f1ae3c2387e5df2b7cf967', 'accounts_login', 'b93e4ab709cc768b51e816911b35739afbf65b779d4a392853c7bc7b80ceecd6', 1, '2026-06-20 14:13:15', NULL, '2026-06-20 14:13:15', '2026-06-20 08:43:15', '2026-06-20 14:13:15');
 
 -- --------------------------------------------------------
 
@@ -119,6 +177,29 @@ INSERT INTO `attendance_records` (`attendance_id`, `attendance_batch_code`, `att
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `cron_run_log`
+--
+
+CREATE TABLE `cron_run_log` (
+  `cron_name` varchar(64) NOT NULL,
+  `last_run_timestamp` datetime DEFAULT NULL,
+  `last_status` varchar(16) DEFAULT NULL,
+  `last_summary` varchar(255) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `cron_run_log`
+--
+
+INSERT INTO `cron_run_log` (`cron_name`, `last_run_timestamp`, `last_status`, `last_summary`) VALUES
+('clearDeviceDetails', NULL, 'NEVER_RUN', NULL),
+('clearExpiredNotifications', NULL, 'NEVER_RUN', NULL),
+('deleteDeactivatedUsers', NULL, 'NEVER_RUN', NULL),
+('sendQueuedEmails', '2026-06-20 14:51:05', 'OK', 'Sent: 0, Failed: 0');
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `email_records`
 --
 
@@ -149,7 +230,8 @@ CREATE TABLE `notification_records` (
 --
 
 INSERT INTO `notification_records` (`id`, `notification_heading`, `notification_subheading`, `notification_expire_timestamp`, `notification_user_role`, `notification_batch_value`) VALUES
-(1, 'Welcome to Career Institute&#039;s Online Platform', 'We are introducing a new online platform designed to consolidate all academic solutions into a single, unified system.', '2027-01-01T00:00', 'student', '[\"5-CBSE-NULL\",\"6-CBSE-NULL\",\"7-CBSE-NULL\",\"8-CBSE-NULL\",\"9-CBSE-NULL\",\"10-CBSE-NULL\",\"11-CBSE-Science\",\"11-CBSE-Arts\",\"12-CBSE-Science\",\"12-CBSE-Arts\",\"7-BSEB-NULL\",\"8-BSEB-NULL\",\"9-BSEB-NULL\",\"10-BSEB-NULL\",\"11-BSEB-Science\",\"11-BSEB-Arts\",\"12-BSEB-Science\",\"12-BSEB-Arts\"]');
+(1, 'Welcome to Career Institute\'s Online Platform', 'We are introducing a new online platform designed to consolidate all academic solutions into a single, unified system.', '2027-01-01T00:00', 'student', '[\"5-CBSE-NULL\",\"6-CBSE-NULL\",\"7-CBSE-NULL\",\"8-CBSE-NULL\",\"9-CBSE-NULL\",\"10-CBSE-NULL\",\"11-CBSE-Science\",\"11-CBSE-Arts\",\"12-CBSE-Science\",\"12-CBSE-Arts\",\"7-BSEB-NULL\",\"8-BSEB-NULL\",\"9-BSEB-NULL\",\"10-BSEB-NULL\",\"11-BSEB-Science\",\"11-BSEB-Arts\",\"12-BSEB-Science\",\"12-BSEB-Arts\"]'),
+(2, 'Welcome to Career Institute&#039;s Online Platform', 'We are introducing a new online platform designed to consolidate all academic solutions into a single, unified system.', '2027-01-01T00:00', 'faculty', '[]');
 
 --
 -- Indexes for dumped tables
@@ -168,6 +250,15 @@ ALTER TABLE `app_errorLog`
   ADD KEY `err_usercode` (`error_usercode`);
 
 --
+-- Indexes for table `app_rate_limits`
+--
+ALTER TABLE `app_rate_limits`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_app_rate_limits_limiter` (`limiter_key`),
+  ADD KEY `idx_app_rate_limits_action_identity` (`action_key`,`identity_hash`),
+  ADD KEY `idx_app_rate_limits_blocked_until` (`blocked_until`);
+
+--
 -- Indexes for table `app_requestCounter`
 --
 ALTER TABLE `app_requestCounter`
@@ -181,26 +272,39 @@ ALTER TABLE `attendance_records`
   ADD KEY `attendance_batch_code` (`attendance_batch_code`);
 
 --
+-- Indexes for table `cron_run_log`
+--
+ALTER TABLE `cron_run_log`
+  ADD PRIMARY KEY (`cron_name`);
+
+--
 -- Indexes for table `notification_records`
 --
 ALTER TABLE `notification_records`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_notification_role_expiry` (`notification_user_role`,`notification_expire_timestamp`);
 
 --
 -- AUTO_INCREMENT for dumped tables
 --
 
 --
+-- AUTO_INCREMENT for table `app_rate_limits`
+--
+ALTER TABLE `app_rate_limits`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=125;
+
+--
 -- AUTO_INCREMENT for table `attendance_records`
 --
 ALTER TABLE `attendance_records`
-  MODIFY `attendance_id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `attendance_id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `notification_records`
 --
 ALTER TABLE `notification_records`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

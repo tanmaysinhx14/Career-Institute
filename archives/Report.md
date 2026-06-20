@@ -942,7 +942,7 @@ GET  /maintenance/        → Maintenance page
 **Query Parameters (Filtering)**
 ```
 GET /attendance/?batch=XI-A&month=6&year=2026
-GET /userManager/?view=viewStudents
+GET /userManager/?view=students
 GET /userManager/?view=viewFaculty
 GET /dashboard/?panel=notifications
 ```

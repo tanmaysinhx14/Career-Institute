@@ -60,8 +60,9 @@
       if(checkForEquality($currentUserRole, 'faculty', 'strict')) {
         $selectedBatch = $_GET['batch'] ?? null;
 
-        $batchListConfig = $userRecord['faculty_batch_list'] ?? null;
-        $activeBatchList = json_decode((string) ($batchListConfig ?? '[]'), true);
+        $batchListConfig = $userRecord['faculty_batch_subject_map'] ?? null;
+        $pairs = json_decode((string) ($batchListConfig ?? '[]'), true) ?: [];
+        $activeBatchList = array_values(array_unique(array_column($pairs, 'batch')));
       } 
       elseif(checkForEquality($currentUserRole, 'admin', 'strict')) {
         $selectedBatch = $_GET['batch'] ?? null;
@@ -161,7 +162,7 @@
                 
                 <div class="d-flex justify-content-center w-100">
                   <iframe class="my-5"
-                          style="width:100%; max-width:600px; height:750px;"
+                          style="width:100%; max-width:600px; height:770px; pointer-events: none;"
                           frameborder="0"
                           src="<?php echo escapeOutput($selectedRoutineUrl); ?>">
                   </iframe>
@@ -226,7 +227,7 @@
                 
                 <div class="d-flex justify-content-center w-100">
                   <iframe class="my-5"
-                          style="width:100%; max-width:600px; height:750px;"
+                          style="width:100%; max-width:600px; height:770px; pointer-events: none;"
                           frameborder="0"
                           src="<?php echo escapeOutput($selectedRoutineUrl); ?>">
                   </iframe>
@@ -310,8 +311,7 @@
             <?php if (!checkForEquality($selectedBatch, null, 'strict') && !checkForEquality($selectedRoutineUrl, null, 'strict')): ?>
               <div class="d-flex justify-content-center w-100">
                 <iframe class="my-5"
-                        width="550"
-                        height="750"
+                        style="width:100%; max-width:600px; height:770px; pointer-events: none;"
                         frameborder="0"
                         src="<?php echo escapeOutput($selectedRoutineUrl); ?>">
                 </iframe>
@@ -388,7 +388,7 @@
               
               <div class="d-flex justify-content-center w-100">
                 <iframe class="my-5"
-                        style="width:100%; max-width:600px; height:750px; pointer-events: none;"
+                        style="width:100%; max-width:600px; height:770px; pointer-events: none;"
                         frameborder="0"
                         src="<?php echo escapeOutput($selectedRoutineUrl); ?>">
                 </iframe>

@@ -1098,7 +1098,7 @@
               </div>
               <div class="card-body">
                 <?php
-                  $rawBatchList = $userRecord['faculty_batch_list'] ?? '[]';
+                  $rawBatchList = $userRecord['faculty_batch_subject_map'] ?? '[]';
                   $batchList    = json_decode($rawBatchList, true);
                 ?>
                 <?php if (empty($batchList)): ?>
@@ -1109,14 +1109,16 @@
                       <thead class="table-dark">
                         <tr>
                           <th scope="col">S. No.</th>
-                          <th scope="col">Batch Code</th>
+                          <th scope="col">Batch</th>
+                          <th scope="col">Subject</th>
                         </tr>
                       </thead>
                       <tbody>
-                        <?php foreach ($batchList as $index => $batchCode): ?>
+                        <?php foreach ($batchList as $index => $pair): ?>
                         <tr>
                           <td><?php echo $index + 1; ?></td>
-                          <td><code><?php echo escapeOutput(prettyPrintClassCode($batchCode)); ?></code></td>
+                          <td><code><?php echo escapeOutput(prettyPrintClassCode($pair['batch'] ?? '')); ?></code></td>
+                          <td><?php echo escapeOutput($pair['subject'] ?? '—'); ?></td>
                         </tr>
                         <?php endforeach; ?>
                       </tbody>

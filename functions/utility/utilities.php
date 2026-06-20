@@ -105,6 +105,18 @@
     return max(0, $parsed->getTimestamp() - time());
   }
 
+  function parseDeactivationTimestamp(?string $timestamp): ?string {
+    if (!$timestamp) return null;
+
+    $dt = new DateTime($timestamp);
+    $dt->modify('+30 days');
+    $dt->modify('+1 day');
+    $dt->setTime(0, 10, 0);
+    $deletionDate = $dt->format('Y-m-d H:i:s');
+
+    return $deletionDate;
+  }
+
   function generateUserCode(string $userType, int $lastEnteredID): ?string {
     $currentYear = date("Y");
     $paddedID = str_pad((string) $lastEnteredID, 4, '0', STR_PAD_LEFT);
