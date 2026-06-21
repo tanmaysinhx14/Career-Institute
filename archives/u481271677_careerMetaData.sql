@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Jun 20, 2026 at 09:21 AM
+-- Generation Time: Jun 21, 2026 at 12:21 PM
 -- Server version: 11.8.6-MariaDB-log
 -- PHP Version: 7.2.34
 
@@ -193,9 +193,9 @@ CREATE TABLE `cron_run_log` (
 
 INSERT INTO `cron_run_log` (`cron_name`, `last_run_timestamp`, `last_status`, `last_summary`) VALUES
 ('clearDeviceDetails', NULL, 'NEVER_RUN', NULL),
-('clearExpiredNotifications', NULL, 'NEVER_RUN', NULL),
+('clearExpiredNotifications', '2026-06-21 02:05:05', 'OK', 'Notifications deleted: 0'),
 ('deleteDeactivatedUsers', NULL, 'NEVER_RUN', NULL),
-('sendQueuedEmails', '2026-06-20 14:51:05', 'OK', 'Sent: 0, Failed: 0');
+('sendQueuedEmails', '2026-06-21 17:51:06', 'OK', 'Sent: 0, Failed: 0');
 
 -- --------------------------------------------------------
 
@@ -292,7 +292,7 @@ ALTER TABLE `notification_records`
 -- AUTO_INCREMENT for table `app_rate_limits`
 --
 ALTER TABLE `app_rate_limits`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=125;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=126;
 
 --
 -- AUTO_INCREMENT for table `attendance_records`

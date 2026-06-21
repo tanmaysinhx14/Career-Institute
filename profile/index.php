@@ -580,6 +580,22 @@
       $activeSessions,
       fn ($s) => !checkForEquality($s['session_id'], $currentSessionId, 'strict')
   )) > 0;
+
+  if (isset($_POST['revokeAllOtherSessions'])) {
+    $csrfToken = normalizeInput($_POST['csrf_token'] ?? null);
+    if (validateCsrfToken($csrfToken)) {
+      unsetCsrfToken();
+      foreach (fetchActiveSessions($db1, $currentUserRole, $_SESSION['usercode']) as $session) {
+        if (!checkForEquality($session['session_id'], $_SESSION['sessionID'] ?? null, 'strict')) {
+          removeRememberMeDevice($db1, $db2, $currentUserRole, $_SESSION['usercode'], $session['session_id']);
+        }
+      }
+      setToast('Signed out of all other sessions.', 'success', 7000);
+    } else {
+      setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+    }
+    redirectTo('./', 0);
+}
 ?>
 
 <?php // Headers 

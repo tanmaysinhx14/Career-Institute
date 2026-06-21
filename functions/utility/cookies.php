@@ -240,18 +240,16 @@
           return false;
         }
 
-        destroyCookie('rememberMe');
+        // Only clear this browser's cookie if it's actually the session being revoked.
+        if (isset($_SESSION['sessionID']) && hash_equals($_SESSION['sessionID'], $sessionID)) {
+          destroyCookie('rememberMe');
+        }
         return true;
 
-      } catch (PDOException $ex) {
+      } 
+      catch (PDOException $ex) {
         if (!isRetryablePdoException($ex)) {
-          logAppError(
-            $db2,
-            $userCode,
-            getCurrentURL(),
-            'DATABASE',
-            ucfirst($role) . ' remember-me device deletion failed: ' . $ex->getMessage()
-          );
+          logAppError($db2, $userCode, getCurrentURL(), 'DATABASE', ucfirst($role) . ' remember-me device deletion failed: ' . $ex->getMessage());
           return false;
         }
 
