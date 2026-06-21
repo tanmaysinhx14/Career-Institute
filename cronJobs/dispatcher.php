@@ -22,17 +22,18 @@
 
   runScript($root . '/sendQueuedEmails.php', $php);
 
-  $hour = (int) date('H');
-  $minute = (int) date('i');
+  $db2 = connectDatabase('DB2', PDO::ERRMODE_SILENT);
 
-  if ($hour === 0 && $minute === 0) {
-    runScript($root . '/clearDeviceDetails.php', $php);
-  }
-  if ($hour === 0 && $minute === 5) {
-    runScript($root . '/clearExpiredNotifications.php', $php);
-  }
-  if ($hour === 0 && $minute === 10) {
-    runScript($root . '/deleteDeactivatedUsers.php', $php);
+  if ($db2 instanceof PDO) {
+    if (shouldRunCron($db2, 'clearDeviceDetails', 86400)) {
+      runScript($root . '/clearDeviceDetails.php', $php);
+    }
+    if (shouldRunCron($db2, 'clearExpiredNotifications', 86400)) {
+      runScript($root . '/clearExpiredNotifications.php', $php);
+    }
+    if (shouldRunCron($db2, 'deleteDeactivatedUsers', 86400)) {
+      runScript($root . '/deleteDeactivatedUsers.php', $php);
+    }
   }
 
   $functionsRoot = $root . '/../functions';

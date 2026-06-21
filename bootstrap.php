@@ -54,17 +54,20 @@
     $isLoggedIn = checkLoginStatus($db1);
 
     if (!$isLoggedIn && $hasAuthenticationState) {
-      if ($staleUsercode !== null && $staleSessionID !== null && !isset($_COOKIE['rememberMe'])) {
+      if ($staleUsercode !== null && $staleSessionID !== null) {
         $staleRole = getUserRoleUsingUsercode($staleUsercode);
         if ($staleRole !== null) {
           $staleDeviceRecord = fetchDeviceSessionRecord($db1, $staleRole, $staleUsercode, $staleSessionID);
-          $staleRoleMap = getRoleDatabaseMap($staleRole);
-          if ($staleDeviceRecord !== null && (int) ($staleDeviceRecord[$staleRoleMap['remember_me_column']] ?? 0) === 1) {
-            removeRememberMeDevice($db1, $db2, $staleRole, $staleUsercode, $staleSessionID);
+          if ($staleDeviceRecord === null) {
+            destroyCookie('rememberMe');
+          } else {
+            $staleRoleMap = getRoleDatabaseMap($staleRole);
+            if ((int) ($staleDeviceRecord[$staleRoleMap['remember_me_column']] ?? 0) === 1) {
+              deleteRememberMeData($db1, $db2, $staleRole, $staleUsercode, $staleSessionID);
+            }
           }
         }
-      }
-
+      } 
       clearAuthenticationSession();
     }
 

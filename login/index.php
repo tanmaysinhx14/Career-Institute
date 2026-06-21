@@ -363,7 +363,7 @@
           }
           else { // Account was logged in somewhere else
             setToast('This account is already logged in elsewhere. Remember Me Data Cleared.', 'danger', 7000);
-            removeRememberMeDevice($db1, $db2, $rememberMeUserRole, $rememberMeUsercode, $rememberMeSessionID);
+            deleteRememberMeData($db1, $db2, $rememberMeUserRole, $rememberMeUsercode, $rememberMeSessionID);
             redirectTo('./', 0);
           }
         } 

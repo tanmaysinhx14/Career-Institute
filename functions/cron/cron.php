@@ -39,6 +39,19 @@
     }
   }
 
+  function shouldRunCron(PDO $db, string $cronName, int $minIntervalSeconds): bool {
+    $stmt = $db->prepare('SELECT last_run_timestamp FROM cron_run_log WHERE cron_name = :name LIMIT 1');
+    $stmt->bindValue(':name', $cronName, PDO::PARAM_STR);
+    $stmt->execute();
+    $lastRun = $stmt->fetchColumn();
+
+    if (!$lastRun) {
+      return true; // never run
+    }
+
+    return (time() - strtotime($lastRun)) >= $minIntervalSeconds;
+  }
+
   function updateCronRunLog(PDO $db, string $cronName, string $status, string $summary): void {
     try {
       $stmt = $db->prepare(
