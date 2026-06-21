@@ -521,6 +521,65 @@
   }
 
   $activeSessions = fetchActiveSessions($db1, $currentUserRole, $_SESSION['usercode']);
+
+  function getDeviceIcon(string $deviceType): string
+  {
+      return match (strtolower($deviceType)) {
+          'mobile', 'phone'   => 'mobile-3',
+          'tablet'            => 'tablet',
+          'laptop'            => 'computer',
+          default             => 'monitor',
+      };
+  }
+
+  function formatRelativeTime(string $timestamp, bool $isFuture = false): string
+  {
+      $diff = $isFuture
+          ? strtotime($timestamp) - time()
+          : time() - strtotime($timestamp);
+
+      if ($diff < 0) {
+          return $isFuture ? 'Expired' : 'Just now';
+      }
+      if ($diff < 60) {
+          return $isFuture ? 'Less than a minute' : 'Just now';
+      }
+
+      $units = [
+          31536000 => 'year',
+          2592000  => 'month',
+          86400    => 'day',
+          3600     => 'hour',
+          60       => 'minute',
+      ];
+
+      foreach ($units as $seconds => $label) {
+          $count = intdiv($diff, $seconds);
+          if ($count >= 1) {
+              $unitLabel = $count === 1 ? $label : $label . 's';
+              return $isFuture ? "in {$count} {$unitLabel}" : "{$count} {$unitLabel} ago";
+          }
+      }
+
+      return $isFuture ? 'soon' : 'just now';
+  }
+
+  $currentSessionId = $_SESSION['sessionID'] ?? null;
+
+  usort($activeSessions, function ($a, $b) use ($currentSessionId) {
+      $aIsCurrent = checkForEquality($a['session_id'], $currentSessionId, 'strict');
+      $bIsCurrent = checkForEquality($b['session_id'], $currentSessionId, 'strict');
+      if ($aIsCurrent !== $bIsCurrent) {
+          return $bIsCurrent <=> $aIsCurrent;
+      }
+      return strtotime($b['created_at']) <=> strtotime($a['created_at']);
+  });
+
+  $currentSessionId   = $_SESSION['sessionID'] ?? null;
+  $otherSessionsExist = count(array_filter(
+      $activeSessions,
+      fn ($s) => !checkForEquality($s['session_id'], $currentSessionId, 'strict')
+  )) > 0;
 ?>
 
 <?php // Headers 
@@ -880,32 +939,80 @@
 
             <!-- STUDENT: ACTIVE SESSIONS -->
             <div class="card card-border border-primary card-border-xl shadow-light-lg mb-5" id="sessions">
-              <div class="card-header"><h4 class="mb-0">Active Sessions</h4></div>
-              <div class="card-body">
-                <?php foreach ($activeSessions as $session): ?>
-                  <?php $isCurrent = checkForEquality($session['session_id'], $_SESSION['sessionID'] ?? null, 'strict'); ?>
-                  <div class="list-group-item d-flex justify-content-between align-items-center mb-2">
-                    <div>
-                      <strong><?php echo escapeOutput($session['browser']); ?> on <?php echo escapeOutput($session['platform']); ?></strong>
-                      <?php if ($isCurrent): ?><span class="badge bg-success ms-2">This device</span><?php endif; ?>
-                      <br>
-                      <small class="text-muted">
-                        <?php echo escapeOutput($session['device_type']); ?> ·
-                        <?php echo escapeOutput($session['ip_address']); ?> ·
-                        Created <?php echo escapeOutput(formatTimestampForDisplay($session['created_at'])); ?> ·
-                        Expires <?php echo escapeOutput(formatTimestampForDisplay($session['expires_at'])); ?>
-                        <?php echo ((int) $session['remember_me'] === 1) ? ' · Remembered' : ' · This session only'; ?>
-                      </small>
-                    </div>
-                    <?php if (!$isCurrent): ?>
-                      <form method="POST" action="./">
-                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>">
-                        <input type="hidden" name="target_session_id" value="<?php echo escapeOutput($session['session_id']); ?>">
-                        <button class="btn btn-sm btn-outline-danger" type="submit" name="revokeSession">Revoke</button>
-                      </form>
-                    <?php endif; ?>
+
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                  <h4 class="mb-0">Active Sessions</h4>
+                  <small class="text-muted"><?php echo count($activeSessions); ?> device<?php echo count($activeSessions) === 1 ? '' : 's'; ?> signed in</small>
+                </div>
+                <?php if ($otherSessionsExist): ?>
+                  <form method="POST" action="./" onsubmit="return confirm('Sign out every other session? You\'ll stay signed in on this device.');">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>">
+                    <button class="btn btn-sm btn-outline-danger" type="submit" name="revokeAllOtherSessions">
+                      <i class="ti ti-logout me-1"></i>Sign out other sessions
+                    </button>
+                  </form>
+                <?php endif; ?>
+              </div>
+
+              <div class="card-body p-0">
+                <?php if (empty($activeSessions)): ?>
+                  <div class="text-center text-muted py-4">
+                    <i class="ti ti-device-desktop-off d-block mb-2" style="font-size: 1.5rem;"></i>
+                    No active sessions found.
                   </div>
-                <?php endforeach; ?>
+                <?php else: ?>
+                  <?php foreach ($activeSessions as $session): ?>
+                    <?php
+                      $isCurrent     = checkForEquality($session['session_id'], $currentSessionId, 'strict');
+                      $secondsToExpiry = strtotime($session['expires_at']) - time();
+                      $expiringSoon  = $secondsToExpiry > 0 && $secondsToExpiry < 86400;
+                      $icon          = getDeviceIcon($session['device_type']);
+                    ?>
+                    <div class="d-flex align-items-center gap-3 px-4 py-3 <?php echo $isCurrent ? 'bg-success bg-opacity-10' : ''; ?> border-bottom">
+
+                      <div class="d-flex align-items-center justify-content-center rounded-circle bg-light flex-shrink-0"
+                          style="width: 38px; height: 38px;">
+                        <span class="material-symbols-outlined <?php echo $isCurrent ? 'text-success' : 'text-muted'; ?>">
+                          <?php echo escapeOutput($icon); ?>
+                        </span>
+                      </div>
+
+                      <div class="flex-grow-1 min-width-0">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                          <strong><?php echo escapeOutput($session['browser']); ?> on <?php echo escapeOutput($session['platform']); ?></strong>
+                          <?php if ($isCurrent): ?>
+                            <span class="badge bg-success">This device</span>
+                          <?php endif; ?>
+                        </div>
+                        <small class="text-muted d-block mt-1">
+                          <i class="ti ti-map-pin"></i>
+                          <?php echo escapeOutput($session['location'] ?? $session['ip_address']); ?>
+                          &nbsp;·&nbsp;
+                          <?php echo $isCurrent ? 'Active now' : 'Last active ' . escapeOutput(formatRelativeTime($session['created_at'])); ?>
+                          &nbsp;·&nbsp;
+                          <?php if ($expiringSoon): ?>
+                            <span class="text-warning">Expires <?php echo escapeOutput(formatRelativeTime($session['expires_at'], true)); ?></span>
+                          <?php else: ?>
+                            <?php echo ((int) $session['remember_me'] === 1)
+                                ? 'Remembered · expires ' . escapeOutput(formatRelativeTime($session['expires_at'], true))
+                                : 'This session only'; ?>
+                          <?php endif; ?>
+                        </small>
+                      </div>
+
+                      <?php if (!$isCurrent): ?>
+                        <form method="POST" action="./" class="flex-shrink-0"
+                              onsubmit="return confirm('Sign out this device? It will need to log in again.');">
+                          <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>">
+                          <input type="hidden" name="target_session_id" value="<?php echo escapeOutput($session['session_id']); ?>">
+                          <button class="btn btn-sm btn-outline-danger" type="submit" name="revokeSession">Revoke</button>
+                        </form>
+                      <?php endif; ?>
+
+                    </div>
+                  <?php endforeach; ?>
+                <?php endif; ?>
               </div>
             </div>
           </div>
