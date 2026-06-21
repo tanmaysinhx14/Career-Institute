@@ -2,6 +2,17 @@
 <?php
   $root = __DIR__;
   $php = PHP_BINARY;
+  
+  $functionsRoot = $root . '/../functions';
+  require_once $functionsRoot . '/database/database.php';
+  require_once $functionsRoot . '/security/envLoader.php';
+  require_once $functionsRoot . '/utility/errorLogger.php';
+  require_once $functionsRoot . '/cron/cron.php';
+  loadEnv($functionsRoot . '/security/credentials.env');
+
+  $db2 = connectDatabase('DB2', PDO::ERRMODE_SILENT);
+
+
 
   function runScript(string $path, string $php): void {
     $descriptors = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
@@ -22,8 +33,6 @@
 
   runScript($root . '/sendQueuedEmails.php', $php);
 
-  $db2 = connectDatabase('DB2', PDO::ERRMODE_SILENT);
-
   if ($db2 instanceof PDO) {
     if (shouldRunCron($db2, 'clearDeviceDetails', 86400)) {
       runScript($root . '/clearDeviceDetails.php', $php);
@@ -35,15 +44,6 @@
       runScript($root . '/deleteDeactivatedUsers.php', $php);
     }
   }
-
-  $functionsRoot = $root . '/../functions';
-  require_once $functionsRoot . '/database/database.php';
-  require_once $functionsRoot . '/security/envLoader.php';
-  require_once $functionsRoot . '/utility/errorLogger.php';
-  require_once $functionsRoot . '/cron/cron.php';
-  loadEnv($functionsRoot . '/security/credentials.env');
-
-  $db2 = connectDatabase('DB2', PDO::ERRMODE_SILENT);
 
   if ($db2 instanceof PDO) {
     $logs = fetchCronRunLog($db2);

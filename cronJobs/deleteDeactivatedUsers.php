@@ -11,7 +11,7 @@
 
   echo "[START] Cron started at " . date('Y-m-d H:i:s') . PHP_EOL;
 
-  $db1 = connectDatabase('DB1', PDO::ERRMODE_SILENT);
+  $db1 = connectDatabase('DB1', PDO::ERRMODE_EXCEPTION);
   $db2 = connectDatabase('DB2', PDO::ERRMODE_SILENT);
 
   $deletedCount = 0;
@@ -19,11 +19,11 @@
   if ($db1 instanceof PDO) {
     $fetchExpired = $db1->prepare(
       'SELECT sc.student_usercode
-       FROM student_configurations sc
-       INNER JOIN student_timestamps st
-         ON sc.student_usercode = st.student_usercode
-       WHERE sc.student_account_activation_status = 0
-         AND st.student_account_deactivation_timestamp != :sentinel'
+      FROM student_configurations sc
+      INNER JOIN student_timestamps st
+        ON sc.student_usercode COLLATE utf8mb4_unicode_ci = st.student_usercode COLLATE utf8mb4_unicode_ci
+      WHERE sc.student_account_activation_status = 0
+        AND st.student_account_deactivation_timestamp != :sentinel'
     );
     $fetchExpired->bindValue(':sentinel', '01/01/2000 00:00:00', PDO::PARAM_STR);
     $fetchExpired->execute();
