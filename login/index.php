@@ -1,35 +1,35 @@
 <?php
   require __DIR__ . '/../bootstrap.php';
   
-  $bootstrapData = bootstrapAccounts([
+  $bootstrapData = bootstrapAccounts(options: [
     'guest_only' => true
   ]);
 
-  extract($bootstrapData, EXTR_OVERWRITE);
+  extract(array: $bootstrapData);
 ?>
 
 <?php // Backend for Login
   function checkRememberMeCookiePresence(): bool {
-    return isset($_COOKIE['rememberMe']) && !empty($_COOKIE['rememberMe']);
+    return !empty($_COOKIE['rememberMe']);
   }
 
   function rememberAuthenticatedSession(string $userCode, string $sessionID): void {
     global $rememberMeEncryptionKey;
 
     $cookieValue = encryptTokenPayload(
-      ['purpose' => 'remember_me', 
+      payload: ['purpose' => 'remember_me',
       'usercode' => $userCode, 
       'session_id' => $sessionID, 
       'exp' => time() + (7 * 86400)
-      ], $rememberMeEncryptionKey);
+      ], secretKey: $rememberMeEncryptionKey);
 
-    if (is_string($cookieValue) && $cookieValue !== '') {
-      createCookie('rememberMe', $cookieValue, 7);
+    if (is_string(value: $cookieValue) && $cookieValue !== '') {
+      createCookie(cookieName: 'rememberMe', cookieValue: $cookieValue, cookieExpiryInDays: 7);
     }
   }
 
   function completeLogin(PDO $db1, string $role, array $userRecord, string $rememberMe): bool {
-    $roleMap = getRoleDatabaseMap($role);
+    $roleMap = getRoleDatabaseMap(role: $role);
 
     if ($roleMap === null) {
       return false;
@@ -37,27 +37,23 @@
 
     $generatedSessionID = generateSessionID();
 
-    $success = setupUserSession($role, $userRecord, $generatedSessionID) && saveDeviceDetails(
-        $db1,
-        $roleMap['prefix'],
-        [
+    $success = setupUserSession(userRole: $role, userRecord: $userRecord, generatedSessionID: $generatedSessionID) && saveDeviceDetails(
+        db: $db1, userType: $roleMap['prefix'], userData: [
           $userRecord[$roleMap['id_column']],
           $userRecord[$roleMap['usercode_column']],
           $userRecord[$roleMap['email_column']],
-        ],
-        $rememberMe,
-        $generatedSessionID
+        ], rememberMePreference: $rememberMe, generatedSessionID: $generatedSessionID
       );
 
     if (!$success) {
       return false;
     }
 
-    if (checkForEquality($rememberMe, 'on', 'strict')) {
-      rememberAuthenticatedSession($userRecord[$roleMap['usercode_column']], $generatedSessionID);
+    if (checkForEquality(value1: $rememberMe, value2: 'on', equalityType: 'strict')) {
+      rememberAuthenticatedSession(userCode: $userRecord[$roleMap['usercode_column']], sessionID: $generatedSessionID);
     }
 
-    session_regenerate_id(true);
+    session_regenerate_id(delete_old_session: true);
     return true;
   }
 
@@ -70,23 +66,23 @@
         $db1->beginTransaction();
 
         $updateActivationStatus = $db1->prepare(
-          'UPDATE student_configurations
+          query: 'UPDATE student_configurations
            SET student_account_activation_status = :activationStatus
            WHERE student_usercode = :usercode
            LIMIT 1'
         );
-        $updateActivationStatus->bindValue(':activationStatus', 1, PDO::PARAM_INT);
-        $updateActivationStatus->bindValue(':usercode', $userRecord['student_usercode'], PDO::PARAM_STR);
+        $updateActivationStatus->bindValue(param: ':activationStatus', value: 1, type: PDO::PARAM_INT);
+        $updateActivationStatus->bindValue(param: ':usercode', value: $userRecord['student_usercode']);
         $updateActivationStatus->execute();
 
         $clearDeactivationTimestamp = $db1->prepare(
-          'UPDATE student_timestamps
+          query: 'UPDATE student_timestamps
            SET student_account_deactivation_timestamp = :deactivationTimestamp
            WHERE student_usercode = :usercode
            LIMIT 1'
         );
-        $clearDeactivationTimestamp->bindValue(':deactivationTimestamp', '2000-01-01 00:00:00', PDO::PARAM_STR);
-        $clearDeactivationTimestamp->bindValue(':usercode', $userRecord['student_usercode'], PDO::PARAM_STR);
+        $clearDeactivationTimestamp->bindValue(param: ':deactivationTimestamp', value: '2000-01-01 00:00:00');
+        $clearDeactivationTimestamp->bindValue(param: ':usercode', value: $userRecord['student_usercode']);
         $clearDeactivationTimestamp->execute();
 
         $db1->commit();
@@ -97,19 +93,15 @@
           $db1->rollBack();
         }
 
-        if (!isRetryablePdoException($ex)) {
+        if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            $db2,
-            $userRecord['student_usercode'],
-            getCurrentURL(),
-            'DATABASE',
-            'Error occured while Activating User Account: ' . $ex->getMessage()
+            db: $db2, usercode: $userRecord['student_usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Error occurred while Activating User Account: ' . $ex->getMessage()
           );
           return false;
         }
 
         $currentAttemptForActivatingUser++;
-        sleep(5);
+        sleep(seconds: 5);
       }
     }
 
@@ -117,7 +109,7 @@
   }
 
   function queueLoginAttemptNotification(PDO $db2, string $role, array $userRecord): void {
-    $roleMap = getRoleDatabaseMap($role);
+    $roleMap = getRoleDatabaseMap(role: $role);
 
     if ($roleMap === null) {
       return;
@@ -126,41 +118,41 @@
     $userCode = $userRecord[$roleMap['usercode_column']] ?? null;
     $email = $userRecord[$roleMap['email_column']] ?? null;
 
-    if (!is_string($userCode) || $userCode === '' || !is_string($email) || $email === '') {
+    if (!is_string(value: $userCode) || $userCode === '' || !is_string(value: $email) || $email === '') {
       return;
     }
 
     try {
-      if (!queueNewLoginAttemptEmail($db2, $userCode, $email, getUserLoginEnvironment())) {
-        logAppError($db2, $userCode, getCurrentURL(), 'MAIL_QUEUE', 'Unable to queue new login attempt email.');
+      if (!queueNewLoginAttemptEmail(db: $db2, userCode: $userCode, email: $email, deviceDetails: getUserLoginEnvironment())) {
+        logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL_QUEUE', desc: 'Unable to queue new login attempt email.');
       }
     }
     catch (Throwable $ex) {
-      logAppError($db2, $userCode, getCurrentURL(), 'MAIL_QUEUE', 'Error occured while queueing new login attempt email: ' . substr($ex->getMessage(), 0, 170));
+      logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL_QUEUE', desc: 'Error occurred while queueing new login attempt email: ' . substr(string: $ex->getMessage(), offset: 0, length: 170));
     }
   }
 
   function queueReactivationAttemptNotification(PDO $db2, string $role, array $userRecord): void {
-    $roleMap = getRoleDatabaseMap($role);
+    $roleMap = getRoleDatabaseMap(role: $role);
 
-    if ($roleMap === null) {
+    if (is_null($roleMap)) {
       return;
     }
 
     $userCode = $userRecord[$roleMap['usercode_column']] ?? null;
     $email = $userRecord[$roleMap['email_column']] ?? null;
 
-    if (!is_string($userCode) || $userCode === '' || !is_string($email) || $email === '') {
+    if (!is_string(value: $userCode) || $userCode === '' || !is_string(value: $email) || $email === '') {
       return;
     }
 
     try {
-      if (!queueNewReactivationAttemptEmail($db2, $userCode, $email, getUserLoginEnvironment())) {
-        logAppError($db2, $userCode, getCurrentURL(), 'MAIL_QUEUE', 'Unable to queue new reactivation attempt email.');
+      if (!queueNewReactivationAttemptEmail(db: $db2, userCode: $userCode, email: $email, deviceDetails: getUserLoginEnvironment())) {
+        logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL_QUEUE', desc: 'Unable to queue new reactivation attempt email.');
       }
     }
     catch (Throwable $ex) {
-      logAppError($db2, $userCode, getCurrentURL(), 'MAIL_QUEUE', 'Error occured while queueing new reactivation attempt email: ' . substr($ex->getMessage(), 0, 170));
+      logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL_QUEUE', desc: 'Error occurred while queueing new reactivation attempt email: ' . substr(string: $ex->getMessage(), offset: 0, length: 170));
     }
   }
 
@@ -168,42 +160,42 @@
   $studentReactivationRateLimitKey = 'accounts_student_reactivation';
 
   if (isset($_POST['loginUserBtn'])) {
-    $enteredEmail    = normalizeInput($_POST['email'] ?? null);
-    $enteredPassword = readPasswordInput($_POST['password'] ?? null);
-    $csrfToken       = normalizeInput($_POST['csrf_token'] ?? null);
-    $userRole        = normalizeInput($_POST['chosen_userRole'] ?? null);
+    $enteredEmail    = normalizeInput(value: $_POST['email'] ?? null);
+    $enteredPassword = readPasswordInput(value: $_POST['password'] ?? null);
+    $csrfToken       = normalizeInput(value: $_POST['csrf_token'] ?? null);
+    $userRole        = normalizeInput(value: $_POST['chosen_userRole'] ?? null);
     $rememberMe      = $_POST['optForRememberMe'] ?? 'off';
     $loginFailed = false;
-    $loginRateLimitIdentity = buildRequestRateLimitIdentity($loginRateLimitKey);
+    $loginRateLimitIdentity = buildRequestRateLimitIdentity(extra: $loginRateLimitKey);
 
-    $rateLimit = getDatabaseRateLimitStatus($db2, $loginRateLimitKey, $loginRateLimitIdentity, 5, 900, 300);
+    $rateLimit = getDatabaseRateLimitStatus(db: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
     if (($rateLimit['limited'] ?? false) === true) {
       $retryAfter = max(1, (int) ($rateLimit['retry_after'] ?? 0));
-      setToast('Too many sign-in attempts. Please wait ' . $retryAfter . ' seconds before trying again.', 'danger', 7000);
+      setToast(message: 'Too many sign-in attempts. Please wait ' . $retryAfter . ' seconds before trying again.', type: 'danger');
     }
     else {
-      if (validateCsrfToken($csrfToken)) {
+      if (validateCsrfToken(token: $csrfToken)) {
         unsetCsrfToken();
 
-        if (validateEmail($enteredEmail)) {
-          $roleMap = getRoleDatabaseMap((string) $userRole);
+        if (validateEmail(email: $enteredEmail)) {
+          $roleMap = getRoleDatabaseMap(role: $userRole);
 
-          if (!checkForEquality($roleMap, null, 'strict')) {
-            $userRecord = fetchUserRecordByRoleAndLookup($db1, $userRole, $roleMap['email_column'], $enteredEmail, true);
+          if (!checkForEquality(value1: $roleMap, value2: null, equalityType: 'strict')) {
+            $userRecord = fetchUserRecordByRoleAndLookup(db: $db1, role: $userRole, lookupColumn: $roleMap['email_column'], lookupValue: $enteredEmail);
 
-            if (!checkForEquality($userRecord, null, 'strict')) {
+            if (!checkForEquality(value1: $userRecord, value2: null, equalityType: 'strict')) {
               $passwordColumn = $roleMap['password_column'];
               $storedPassword = $userRecord[$passwordColumn] ?? null;
               
-              if (checkForEquality($userRole, 'student', 'strict') || checkForEquality($userRole, 'admin', 'strict')) {
-                if(validatePassword($enteredPassword)) { 
+              if (checkForEquality(value1: $userRole, value2: 'student', equalityType: 'strict') || checkForEquality(value1: $userRole, value2: 'admin', equalityType: 'strict')) {
+                if(validatePassword(password: $enteredPassword)) {
                   $continueLoginWithPasswordVerification = true; 
                 }
                 else {
                   $continueLoginWithPasswordVerification = false;
-                  $retryAfter = registerDatabaseRateLimitFailure($db2, $loginRateLimitKey, $loginRateLimitIdentity, 5, 900, 300);
+                  $retryAfter = registerDatabaseRateLimitFailure(db: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
 
-                  setToast('Please enter a valid password.', 'danger', 7000);
+                  setToast(message: 'Please enter a valid password.', type: 'danger');
 
                   $passwordValidationStatus = 'is-invalid';
                   $passwordHelpText = '<span class="text-danger d-flex my-3">
@@ -212,59 +204,60 @@
                                         </span>';
                 }
               }
-              elseif (checkForEquality($userRole, 'faculty', 'strict')) { 
+              elseif (checkForEquality(value1: $userRole, value2: 'faculty', equalityType: 'strict')) {
                 $continueLoginWithPasswordVerification = true; 
               }
 
               if ($continueLoginWithPasswordVerification) {
-                if (password_verify($enteredPassword, $storedPassword)) {
-                  if (checkForEquality($userRole, 'student', 'strict') && checkForEquality((int) ($userRecord['student_account_activation_status'] ?? 0), 0, 'strict')) { // Student Account Deactivated. Attempt for Reactivation under 30-day window.
-                    if (getSecondsPassed($userRecord['student_account_deactivation_timestamp'] ?? '') <= 2592000) {
-                      $reactivationRateLimitIdentity = buildRequestRateLimitIdentity($studentReactivationRateLimitKey . '|' . ($userRecord['student_usercode'] ?? ''));
-                      $reactivationRateLimit = getDatabaseRateLimitStatus($db2, $studentReactivationRateLimitKey, $reactivationRateLimitIdentity, 3, 3600, 1800);
+                if (password_verify(password: $enteredPassword, hash: $storedPassword)) {
+                  if (checkForEquality(value1: $userRole, value2: 'student', equalityType: 'strict') && checkForEquality(value1: (int) ($userRecord['student_account_activation_status'] ?? 0), value2: 0, equalityType: 'strict')) { // Student Account Deactivated. Attempt for Reactivation under 30-day window.
+                    if (getSecondsPassed(inputTimestamp: $userRecord['student_account_deactivation_timestamp'] ?? '') <= 2592000) {
+                      $reactivationRateLimitIdentity = buildRequestRateLimitIdentity(extra: $studentReactivationRateLimitKey . '|' . ($userRecord['student_usercode'] ?? ''));
+                      $reactivationRateLimit = getDatabaseRateLimitStatus(db: $db2, actionKey: $studentReactivationRateLimitKey, identityHash: $reactivationRateLimitIdentity, maxAttempts: 3, windowSeconds: 3600, blockSeconds: 1800);
 
                       if (($reactivationRateLimit['limited'] ?? false) === true) {
-                        setToast('Too many reactivation attempts. Please wait ' . max(1, (int) ($reactivationRateLimit['retry_after'] ?? 0)) . ' seconds before trying again.', 'danger', 7000);
+                        setToast(message: 'Too many reactivation attempts. Please wait ' . max(1, (int) ($reactivationRateLimit['retry_after'] ?? 0)) . ' seconds before trying again.', type: 'danger');
                       }
-                      elseif (!reactivateStudentAccount($db1, $db2, $userRecord)) { // Error Activating Student Account
-                        registerDatabaseRateLimitFailure($db2, $studentReactivationRateLimitKey, $reactivationRateLimitIdentity, 3, 3600, 1800);
-                        setToast('Failed to reactivate student account.', 'danger', 7000);
+                      elseif (!reactivateStudentAccount(db1: $db1, db2: $db2, userRecord: $userRecord)) { // Error Activating Student Account
+                        registerDatabaseRateLimitFailure(db: $db2, actionKey: $studentReactivationRateLimitKey, identityHash: $reactivationRateLimitIdentity, maxAttempts: 3, windowSeconds: 3600, blockSeconds: 1800);
+                        setToast(message: 'Failed to reactivate student account.', type: 'danger');
                       }
                       else { // Student Account Reactivated
-                        touchUserRateLimitTimestamp($db1, 'student', $userRecord['student_usercode'], 'student_reactivation_rate_limit_timestamp');
-                        if(completeLogin($db1, $userRole, $userRecord, $rememberMe)) {
-                          queueLoginAttemptNotification($db2, $userRole, $userRecord);
-                          clearDatabaseRateLimit($db2, $loginRateLimitKey, $loginRateLimitIdentity);
-                          clearDatabaseRateLimit($db2, $studentReactivationRateLimitKey, $reactivationRateLimitIdentity);
-                          setToast('Login successful. Taking you to Dashboard.', 'success', 7000);
-                          redirectTo('../dashboard/', 3);
+                        touchUserRateLimitTimestamp(db: $db1, role: 'student', userCode: $userRecord['student_usercode'], column: 'student_reactivation_rate_limit_timestamp');
+                        if(completeLogin(db1: $db1, role: $userRole, userRecord: $userRecord, rememberMe: $rememberMe)) {
+                          queueReactivationAttemptNotification(db2: $db2, role: $userRole, userRecord: $userRecord);
+                          clearDatabaseRateLimit(db: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
+                          clearDatabaseRateLimit(db: $db2, actionKey: $studentReactivationRateLimitKey, identityHash: $reactivationRateLimitIdentity);
+                          setToast(message: 'Login successful. Taking you to Dashboard.', type: 'success');
+                          redirectTo(url: '../dashboard/', timeout: 3);
                         }
                         else { // Login Attempt couldn't be completed
-                          setToast('Error occured while creating your login session. Contact Admin.', 'danger', 7000);
-                          $retryAfter = registerDatabaseRateLimitFailure($db2, $loginRateLimitKey, $loginRateLimitIdentity, 5, 900, 300);
+                          setToast(message: 'Error occurred while creating your login session. Contact Admin.', type:
+                            'danger');
+                          $retryAfter = registerDatabaseRateLimitFailure(db: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
                         }
                       }
                     }
                     else { // Student Account Scheduled for Permanent Deletion
-                      setToast('Student account is scheduled for deletion. The account will be permanently deleted soon.', 'danger', 7000);
+                      setToast(message: 'Student account is scheduled for deletion. The account will be permanently deleted soon.', type: 'danger');
                     }
                   }
                   else {
-                    if (completeLogin($db1, $userRole, $userRecord, $rememberMe)) {
-                      queueLoginAttemptNotification($db2, $userRole, $userRecord);
-                      clearDatabaseRateLimit($db2, $loginRateLimitKey, $loginRateLimitIdentity);
-                      setToast('Login successful. Taking you to Dashboard.', 'success', 7000);
-                      redirectTo('../dashboard/', 1.5);
+                    if (completeLogin(db1: $db1, role: $userRole, userRecord: $userRecord, rememberMe: $rememberMe)) {
+                      queueLoginAttemptNotification(db2: $db2, role: $userRole, userRecord: $userRecord);
+                      clearDatabaseRateLimit(db: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
+                      setToast(message: 'Login successful. Taking you to Dashboard.', type: 'success');
+                      redirectTo(url: '../dashboard/', timeout: 1.5);
                     }
                     else {
-                      setToast('Error occured while creating your login session. Contact Admin.', 'danger', 7000);
-                      $retryAfter = registerDatabaseRateLimitFailure($db2, $loginRateLimitKey, $loginRateLimitIdentity, 5, 900, 300);
+                      setToast(message: 'Error occurred while creating your login session. Contact Admin.', type: 'danger');
+                      $retryAfter = registerDatabaseRateLimitFailure(db: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
                     }
                   }
                 }
                 else { // Invalid Password
-                  setToast('Invalid password. Check your credentials and try again.', 'danger', 7000);
-                  $retryAfter = registerDatabaseRateLimitFailure($db2, $loginRateLimitKey, $loginRateLimitIdentity, 5, 900, 300);
+                  setToast(message: 'Invalid password. Check your credentials and try again.', type: 'danger');
+                  $retryAfter = registerDatabaseRateLimitFailure(db: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
 
                   $passwordValidationStatus = 'is-invalid';
                   $passwordHelpText = '<span class="text-danger d-flex my-3">
@@ -275,8 +268,8 @@
               }
             }
             else { // No User Exists for Provided E-Mail
-              setToast('No user found for the provided email address.', 'danger', 7000);
-              $retryAfter = registerDatabaseRateLimitFailure($db2, $loginRateLimitKey, $loginRateLimitIdentity, 5, 900, 300);
+              setToast(message: 'No user found for the provided email address.', type: 'danger');
+              $retryAfter = registerDatabaseRateLimitFailure(db: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
 
               $emailValidationStatus = 'is-invalid';
               $emailHelpText = '<span class="text-danger d-flex my-3">
@@ -287,9 +280,9 @@
           }
         }
         else { // Either of User Fields can't be validated
-          $retryAfter = registerDatabaseRateLimitFailure($db2, $loginRateLimitKey, $loginRateLimitIdentity, 5, 900, 300);
+          $retryAfter = registerDatabaseRateLimitFailure(db: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
 
-          setToast('Please enter a valid email address.', 'danger', 7000);
+          setToast(message: 'Please enter a valid email address.', type: 'danger');
 
           $emailValidationStatus = 'is-invalid';
           $emailHelpText = '<span class="text-danger d-flex my-3">
@@ -298,85 +291,85 @@
                             </span>';
         }
       }
-      else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+      else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
   }
 
   if (checkRememberMeCookiePresence()) {
-    $rememberMePayload = parseRememberMeCookieValue($_COOKIE['rememberMe'], $rememberMeEncryptionKey);
+    $rememberMePayload = parseRememberMeCookieValue(cookieValue: $_COOKIE['rememberMe'], secretKey: $rememberMeEncryptionKey);
 
-    if (!is_array($rememberMePayload)) { // Remember Me Cookie Data Corrupted
-      setToast('Corrupted Remember Me data cleared.', 'danger', 7000);
-      destroyCookie('rememberMe');
+    if (!is_array(value: $rememberMePayload)) { // Remember Me Cookie Data Corrupted
+      setToast(message: 'Corrupted Remember Me data cleared.', type: 'danger');
+      destroyCookie(cookieName: 'rememberMe');
     } 
     else {
       $rememberMeUsercode = $rememberMePayload['usercode'] ?? null;
       $rememberMeSessionID = $rememberMePayload['session_id'] ?? null;
-      $rememberMeUserRole = getUserRoleUsingUsercode($rememberMeUsercode) ?? null;
+      $rememberMeUserRole = getUserRoleUsingUsercode(usercode: $rememberMeUsercode) ?? null;
 
-      if (!is_null($rememberMeUserRole) && !is_null($rememberMeSessionID) && !is_null($rememberMeUsercode)) {
-        $roleMap = getRoleDatabaseMap($rememberMeUserRole);
+      if (!is_null(value: $rememberMeUserRole) && !is_null(value: $rememberMeSessionID) && !is_null(value: $rememberMeUsercode)) {
+        $roleMap = getRoleDatabaseMap(role: $rememberMeUserRole);
 
-        $rememberMeUserRecord = fetchUserRecordByRoleAndLookup($db1, ($rememberMeUserRole ?? null), $roleMap['usercode_column'], ($rememberMeUsercode ?? null), true) ?? null;
+        $rememberMeUserRecord = fetchUserRecordByRoleAndLookup(db: $db1, role: $rememberMeUserRole, lookupColumn: $roleMap['usercode_column'], lookupValue: $rememberMeUsercode);
 
         $rememberMeEmailColumn = $roleMap['email_column'];
         $rememberMeEmail = $rememberMeUserRecord[$rememberMeEmailColumn] ?? null;
 
-        if (!is_null($rememberMeUserRecord) && !is_null($rememberMeEmail)) {
-          $rememberMeDeviceRecord = fetchDeviceSessionRecord($db1, $rememberMeUserRole, $rememberMeUsercode, $rememberMeSessionID);
+        if (!is_null(value: $rememberMeUserRecord) && !is_null(value: $rememberMeEmail)) {
+          $rememberMeDeviceRecord = fetchDeviceSessionRecord(db: $db1, role: $rememberMeUserRole, userCode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
 
-          if ($rememberMeDeviceRecord !== null && isDeviceSessionRecordValid($rememberMeUserRole, $rememberMeDeviceRecord, true)) {
+          if ($rememberMeDeviceRecord !== null && isDeviceSessionRecordValid(role: $rememberMeUserRole, deviceRecord: $rememberMeDeviceRecord, requireRememberMe: true)) {
             if (isset($_POST['loginUsingSavedUserCookie']) || isset($_POST['deleteUserCookie'])) {
-              $csrfToken = normalizeInput($_POST['csrf_token'] ?? null);
+              $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
 
-              if (!validateCsrfToken($csrfToken)) {
-                setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
-                redirectTo('./', 0);
+              if (!validateCsrfToken(token: $csrfToken)) {
+                setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+                redirectTo(url: './');
               }
 
               unsetCsrfToken();
             }
 
             if (isset($_POST['loginUsingSavedUserCookie'])) {
-              $success = handleRememberMeAutoLogin($db1, $db2, $rememberMeUserRole, $rememberMeUsercode, $rememberMeSessionID, $rememberMeUserRecord);
+              $success = handleRememberMeAutoLogin(db1: $db1, db2: $db2, role: $rememberMeUserRole, userCode: $rememberMeUsercode, sessionID: $rememberMeSessionID, userRecord: $rememberMeUserRecord);
 
               if ($success) {
-                setToast('Login successful. Taking you to Dashboard.', 'success', 7000);
+                setToast(message: 'Login successful. Taking you to Dashboard.', type: 'success');
               }
-              else setToast('Some error occurred during login. Taking you to Dashboard', 'danger', 7000);
+              else setToast(message: 'Some error occurred during login. Taking you to Dashboard', type: 'danger');
 
-              queueLoginAttemptNotification($db2, $rememberMeUserRole, $rememberMeUserRecord);
-              clearDatabaseRateLimit($db2, $loginRateLimitKey, buildRequestRateLimitIdentity($loginRateLimitKey));
-              redirectTo('../dashboard/', 3);
+              queueLoginAttemptNotification(db2: $db2, role: $rememberMeUserRole, userRecord: $rememberMeUserRecord);
+              clearDatabaseRateLimit(db: $db2, actionKey: $loginRateLimitKey, identityHash: buildRequestRateLimitIdentity(extra: $loginRateLimitKey));
+              redirectTo(url: '../dashboard/', timeout: 3);
             }
             elseif (isset($_POST['deleteUserCookie'])) {
-              $success = deleteRememberMeData($db1, $db2, $rememberMeUserRole, $rememberMeUsercode, $rememberMeSessionID);
+              $success = deleteRememberMeData(db1: $db1, db2: $db2, role: $rememberMeUserRole, userCode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
 
               if ($success) {
-                setToast('Remember Me data cleared.', 'danger', 7000);
+                setToast(message: 'Remember Me data cleared.', type: 'danger');
               }
-              else setToast('Some error occurred while clearing Remember Me data. Remember Me data cleared.', 'danger', 7000);
+              else setToast(message: 'Some error occurred while clearing Remember Me data. Remember Me data cleared.', type: 'danger');
 
-              deleteRememberMeData($db1, $db2, $rememberMeUserRole, $rememberMeUsercode, $rememberMeSessionID);
-              redirectTo('./', 0);
+              deleteRememberMeData(db1: $db1, db2: $db2, role: $rememberMeUserRole, userCode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
+              redirectTo(url: './');
             }
           }
           else { // Account was logged in somewhere else
-            setToast('This account is already logged in elsewhere. Remember Me Data Cleared.', 'danger', 7000);
-            deleteRememberMeData($db1, $db2, $rememberMeUserRole, $rememberMeUsercode, $rememberMeSessionID);
-            redirectTo('./', 0);
+            setToast(message: 'This account is already logged in elsewhere. Remember Me Data Cleared.', type: 'danger');
+            deleteRememberMeData(db1: $db1, db2: $db2, role: $rememberMeUserRole, userCode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
+            redirectTo(url: './');
           }
         } 
         else {
-          setToast('Corrupted Remember Me data cleared.', 'danger', 7000);
-          deleteRememberMeData($db1, $db2, $rememberMeUserRole, $rememberMeUsercode, $rememberMeSessionID);
-          redirectTo('./', 0);
+          setToast(message: 'Corrupted Remember Me data cleared.', type: 'danger');
+          deleteRememberMeData(db1: $db1, db2: $db2, role: $rememberMeUserRole, userCode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
+          redirectTo(url: './');
         }
       }
       else {
-        setToast('Corrupted Remember Me data cleared.', 'danger', 7000);
-        deleteRememberMeData($db1, $db2, $rememberMeUserRole, $rememberMeUsercode, $rememberMeSessionID);
-        redirectTo('./', 0);
+        setToast(message: 'Corrupted Remember Me data cleared.', type: 'danger');
+        deleteRememberMeData(db1: $db1, db2: $db2, role: $rememberMeUserRole, userCode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
+        redirectTo(url: './');
       }
     }
   }
@@ -388,7 +381,7 @@
   require_once __DIR__ . '/../components/accounts/header.php'; 
 ?>
 
-<?php if (checkForEquality(checkRememberMeCookiePresence(), true, 'strict')): // REMEMBER ME Cookie Present ?>
+<?php if (checkForEquality(value1: checkRememberMeCookiePresence(), value2: true, equalityType: 'strict')): // REMEMBER ME Cookie Present ?>
   <section class="flex-grow-1 justify-content-center">
     <div class="container d-flex flex-column">
       <div class="row gx-0 align-items-center justify-content-center">
@@ -399,16 +392,14 @@
           <form class="mb-6" method="POST" action="./">
             <input type="hidden"
                     name="csrf_token"
-                    value="<?php echo htmlspecialchars(generateCsrfToken(), ENT_QUOTES, 'UTF-8'); ?>">
+                    value="<?= htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8') ?>">
 
             <div class="form-group">
               <button class="btn btn-primary w-100" 
                       name="loginUsingSavedUserCookie" 
                       type="submit">
-                Login using 
-                <?php 
-                  echo htmlspecialchars(" (" . $rememberMeEmail . ")");
-                ?>
+                Login using
+                <?= htmlspecialchars(string: " (" . $rememberMeEmail . ")") ?>
               </button>
             </div>
             <div class="form-group mb-5">
@@ -427,7 +418,7 @@
     </div>
   </section>
 
-<?php elseif (checkForEquality(checkRememberMeCookiePresence(), false, 'strict')): // REMEMBER ME Cookie Not Present ?>
+<?php elseif (checkForEquality(value1: checkRememberMeCookiePresence(), value2: false, equalityType: 'strict')): // REMEMBER ME Cookie Not Present ?>
   <section>
     <div class="container d-flex flex-column">
       <div class="row gx-0 align-items-center justify-content-center">
@@ -474,7 +465,7 @@
 
             <div class="form-group mb-5">
               <label class="visually-hidden" for="email">Email Address</label>
-              <input class="form-control <?php echo $emailValidationStatus ?? null; ?>" 
+              <input class="form-control <?= $emailValidationStatus ?? null ?>"
                     id="email" 
                     type="email" 
                     name="email"
@@ -482,14 +473,14 @@
                     placeholder="Enter your Email Address..." 
                     required />
               <div id="email" class="form-text">
-                <?php echo $emailHelpText ?? 'Enter your Registered E-Mail.'; ?>
+                <?= $emailHelpText ?? 'Enter your Registered E-Mail.' ?>
               </div>
             </div>
 
             <div class="form-group mb-5">
               <label class="visually-hidden" for="password">Password</label>
               <div class="position-relative">
-                <input class="form-control <?php echo $passwordValidationStatus ?? null; ?>" 
+                <input class="form-control <?= $passwordValidationStatus ?? null ?>"
                       id="password" 
                       type="password"
                       name="password"
@@ -511,7 +502,7 @@
                 </button>
               </div>
               <div id="password" class="form-text">
-                <?php echo $passwordHelpText ?? 'Enter your Account Password.'; ?>
+                <?= $passwordHelpText ?? 'Enter your Account Password.' ?>
               </div>
             </div>
 
@@ -520,12 +511,12 @@
                     id="optForRememberMe"
                     name="optForRememberMe"
                     checked />
-              <label for="optForRememberMe">&nbsp;&nbsp;Remember your Credentials</label>
+              <label for="optForRememberMe">&nbsp;Remember your Credentials</label>
             </div>
 
             <input type="hidden" 
                     name="csrf_token" 
-                    value="<?php echo htmlspecialchars(generateCsrfToken()); ?>"
+                    value="<?= htmlspecialchars(string: generateCsrfToken()) ?>"
             />
 
             <div class="form-group mb-5">

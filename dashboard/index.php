@@ -1,23 +1,23 @@
 <?php
 require __DIR__ . '/../bootstrap.php';
 
-$bootstrapData = bootstrapAccounts([
+$bootstrapData = bootstrapAccounts(options: [
   'require_login' => true,
   'required_roles' => ['student', 'faculty', 'admin']
 ]);
 
-extract($bootstrapData, EXTR_OVERWRITE);
+extract(array: $bootstrapData);
 ?>
 
 <?php // Backend for Dashboard
 function fetchDashboardNotifications(PDO $db, string $role, array $userRecord): array
 {
   try {
-    if (checkForEquality($role, 'student', 'strict')) {
+    if (checkForEquality(value1: $role, value2: 'student', equalityType: 'strict')) {
       $batchDetails = $userRecord['student_batch_details'] ?? null;
 
       $STMT_fetchStudentNotifications = $db->prepare(
-        'SELECT notification_heading,
+        query: 'SELECT notification_heading,
                   notification_subheading,
                   notification_expire_timestamp,
                   notification_batch_value
@@ -26,24 +26,24 @@ function fetchDashboardNotifications(PDO $db, string $role, array $userRecord): 
             AND  notification_expire_timestamp > NOW()
           ORDER  BY notification_expire_timestamp ASC'
       );
-      $STMT_fetchStudentNotifications->bindValue(':role', 'student', PDO::PARAM_STR);
+      $STMT_fetchStudentNotifications->bindValue(param: ':role', value: 'student');
       $STMT_fetchStudentNotifications->execute();
-      $notificationRows = $STMT_fetchStudentNotifications->fetchAll(PDO::FETCH_ASSOC) ?: [];
+      $notificationRows = $STMT_fetchStudentNotifications->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
 
-      return array_values(array_filter($notificationRows, function (array $row) use ($batchDetails): bool {
-        $batches = json_decode($row['notification_batch_value'] ?? '[]', true) ?: [];
-        return in_array($batchDetails, $batches, true);
+      return array_values(array: array_filter(array: $notificationRows, callback: function (array $row) use ($batchDetails): bool {
+        $batches = json_decode(json: $row['notification_batch_value'] ?? '[]', associative: true) ?: [];
+        return in_array(needle: $batchDetails, haystack: $batches, strict: true);
       }));
     }
 
     // Faculty → all non-expired faculty notifications (no batch check needed)
     // Admin   → all non-expired notifications of any role
-    $whereRole = (checkForEquality($role, 'faculty', 'strict'))
+    $whereRole = (checkForEquality(value1: $role, value2: 'faculty', equalityType: 'strict'))
       ? 'WHERE notification_user_role = :role AND notification_expire_timestamp > NOW()'
       : 'WHERE notification_expire_timestamp > NOW()'; // admin sees all
 
     $stmt = $db->prepare(
-      "SELECT notification_heading,
+      query: "SELECT notification_heading,
                 notification_subheading,
                 notification_expire_timestamp,
                 notification_user_role,
@@ -52,17 +52,17 @@ function fetchDashboardNotifications(PDO $db, string $role, array $userRecord): 
         $whereRole
         ORDER  BY notification_expire_timestamp ASC"
     );
-    if (checkForEquality($role, 'faculty', 'strict')) {
-      $stmt->bindValue(':role', 'faculty', PDO::PARAM_STR);
+    if (checkForEquality(value1: $role, value2: 'faculty', equalityType: 'strict')) {
+      $stmt->bindValue(param: ':role', value: 'faculty');
     }
     $stmt->execute();
-    return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
   } catch (PDOException) {
     return [];
   }
 }
 
-$dashboardNotifications = fetchDashboardNotifications($db2, getUserRoleUsingUsercode($_SESSION['usercode']), $userRecord);
+$dashboardNotifications = fetchDashboardNotifications(db: $db2, role: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), userRecord: $userRecord);
 ?>
 
 <?php // Headers
@@ -70,9 +70,9 @@ $page_title = "Dashboard | Career Institute";
 
 require_once '../components/accounts/header.php';
 ?>
-<?php if (checkForEquality(getUserRoleUsingUsercode($_SESSION['usercode']), 'student', 'strict')): ?>
+<?php if (checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'student', equalityType: 'strict')): ?>
   <!-- Student Dashboard Here -->
-  <?php if (checkForEquality((int)$userRecord['student_has_updated_account_profile'], 0, 'strict')): ?>
+  <?php if (checkForEquality(value1: (int)$userRecord['student_has_updated_account_profile'], value2: 0, equalityType: 'strict')): ?>
     <section class="flex-grow-1 justify-content-start">
       <main class="pt-8 pt-md-11 pb-10 pb-md-15 bg-primary">
         <div class="shape shape-blur-3 text-white">
@@ -80,7 +80,7 @@ require_once '../components/accounts/header.php';
             <path d="M0 0h1420.92s713.43 457.505 0 485.868C707.502 514.231 0 0 0 0z" fill="url(#paint0_linear)"></path>
             <defs>
               <linearGradient id="paint0_linear" x1="0" y1="0" x2="1049.98" y2="912.68" gradientUnits="userSpaceOnUse">
-                <stop stop-color="currentColor" stop-opacity=".075"></stop>
+                <stop stop-color="currentColor" stop-opacity=".075" offset="1"></stop>
                 <stop offset="1" stop-color="currentColor" stop-opacity="0"></stop>
               </linearGradient>
             </defs>
@@ -104,7 +104,7 @@ require_once '../components/accounts/header.php';
       </main>
     </section>
 
-  <?php elseif (checkForEquality((int)$userRecord['student_has_updated_account_profile'], 1, 'strict')): ?>
+  <?php elseif (checkForEquality(value1: (int)$userRecord['student_has_updated_account_profile'], value2: 1, equalityType: 'strict')): ?>
     <section class="flex-grow-1 justify-content-start">
       <main class="pt-8 pb-7 pb-md-14 bg-primary">
         <div class="shape shape-blur-3 text-white">
@@ -160,7 +160,7 @@ require_once '../components/accounts/header.php';
               <h1 class="display-2 text-white">
                 Welcome,
                 <span class="fw-bold">
-                  <?php echo escapeOutput($userRecord['student_username'] ?? 'User!'); ?>
+                  <?php echo escapeOutput(value: $userRecord['student_username'] ?? 'User!'); ?>
                 </span>
               </h1>
               <p class="lead text-white text-opacity-80 mb-6 mb-md-8">
@@ -241,7 +241,7 @@ require_once '../components/accounts/header.php';
                       </svg>
                     </div>
                     <a class="text-decoration-none text-dark lead" href="/routines/">
-                      Class Routine for <?php echo prettyPrintClassCode($userRecord['student_batch_details'] ?? '<span class="text-danger">Error</span>'); ?>
+                      Class Routine for <?php echo prettyPrintClassCode(code: $userRecord['student_batch_details'] ?? '<span class="text-danger">Error</span>'); ?>
                     </a>
                   </div>
                 </div>
@@ -316,7 +316,7 @@ require_once '../components/accounts/header.php';
 
   <?php endif ?>
 
-<?php elseif (checkForEquality(getUserRoleUsingUsercode($_SESSION['usercode']), 'faculty', 'strict')): ?>
+<?php elseif (checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'faculty', equalityType: 'strict')): ?>
   <!-- Faculty Dashboard Here -->
   <section class="flex-grow-1 justify-content-start">
     <main class="pt-8 pb-7 pb-md-14 bg-primary">
@@ -373,7 +373,7 @@ require_once '../components/accounts/header.php';
             <h1 class="display-2 text-white">
               Welcome,
               <span class="fw-bold">
-                <?php echo escapeOutput($userRecord['faculty_name'] ?? 'Faculty'); ?>
+                <?php echo escapeOutput(value: $userRecord['faculty_name'] ?? 'Faculty'); ?>
               </span>
             </h1>
             <p class="lead text-white text-opacity-80 mb-6 mb-md-8">
@@ -503,7 +503,7 @@ require_once '../components/accounts/header.php';
                 <p class="text-gray-700 mb-5">
                   Profile Setup:
                   <span class="fw-semibold">
-                    <?php echo checkForEquality((int) ($userRecord['faculty_has_updated_account_profile'] ?? 0), 1, 'strict')
+                    <?php echo checkForEquality(value1: (int) ($userRecord['faculty_has_updated_account_profile'] ?? 0), value2: 1, equalityType: 'strict')
                       ? '<span class="text-success">Completed</span>'
                       : '<span class="text-danger">Incomplete</span>'; ?>
                   </span>
@@ -511,7 +511,7 @@ require_once '../components/accounts/header.php';
                 <p class="text-gray-700 mb-5">
                   Password status:
                   <span class="fw-semibold">
-                    <?php echo checkForEquality((int) ($userRecord['faculty_has_updated_password'] ?? 0), 1, 'strict')
+                    <?php echo checkForEquality(value1: (int) ($userRecord['faculty_has_updated_password'] ?? 0), value2: 1, equalityType: 'strict')
                       ? '<span class="text-success">Already Updated</span>'
                       : '<span class="text-danger text-nowrap">Update required</span>'; ?>
                   </span>
@@ -525,7 +525,7 @@ require_once '../components/accounts/header.php';
     </main>
   </section>
 
-<?php elseif (checkForEquality(getUserRoleUsingUsercode($_SESSION['usercode']), 'admin', 'strict')): ?>
+<?php elseif (checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'admin', equalityType: 'strict')): ?>
   <!-- Admin Dashboard Here -->
   <section class="flex-grow-1 justify-content-start">
     <main class="pt-8 pb-7 pb-md-14 bg-primary">
@@ -550,7 +550,7 @@ require_once '../components/accounts/header.php';
             <h1 class="display-2 text-white">
               Welcome,
               <span class="fw-bold">
-                <?php echo escapeOutput($userRecord['admin_name'] ?? 'User!'); ?>
+                <?php echo escapeOutput(value: $userRecord['admin_name'] ?? 'User!'); ?>
               </span>
             </h1>
             <p class="lead text-white text-opacity-80 mb-6 mb-md-8">
@@ -808,15 +808,15 @@ require_once '../components/accounts/header.php';
       <div class="d-flex flex-column gap-3">
 
         <?php foreach ($dashboardNotifications as $notif):
-          $nHeading = escapeOutput(decodeOutput($notif['notification_heading'] ?? ''));
-          $nSub     = escapeOutput(decodeOutput($notif['notification_subheading'] ?? ''));
-          $nExpiry  = $notif['notification_expire_timestamp'] ?? '';
-          $expiresIn = $nExpiry ? ceil((strtotime($nExpiry) - time()) / 86400) : null;
+          $notificationHeading   = escapeOutput(value: decodeOutput(value: $notif['notification_heading'] ?? ''));
+          $notificationSubject   = escapeOutput(value: decodeOutput(value: $notif['notification_subheading'] ?? ''));
+          $notificationExpiry    = $notif['notification_expire_timestamp'] ?? '';
+          $notificationExpiresIn = $nExpiry ? ceil(num: (strtotime(datetime: $nExpiry) - time()) / 86400) : null;
         ?>
 
           <div class="border rounded-3 p-3">
-            <div class="fw-semibold"><?php echo $nHeading; ?></div>
-            <div class="text-body-secondary fs-sm mt-1"><?php echo $nSub; ?></div>
+            <div class="fw-semibold"><?php echo $notificationHeadingHeading; ?></div>
+            <div class="text-body-secondary fs-sm mt-1"><?php echo $notificationSubject; ?></div>
           </div>
 
         <?php endforeach; ?>
@@ -840,18 +840,24 @@ require_once '../components/accounts/header.php';
 
 <script type="text/javascript">
   function openDialog(id) {
-    document.getElementById(id).showModal();
+    const dialog = document.getElementById(id);
+    if(dialog instanceof HTMLDialogElement) {
+      dialog.showModal();
+    }
   }
 
   function closeDialog(id) {
-    document.getElementById(id).close();
+    const dialog = document.getElementById(id);
+    if(dialog instanceof HTMLDialogElement) {
+      dialog.close();
+    }
   }
 </script>
 
 <script type="text/javascript">
   function dismissNotif(index) {
     const el = document.getElementById('notif-' + index);
-    if (el) {
+    if (el instanceof HTMLElement) {
       el.style.transition = 'opacity .2s ease, transform .2s ease';
       el.style.opacity = '0';
       el.style.transform = 'translateY(-6px)';
