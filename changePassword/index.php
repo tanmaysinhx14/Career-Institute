@@ -143,52 +143,7 @@
 
     $mail->isHTML();
     $mail->Subject = 'Password Change OTP | Career Institute';
-    $mail->Body = '
-        <!DOCTYPE html>
-        <html lang="en">
-        <head>
-          <meta charset="UTF-8">
-          <title>Password Change OTP</title>
-        </head>
-        <body style="margin:0; padding:0; background-color:#f4f4f4;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f4f4;">
-            <tr>
-              <td align="center" style="padding:24px;">
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background-color:#ffffff; border-collapse:collapse;">
-                  <tr>
-                    <td align="center" style="background-color:#007BFF; padding:22px;">
-                      <h1 style="margin:0; font-family:Arial, sans-serif; font-size:24px; color:#ffffff;">
-                        Career Institute
-                      </h1>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td style="padding:30px; font-family:Arial, sans-serif; color:#333333;">
-                      <p style="margin:0 0 14px 0; font-size:14px; line-height:1.6;">
-                        A password reset request was received for <strong>' . escapeOutput(value: $email) . '</strong>.
-                      </p>
-                      <p style="margin:0 0 18px 0; font-size:14px; line-height:1.6;">
-                        Use the following One-Time Password (OTP) to continue:
-                      </p>
-                      <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:22px auto;">
-                        <tr>
-                          <td align="center" style="padding:14px 26px; font-size:20px; letter-spacing:3px; font-weight:bold; font-family:Courier New, monospace; color:#333333; background-color:#f8f9fb; border:2px dashed #007BFF;">
-                            ' . $otp . '
-                          </td>
-                        </tr>
-                      </table>
-                      <p style="margin:0; font-size:13px; line-height:1.6;">
-                        If you did not request this change, you can safely ignore this email.
-                      </p>
-                    </td>
-                  </tr>
-                </table>
-              </td>
-            </tr>
-          </table>
-        </body>
-        </html>
-      ';
+    $mail->Body = buildPasswordResetOtpEmailBody(email: $email, otp: $otp);
     $mail->AltBody = 'Password reset OTP for Career Institute: ' . $otp;
 
     try {

@@ -12,17 +12,26 @@
       <w>bseb</w>
       <w>careerinstitute</w>
       <w>cvalue</w>
+      <w>dbhost</w>
+      <w>dbpassword</w>
+      <w>dbusername</w>
       <w>devicedetails</w>
       <w>htmlspecialchars</w>
+      <w>httponly</w>
       <w>icse</w>
+      <w>ipad</w>
+      <w>iphone</w>
       <w>kvpy</w>
       <w>msapplication</w>
       <w>mstile</w>
       <w>ncert</w>
       <w>neet</w>
       <w>noquotes</w>
+      <w>nosniff</w>
       <w>offcanvas</w>
       <w>opsz</w>
+      <w>phpdbg</w>
+      <w>samesite</w>
       <w>strval</w>
       <w>subjectlist</w>
       <w>tname</w>

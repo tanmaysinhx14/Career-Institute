@@ -1,44 +1,44 @@
 <?php
   function loadEnv(string $filePath): bool {
-    if (!is_file($filePath)) {
+    if (!is_file(filename: $filePath)) {
       return false;
     }
 
-    $lines = file($filePath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    $lines = file(filename: $filePath, flags: FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     if ($lines === false) {
       return false;
     }
 
     foreach ($lines as $line) {
-      $line = trim($line);
+      $line = trim(string: $line);
 
-      if ($line === '' || str_starts_with($line, '#')) {
+      if ($line === '' || str_starts_with(haystack: $line, needle: '#')) {
         continue;
       }
 
-      [$key, $value] = array_pad(explode('=', $line, 2), 2, null);
+      [$key, $value] = array_pad(array: explode(separator: '=', string: $line, limit: 2), length: 2, value: null);
 
-      $key = trim((string) $key);
+      $key = trim(string: (string) $key);
       if ($key === '' || $value === null) {
         continue;
       }
 
-      $value = trim($value);
+      $value = trim(string: $value);
 
       if (
-        strlen($value) >= 2 &&
+        strlen(string: $value) >= 2 &&
         (
-          ($value[0] === '"' && $value[strlen($value) - 1] === '"') ||
-          ($value[0] === "'" && $value[strlen($value) - 1] === "'")
+          ($value[0] === '"' && $value[strlen(string: $value) - 1] === '"') ||
+          ($value[0] === "'" && $value[strlen(string: $value) - 1] === "'")
         )
       ) {
-        $value = substr($value, 1, -1);
+        $value = substr(string: $value, offset: 1, length: -1);
       }
 
-      if (getenv($key) === false) {
-        putenv($key . '=' . $value);
+      if (getenv(name: $key) === false) {
+        putenv(assignment: $key . '=' . $value);
       } else {
-        $value = (string) getenv($key);
+        $value = (string) getenv(name: $key);
       }
 
       $_ENV[$key] = $value;
@@ -47,4 +47,3 @@
 
     return true;
   }
-?>

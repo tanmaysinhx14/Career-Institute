@@ -15,18 +15,18 @@
     ];
   }
 
-  function createCookie(string $cookieName, string $cookieValue, int $cookieExpiryInDays) {
+  function createCookie(string $cookieName, string $cookieValue, int $cookieExpiryInDays): void {
     $expireTime = time() + ($cookieExpiryInDays * 24 * 60 * 60);
 
     setcookie($cookieName, $cookieValue, getCookieOptions($expireTime));
   }
 
-  function destroyCookie(string $cookieName) {
+  function destroyCookie(string $cookieName) : void {
     setcookie($cookieName, '', getCookieOptions(time() - 3600));
   }
 
   function parseRememberMeCookieValue(string $cookieValue, string $secretKey): ?array {
-    $payload = decryptTokenPayload($cookieValue, $secretKey);
+    $payload = decryptTokenPayload(encryptedData: $cookieValue, secretKey: $secretKey);
 
     if (is_array($payload)) {
       $userCode = $payload['usercode'] ?? null;
@@ -50,10 +50,10 @@
       return null;
     }
 
-    $legacyPayload = decryptData($cookieValue, $secretKey);
+    $legacyPayload = decryptData(encryptedData: $cookieValue, secretKey: $secretKey);
 
-    if (is_string($legacyPayload) && str_contains($legacyPayload, '_')) {
-      [$userCode, $sessionID] = explode('_', $legacyPayload, 2);
+    if (is_string($legacyPayload) && str_contains(haystack: $legacyPayload, needle: '_')) {
+      [$userCode, $sessionID] = explode(separator: '_', string: $legacyPayload, limit: 2);
 
       if ($userCode !== '' && $sessionID !== '') {
         return [
@@ -88,12 +88,12 @@
            AND ' . $roleMap['device_session_column'] . ' = :oldSessionID
          LIMIT 1'
       );
-      $updateDevice->bindValue(':newSessionID', $newSessionID, PDO::PARAM_STR);
-      $updateDevice->bindValue(':createdAt', getCurrentTimestamp(), PDO::PARAM_STR);
-      $updateDevice->bindValue(':expiresAt', getTimestampAfterDays(7), PDO::PARAM_STR);
-      $updateDevice->bindValue(':rememberMe', 1, PDO::PARAM_INT);
-      $updateDevice->bindValue(':usercode', $userCode, PDO::PARAM_STR);
-      $updateDevice->bindValue(':oldSessionID', $oldSessionID, PDO::PARAM_STR);
+      $updateDevice->bindValue(param: ':newSessionID', value: $newSessionID);
+      $updateDevice->bindValue(param: ':createdAt', value: getCurrentTimestamp());
+      $updateDevice->bindValue(param: ':expiresAt', value: getTimestampAfterDays());
+      $updateDevice->bindValue(param: ':rememberMe', value: 1, type: PDO::PARAM_INT);
+      $updateDevice->bindValue(param: ':usercode', value: $userCode);
+      $updateDevice->bindValue(param: ':oldSessionID', value: $oldSessionID);
       $updateDevice->execute();
 
       if ($updateDevice->rowCount() < 1) {
@@ -111,8 +111,8 @@
            WHERE ' . $roleMap['usercode_column'] . ' = :usercode
            LIMIT 1'
         );
-        $updateLastLogin->bindValue(':lastLogin', getCurrentTimestamp(), PDO::PARAM_STR);
-        $updateLastLogin->bindValue(':usercode', $userCode, PDO::PARAM_STR);
+        $updateLastLogin->bindValue(param: ':lastLogin', value: getCurrentTimestamp());
+        $updateLastLogin->bindValue(param: ':usercode', value: $userCode);
         $updateLastLogin->execute();
       }
 
@@ -137,34 +137,34 @@
       throw new InvalidArgumentException('Invalid role');
     }
 
-    $deviceRecord = fetchDeviceSessionRecord($db1, $role, $userCode, $sessionID);
+    $deviceRecord = fetchDeviceSessionRecord(db: $db1, role: $role, userCode: $userCode, sessionID: $sessionID);
 
-    if ($deviceRecord && isDeviceSessionRecordValid($role, $deviceRecord, true)) {
+    if ($deviceRecord && isDeviceSessionRecordValid(role: $role, deviceRecord: $deviceRecord, requireRememberMe: true)) {
       $rotatedSessionID = generateSessionID();
 
-      if (!rotateRememberMeSession($db1, $role, $userCode, $sessionID, $rotatedSessionID)) {
-        deleteRememberMeData($db1, $db2, $role, $userCode, $sessionID);
+      if (!rotateRememberMeSession(db1: $db1, role: $role, userCode: $userCode, oldSessionID: $sessionID, newSessionID: $rotatedSessionID)) {
+        deleteRememberMeData(db1: $db1, db2: $db2, role: $role, userCode: $userCode, sessionID: $sessionID);
         return false;
       }
 
-      if (!setupUserSession($role, $userRecord, $rotatedSessionID)) {
-        deleteRememberMeData($db1, $db2, $role, $userCode, $sessionID);
+      if (!setupUserSession(userRole: $role, userRecord: $userRecord, generatedSessionID: $rotatedSessionID)) {
+        deleteRememberMeData(db1: $db1, db2: $db2, role: $role, userCode: $userCode, sessionID: $sessionID);
         return false;
       }
 
-      $cookieValue = encryptTokenPayload(['purpose' => 'remember_me','usercode' => $userCode,'session_id' => $rotatedSessionID,'exp' => time() + (7 * 86400)], $rememberMeEncryptionKey);
+      $cookieValue = encryptTokenPayload(payload: ['purpose' => 'remember_me','usercode' => $userCode,'session_id' => $rotatedSessionID,'exp' => time() + (7 * 86400)], secretKey: $rememberMeEncryptionKey);
 
       if (!is_string($cookieValue) || $cookieValue === '') {
-        deleteRememberMeData($db1, $db2, $role, $userCode, $sessionID);
+        deleteRememberMeData(db1: $db1, db2: $db2, role: $role, userCode: $userCode, sessionID: $sessionID);
         return false;
       }
 
-      createCookie('rememberMe', $cookieValue, 7);
+      createCookie(cookieName: 'rememberMe', cookieValue: $cookieValue, cookieExpiryInDays: 7);
       session_regenerate_id(true);
       return true;
     }
 
-    deleteRememberMeData($db1, $db2, $role, $userCode, $sessionID);
+    deleteRememberMeData(db1: $db1, db2: $db2, role: $role, userCode: $userCode, sessionID: $sessionID);
     return false;
   }
 
@@ -187,8 +187,8 @@
            WHERE ' . $roleMap['usercode_column'] . ' = :usercode
              AND ' . $roleMap['device_session_column'] . ' = :sessionID'
         );
-        $deleteDevice->bindValue(':usercode', $userCode, PDO::PARAM_STR);
-        $deleteDevice->bindValue(':sessionID', $sessionID, PDO::PARAM_STR);
+        $deleteDevice->bindValue(param: ':usercode', value: $userCode);
+        $deleteDevice->bindValue(param: ':sessionID', value: $sessionID);
         $deleteDevice->execute();
 
         $db1->commit();
@@ -201,7 +201,7 @@
         }
 
         if (!isRetryablePdoException($ex)) {
-          logAppError($db2, $userCode, getCurrentURL(), 'DATABASE', ucfirst($role) . ' remember-me deletion failed: ' . $ex->getMessage());
+          logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'DATABASE', desc: ucfirst($role) . ' remember-me deletion failed: ' . $ex->getMessage());
           return false;
         }
 
@@ -232,8 +232,8 @@
           LIMIT 1'
         );
 
-        $query->bindValue(':usercode', $userCode, PDO::PARAM_STR);
-        $query->bindValue(':sessionID', $sessionID, PDO::PARAM_STR);
+        $query->bindValue(param: ':usercode', value: $userCode);
+        $query->bindValue(param: ':sessionID', value: $sessionID);
         $query->execute();
 
         if ($query->rowCount() < 1) {
@@ -241,7 +241,7 @@
         }
 
         // Only clear this browser's cookie if it's actually the session being revoked.
-        if (isset($_SESSION['sessionID']) && hash_equals($_SESSION['sessionID'], $sessionID)) {
+        if (isset($_SESSION['sessionID']) && hash_equals(known_string: $_SESSION['sessionID'], user_string: $sessionID)) {
           destroyCookie('rememberMe');
         }
         return true;
@@ -249,7 +249,7 @@
       } 
       catch (PDOException $ex) {
         if (!isRetryablePdoException($ex)) {
-          logAppError($db2, $userCode, getCurrentURL(), 'DATABASE', ucfirst($role) . ' remember-me device deletion failed: ' . $ex->getMessage());
+          logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'DATABASE', desc: ucfirst($role) . ' remember-me device deletion failed: ' . $ex->getMessage());
           return false;
         }
 
@@ -260,4 +260,3 @@
 
     return false;
   }
-?>

@@ -3,7 +3,7 @@
   const REMEMBER_ME_SESSION_LIFETIME_SECONDS = 604800;
 
   function getUserRoleUsingUsercode(string $usercode): ?string {
-    $prefix = substr((string) $usercode, 3, 2);
+    $prefix = substr(string: $usercode, offset: 3, length: 2);
 
     return match ($prefix) {
       'ST' => 'student',
@@ -20,8 +20,8 @@
 
     $cookieParams = session_get_cookie_params();
 
-    session_name('CI_ACCOUNTS_SID');
-    session_set_cookie_params([
+    session_name(name: 'CI_ACCOUNTS_SID');
+    session_set_cookie_params(lifetime_or_options: [
       'lifetime' => 0,
       'path' => $cookieParams['path'] ?? '/',
       'domain' => $cookieParams['domain'] ?? '',
@@ -30,20 +30,25 @@
       'samesite' => 'Lax',
     ]);
 
-    ini_set('session.use_strict_mode', '1');
-    ini_set('session.use_only_cookies', '1');
-    ini_set('session.cookie_httponly', '1');
-    ini_set('session.cookie_secure', isHttpsRequest() ? '1' : '0');
-    ini_set('session.cookie_samesite', 'Lax');
+    ini_set(option: 'session.use_strict_mode', value: '1');
+    ini_set(option: 'session.use_only_cookies', value: '1');
+    ini_set(option: 'session.cookie_httponly', value: '1');
+    ini_set(option: 'session.cookie_secure', value: isHttpsRequest() ? '1' : '0');
+    ini_set(option: 'session.cookie_samesite', value: 'Lax');
   }
 
   function generateSessionID(int $length = 32): string {
     $characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    $charactersLength = strlen($characters);
+    $charactersLength = strlen(string: $characters);
     $token = '';
 
     for ($i = 0; $i < $length; $i++) {
-      $token .= $characters[random_int(0, $charactersLength - 1)];
+      try {
+        $token .= $characters[random_int(min: 0, max: $charactersLength - 1)];
+      }
+      catch (Exception) {
+        $token .= null;
+      }
     }
 
     return $token;
@@ -88,26 +93,13 @@
       return;
     }
 
-    session_regenerate_id(true);
-  }
-
-  function getcurrent_active_sessionStorage(string $role): ?array {
-    $roleMap = getRoleDatabaseMap($role);
-
-    if (is_null($roleMap)) {
-      return null;
-    }
-
-    return [
-      'table' => $roleMap['config_table'] ?? $roleMap['details_table'],
-      'column' => $roleMap['current_session_column'],
-    ];
+    session_regenerate_id(delete_old_session: true);
   }
 
   function buildAuthenticatedUserCriteria(string $role): ?array {
-    $roleMap = getRoleDatabaseMap($role);
+    $roleMap = getRoleDatabaseMap(role: $role);
 
-    if (is_null($roleMap) || empty($_SESSION['id']) || empty($_SESSION['usercode']) || empty($_SESSION['email'])) {
+    if (is_null(value: $roleMap) || empty($_SESSION['id']) || empty($_SESSION['usercode']) || empty($_SESSION['email'])) {
       return null;
     }
 
@@ -119,24 +111,24 @@
   }
 
   function fetchDeviceSessionRecord(PDO $db, string $role, string $userCode, string $sessionID): ?array {
-    $roleMap = getRoleDatabaseMap($role);
+    $roleMap = getRoleDatabaseMap(role: $role);
 
-    if (is_null($roleMap)) {
+    if (is_null(value: $roleMap)) {
       return null;
     }
 
     try {
       $fetchDeviceSessionRecord = $db->prepare(
-        'SELECT * FROM ' . $roleMap['device_table'] . '
+        query: 'SELECT * FROM ' . $roleMap['device_table'] . '
          WHERE ' . $roleMap['usercode_column'] . ' = :usercode
            AND ' . $roleMap['device_session_column'] . ' = :sessionID
          LIMIT 1'
       );
-      $fetchDeviceSessionRecord->bindValue(':usercode', $userCode, PDO::PARAM_STR);
-      $fetchDeviceSessionRecord->bindValue(':sessionID', $sessionID, PDO::PARAM_STR);
+      $fetchDeviceSessionRecord->bindValue(param: ':usercode', value: $userCode);
+      $fetchDeviceSessionRecord->bindValue(param: ':sessionID', value: $sessionID);
       $fetchDeviceSessionRecord->execute();
 
-      $result = $fetchDeviceSessionRecord->fetch(PDO::FETCH_ASSOC);
+      $result = $fetchDeviceSessionRecord->fetch(mode: PDO::FETCH_ASSOC);
       return $result ?: null;
     }
     catch (PDOException) {
@@ -145,9 +137,9 @@
   }
 
   function isDeviceSessionRecordValid(string $role, ?array $deviceRecord, bool $requireRememberMe = false): bool {
-    $roleMap = getRoleDatabaseMap($role);
+    $roleMap = getRoleDatabaseMap(role: $role);
 
-    if (is_null($roleMap) || is_null($deviceRecord)) {
+    if (is_null(value: $roleMap) || is_null(value: $deviceRecord)) {
       return false;
     }
 
@@ -155,39 +147,36 @@
       return false;
     }
 
-    return !isStoredTimestampExpired($deviceRecord[$role . '_session_expire_timestamp'] ?? null);
+    return !isStoredTimestampExpired(inputTimestamp: $deviceRecord[$role . '_session_expire_timestamp'] ?? null);
   }
 
   function touchSessionActivity(PDO $db, string $role, string $userCode, string $sessionID, bool $isRememberMe): void {
-    $roleMap = getRoleDatabaseMap($role);
+    $roleMap = getRoleDatabaseMap(role: $role);
     if ($roleMap === null) return;
 
     if ($isRememberMe) {
-      // Fixed 7-day cap — only refresh last_activity, never extend expiry.
       $stmt = $db->prepare(
-        'UPDATE ' . $roleMap['device_table'] . '
+        query: 'UPDATE ' . $roleMap['device_table'] . '
         SET ' . $role . '_last_activity_timestamp = :now
         WHERE ' . $roleMap['usercode_column'] . ' = :usercode
           AND ' . $roleMap['device_session_column'] . ' = :sessionID
         LIMIT 1'
       );
-      $stmt->bindValue(':now', getCurrentTimestamp(), PDO::PARAM_STR);
-    } else {
-      // Rolling idle timeout — push expiry forward on every active request.
+    }
+    else {
       $stmt = $db->prepare(
-        'UPDATE ' . $roleMap['device_table'] . '
+        query: 'UPDATE ' . $roleMap['device_table'] . '
         SET ' . $role . '_session_expire_timestamp = :expiry,
             ' . $role . '_last_activity_timestamp = :now
         WHERE ' . $roleMap['usercode_column'] . ' = :usercode
           AND ' . $roleMap['device_session_column'] . ' = :sessionID
         LIMIT 1'
       );
-      $stmt->bindValue(':expiry', getTimestampAfterSeconds(IDLE_SESSION_LIFETIME_SECONDS), PDO::PARAM_STR);
-      $stmt->bindValue(':now', getCurrentTimestamp(), PDO::PARAM_STR);
+      $stmt->bindValue(param: ':expiry', value: getTimestampAfterSeconds(seconds: IDLE_SESSION_LIFETIME_SECONDS));
     }
-
-    $stmt->bindValue(':usercode', $userCode, PDO::PARAM_STR);
-    $stmt->bindValue(':sessionID', $sessionID, PDO::PARAM_STR);
+    $stmt->bindValue(param: ':now', value: getCurrentTimestamp());
+    $stmt->bindValue(param: ':usercode', value: $userCode);
+    $stmt->bindValue(param: ':sessionID', value: $sessionID);
 
     try { $stmt->execute(); } catch (PDOException) {}
   }
@@ -197,49 +186,49 @@
       return false;
     }
 
-    $role = getUserRoleUsingUsercode($_SESSION['usercode']);
-    if (is_null($role)) {
+    $role = getUserRoleUsingUsercode(usercode: $_SESSION['usercode']);
+    if (is_null(value: $role)) {
       return false;
     }
 
-    $baseConditions = buildAuthenticatedUserCriteria($role);
+    $baseConditions = buildAuthenticatedUserCriteria(role: $role);
     if ($baseConditions === []) {
       return false;
     }
 
-    $roleMap = getRoleDatabaseMap($role);
-    if (!checkUserRecord($db, $roleMap['details_table'], $baseConditions)) {
+    $roleMap = getRoleDatabaseMap(role: $role);
+    if (!checkUserRecord(db: $db, table: $roleMap['details_table'], conditions: $baseConditions)) {
       return false;
     }
 
-    $deviceRecord = fetchDeviceSessionRecord($db, $role, $_SESSION['usercode'], $_SESSION['sessionID']);
+    $deviceRecord = fetchDeviceSessionRecord(db: $db, role: $role, userCode: $_SESSION['usercode'], sessionID: $_SESSION['sessionID']);
 
-    if (!isDeviceSessionRecordValid($role, $deviceRecord)) {
+    if (!isDeviceSessionRecordValid(role: $role, deviceRecord: $deviceRecord)) {
       return false;
     }
 
     $isRememberMe = (int) ($deviceRecord[$roleMap['remember_me_column']] ?? 0) === 1;
-    touchSessionActivity($db, $role, $_SESSION['usercode'], $_SESSION['sessionID'], $isRememberMe);
+    touchSessionActivity(db: $db, role: $role, userCode: $_SESSION['usercode'], sessionID: $_SESSION['sessionID'], isRememberMe: $isRememberMe);
 
     return true;
   }
 
   function getAuthenticatedUserRecord(PDO $db): ?array {
-    if (!checkLoginStatus($db) || empty($_SESSION['usercode'])) {
+    if (!checkLoginStatus(db: $db) || empty($_SESSION['usercode'])) {
       return null;
     }
 
-    $role = getUserRoleUsingUsercode($_SESSION['usercode']);
-    if (is_null($role)) {
+    $role = getUserRoleUsingUsercode(usercode: $_SESSION['usercode']);
+    if (is_null(value: $role)) {
       return null;
     }
 
-    $criteria = buildAuthenticatedUserCriteria($role);
+    $criteria = buildAuthenticatedUserCriteria(role: $role);
     if ($criteria === []) {
       return null;
     }
 
-    return fetchUserRecordsFromMultipleTables($db, getTableArray($role), $criteria);
+    return fetchUserRecordsFromMultipleTables(db: $db, tables: getTableArray(userType: $role), criteria: $criteria);
   }
 
   function incrementStudentMalpracticeCounter(PDO $db, string $usercode): ?int {
@@ -249,30 +238,30 @@
          $currentAttemptForUpdatingMalpracticeCounter++) {
       try {
         $incrementMalpracticeCounter = $db->prepare(
-          'UPDATE student_configurations
-           SET student_malpractice_counter = LAST_INSERT_ID(student_malpractice_counter + 1)
-           WHERE student_usercode = :usercode'
+          query: 'UPDATE student_configurations
+                  SET student_malpractice_counter = LAST_INSERT_ID(student_malpractice_counter + 1)
+                  WHERE student_usercode = :usercode'
         );
-        $incrementMalpracticeCounter->bindValue(':usercode', $usercode, PDO::PARAM_STR);
+        $incrementMalpracticeCounter->bindValue(param: ':usercode', value: $usercode);
         $incrementMalpracticeCounter->execute();
 
         return (int) $db->lastInsertId();
       }
       catch (PDOException $ex) {
-        if(!isRetryablePdoException($ex) || ($currentAttemptForUpdatingMalpracticeCounter === $maxRetriesForUpdatingMalpracticeCounter - 1)) {
+        if(!isRetryablePdoException(ex: $ex) || ($currentAttemptForUpdatingMalpracticeCounter === $maxRetriesForUpdatingMalpracticeCounter - 1)) {
           return null;
         }
 
-        sleep(5);
+        sleep(seconds: 5);
       }
     }
     return null;
   }
 
   function setupUserSession(string $userRole, array $userRecord, string $generatedSessionID): bool {
-    $roleMap = getRoleDatabaseMap((string) $userRole);
+    $roleMap = getRoleDatabaseMap(role: $userRole);
 
-    if (is_null($roleMap)) {
+    if (is_null(value: $roleMap)) {
       return false;
     }
 
@@ -298,16 +287,16 @@
     return true;
   }
 
-  function saveDeviceDetails(PDO $db, string $userType, array $userData, string $rememberMePreference, string $generatedSessionID) {
-    $role = match ((string) $userType) {
+  function saveDeviceDetails(PDO $db, string $userType, array $userData, string $rememberMePreference, string  $generatedSessionID): bool {
+    $role = match ($userType) {
       'ST' => 'student',
       'FC' => 'faculty',
       'AD' => 'admin',
       default => null,
     };
 
-    $roleMap = $role !== null ? getRoleDatabaseMap($role) : null;
-    if (is_null($roleMap) || count($userData) < 3) {
+    $roleMap = $role !== null ? getRoleDatabaseMap(role: $role) : null;
+    if (is_null(value: $roleMap) || count(value: $userData) < 3) {
       return false;
     }
 
@@ -321,14 +310,14 @@
         $db->beginTransaction();
 
         $currentTimestamp = getCurrentTimestamp();
-        $opted_for_remember_me = checkForEquality($rememberMePreference, 'on', 'strict') ? 1 : 0;
+        $opted_for_remember_me = checkForEquality(value1: $rememberMePreference, value2: 'on', equalityType: 'strict') ? 1 : 0;
         $sessionLifetime = $opted_for_remember_me === 1
           ? REMEMBER_ME_SESSION_LIFETIME_SECONDS
           : IDLE_SESSION_LIFETIME_SECONDS;
-        $sessionExpireTimestamp = getTimestampAfterSeconds($sessionLifetime);
+        $sessionExpireTimestamp = getTimestampAfterSeconds(seconds: $sessionLifetime);
 
         $insertSql = 'INSERT INTO ' . $roleMap['device_table'] . ' (' .
-          implode(', ', [
+          implode(separator: ', ', array: [
             $roleMap['id_column'],
             $roleMap['usercode_column'],
             $roleMap['email_column'],
@@ -345,7 +334,7 @@
             $roleMap['remember_me_column'],
           ]) .
         ') VALUES (' .
-          implode(', ', [
+          implode(separator: ', ', array: [
             ':id',
             ':usercode',
             ':email',
@@ -363,36 +352,34 @@
           ]) .
         ')';
 
-        $saveDeviceDetails = $db->prepare($insertSql);
-        $saveDeviceDetails->bindValue(':id', $id, PDO::PARAM_INT);
-        $saveDeviceDetails->bindValue(':usercode', $usercode, PDO::PARAM_STR);
-        $saveDeviceDetails->bindValue(':email', $email, PDO::PARAM_STR);
-        $saveDeviceDetails->bindValue(':ipAddress', $deviceDetails['ip_address'], PDO::PARAM_STR);
-        $saveDeviceDetails->bindValue(':browser', $deviceDetails['browser'], PDO::PARAM_STR);
-        $saveDeviceDetails->bindValue(':browserVersion', $deviceDetails['browser_version'], PDO::PARAM_STR);
-        $saveDeviceDetails->bindValue(':platform', $deviceDetails['platform'], PDO::PARAM_STR);
-        $saveDeviceDetails->bindValue(':device_type', $deviceDetails['device_type'], PDO::PARAM_STR);
-        $saveDeviceDetails->bindValue(':user_agent', $deviceDetails['user_agent'], PDO::PARAM_STR);
-        $saveDeviceDetails->bindValue(':sessionID', $generatedSessionID, PDO::PARAM_STR);
-        $saveDeviceDetails->bindValue(':session_creation_timestamp', $currentTimestamp, PDO::PARAM_STR);
-        $saveDeviceDetails->bindValue(':sessionExpireTimestamp', $sessionExpireTimestamp, PDO::PARAM_STR);
-        $saveDeviceDetails->bindValue(':lastActivityTimestamp', $currentTimestamp, PDO::PARAM_STR);
-        $saveDeviceDetails->bindValue(':rememberMe', $opted_for_remember_me, PDO::PARAM_INT);
+        $saveDeviceDetails = $db->prepare(query: $insertSql);
+        $saveDeviceDetails->bindValue(param: ':id', value: $id, type: PDO::PARAM_INT);
+        $saveDeviceDetails->bindValue(param: ':usercode', value: $usercode);
+        $saveDeviceDetails->bindValue(param: ':email', value: $email);
+        $saveDeviceDetails->bindValue(param: ':ipAddress', value: $deviceDetails['ip_address']);
+        $saveDeviceDetails->bindValue(param: ':browser', value: $deviceDetails['browser']);
+        $saveDeviceDetails->bindValue(param: ':browserVersion', value: $deviceDetails['browser_version']);
+        $saveDeviceDetails->bindValue(param: ':platform', value: $deviceDetails['platform']);
+        $saveDeviceDetails->bindValue(param: ':device_type', value: $deviceDetails['device_type']);
+        $saveDeviceDetails->bindValue(param: ':user_agent', value: $deviceDetails['user_agent']);
+        $saveDeviceDetails->bindValue(param: ':sessionID', value: $generatedSessionID);
+        $saveDeviceDetails->bindValue(param: ':session_creation_timestamp', value: $currentTimestamp);
+        $saveDeviceDetails->bindValue(param: ':sessionExpireTimestamp', value: $sessionExpireTimestamp);
+        $saveDeviceDetails->bindValue(param: ':lastActivityTimestamp', value: $currentTimestamp);
+        $saveDeviceDetails->bindValue(param: ':rememberMe', value: $opted_for_remember_me, type: PDO::PARAM_INT);
         $saveDeviceDetails->execute();
 
         if ($roleMap['timestamps_table'] !== null && $roleMap['last_login_column'] !== null) {
           $updateTimestamp = $db->prepare(
-            'UPDATE ' . $roleMap['timestamps_table'] . '
+            query: 'UPDATE ' . $roleMap['timestamps_table'] . '
              SET ' . $roleMap['last_login_column'] . ' = :last_login_timestamp
              WHERE ' . $roleMap['usercode_column'] . ' = :usercode
              LIMIT 1'
           );
-          $updateTimestamp->bindValue(':last_login_timestamp', $currentTimestamp, PDO::PARAM_STR);
-          $updateTimestamp->bindValue(':usercode', $usercode, PDO::PARAM_STR);
+          $updateTimestamp->bindValue(param: ':last_login_timestamp', value: $currentTimestamp);
+          $updateTimestamp->bindValue(param: ':usercode', value: $usercode);
           $updateTimestamp->execute();
         }
-
-        $sessionStorage = getcurrent_active_sessionStorage($role);
 
         $db->commit();
         return true;
@@ -402,12 +389,12 @@
           $db->rollBack();
         }
 
-        if (!isRetryablePdoException($ex)) {
+        if (!isRetryablePdoException(ex: $ex)) {
           return false;
         }
 
         $currentAttemptForUpdatingLoginDetails++;
-        sleep(5);
+        sleep(seconds: 5);
       }
     }
 
@@ -415,11 +402,11 @@
   }
 
   function fetchActiveSessions(PDO $db, string $role, string $usercode): array {
-    $roleMap = getRoleDatabaseMap($role);
+    $roleMap = getRoleDatabaseMap(role: $role);
     if ($roleMap === null) return [];
 
     $stmt = $db->prepare(
-      'SELECT ' . $roleMap['device_session_column'] . ' AS session_id,
+      query: 'SELECT ' . $roleMap['device_session_column'] . ' AS session_id,
               ' . $role . '_browser AS browser,
               ' . $role . '_platform AS platform,
               ' . $role . '_device_type AS device_type,
@@ -431,9 +418,8 @@
       WHERE ' . $roleMap['usercode_column'] . ' = :usercode
       ORDER BY ' . $role . '_session_creation_timestamp DESC'
     );
-    $stmt->bindValue(':usercode', $usercode, PDO::PARAM_STR);
+    $stmt->bindValue(param: ':usercode', value: $usercode);
     $stmt->execute();
 
-    return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
   }
-?>

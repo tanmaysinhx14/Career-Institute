@@ -19,11 +19,11 @@
   if ($db1 instanceof PDO) {
     $fetchExpired = $db1->prepare(
       query: 'SELECT sc.student_usercode
-      FROM student_configurations sc
-      INNER JOIN student_timestamps st
-        ON sc.student_usercode COLLATE utf8mb4_unicode_ci = st.student_usercode COLLATE utf8mb4_unicode_ci
-      WHERE sc.student_account_activation_status = 0
-        AND st.student_account_deactivation_timestamp != :sentinel'
+              FROM student_configurations sc
+              INNER JOIN student_timestamps st
+              ON sc.student_usercode COLLATE utf8mb4_unicode_ci = st.student_usercode COLLATE utf8mb4_unicode_ci
+              WHERE sc.student_account_activation_status = 0
+              AND st.student_account_deactivation_timestamp != :sentinel'
     );
     $fetchExpired->bindValue(param: ':sentinel', value: '01/01/2000 00:00:00');
     $fetchExpired->execute();

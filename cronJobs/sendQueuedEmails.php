@@ -79,4 +79,3 @@
   updateCronRunLog(db: $db2, cronName: 'sendQueuedEmails', status: $failedCount > 0 ? 'PARTIAL' : 'OK', summary: "Sent: $sentCount, Failed: $failedCount");
 
   echo 'Queued email cron completed. Sent: ' . $sentCount . '. Failed: ' . $failedCount . ".\n";
-?>

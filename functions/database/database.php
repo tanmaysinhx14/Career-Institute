@@ -26,10 +26,7 @@
         $currentAttemptForDatabaseConnection++;
 
         return new PDO(
-          "mysql:host={$dbhost};dbname={$dbname};charset=utf8mb4",
-          $dbusername,
-          $dbpassword,
-          $options
+          dsn: "mysql:host=$dbhost;dbname=$dbname;charset=utf8mb4", username: $dbusername, password: $dbpassword, options: $options
         );
       }
       catch (Throwable) {
@@ -37,7 +34,7 @@
           return null;
         }
 
-        sleep(5);
+        sleep(seconds: 5);
       }
     }
 
@@ -63,7 +60,7 @@
     if (!isset($ex->errorInfo[1])) {
       return false;
     }
-    return in_array($ex->errorInfo[1], $retryable, true);
+    return in_array(needle: $ex->errorInfo[1], haystack: $retryable, strict: true);
   }
 
   # Returns the database map for a given role; returns null if the role is not recognized.
@@ -129,13 +126,13 @@
 
   # Returns an array of table names associated with a given user type; returns null if the user type is not recognized.
   function getTableArray(string $userType): ?array {
-    $roleMap = getRoleDatabaseMap((string) $userType);
+    $roleMap = getRoleDatabaseMap(role: $userType);
 
-    if (is_null($roleMap)) {
+    if (is_null(value: $roleMap)) {
       return null;
     }
 
-    return array_values(array_filter([
+    return array_values(array: array_filter(array: [
       $roleMap['config_table'],
       $roleMap['details_table'],
       $roleMap['timestamps_table'],
@@ -151,21 +148,23 @@
         $currentAttemptForCheckingAppStatus < $maxRetriesForCheckingAppStatus; 
         $currentAttemptForCheckingAppStatus++) {
       try {
-        $checkAppStatus = $db->prepare("SELECT * FROM app_configurations WHERE parameter = :parameter");
+        $checkAppStatus = $db->prepare(
+          query: "SELECT * FROM app_configurations 
+                  WHERE parameter = :parameter"
+        );
 
-        $checkAppStatus->bindValue(':parameter', 'app_status', PDO::PARAM_STR);
+        $checkAppStatus->bindValue(param: ':parameter', value: 'app_status');
 
         $checkAppStatus->execute();
 
-        return $checkAppStatus->fetch(PDO::FETCH_ASSOC) ?: null;
+        return $checkAppStatus->fetch(mode: PDO::FETCH_ASSOC) ?: null;
       }
       catch(PDOException $ex) {
-        if(!isRetryablePdoException($ex) || $currentAttemptForCheckingAppStatus === $maxRetriesForCheckingAppStatus - 1) {
+        if(!isRetryablePdoException(ex: $ex) || $currentAttemptForCheckingAppStatus === $maxRetriesForCheckingAppStatus - 1) {
           return null;
         }
-        sleep(5);
+        sleep(seconds: 5);
       }
     }
     return null;
   }
-?>

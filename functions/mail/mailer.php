@@ -75,82 +75,50 @@
     $safeOtp = htmlspecialchars(string: (string) $otp, flags: ENT_QUOTES, encoding: 'UTF-8');
 
     return '<!DOCTYPE html>
-            <html lang="en">
-            <head>
-              <meta charset="UTF-8">
-              <meta name="viewport" content="width=device-width, initial-scale=1.0">
-              <title>Password Reset OTP</title>
-            </head>
-            <body style="margin:0; padding:0; background-color:#f0f4f8; font-family:Arial, sans-serif;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                <tr>
-                  <td align="center" style="padding:40px 16px;">
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background-color:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
-
-                      <tr>
-                        <td align="center" style="background-color:#007BFF; padding:28px 24px;">
-                          <h1 style="margin:0; font-size:22px; color:#ffffff; letter-spacing:1px;">Career Institute</h1>
-                          <p style="margin:6px 0 0; font-size:13px; color:#cce5ff;">careerinstitute.co.in</p>
-                        </td>
-                      </tr>
-
-                      <tr>
-                        <td style="padding:36px 32px 24px;">
-                          <h2 style="margin:0 0 16px; font-size:18px; color:#1a1a2e;">Password Reset Request</h2>
-                          <p style="margin:0 0 12px; font-size:14px; color:#444444; line-height:1.7;">
-                            A password reset was requested for <strong style="color:#1a1a2e;">' . $safeEmail . '</strong>.
-                            Use the OTP below to proceed. It is valid for a limited time.
-                          </p>
-
-                          <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:28px auto;">
-                            <tr>
-                              <td align="center" style="background-color:#f0f7ff; border:2px dashed #007BFF; border-radius:6px; padding:16px 40px;">
-                                <p style="margin:0 0 4px; font-size:11px; color:#6b7280; text-transform:uppercase; letter-spacing:1px;">One-Time Password</p>
-                                <p style="margin:0; font-size:28px; font-weight:bold; letter-spacing:6px; color:#007BFF; font-family:\'Courier New\', monospace;">' . $safeOtp . '</p>
-                              </td>
-                            </tr>
-                          </table>
-
-                          <p style="margin:0; font-size:13px; color:#6b7280; line-height:1.7;">
-                            If you did not request a password reset, you can safely ignore this email. No changes will be made to your account.
-                          </p>
-                        </td>
-                      </tr>
-
-                      <tr>
-                        <td style="padding:0 32px 32px;">
-                          <hr style="border:none; border-top:1px solid #e5e7eb; margin:0 0 20px;">
-                          <p style="margin:0 0 4px; font-size:13px; color:#444444; line-height:1.6;">Best regards,</p>
-                          <p style="margin:0 0 2px; font-size:13px; font-weight:bold; color:#1a1a2e;">The Career Institute Team</p>
-                          <p style="margin:0; font-size:12px; color:#9ca3af; font-style:italic;">Your Future, Our Commitment.</p>
-                        </td>
-                      </tr>
-
-                      <tr>
-                        <td align="center" style="background-color:#f9fafb; border-top:1px solid #e5e7eb; padding:16px 24px;">
-                          <p style="margin:0 0 4px; font-size:11px; color:#9ca3af; line-height:1.6;">
-                            You received this email because your account at
-                            <a href="https://careerinstitute.co.in" style="color:#007BFF; text-decoration:none;">careerinstitute.co.in</a>
-                            triggered a password reset.
-                          </p>
-                          <p style="margin:0; font-size:11px; color:#9ca3af;">
-                            K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020
-                          </p>
-                        </td>
-                      </tr>
-
-                    </table>
-                  </td>
-                </tr>
-              </table>
-            </body>
-            </html>';
-  }
-
-  function queuePasswordResetOtp(PDO $db, string $userCode, string $email, int $otp): bool {
-    return queueEmailRecord(
-      db: $db, userCode: $userCode, recipient: $email, subject: 'Password Change OTP | Career Institute', body: buildPasswordResetOtpEmailBody(email: $email, otp: $otp)
-    );
+        <html lang="en">
+        <head>
+          <meta charset="UTF-8">
+          <title>Password Change OTP</title>
+        </head>
+        <body style="margin:0; padding:0; background-color:#f4f4f4;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f4f4;">
+            <tr>
+              <td align="center" style="padding:24px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background-color:#ffffff; border-collapse:collapse;">
+                  <tr>
+                    <td align="center" style="background-color:#007BFF; padding:22px;">
+                      <h1 style="margin:0; font-family:Arial, sans-serif; font-size:24px; color:#ffffff;">
+                        Career Institute
+                      </h1>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding:30px; font-family:Arial, sans-serif; color:#333333;">
+                      <p style="margin:0 0 14px 0; font-size:14px; line-height:1.6;">
+                        A password reset request was received for <strong>' . escapeOutput(value: $safeEmail) . '</strong>.
+                      </p>
+                      <p style="margin:0 0 18px 0; font-size:14px; line-height:1.6;">
+                        Use the following One-Time Password (OTP) to continue:
+                      </p>
+                      <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:22px auto;">
+                        <tr>
+                          <td align="center" style="padding:14px 26px; font-size:20px; letter-spacing:3px; font-weight:bold; font-family:Courier New, monospace; color:#333333; background-color:#f8f9fb; border:2px dashed #007BFF;">
+                            ' . $safeOtp . '
+                          </td>
+                        </tr>
+                      </table>
+                      <p style="margin:0; font-size:13px; line-height:1.6;">
+                        If you did not request this change, you can safely ignore this email.
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </body>
+        </html>
+      ';
   }
 
   # Email Body Constructor for Password Reset Success
@@ -198,7 +166,7 @@
 
                       <tr>
                         <td align="center" style="background-color:#007BFF; padding:28px 24px;">
-                          <h1 style="margin:0; font-size:22px; color:#ffffff; letter-spacing:0.5px;">Career Institute</h1>
+                          <h1 style="margin:0; font-size:22px; color:#ffffff; letter-spacing:1px;">Career Institute</h1>
                           <p style="margin:6px 0 0; font-size:13px; color:#cce5ff;">careerinstitute.co.in</p>
                         </td>
                       </tr>
@@ -240,7 +208,7 @@
                       <tr>
                         <td align="center" style="background-color:#f9fafb; border-top:1px solid #e5e7eb; padding:16px 24px;">
                           <p style="margin:0 0 4px; font-size:11px; color:#9ca3af; line-height:1.6;">
-                            You received this because a sensetive account activity was detected on your
+                            You received this because a sensitive account activity was detected on your
                             <a href="https://careerinstitute.co.in" style="color:#007BFF; text-decoration:none;">Career Institute</a> account.
                           </p>
                           <p style="margin:0; font-size:11px; color:#9ca3af;">
@@ -308,7 +276,7 @@
 
                       <tr>
                         <td align="center" style="background-color:#007BFF; padding:28px 24px;">
-                          <h1 style="margin:0; font-size:22px; color:#ffffff; letter-spacing:0.5px;">Career Institute</h1>
+                          <h1 style="margin:0; font-size:22px; color:#ffffff; letter-spacing:1px;">Career Institute</h1>
                           <p style="margin:6px 0 0; font-size:13px; color:#cce5ff;">careerinstitute.co.in</p>
                         </td>
                       </tr>
@@ -392,7 +360,7 @@
 
                       <tr>
                         <td align="center" style="background-color:#007BFF; padding:28px 24px;">
-                          <h1 style="margin:0; font-size:22px; color:#ffffff; letter-spacing:0.5px;">Career Institute</h1>
+                          <h1 style="margin:0; font-size:22px; color:#ffffff; letter-spacing:1px;">Career Institute</h1>
                           <p style="margin:6px 0 0; font-size:13px; color:#cce5ff;">careerinstitute.co.in</p>
                         </td>
                       </tr>
@@ -506,7 +474,7 @@
 
                       <tr>
                         <td align="center" style="background-color:#007BFF; padding:28px 24px;">
-                          <h1 style="margin:0; font-size:22px; color:#ffffff; letter-spacing:0.5px;">Career Institute</h1>
+                          <h1 style="margin:0; font-size:22px; color:#ffffff; letter-spacing:1px;">Career Institute</h1>
                           <p style="margin:6px 0 0; font-size:13px; color:#cce5ff;">careerinstitute.co.in</p>
                         </td>
                       </tr>
@@ -595,13 +563,18 @@
       $mail->addAddress(address: $recipient);
     }
     catch (Exception $ex) {
-      logAppError(db: $db, usercode: $usercode, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while sending email: ' . $ex->getMessage());
+      logAppError(db: $db, usercode: $usercode, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while parsing email: ' . $ex->getMessage());
     }
     $mail->isHTML();
     $mail->Subject = $subject;
     $mail->Body = $body;
     $mail->AltBody = buildQueuedEmailAltBody(htmlBody: $body);
 
-    return $mail->send();
+    try {
+      return $mail->send();
+    }
+    catch(Exception $ex) {
+      logAppError(db: $db, usercode: $usercode, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while sending email: ' . $ex->getMessage());
+      return false;
+    }
   }
-?>
