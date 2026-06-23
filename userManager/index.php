@@ -1,45 +1,45 @@
 <?php
 require __DIR__ . '/../bootstrap.php';
 
-$bootstrapData = bootstrapAccounts([
+$bootstrapData = bootstrapAccounts(options: [
   'require_login' => true,
   'required_roles' => ['admin'],
 ]);
 
-extract($bootstrapData, EXTR_OVERWRITE);
+extract(array: $bootstrapData);
 ?>
 
 <?php // Backend for User Manager
-  $batchListConfig = retrieveActiveBatchlist($db2);
-  $activeBatchList = json_decode((string) ($batchListConfig['value'] ?? '[]'), true);
-  if (!is_array($activeBatchList)) {
+  $batchListConfig = retrieveActiveBatchlist(db: $db2);
+  $activeBatchList = json_decode(json: (string) ($batchListConfig['value'] ?? '[]'), associative: true);
+  if (!is_array(value: $activeBatchList)) {
     $activeBatchList = [];
   }
-  
+
   function ciEscape(mixed $value): string
   {
-    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars(string: (string) ($value ?? ''), flags: ENT_QUOTES, encoding: 'UTF-8');
   }
 
   function ciDecode(mixed $value): string
   {
-    return decodeOutput((string) ($value ?? ''));
+    return decodeOutput(value: (string) ($value ?? ''));
   }
 
   function ciDisplay(mixed $value): string
   {
-    return ciEscape(ciDecode($value));
+    return ciEscape(value: ciDecode(value: $value));
   }
 
   function ciNullableString(mixed $value): ?string
   {
-    $value = trim((string) ($value ?? ''));
+    $value = trim(string: (string) ($value ?? ''));
     return $value === '' ? null : $value;
   }
 
   function ciBindNullableString(PDOStatement $stmt, string $parameter, ?string $value): void
   {
-    $stmt->bindValue($parameter, $value, $value === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+    $stmt->bindValue(param: $parameter, value: $value, type: $value === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
   }
 
   function ciJsonForDataset(array $record): string
@@ -55,26 +55,15 @@ extract($bootstrapData, EXTR_OVERWRITE);
     );
 
     return htmlspecialchars(
-      json_encode($record, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP),
-      ENT_QUOTES,
-      'UTF-8'
+      string: json_encode(value: $record, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), flags: ENT_QUOTES, encoding: 'UTF-8'
     );
-  }
-
-  function ciFormatColumnLabel(string $column, ?string $role = null): string
-  {
-    if ($role !== null) {
-      $column = preg_replace('/^' . preg_quote($role, '/') . '_/', '', $column);
-    }
-
-    return ucwords(str_replace('_', ' ', $column));
   }
 
   function ciFetchStudentRecords(PDO $db): array
   {
     try {
       $stmt = $db->query(
-        'SELECT sd.student_id,
+        query: 'SELECT sd.student_id,
                   sd.student_usercode,
                   sd.student_email,
                   sd.student_username,
@@ -105,7 +94,7 @@ extract($bootstrapData, EXTR_OVERWRITE);
           ORDER BY sd.student_id DESC'
       );
 
-      return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+      return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
     } catch (PDOException) {
       return [];
     }
@@ -115,7 +104,7 @@ extract($bootstrapData, EXTR_OVERWRITE);
   {
     try {
       $stmt = $db->query(
-        'SELECT fd.faculty_id,
+        query: 'SELECT fd.faculty_id,
                   fd.faculty_usercode,
                   fd.faculty_email,
                   fd.faculty_username,
@@ -140,7 +129,7 @@ extract($bootstrapData, EXTR_OVERWRITE);
           ORDER BY fd.faculty_id DESC'
       );
 
-      return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+      return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
     } catch (PDOException) {
       return [];
     }
@@ -150,7 +139,7 @@ extract($bootstrapData, EXTR_OVERWRITE);
   {
     try {
       $stmt = $db->query(
-        'SELECT admin_id,
+        query: 'SELECT admin_id,
                   admin_usercode,
                   admin_email,
                   admin_username,
@@ -161,7 +150,7 @@ extract($bootstrapData, EXTR_OVERWRITE);
           ORDER BY admin_id DESC'
       );
 
-      return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+      return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
     } catch (PDOException) {
       return [];
     }
@@ -169,9 +158,9 @@ extract($bootstrapData, EXTR_OVERWRITE);
 
   function ciStudentEmailExists(PDO $db, string $email, int $studentId): bool
   {
-    $stmt = $db->prepare('SELECT student_id FROM student_details WHERE student_email = :email AND student_id != :id LIMIT 1');
-    $stmt->bindValue(':email', $email, PDO::PARAM_STR);
-    $stmt->bindValue(':id', $studentId, PDO::PARAM_INT);
+    $stmt = $db->prepare(query: 'SELECT student_id FROM student_details WHERE student_email = :email AND student_id != :id LIMIT 1');
+    $stmt->bindValue(param: ':email', value: $email);
+    $stmt->bindValue(param: ':id', value: $studentId, type: PDO::PARAM_INT);
     $stmt->execute();
 
     return $stmt->fetchColumn() !== false;
@@ -179,9 +168,9 @@ extract($bootstrapData, EXTR_OVERWRITE);
 
   function ciStudentUsernameExists(PDO $db, string $username, int $studentId): bool
   {
-    $stmt = $db->prepare('SELECT student_id FROM student_details WHERE student_username = :username AND student_id != :id LIMIT 1');
-    $stmt->bindValue(':username', $username, PDO::PARAM_STR);
-    $stmt->bindValue(':id', $studentId, PDO::PARAM_INT);
+    $stmt = $db->prepare(query: 'SELECT student_id FROM student_details WHERE student_username = :username AND student_id != :id LIMIT 1');
+    $stmt->bindValue(param: ':username', value: $username);
+    $stmt->bindValue(param: ':id', value: $studentId, type: PDO::PARAM_INT);
     $stmt->execute();
 
     return $stmt->fetchColumn() !== false;
@@ -189,9 +178,9 @@ extract($bootstrapData, EXTR_OVERWRITE);
 
   function ciFacultyEmailExists(PDO $db, string $email, int $facultyId): bool
   {
-    $stmt = $db->prepare('SELECT faculty_id FROM faculty_details WHERE faculty_email = :email AND faculty_id != :id LIMIT 1');
-    $stmt->bindValue(':email', $email, PDO::PARAM_STR);
-    $stmt->bindValue(':id', $facultyId, PDO::PARAM_INT);
+    $stmt = $db->prepare(query: 'SELECT faculty_id FROM faculty_details WHERE faculty_email = :email AND faculty_id != :id LIMIT 1');
+    $stmt->bindValue(param: ':email', value: $email);
+    $stmt->bindValue(param: ':id', value: $facultyId, type: PDO::PARAM_INT);
     $stmt->execute();
 
     return $stmt->fetchColumn() !== false;
@@ -199,9 +188,9 @@ extract($bootstrapData, EXTR_OVERWRITE);
 
   function ciFacultyUsernameExists(PDO $db, string $username, int $facultyId): bool
   {
-    $stmt = $db->prepare('SELECT faculty_id FROM faculty_details WHERE faculty_username = :username AND faculty_id != :id LIMIT 1');
-    $stmt->bindValue(':username', $username, PDO::PARAM_STR);
-    $stmt->bindValue(':id', $facultyId, PDO::PARAM_INT);
+    $stmt = $db->prepare(query: 'SELECT faculty_id FROM faculty_details WHERE faculty_username = :username AND faculty_id != :id LIMIT 1');
+    $stmt->bindValue(param: ':username', value: $username);
+    $stmt->bindValue(param: ':id', value: $facultyId, type: PDO::PARAM_INT);
     $stmt->execute();
 
     return $stmt->fetchColumn() !== false;
@@ -209,87 +198,88 @@ extract($bootstrapData, EXTR_OVERWRITE);
 
   function ciFetchUsercodeById(PDO $db, string $table, string $idColumn, string $usercodeColumn, int $id): ?string
   {
-    $stmt = $db->prepare("SELECT {$usercodeColumn} FROM {$table} WHERE {$idColumn} = :id LIMIT 1");
-    $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+    $stmt = $db->prepare(query: "SELECT $usercodeColumn FROM $table WHERE $idColumn = :id LIMIT 1");
+    $stmt->bindValue(param: ':id', value: $id, type: PDO::PARAM_INT);
     $stmt->execute();
 
     $usercode = $stmt->fetchColumn();
-    return is_string($usercode) && $usercode !== '' ? $usercode : null;
+    return is_string(value: $usercode) && $usercode !== '' ? $usercode : null;
   }
 
   $allowedParameter = ['student', 'faculty', 'admin', null];
   $viewParameter = $_GET['view'] ?? null;
 
-  if (!in_array($viewParameter, $allowedParameter, true)) {
-    redirectTo('./', 0);
-    exit;
+  if (!in_array(needle: $viewParameter, haystack: $allowedParameter, strict: true)) {
+    redirectTo(url: './');
+    // Redirect To Function is equivalent of using exit; statement
   }
 
   if (isset($_POST['viewUserBtn'])) {
-    $selectedUserRole = escapeOutput($_POST['user_role'] ?? null);
+    $selectedUserRole = escapeOutput(value: $_POST['user_role'] ?? null);
 
     switch ($selectedUserRole) {
       case 'student':
-        redirectTo('./?view=student', 0);
-        break;
+        redirectTo(url: './?view=student');
+        // Redirect To Function is equivalent of using break; statement
       case 'faculty':
-        redirectTo('./?view=faculty', 0);
-        break;
+        redirectTo(url: './?view=faculty');
+        // Redirect To Function is equivalent of using break; statement
       case 'admin':
-        redirectTo('./?view=admin', 0);
-        break;
+        redirectTo(url: './?view=admin');
+        // Redirect To Function is equivalent of using break; statement
       default:
-        redirectTo('./', 0);
+        redirectTo(url: './');
+        // Redirect To Function is equivalent of using break; statement
     }
   }
 
   if (isset($_POST['editStudentRecord'])) {
-    $csrfToken = escapeOutput($_POST['csrf_token'] ?? null);
+    $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
-    if (validateCsrfToken($csrfToken)) {
+    if (validateCsrfToken(token: $csrfToken)) {
       unsetCsrfToken();
 
       $studentId = (int) ($_POST['edit_student_id'] ?? 0);
-      $studentName = trim((string) ($_POST['edit_student_name'] ?? ''));
-      $studentEmail = trim((string) ($_POST['edit_student_email'] ?? ''));
-      $studentUsername = ciNullableString($_POST['edit_student_username'] ?? null);
-      $studentFatherName = ciNullableString($_POST['edit_student_father_name'] ?? null);
-      $studentGuardianName = ciNullableString($_POST['edit_student_guardian_name'] ?? null);
-      $studentBatchDetails = ciNullableString($_POST['edit_student_batch_details'] ?? null);
-      $studentSchoolName = ciNullableString($_POST['edit_student_school_name'] ?? null);
-      $studentBio = ciNullableString($_POST['edit_student_bio'] ?? null);
+      $studentName = trim(string: (string) ($_POST['edit_student_name'] ?? ''));
+      $studentEmail = trim(string: (string) ($_POST['edit_student_email'] ?? ''));
+      $studentUsername = ciNullableString(value: $_POST['edit_student_username'] ?? null);
+      $studentFatherName = ciNullableString(value: $_POST['edit_student_father_name'] ?? null);
+      $studentGuardianName = ciNullableString(value: $_POST['edit_student_guardian_name'] ?? null);
+      $studentBatchDetails = ciNullableString(value: $_POST['edit_student_batch_details'] ?? null);
+      $studentSchoolName = ciNullableString(value: $_POST['edit_student_school_name'] ?? null);
+      $studentBio = ciNullableString(value: $_POST['edit_student_bio'] ?? null);
       $activationStatus = isset($_POST['edit_student_account_activation_status']) ? 1 : 0;
       $emailPreference = isset($_POST['edit_student_has_opted_email_communication']) ? 1 : 0;
       $malpracticeCounter = max(0, min(9, (int) ($_POST['edit_student_malpractice_counter'] ?? 0)));
 
       $isValid = true;
 
-      if ($studentId <= 0 || $studentName === '' || strlen($studentName) < 2) {
-        setToast('Please provide a valid student record and name.', 'danger', 6000);
+      if ($studentId <= 0 || $studentName === '' || strlen(string: $studentName) < 2) {
+        setToast(message: 'Please provide a valid student record and name.', type: 'danger', duration: 6000);
         $isValid = false;
       }
 
-      if ($isValid && !validateEmail($studentEmail)) {
-        setToast('Please provide a valid student email address.', 'danger', 6000);
+      if ($isValid && !validateEmail(email: $studentEmail)) {
+        setToast(message: 'Please provide a valid student email address.', type: 'danger', duration: 6000);
         $isValid = false;
       }
 
-      if ($isValid && $studentUsername !== null && !validateUsername($studentUsername)) {
-        setToast('Student username must be 3-16 alphanumeric characters and include both letters and numbers.', 'danger', 7000);
+      if ($isValid && $studentUsername !== null && !validateUsername(username: $studentUsername)) {
+        setToast(message: 'Student username must be 3-16 alphanumeric characters and include both letters and numbers.', type: 'danger');
         $isValid = false;
       }
 
       if ($isValid) {
         try {
-          if (ciStudentEmailExists($db1, $studentEmail, $studentId)) {
-            setToast('This email address is already used by another student.', 'danger', 6000);
+          if (ciStudentEmailExists(db: $db1, email: $studentEmail, studentId: $studentId)) {
+            setToast(message: 'This email address is already used by another student.', type: 'danger', duration: 6000);
             $isValid = false;
-          } elseif ($studentUsername !== null && ciStudentUsernameExists($db1, $studentUsername, $studentId)) {
-            setToast('This username is already used by another student.', 'danger', 6000);
+          } elseif ($studentUsername !== null && ciStudentUsernameExists(db: $db1, username: $studentUsername, studentId: $studentId)) {
+            setToast(message: 'This username is already used by another student.', type: 'danger', duration: 6000);
             $isValid = false;
           }
         } catch (PDOException) {
-          setToast('Unable to validate the student record. Please try again.', 'danger', 6000);
+          setToast(message: 'Unable to validate the student record. Please try again.', type: 'danger', duration: 6000);
           $isValid = false;
         }
       }
@@ -303,7 +293,7 @@ extract($bootstrapData, EXTR_OVERWRITE);
             $db1->beginTransaction();
 
             $updateDetails = $db1->prepare(
-              'UPDATE student_details
+              query: 'UPDATE student_details
                 SET student_email = :email,
                     student_username = :username,
                     student_name = :name,
@@ -315,19 +305,19 @@ extract($bootstrapData, EXTR_OVERWRITE);
                 WHERE student_id = :id
                 LIMIT 1'
             );
-            $updateDetails->bindValue(':email', $studentEmail, PDO::PARAM_STR);
-            ciBindNullableString($updateDetails, ':username', $studentUsername);
-            $updateDetails->bindValue(':name', $studentName, PDO::PARAM_STR);
-            ciBindNullableString($updateDetails, ':fatherName', $studentFatherName);
-            ciBindNullableString($updateDetails, ':guardianName', $studentGuardianName);
-            ciBindNullableString($updateDetails, ':batchDetails', $studentBatchDetails);
-            ciBindNullableString($updateDetails, ':schoolName', $studentSchoolName);
-            ciBindNullableString($updateDetails, ':bio', $studentBio);
-            $updateDetails->bindValue(':id', $studentId, PDO::PARAM_INT);
+            $updateDetails->bindValue(param: ':email', value: $studentEmail);
+            ciBindNullableString(stmt: $updateDetails, parameter: ':username', value: $studentUsername);
+            $updateDetails->bindValue(param: ':name', value: $studentName);
+            ciBindNullableString(stmt: $updateDetails, parameter: ':fatherName', value: $studentFatherName);
+            ciBindNullableString(stmt: $updateDetails, parameter: ':guardianName', value: $studentGuardianName);
+            ciBindNullableString(stmt: $updateDetails, parameter: ':batchDetails', value: $studentBatchDetails);
+            ciBindNullableString(stmt: $updateDetails, parameter: ':schoolName', value: $studentSchoolName);
+            ciBindNullableString(stmt: $updateDetails, parameter: ':bio', value: $studentBio);
+            $updateDetails->bindValue(param: ':id', value: $studentId, type: PDO::PARAM_INT);
             $updateDetails->execute();
 
             $updateConfig = $db1->prepare(
-              'UPDATE student_configurations
+              query: 'UPDATE student_configurations
                 SET student_email = :email,
                     student_account_activation_status = :activationStatus,
                     student_has_opted_email_communication = :emailPreference,
@@ -335,124 +325,124 @@ extract($bootstrapData, EXTR_OVERWRITE);
                 WHERE student_id = :id
                 LIMIT 1'
             );
-            $updateConfig->bindValue(':email', $studentEmail, PDO::PARAM_STR);
-            $updateConfig->bindValue(':activationStatus', $activationStatus, PDO::PARAM_INT);
-            $updateConfig->bindValue(':emailPreference', $emailPreference, PDO::PARAM_INT);
-            $updateConfig->bindValue(':malpracticeCounter', $malpracticeCounter, PDO::PARAM_INT);
-            $updateConfig->bindValue(':id', $studentId, PDO::PARAM_INT);
+            $updateConfig->bindValue(param: ':email', value: $studentEmail);
+            $updateConfig->bindValue(param: ':activationStatus', value: $activationStatus, type: PDO::PARAM_INT);
+            $updateConfig->bindValue(param: ':emailPreference', value: $emailPreference, type: PDO::PARAM_INT);
+            $updateConfig->bindValue(param: ':malpracticeCounter', value: $malpracticeCounter, type: PDO::PARAM_INT);
+            $updateConfig->bindValue(param: ':id', value: $studentId, type: PDO::PARAM_INT);
             $updateConfig->execute();
 
             $updateTimestamps = $db1->prepare(
-              'UPDATE student_timestamps
+              query: 'UPDATE student_timestamps
                 SET student_email = :email,
                     student_profile_updating_timestamp = :profileUpdatedAt
                 WHERE student_id = :id
                 LIMIT 1'
             );
-            $updateTimestamps->bindValue(':email', $studentEmail, PDO::PARAM_STR);
-            $updateTimestamps->bindValue(':profileUpdatedAt', getCurrentTimestamp(), PDO::PARAM_STR);
-            $updateTimestamps->bindValue(':id', $studentId, PDO::PARAM_INT);
+            $updateTimestamps->bindValue(param: ':email', value: $studentEmail);
+            $updateTimestamps->bindValue(param: ':profileUpdatedAt', value: getCurrentTimestamp());
+            $updateTimestamps->bindValue(param: ':id', value: $studentId, type: PDO::PARAM_INT);
             $updateTimestamps->execute();
 
             $updateDeviceDetails = $db1->prepare(
-              'UPDATE student_devicedetails
+              query: 'UPDATE student_devicedetails
                 SET student_email = :email
                 WHERE student_id = :id'
             );
-            $updateDeviceDetails->bindValue(':email', $studentEmail, PDO::PARAM_STR);
-            $updateDeviceDetails->bindValue(':id', $studentId, PDO::PARAM_INT);
+            $updateDeviceDetails->bindValue(param: ':email', value: $studentEmail);
+            $updateDeviceDetails->bindValue(param: ':id', value: $studentId, type: PDO::PARAM_INT);
             $updateDeviceDetails->execute();
 
             $db1->commit();
-            setToast('Student record updated successfully.', 'success', 5000);
-            redirectTo('./?view=students', 0);
-            break;
+            setToast(message: 'Student record updated successfully.', type: 'success', duration: 5000);
+            redirectTo(url: './?view=students');
+            // Redirect To Function is equivalent of using break; statement
           } catch (PDOException $ex) {
             if ($db1->inTransaction()) {
               $db1->rollBack();
             }
 
-            if (!isRetryablePdoException($ex)) {
-              setToast('An error occurred while updating the student record.', 'danger', 7000);
-              logAppError($db2, null, getCurrentURL(), 'DATABASE', 'Error updating student record: ' . $ex->getMessage());
+            if (!isRetryablePdoException(ex: $ex)) {
+              setToast(message: 'An error occurred while updating the student record.', type: 'danger');
+              logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error updating student record: ' . $ex->getMessage());
               break;
             }
 
             $attempt++;
-            sleep(3);
+            sleep(seconds: 3);
           }
         }
 
         if ($attempt >= $maxRetries) {
-          setToast('Failed to update the student record after multiple attempts.', 'danger', 7000);
+          setToast(message: 'Failed to update the student record after multiple attempts.', type: 'danger');
         }
       }
-    } else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+    } else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
   if (isset($_POST['editFacultyRecord'])) {
-    $csrfToken = escapeOutput($_POST['csrf_token'] ?? null);
+    $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
-    if (validateCsrfToken($csrfToken)) {
+    if (validateCsrfToken(token: $csrfToken)) {
       unsetCsrfToken();
 
       $facultyId = (int) ($_POST['edit_faculty_id'] ?? 0);
-      $facultyName = trim((string) ($_POST['edit_faculty_name'] ?? ''));
-      $facultyEmail = trim((string) ($_POST['edit_faculty_email'] ?? ''));
-      $facultyUsername = ciNullableString($_POST['edit_faculty_username'] ?? null);
-      $facultyBio = ciNullableString($_POST['edit_faculty_bio'] ?? null);
+      $facultyName = trim(string: (string) ($_POST['edit_faculty_name'] ?? ''));
+      $facultyEmail = trim(string: (string) ($_POST['edit_faculty_email'] ?? ''));
+      $facultyUsername = ciNullableString(value: $_POST['edit_faculty_username'] ?? null);
+      $facultyBio = ciNullableString(value: $_POST['edit_faculty_bio'] ?? null);
       $activationStatus = isset($_POST['edit_faculty_account_activation_status']) ? 1 : 0;
       $emailPreference = isset($_POST['edit_faculty_has_opted_email_communication']) ? 1 : 0;
 
-      $rawEditPairs = json_decode($_POST['edit_faculty_batch_subject_map'] ?? '[]', true) ?: [];
-      $activeSubjectsRaw = retrieveActiveSubjectlist($db2);
-      $activeSubjectsList = json_decode($activeSubjectsRaw['value'] ?? '[]', true) ?: [];
+      $rawEditPairs = json_decode(json: $_POST['edit_faculty_batch_subject_map'] ?? '[]', associative: true) ?: [];
+      $activeSubjectsRaw = retrieveActiveSubjectlist(db: $db2);
+      $activeSubjectsList = json_decode(json: $activeSubjectsRaw['value'] ?? '[]', associative: true) ?: [];
 
       $editPairs = [];
       $editSeen = [];
       foreach ($rawEditPairs as $pair) {
-        $b = htmlspecialchars($pair['batch'] ?? '', ENT_QUOTES, 'UTF-8');
-        $s = htmlspecialchars($pair['subject'] ?? '', ENT_QUOTES, 'UTF-8');
+        $b = htmlspecialchars(string: $pair['batch'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
+        $s = htmlspecialchars(string: $pair['subject'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
         $pairKey = $b . '|' . $s;
-        if (in_array($b, $activeBatchList, true) && in_array($s, $activeSubjectsList, true) && !isset($editSeen[$pairKey])) {
+        if (in_array(needle: $b, haystack: $activeBatchList, strict: true) && in_array(needle: $s, haystack: $activeSubjectsList, strict: true) && !isset($editSeen[$pairKey])) {
           $editSeen[$pairKey] = true;
           $editPairs[] = ['batch' => $b, 'subject' => $s];
         }
       }
-      $editBatchValue = json_encode($editPairs);
+      $editBatchValue = json_encode(value: $editPairs);
 
       $isValid = true;
 
-      if ($facultyId <= 0 || $facultyName === '' || strlen($facultyName) < 2) {
-        setToast('Please provide a valid faculty record and name.', 'danger', 6000);
+      if ($facultyId <= 0 || $facultyName === '' || strlen(string: $facultyName) < 2) {
+        setToast(message: 'Please provide a valid faculty record and name.', type: 'danger', duration: 6000);
         $isValid = false;
       }
 
-      if ($isValid && !validateEmail($facultyEmail)) {
-        setToast('Please provide a valid faculty email address.', 'danger', 6000);
+      if ($isValid && !validateEmail(email: $facultyEmail)) {
+        setToast(message: 'Please provide a valid faculty email address.', type: 'danger', duration: 6000);
         $isValid = false;
       }
 
-      if ($isValid && $facultyUsername !== null && !validateUsername($facultyUsername)) {
-        setToast('Faculty username must be 3-16 alphanumeric characters and include both letters and numbers.', 'danger', 7000);
+      if ($isValid && $facultyUsername !== null && !validateUsername(username: $facultyUsername)) {
+        setToast(message: 'Faculty username must be 3-16 alphanumeric characters and include both letters and numbers.', type: 'danger');
         $isValid = false;
       }
       if ($isValid && empty($editPairs)) {
-        setToast('Please select at least one batch for this faculty member.', 'danger', 6000);
+        setToast(message: 'Please select at least one batch for this faculty member.', type: 'danger', duration: 6000);
         $isValid = false;
       }
 
       if ($isValid) {
         try {
-          if (ciFacultyEmailExists($db1, $facultyEmail, $facultyId)) {
-            setToast('This email address is already used by another faculty member.', 'danger', 6000);
+          if (ciFacultyEmailExists(db: $db1, email: $facultyEmail, facultyId: $facultyId)) {
+            setToast(message: 'This email address is already used by another faculty member.', type: 'danger', duration: 6000);
             $isValid = false;
-          } elseif ($facultyUsername !== null && ciFacultyUsernameExists($db1, $facultyUsername, $facultyId)) {
-            setToast('This username is already used by another faculty member.', 'danger', 6000);
+          } elseif ($facultyUsername !== null && ciFacultyUsernameExists(db: $db1, username: $facultyUsername, facultyId: $facultyId)) {
+            setToast(message: 'This username is already used by another faculty member.', type: 'danger', duration: 6000);
             $isValid = false;
           }
         } catch (PDOException) {
-          setToast('Unable to validate the faculty record. Please try again.', 'danger', 6000);
+          setToast(message: 'Unable to validate the faculty record. Please try again.', type: 'danger', duration: 6000);
           $isValid = false;
         }
       }
@@ -466,7 +456,7 @@ extract($bootstrapData, EXTR_OVERWRITE);
             $db1->beginTransaction();
 
             $updateDetails = $db1->prepare(
-              'UPDATE faculty_details
+              query: 'UPDATE faculty_details
                 SET faculty_email = :email,
                     faculty_username = :username,
                     faculty_name = :name,
@@ -474,15 +464,15 @@ extract($bootstrapData, EXTR_OVERWRITE);
                 WHERE faculty_id = :id
                 LIMIT 1'
             );
-            $updateDetails->bindValue(':email', $facultyEmail, PDO::PARAM_STR);
-            ciBindNullableString($updateDetails, ':username', $facultyUsername);
-            $updateDetails->bindValue(':name', $facultyName, PDO::PARAM_STR);
-            ciBindNullableString($updateDetails, ':bio', $facultyBio);
-            $updateDetails->bindValue(':id', $facultyId, PDO::PARAM_INT);
+            $updateDetails->bindValue(param: ':email', value: $facultyEmail);
+            ciBindNullableString(stmt: $updateDetails, parameter: ':username', value: $facultyUsername);
+            $updateDetails->bindValue(param: ':name', value: $facultyName);
+            ciBindNullableString(stmt: $updateDetails, parameter: ':bio', value: $facultyBio);
+            $updateDetails->bindValue(param: ':id', value: $facultyId, type: PDO::PARAM_INT);
             $updateDetails->execute();
 
             $updateConfig = $db1->prepare(
-              'UPDATE faculty_configurations
+              query: 'UPDATE faculty_configurations
                 SET faculty_email = :email,
                     faculty_account_activation_status = :activationStatus,
                     faculty_has_opted_email_communication = :emailPreference,
@@ -490,72 +480,72 @@ extract($bootstrapData, EXTR_OVERWRITE);
                 WHERE faculty_id = :id
                 LIMIT 1'
             );
-            $updateConfig->bindValue(':email', $facultyEmail, PDO::PARAM_STR);
-            $updateConfig->bindValue(':activationStatus', $activationStatus, PDO::PARAM_INT);
-            $updateConfig->bindValue(':emailPreference', $emailPreference, PDO::PARAM_INT);
-            $updateConfig->bindValue(':batchSubjectMap', $editBatchValue, PDO::PARAM_STR);
-            $updateConfig->bindValue(':id', $facultyId, PDO::PARAM_INT);
+            $updateConfig->bindValue(param: ':email', value: $facultyEmail);
+            $updateConfig->bindValue(param: ':activationStatus', value: $activationStatus, type: PDO::PARAM_INT);
+            $updateConfig->bindValue(param: ':emailPreference', value: $emailPreference, type: PDO::PARAM_INT);
+            $updateConfig->bindValue(param: ':batchSubjectMap', value: $editBatchValue);
+            $updateConfig->bindValue(param: ':id', value: $facultyId, type: PDO::PARAM_INT);
             $updateConfig->execute();
 
             $updateTimestamps = $db1->prepare(
-              'UPDATE faculty_timestamps
+              query: 'UPDATE faculty_timestamps
                 SET faculty_email = :email
                 WHERE faculty_id = :id
                 LIMIT 1'
             );
-            $updateTimestamps->bindValue(':email', $facultyEmail, PDO::PARAM_STR);
-            $updateTimestamps->bindValue(':id', $facultyId, PDO::PARAM_INT);
+            $updateTimestamps->bindValue(param: ':email', value: $facultyEmail);
+            $updateTimestamps->bindValue(param: ':id', value: $facultyId, type: PDO::PARAM_INT);
             $updateTimestamps->execute();
 
             $updateDeviceDetails = $db1->prepare(
-              'UPDATE faculty_devicedetails
+              query: 'UPDATE faculty_devicedetails
                 SET faculty_email = :email
                 WHERE faculty_id = :id'
             );
-            $updateDeviceDetails->bindValue(':email', $facultyEmail, PDO::PARAM_STR);
-            $updateDeviceDetails->bindValue(':id', $facultyId, PDO::PARAM_INT);
+            $updateDeviceDetails->bindValue(param: ':email', value: $facultyEmail);
+            $updateDeviceDetails->bindValue(param: ':id', value: $facultyId, type: PDO::PARAM_INT);
             $updateDeviceDetails->execute();
 
             $db1->commit();
-            setToast('Faculty record updated successfully.', 'success', 5000);
-            redirectTo('./?view=faculty', 0);
-            break;
+            setToast(message: 'Faculty record updated successfully.', type: 'success', duration: 5000);
+            redirectTo(url: './?view=faculty');
+            // Redirect To Function is equivalent of using break; statement
           } catch (PDOException $ex) {
             if ($db1->inTransaction()) {
               $db1->rollBack();
             }
 
-            if (!isRetryablePdoException($ex)) {
-              setToast('An error occurred while updating the faculty record.', 'danger', 7000);
-              logAppError($db2, null, getCurrentURL(), 'DATABASE', 'Error updating faculty record: ' . $ex->getMessage());
+            if (!isRetryablePdoException(ex: $ex)) {
+              setToast(message: 'An error occurred while updating the faculty record.', type: 'danger');
+              logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error updating faculty record: ' . $ex->getMessage());
               break;
             }
 
             $attempt++;
-            sleep(3);
+            sleep(seconds: 3);
           }
         }
 
         if ($attempt >= $maxRetries) {
-          setToast('Failed to update the faculty record after multiple attempts.', 'danger', 7000);
+          setToast(message: 'Failed to update the faculty record after multiple attempts.', type: 'danger');
         }
       }
-    } else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+    } else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
   if (isset($_POST['deleteStudentRecord'])) {
-    $csrfToken = escapeOutput($_POST['csrf_token'] ?? null);
+    $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
-    if (validateCsrfToken($csrfToken)) {
+    if (validateCsrfToken(token: $csrfToken)) {
       unsetCsrfToken();
 
       $studentId = (int) ($_POST['delete_student_id'] ?? 0);
       $studentUsercode = $studentId > 0
-        ? ciFetchUsercodeById($db1, 'student_details', 'student_id', 'student_usercode', $studentId)
+        ? ciFetchUsercodeById(db: $db1, table: 'student_details', idColumn: 'student_id', usercodeColumn: 'student_usercode', id: $studentId)
         : null;
 
       if ($studentUsercode === null) {
-        setToast('Invalid student record. Please try again.', 'danger', 6000);
+        setToast(message: 'Invalid student record. Please try again.', type: 'danger', duration: 6000);
       } else {
         $attempt = 0;
         $maxRetries = 3;
@@ -570,27 +560,29 @@ extract($bootstrapData, EXTR_OVERWRITE);
               $db2->beginTransaction();
               $db2TransactionStarted = true;
 
-              foreach (
-                [
-                  'DELETE FROM attendance_records WHERE student_usercode = :usercode',
-                  'DELETE FROM email_records WHERE email_usercode = :usercode',
-                  'DELETE FROM app_errorLog WHERE error_usercode = :usercode',
-                ] as $sql
-              ) {
-                $stmt = $db2->prepare($sql);
-                $stmt->bindValue(':usercode', $studentUsercode, PDO::PARAM_STR);
+              foreach (['DELETE FROM email_records WHERE email_usercode = :usercode',
+                  'DELETE FROM app_errorLog WHERE error_usercode = :usercode'] as $sql) {
+                $stmt = $db2->prepare(query: $sql);
+                $stmt->bindValue(param: ':usercode', value: $studentUsercode);
                 $stmt->execute();
               }
             }
 
             foreach (['student_devicedetails', 'student_configurations', 'student_timestamps'] as $table) {
-              $stmt = $db1->prepare("DELETE FROM {$table} WHERE student_usercode = :usercode");
-              $stmt->bindValue(':usercode', $studentUsercode, PDO::PARAM_STR);
+              $stmt = $db1->prepare(
+                query: "DELETE FROM $table
+                        WHERE student_usercode = :usercode"
+              );
+              $stmt->bindValue(param: ':usercode', value: $studentUsercode);
               $stmt->execute();
             }
 
-            $deleteDetails = $db1->prepare('DELETE FROM student_details WHERE student_usercode = :usercode LIMIT 1');
-            $deleteDetails->bindValue(':usercode', $studentUsercode, PDO::PARAM_STR);
+            $deleteDetails = $db1->prepare(
+              query: 'DELETE FROM student_details 
+                      WHERE student_usercode = :usercode 
+                      LIMIT 1'
+            );
+            $deleteDetails->bindValue(param: ':usercode', value: $studentUsercode);
             $deleteDetails->execute();
 
             if ($db2TransactionStarted) {
@@ -598,9 +590,9 @@ extract($bootstrapData, EXTR_OVERWRITE);
             }
 
             $db1->commit();
-            setToast('Student record deleted successfully.', 'success', 5000);
-            redirectTo('./?view=students', 0);
-            break;
+            setToast(message: 'Student record deleted successfully.', type: 'success', duration: 5000);
+            redirectTo(url: './?view=students');
+            // Redirect To Function is equivalent of using break; statement
           } catch (PDOException $ex) {
             if ($db1->inTransaction()) {
               $db1->rollBack();
@@ -609,37 +601,37 @@ extract($bootstrapData, EXTR_OVERWRITE);
               $db2->rollBack();
             }
 
-            if (!isRetryablePdoException($ex)) {
-              setToast('An error occurred while deleting the student record.', 'danger', 7000);
-              logAppError($db2, $studentUsercode, getCurrentURL(), 'DATABASE', 'Error deleting student record: ' . $ex->getMessage());
+            if (!isRetryablePdoException(ex: $ex)) {
+              setToast(message: 'An error occurred while deleting the student record.', type: 'danger');
+              logAppError(db: $db2, usercode: $studentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error deleting student record: ' . $ex->getMessage());
               break;
             }
 
             $attempt++;
-            sleep(3);
+            sleep(seconds: 3);
           }
         }
 
         if ($attempt >= $maxRetries) {
-          setToast('Failed to delete the student record after multiple attempts.', 'danger', 7000);
+          setToast(message: 'Failed to delete the student record after multiple attempts.', type: 'danger');
         }
       }
-    } else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+    } else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
   if (isset($_POST['deleteFacultyRecord'])) {
-    $csrfToken = escapeOutput($_POST['csrf_token'] ?? null);
+    $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
-    if (validateCsrfToken($csrfToken)) {
+    if (validateCsrfToken(token: $csrfToken)) {
       unsetCsrfToken();
 
       $facultyId = (int) ($_POST['delete_faculty_id'] ?? 0);
       $facultyUsercode = $facultyId > 0
-        ? ciFetchUsercodeById($db1, 'faculty_details', 'faculty_id', 'faculty_usercode', $facultyId)
+        ? ciFetchUsercodeById(db: $db1, table: 'faculty_details', idColumn: 'faculty_id', usercodeColumn: 'faculty_usercode', id: $facultyId)
         : null;
 
       if ($facultyUsercode === null) {
-        setToast('Invalid faculty record. Please try again.', 'danger', 6000);
+        setToast(message: 'Invalid faculty record. Please try again.', type: 'danger', duration: 6000);
       } else {
         $attempt = 0;
         $maxRetries = 3;
@@ -660,20 +652,20 @@ extract($bootstrapData, EXTR_OVERWRITE);
                   'DELETE FROM app_errorLog WHERE error_usercode = :usercode',
                 ] as $sql
               ) {
-                $stmt = $db2->prepare($sql);
-                $stmt->bindValue(':usercode', $facultyUsercode, PDO::PARAM_STR);
+                $stmt = $db2->prepare(query: $sql);
+                $stmt->bindValue(param: ':usercode', value: $facultyUsercode);
                 $stmt->execute();
               }
             }
 
             foreach (['faculty_devicedetails', 'faculty_configurations', 'faculty_timestamps'] as $table) {
-              $stmt = $db1->prepare("DELETE FROM {$table} WHERE faculty_usercode = :usercode");
-              $stmt->bindValue(':usercode', $facultyUsercode, PDO::PARAM_STR);
+              $stmt = $db1->prepare(query: "DELETE FROM $table WHERE faculty_usercode = :usercode");
+              $stmt->bindValue(param: ':usercode', value: $facultyUsercode);
               $stmt->execute();
             }
 
-            $deleteDetails = $db1->prepare('DELETE FROM faculty_details WHERE faculty_usercode = :usercode LIMIT 1');
-            $deleteDetails->bindValue(':usercode', $facultyUsercode, PDO::PARAM_STR);
+            $deleteDetails = $db1->prepare(query: 'DELETE FROM faculty_details WHERE faculty_usercode = :usercode LIMIT 1');
+            $deleteDetails->bindValue(param: ':usercode', value: $facultyUsercode);
             $deleteDetails->execute();
 
             if ($db2TransactionStarted) {
@@ -681,9 +673,9 @@ extract($bootstrapData, EXTR_OVERWRITE);
             }
 
             $db1->commit();
-            setToast('Faculty record deleted successfully.', 'success', 5000);
-            redirectTo('./?view=faculty', 0);
-            break;
+            setToast(message: 'Faculty record deleted successfully.', type: 'success', duration: 5000);
+            redirectTo(url: './?view=faculty');
+            // Redirect To Function is equivalent of using break; statement
           } catch (PDOException $ex) {
             if ($db1->inTransaction()) {
               $db1->rollBack();
@@ -692,22 +684,22 @@ extract($bootstrapData, EXTR_OVERWRITE);
               $db2->rollBack();
             }
 
-            if (!isRetryablePdoException($ex)) {
-              setToast('An error occurred while deleting the faculty record.', 'danger', 7000);
-              logAppError($db2, $facultyUsercode, getCurrentURL(), 'DATABASE', 'Error deleting faculty record: ' . $ex->getMessage());
+            if (!isRetryablePdoException(ex: $ex)) {
+              setToast(message: 'An error occurred while deleting the faculty record.', type: 'danger');
+              logAppError(db: $db2, usercode: $facultyUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error deleting faculty record: ' . $ex->getMessage());
               break;
             }
 
             $attempt++;
-            sleep(3);
+            sleep(seconds: 3);
           }
         }
 
         if ($attempt >= $maxRetries) {
-          setToast('Failed to delete the faculty record after multiple attempts.', 'danger', 7000);
+          setToast(message: 'Failed to delete the faculty record after multiple attempts.', type: 'danger');
         }
       }
-    } else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+    } else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
   $fetchedRecords = [];
@@ -715,24 +707,24 @@ extract($bootstrapData, EXTR_OVERWRITE);
   $pageHeading = 'User Records';
   $pageSubheading = 'Choose a record type to inspect account data.';
 
-  if (checkForEquality($viewParameter, 'student', 'strict')) {
-    $fetchedRecords = ciFetchStudentRecords($db1);
+  if (checkForEquality(value1: $viewParameter, value2: 'student', equalityType: 'strict')) {
+    $fetchedRecords = ciFetchStudentRecords(db: $db1);
     $activeRecordRole = 'student';
     $pageHeading = 'Student Records';
     $pageSubheading = 'View, edit, or delete registered student accounts.';
-  } elseif (checkForEquality($viewParameter, 'faculty', 'strict')) {
-    $fetchedRecords = ciFetchFacultyRecords($db1);
+  } elseif (checkForEquality(value1: $viewParameter, value2: 'faculty', equalityType: 'strict')) {
+    $fetchedRecords = ciFetchFacultyRecords(db: $db1);
     $activeRecordRole = 'faculty';
     $pageHeading = 'Faculty Records';
     $pageSubheading = 'View, edit, or delete registered faculty accounts.';
-  } elseif (checkForEquality($viewParameter, 'admin', 'strict')) {
-    $fetchedRecords = ciFetchAdminRecords($db1);
+  } elseif (checkForEquality(value1: $viewParameter, value2: 'admin', equalityType: 'strict')) {
+    $fetchedRecords = ciFetchAdminRecords(db: $db1);
     $activeRecordRole = 'admin';
     $pageHeading = 'Admin Records';
     $pageSubheading = 'View registered administrator accounts.';
   }
 
-  $csrfTokenValue = htmlspecialchars(generateCsrfToken(), ENT_QUOTES, 'UTF-8');
+  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 ?>
 
 <?php // Headers
@@ -757,8 +749,8 @@ require_once '../components/breadcrumb.php';
       <div class="col-12 px-8 py-8">
         <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-6">
           <div>
-            <h2 class="fw-bold mb-1"><?php echo ciEscape($pageHeading); ?></h2>
-            <p class="text-body-secondary mb-0"><?php echo ciEscape($pageSubheading); ?></p>
+            <h2 class="fw-bold mb-1"><?php echo ciEscape(value: $pageHeading); ?></h2>
+            <p class="text-body-secondary mb-0"><?php echo ciEscape(value: $pageSubheading); ?></p>
           </div>
           <?php if ($viewParameter !== null): ?>
             <a class="btn btn-outline-secondary rounded-pill px-4" href="./">Change List</a>
@@ -771,14 +763,16 @@ require_once '../components/breadcrumb.php';
           <div class="d-flex row justify-content-center align-items-center mb-10">
             <div class="col form-group mb-7">
               <label class="form-label fw-semibold">Select User Role</label>
-              <select class="form-select form-select-lg"
-                name="user_role"
-                required>
-                <option value="" selected disabled>Choose User Role</option>
-                <option value="student">Students</option>
-                <option value="faculty">Faculty</option>
-                <option value="admin">Admin</option>
-              </select>
+              <label>
+                <select class="form-select form-select-lg"
+                  name="user_role"
+                  required>
+                  <option value="" selected disabled>Choose User Role</option>
+                  <option value="student">Students</option>
+                  <option value="faculty">Faculty</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </label>
             </div>
             <div class="col">
               <button class="btn btn-primary btn-sm rounded-pill"
@@ -801,14 +795,16 @@ require_once '../components/breadcrumb.php';
                          pointer-events:none;">
                   search
                 </span>
-                <input type="search"
-                  id="recordSearchInput"
-                  class="form-control form-control-lg ps-5"
-                  placeholder="Search by name, email, or user code..."
-                  autocomplete="off" />
+                <label for="recordSearchInput">
+                  <input type="search"
+                         id="recordSearchInput"
+                         class="form-control form-control-lg ps-5"
+                         placeholder="Search by name, email, or user code..."
+                         autocomplete="off" />
+                </label>
               </div>
               <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fs-sm" id="recordCountBadge">
-                <?php echo count($fetchedRecords); ?> Record(s)
+                <?php echo count(value: $fetchedRecords); ?> Record(s)
               </span>
             </div>
 
@@ -849,9 +845,9 @@ require_once '../components/breadcrumb.php';
                     $displayUsercode = $activeRecordRole === 'student'
                       ? ($record['student_usercode'] ?? '')
                       : ($activeRecordRole === 'faculty' ? ($record['faculty_usercode'] ?? '') : ($record['admin_usercode'] ?? ''));
-                    $searchName = strtolower(ciDisplay($displayName));
-                    $searchEmail = strtolower(ciDisplay($displayEmail));
-                    $searchUsercode = strtolower(ciDisplay($displayUsercode));
+                    $searchName = strtolower(string: ciDisplay(value: $displayName));
+                    $searchEmail = strtolower(string: ciDisplay(value: $displayEmail));
+                    $searchUsercode = strtolower(string: ciDisplay(value: $displayUsercode));
                     ?>
                     <tr data-search-name="<?php echo $searchName; ?>"
                         data-search-email="<?php echo $searchEmail; ?>"
@@ -859,18 +855,18 @@ require_once '../components/breadcrumb.php';
                       <?php if ($activeRecordRole === 'student'): ?>
                         <td class="text-start">
                           <div class="fw-semibold">
-                            <?php echo ciDisplay($displayName ?: 'Unnamed Student'); ?>
+                            <?php echo ciDisplay(value: $displayName ?: 'Unnamed Student'); ?>
                           </div>
                           <div class="text-body-secondary fs-sm">
-                            <?php echo ciDisplay($displayEmail); ?>
+                            <?php echo ciDisplay(value: $displayEmail); ?>
                           </div>
                         </td>
                         <td>
                           <code class="fs-sm">
-                            <?php echo ciDisplay($displayUsercode); ?>
+                            <?php echo ciDisplay(value: $displayUsercode); ?>
                           </code>
                         </td>
-                        <td><?php echo ciDisplay(prettyPrintClassCode(ciDecode($record['student_batch_details'] ?? ''))); ?></td>
+                        <td><?php echo ciDisplay(value: prettyPrintClassCode(code: ciDecode(value: $record['student_batch_details'] ?? ''))); ?></td>
                         <td>
                           <?php if ((int) ($record['student_account_activation_status'] ?? 0) === 1): ?>
                             <span class="badge bg-success-subtle text-success rounded-pill px-3">Active</span>
@@ -889,21 +885,21 @@ require_once '../components/breadcrumb.php';
                           <div class="d-flex align-items-center justify-content-center gap-2 flex-wrap">
                             <button type="button"
                               class="btn btn-outline-primary btn-sm rounded-pill px-3 py-1"
-                              data-record="<?php echo ciJsonForDataset($record); ?>"
+                              data-record="<?php echo ciJsonForDataset(record: $record); ?>"
                               data-role="student"
                               onclick="openViewRecordDialog(this)">
                               View
                             </button>
                             <button type="button"
                               class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-1"
-                              data-record="<?php echo ciJsonForDataset($record); ?>"
+                              data-record="<?php echo ciJsonForDataset(record: $record); ?>"
                               onclick="openEditStudentDialog(this)">
                               Edit
                             </button>
                             <button type="button"
                               class="btn btn-outline-danger btn-sm rounded-pill px-3 py-1"
                               data-id="<?php echo (int) ($record['student_id'] ?? 0); ?>"
-                              data-name="<?php echo ciDisplay($displayName ?: $displayUsercode); ?>"
+                              data-name="<?php echo ciDisplay(value: $displayName ?: $displayUsercode); ?>"
                               onclick="openDeleteStudentDialog(this)">
                               Delete
                             </button>
@@ -911,10 +907,10 @@ require_once '../components/breadcrumb.php';
                         </td>
                       <?php elseif ($activeRecordRole === 'faculty'): ?>
                         <td class="text-start">
-                          <div class="fw-semibold"><?php echo ciDisplay($displayName ?: 'Unnamed Faculty'); ?></div>
-                          <div class="text-body-secondary fs-sm"><?php echo ciDisplay($displayEmail); ?></div>
+                          <div class="fw-semibold"><?php echo ciDisplay(value: $displayName ?: 'Unnamed Faculty'); ?></div>
+                          <div class="text-body-secondary fs-sm"><?php echo ciDisplay(value: $displayEmail); ?></div>
                         </td>
-                        <td><code class="fs-sm"><?php echo ciDisplay($displayUsercode); ?></code></td>
+                        <td><code class="fs-sm"><?php echo ciDisplay(value: $displayUsercode); ?></code></td>
                         <td>
                           <?php if ((int) ($record['faculty_account_activation_status'] ?? 0) === 1): ?>
                             <span class="badge bg-success-subtle text-success rounded-pill px-3">Active</span>
@@ -933,21 +929,21 @@ require_once '../components/breadcrumb.php';
                           <div class="d-flex align-items-center justify-content-center gap-2 flex-wrap">
                             <button type="button"
                               class="btn btn-outline-primary btn-sm rounded-pill px-3 py-1"
-                              data-record="<?php echo ciJsonForDataset($record); ?>"
+                              data-record="<?php echo ciJsonForDataset(record: $record); ?>"
                               data-role="faculty"
                               onclick="openViewRecordDialog(this)">
                               View
                             </button>
                             <button type="button"
                               class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-1"
-                              data-record="<?php echo ciJsonForDataset($record); ?>"
+                              data-record="<?php echo ciJsonForDataset(record: $record); ?>"
                               onclick="openEditFacultyDialog(this)">
                               Edit
                             </button>
                             <button type="button"
                               class="btn btn-outline-danger btn-sm rounded-pill px-3 py-1"
                               data-id="<?php echo (int) ($record['faculty_id'] ?? 0); ?>"
-                              data-name="<?php echo ciDisplay($displayName ?: $displayUsercode); ?>"
+                              data-name="<?php echo ciDisplay(value: $displayName ?: $displayUsercode); ?>"
                               onclick="openDeleteFacultyDialog(this)">
                               Delete
                             </button>
@@ -955,10 +951,10 @@ require_once '../components/breadcrumb.php';
                         </td>
                       <?php else: ?>
                         <td class="text-start">
-                          <div class="fw-semibold"><?php echo ciDisplay($displayName ?: 'Unnamed Admin'); ?></div>
-                          <div class="text-body-secondary fs-sm"><?php echo ciDisplay($displayEmail); ?></div>
+                          <div class="fw-semibold"><?php echo ciDisplay(value: $displayName ?: 'Unnamed Admin'); ?></div>
+                          <div class="text-body-secondary fs-sm"><?php echo ciDisplay(value: $displayEmail); ?></div>
                         </td>
-                        <td><code class="fs-sm"><?php echo ciDisplay($displayUsercode); ?></code></td>
+                        <td><code class="fs-sm"><?php echo ciDisplay(value: $displayUsercode); ?></code></td>
                         <td>
                           <?php echo !empty($record['admin_current_active_session'])
                             ? '<span class="badge bg-success-subtle text-success rounded-pill px-3">Signed in</span>'
@@ -967,7 +963,7 @@ require_once '../components/breadcrumb.php';
                         <td>
                           <button type="button"
                             class="btn btn-outline-primary btn-sm rounded-pill px-3 py-1"
-                            data-record="<?php echo ciJsonForDataset($record); ?>"
+                            data-record="<?php echo ciJsonForDataset(record: $record); ?>"
                             data-role="admin"
                             onclick="openViewRecordDialog(this)">
                             View
@@ -1046,7 +1042,7 @@ require_once '../components/breadcrumb.php';
           <select class="form-select" id="edit_student_batch_details" name="edit_student_batch_details">
             <option value="" disabled selected>No Batch Selected</option>
             <?php foreach ($activeBatchList as $batch): ?>
-              <option value="<?php echo ciEscape($batch); ?>"><?php echo ciEscape(prettyPrintClassCode($batch)); ?></option>
+              <option value="<?php echo ciEscape(value: $batch); ?>"><?php echo ciEscape(value: prettyPrintClassCode(code: $batch)); ?></option>
             <?php endforeach; ?>
           </select>
         </div>
@@ -1153,25 +1149,29 @@ require_once '../components/breadcrumb.php';
         <div class="col-12">
           <label class="form-label fw-semibold fs-sm mb-2">Assigned Batches & Subjects</label>
           <?php
-            $activeSubjectsRaw = retrieveActiveSubjectlist($db2);
-            $activeSubjectsList = json_decode($activeSubjectsRaw['value'] ?? '[]', true) ?: [];
+            $activeSubjectsRaw = retrieveActiveSubjectlist(db: $db2);
+            $activeSubjectsList = json_decode(json: $activeSubjectsRaw['value'] ?? '[]', associative: true) ?: [];
           ?>
           <?php if (!empty($activeBatchList) && !empty($activeSubjectsList)): ?>
             <div class="d-flex gap-2 mb-3">
-              <select class="form-select form-select-sm" id="umPickerBatch">
-                <option value="">Select batch...</option>
-                <?php foreach ($activeBatchList as $batchCode): ?>
-                  <option value="<?php echo ciEscape($batchCode); ?>">
-                    <?php echo ciEscape(prettyPrintClassCode($batchCode)); ?>
-                  </option>
-                <?php endforeach; ?>
-              </select>
-              <select class="form-select form-select-sm" id="umPickerSubject">
-                <option value="">Select subject...</option>
-                <?php foreach ($activeSubjectsList as $subj): ?>
-                  <option value="<?php echo ciEscape($subj); ?>"><?php echo ciEscape($subj); ?></option>
-                <?php endforeach; ?>
-              </select>
+              <label for="umPickerBatch">
+                <select class="form-select form-select-sm" id="umPickerBatch">
+                  <option value="">Select batch...</option>
+                  <?php foreach ($activeBatchList as $batchCode): ?>
+                    <option value="<?php echo ciEscape(value: $batchCode); ?>">
+                      <?php echo ciEscape(value: prettyPrintClassCode(code: $batchCode)); ?>
+                    </option>
+                  <?php endforeach; ?>
+                </select>
+              </label>
+              <label for="umPickerSubject">
+                <select class="form-select form-select-sm" id="umPickerSubject">
+                  <option value="">Select subject...</option>
+                  <?php foreach ($activeSubjectsList as $subj): ?>
+                    <option value="<?php echo ciEscape(value: $subj); ?>"><?php echo ciEscape(value: $subj); ?></option>
+                  <?php endforeach; ?>
+                </select>
+              </label>
               <button type="button" class="btn btn-sm btn-outline-primary" onclick="addUmPair()">Add</button>
             </div>
             <div id="umChipContainer" class="d-flex flex-wrap gap-2 border rounded-3 p-3" style="min-height:50px;"></div>
@@ -1340,15 +1340,17 @@ require_once '../components/breadcrumb.php';
     const select = document.getElementById(selectId);
     if (!select || !value) return;
 
-    const hasOption = Array.from(select.options).some(function(option) {
-      return option.value === String(value);
-    });
-
-    if (!hasOption) {
-      const option = document.createElement('option');
-      option.value = String(value);
-      option.textContent = String(value) + ' (inactive)';
-      select.appendChild(option);
+    if(select instanceof HTMLSelectElement) {
+      const hasOption = Array.from(select.options).some(function(option) {
+        return option.value === String(value);
+      });
+      
+      if (!hasOption) {
+        const option = document.createElement('option');
+        option.value = String(value);
+        option.textContent = String(value) + ' (inactive)';
+        select.appendChild(option);
+      }
     }
   }
 
@@ -1486,8 +1488,7 @@ require_once '../components/breadcrumb.php';
     setChecked('edit_faculty_account_activation_status', record.faculty_account_activation_status);
     setChecked('edit_faculty_has_opted_email_communication', record.faculty_has_opted_email_communication);
 
-    const selectedPairs = JSON.parse(record.faculty_batch_subject_map || '[]');
-    pairState.edit = selectedPairs;
+    pairState.edit = JSON.parse(record.faculty_batch_subject_map || '[]');
     renderUmChips('edit');
 
     openDialog('editFacultyDialog');
@@ -1518,7 +1519,7 @@ require_once '../components/breadcrumb.php';
     tableBodyId: 'recordTableBody',
     noResultsId: 'noRecordResults',
     badgeId: 'recordCountBadge',
-    total: <?php echo count($fetchedRecords); ?>,
+    total: <?php echo count(value: $fetchedRecords); ?>,
     searchAttrs: ['searchName', 'searchEmail', 'searchUsercode'],
   });
 </script>

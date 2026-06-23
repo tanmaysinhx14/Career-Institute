@@ -1,139 +1,135 @@
 <?php
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts([
+  $bootstrapData = bootstrapAccounts(options: [
     'require_login'  => true,
     'required_roles' => ['admin'],
   ]);
 
-  extract($bootstrapData, EXTR_OVERWRITE);
+  extract(array: $bootstrapData);
 ?>
 
 <?php
-  // --- Submit ---
   if (isset($_POST['submitEnquiryBtn'])) {
-    $type      = escapeOutput($_POST['enquiry_type']     ?? '');
-    $category  = escapeOutput($_POST['enquiry_category'] ?? '');
-    $csrfToken = escapeOutput($_POST['csrf_token']       ?? '');
+    $type      = escapeOutput(value: $_POST['enquiry_type']     ?? '');
+    $category  = escapeOutput(value: $_POST['enquiry_category'] ?? '');
+    $csrfToken = escapeOutput(value: $_POST['csrf_token']       ?? '');
 
-    if (validateCsrfToken($csrfToken)) {
+    if (validateCsrfToken(token: $csrfToken)) {
       $data = $_POST;
       unset($data['csrf_token'], $data['submitEnquiryBtn']);
-      $meta    = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+      $meta    = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
       $attempt = 0;
 
       while ($attempt < 3) {
         try {
-          $stmt = $db1->prepare("INSERT INTO enquiry_details (enquiry_type, enquiry_category, enquiry_metadata, enquiry_timestamp) VALUES (:t,:c,:m,:ts)");
-          $stmt->bindValue(':t',  $type,                PDO::PARAM_STR);
-          $stmt->bindValue(':c',  $category,            PDO::PARAM_STR);
-          $stmt->bindValue(':m',  $meta,                PDO::PARAM_STR);
-          $stmt->bindValue(':ts', getCurrentTimestamp(), PDO::PARAM_STR);
-          if ($stmt->execute()) { setToast('Enquiry submitted successfully!', 'success', 5000); break; }
+          $stmt = $db1->prepare(query: "INSERT INTO enquiry_details (enquiry_type, enquiry_category, enquiry_metadata, enquiry_timestamp) VALUES (:t,:c,:m,:ts)");
+          $stmt->bindValue(param: ':t', value: $type);
+          $stmt->bindValue(param: ':c', value: $category);
+          $stmt->bindValue(param: ':m', value: $meta);
+          $stmt->bindValue(param: ':ts', value: getCurrentTimestamp());
+          if ($stmt->execute()) { setToast(message: 'Enquiry submitted successfully!', type: 'success', duration: 5000); break; }
         } catch (PDOException $ex) {
-          if (!isRetryablePdoException($ex)) {
-            setToast('Error submitting enquiry. Contact Admin.', 'danger', 6000);
-            logAppError($db2, $_SESSION['usercode'], getCurrentURL(), 'DATABASE', $ex->getMessage());
+          if (!isRetryablePdoException(ex: $ex)) {
+            setToast(message: 'Error submitting enquiry. Contact Admin.', type: 'danger', duration: 6000);
+            logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: $ex->getMessage());
             break;
           }
-          $attempt++; sleep(3);
+          $attempt++; sleep(seconds: 3);
         }
       }
-      if ($attempt >= 3) setToast('Failed after multiple retries. Contact Admin.', 'danger', 6000);
-    } else setToast('Page reload detected. Please avoid reloading.', 'danger', 5000);
+      if ($attempt >= 3) setToast(message: 'Failed after multiple retries. Contact Admin.', type: 'danger', duration: 6000);
+    } else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
   }
 
-  // --- Edit ---
   if (isset($_POST['editEnquiryBtn'])) {
     $editId    = (int)($_POST['edit_enquiry_id']       ?? 0);
-    $editType  = escapeOutput($_POST['edit_enquiry_type']     ?? '');
-    $editCat   = escapeOutput($_POST['edit_enquiry_category'] ?? '');
-    $csrfToken = escapeOutput($_POST['csrf_token']            ?? '');
+    $editType  = escapeOutput(value: $_POST['edit_enquiry_type']     ?? '');
+    $editCat   = escapeOutput(value: $_POST['edit_enquiry_category'] ?? '');
+    $csrfToken = escapeOutput(value: $_POST['csrf_token']            ?? '');
 
-    if (validateCsrfToken($csrfToken)) {
+    if (validateCsrfToken(token: $csrfToken)) {
       unsetCsrfToken();
       $data = $_POST;
       unset($data['csrf_token'], $data['editEnquiryBtn'], $data['edit_enquiry_id'], $data['edit_enquiry_type'], $data['edit_enquiry_category']);
-      $meta    = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+      $meta    = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
       $attempt = 0;
 
       while ($attempt < 3) {
         try {
-          $stmt = $db1->prepare("UPDATE enquiry_details SET enquiry_type=:t, enquiry_category=:c, enquiry_metadata=:m WHERE enquiry_id=:id LIMIT 1");
-          $stmt->bindValue(':t',  $editType, PDO::PARAM_STR);
-          $stmt->bindValue(':c',  $editCat,  PDO::PARAM_STR);
-          $stmt->bindValue(':m',  $meta,     PDO::PARAM_STR);
-          $stmt->bindValue(':id', $editId,   PDO::PARAM_INT);
-          if ($stmt->execute()) { setToast('Enquiry updated successfully.', 'success', 5000); break; }
+          $stmt = $db1->prepare(query: "UPDATE enquiry_details SET enquiry_type=:t, enquiry_category=:c, enquiry_metadata=:m WHERE enquiry_id=:id LIMIT 1");
+          $stmt->bindValue(param: ':t', value: $editType);
+          $stmt->bindValue(param: ':c', value: $editCat);
+          $stmt->bindValue(param: ':m', value: $meta);
+          $stmt->bindValue(param: ':id', value: $editId, type: PDO::PARAM_INT);
+          if ($stmt->execute()) { setToast(message: 'Enquiry updated successfully.', type: 'success', duration: 5000); break; }
         } catch (PDOException $ex) {
-          if (!isRetryablePdoException($ex)) {
-            setToast('Error updating enquiry. Contact Admin.', 'danger', 6000);
-            logAppError($db2, $_SESSION['usercode'], getCurrentURL(), 'DATABASE', $ex->getMessage());
+          if (!isRetryablePdoException(ex: $ex)) {
+            setToast(message: 'Error updating enquiry. Contact Admin.', type: 'danger', duration: 6000);
+            logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: $ex->getMessage());
             break;
           }
-          $attempt++; sleep(3);
+          $attempt++; sleep(seconds: 3);
         }
       }
-      if ($attempt >= 3) setToast('Failed after multiple retries. Contact Admin.', 'danger', 6000);
-    } else setToast('Page reload detected. Please avoid reloading.', 'danger', 5000);
+      if ($attempt >= 3) setToast(message: 'Failed after multiple retries. Contact Admin.', type: 'danger', duration: 6000);
+    } else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
   }
 
-  // --- Delete ---
   if (isset($_POST['deleteEnquiryBtn'])) {
     $deleteId  = (int)($_POST['delete_enquiry_id'] ?? 0);
-    $csrfToken = escapeOutput($_POST['csrf_token'] ?? '');
+    $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? '');
 
-    if (validateCsrfToken($csrfToken)) {
+    if (validateCsrfToken(token: $csrfToken)) {
       unsetCsrfToken();
       $attempt = 0;
 
       while ($attempt < 3) {
         try {
-          $stmt = $db1->prepare("DELETE FROM enquiry_details WHERE enquiry_id=:id LIMIT 1");
-          $stmt->bindValue(':id', $deleteId, PDO::PARAM_INT);
-          if ($stmt->execute()) { setToast('Enquiry deleted successfully.', 'success', 5000); break; }
+          $stmt = $db1->prepare(query: "DELETE FROM enquiry_details WHERE enquiry_id=:id LIMIT 1");
+          $stmt->bindValue(param: ':id', value: $deleteId, type: PDO::PARAM_INT);
+          if ($stmt->execute()) { setToast(message: 'Enquiry deleted successfully.', type: 'success', duration: 5000); break; }
         } catch (PDOException $ex) {
-          if (!isRetryablePdoException($ex)) {
-            setToast('Error deleting enquiry. Contact Admin.', 'danger', 6000);
-            logAppError($db2, $_SESSION['usercode'], getCurrentURL(), 'DATABASE', $ex->getMessage());
+          if (!isRetryablePdoException(ex: $ex)) {
+            setToast(message: 'Error deleting enquiry. Contact Admin.', type: 'danger', duration: 6000);
+            logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: $ex->getMessage());
             break;
           }
-          $attempt++; sleep(3);
+          $attempt++; sleep(seconds: 3);
         }
       }
-      if ($attempt >= 3) setToast('Failed after multiple retries. Contact Admin.', 'danger', 6000);
-    } else setToast('Page reload detected. Please avoid reloading.', 'danger', 5000);
+      if ($attempt >= 3) setToast(message: 'Failed after multiple retries. Contact Admin.', type: 'danger', duration: 6000);
+    } else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
   }
 
-  // --- Toggle Reviewed ---
   if (isset($_POST['toggleReviewedBtn'])) {
     $toggleId  = (int)($_POST['toggle_enquiry_id'] ?? 0);
     $newStatus = (int)($_POST['toggle_status']     ?? 0);
-    $csrfToken = escapeOutput($_POST['csrf_token'] ?? '');
+    $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? '');
 
-    if (validateCsrfToken($csrfToken)) {
+    if (validateCsrfToken(token: $csrfToken)) {
       try {
-        $stmt = $db1->prepare("UPDATE enquiry_details SET enquiry_has_been_previewed=:s WHERE enquiry_id=:id LIMIT 1");
-        $stmt->bindValue(':s',  $newStatus, PDO::PARAM_INT);
-        $stmt->bindValue(':id', $toggleId,  PDO::PARAM_INT);
+        $stmt = $db1->prepare(query: "UPDATE enquiry_details SET enquiry_has_been_previewed=:s WHERE enquiry_id=:id LIMIT 1");
+        $stmt->bindValue(param: ':s', value: $newStatus, type: PDO::PARAM_INT);
+        $stmt->bindValue(param: ':id', value: $toggleId, type: PDO::PARAM_INT);
         $stmt->execute();
-        setToast('Status updated.', 'success', 4000);
+        setToast(message: 'Status updated.', type: 'success', duration: 4000);
       } catch (PDOException $ex) {
-        setToast('Error updating status. Contact Admin.', 'danger', 6000);
-        logAppError($db2, $_SESSION['usercode'], getCurrentURL(), 'DATABASE', $ex->getMessage());
+        setToast(message: 'Error updating status. Contact Admin.', type: 'danger', duration: 6000);
+        logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: $ex->getMessage());
       }
-    } else setToast('Page reload detected. Please avoid reloading.', 'danger', 5000);
+    } else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
   }
 
   function fetchEnquiryRecords(PDO $db): array {
     try {
-      return $db->query("SELECT * FROM enquiry_details ORDER BY enquiry_timestamp DESC")
-                ->fetchAll(PDO::FETCH_ASSOC) ?: [];
+      return $db->query(query: "SELECT * FROM enquiry_details ORDER BY enquiry_timestamp DESC")
+                ->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
     } catch (PDOException) { return []; }
   }
 
-  $enquiryRecords = fetchEnquiryRecords($db1);
-  $csrfTokenValue = htmlspecialchars(generateCsrfToken(), ENT_QUOTES, 'UTF-8');
+  $enquiryRecords = fetchEnquiryRecords(db: $db1);
+  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 ?>
 
 <?php
@@ -147,7 +143,7 @@
   require_once '../components/breadcrumb.php';
 ?>
 
-<section>
+<section class="flex-grow-1 justify-content-start">
   <div class="container-xxl d-flex flex-column">
     <div class="row gx-0 align-items-start justify-content-center">
       <div class="col-12 px-8 py-8">
@@ -161,7 +157,7 @@
 
         <div class="row g-4 align-items-start">
 
-          <!-- ========== LEFT: FORM ========== -->
+          <!-- LEFT PANEL: ENQUIRY FORM -->
           <div class="col-12 col-lg-5 col-xl-4">
             <form class="d-flex flex-column gap-4" method="POST" action="./">
               <input type="hidden" name="enquiry_type"     id="enquiryType">
@@ -209,49 +205,204 @@
 
                   <!-- STUDENT + INSTITUTE -->
                   <div id="student-institute" class="d-none">
-                    <div class="mb-3"><input type="text" class="form-control" name="student_name" placeholder="Student Full Name" autocomplete="name" required><div class="form-text">Enter the student's full name.</div></div>
-                    <div class="mb-3"><input type="text" class="form-control" name="guardian_name" placeholder="Guardian Full Name" autocomplete="name" required><div class="form-text">Enter the guardian's full name.</div></div>
-                    <div class="mb-3"><input type="text" class="form-control" name="batch_details" placeholder="Batch (e.g., Grade 5 CBSE)" required><div class="form-text">Enter the student's batch details.</div></div>
-                    <div class="mb-3"><input type="text" class="form-control" name="subjects_interested" placeholder="Subjects (e.g., Maths, Science)" required><div class="form-text">Subjects of interest.</div></div>
-                    <div class="mb-3"><input type="text" class="form-control" name="student_address" placeholder="Student Address" autocomplete="street-address" required><div class="form-text">Full residential address.</div></div>
-                    <div class="mb-0"><input type="tel" class="form-control" name="student_mobile_number" placeholder="Mobile Number" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" required><div class="form-text">10-digit contact number.</div></div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="student_name" placeholder="Student Full Name" autocomplete="name" required>
+                      </label>
+                      <div class="form-text">Enter the student's full name.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="guardian_name" placeholder="Guardian Full Name" autocomplete="name" required>
+                      </label>
+                      <div class="form-text">Enter the guardian's full name.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="batch_details" placeholder="Batch (e.g., Grade 5 CBSE)" required>
+                      </label>
+                      <div class="form-text">Enter the student's batch details.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="subjects_interested" placeholder="Subjects (e.g., Maths, Science)" required>
+                      </label>
+                      <div class="form-text">Subjects of interest.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="student_address" placeholder="Student Address" autocomplete="street-address" required>
+                      </label>
+                      <div class="form-text">Full residential address.</div>
+                    </div>
+                    <div class="mb-0">
+                      <label>
+                        <input type="tel" class="form-control" name="student_mobile_number" placeholder="Mobile Number" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" required>
+                      </label>
+                      <div class="form-text">10-digit contact number.</div>
+                    </div>
                   </div>
 
                   <!-- STUDENT + TUITION -->
                   <div id="student-tuition" class="d-none">
-                    <div class="mb-3"><input type="text" class="form-control" name="student_name" placeholder="Student Full Name" autocomplete="name" required><div class="form-text">Enter the student's full name.</div></div>
-                    <div class="mb-3"><input type="text" class="form-control" name="guardian_name" placeholder="Guardian Full Name" autocomplete="name" required><div class="form-text">Enter the guardian's full name.</div></div>
-                    <div class="mb-3"><input type="text" class="form-control" name="batch_details" placeholder="Batch (e.g., Grade 5 CBSE)" required><div class="form-text">Enter the student's batch details.</div></div>
-                    <div class="mb-3"><input type="text" class="form-control" name="subjects_interested" placeholder="Subjects (e.g., Maths, Science)" required><div class="form-text">Subjects of interest.</div></div>
-                    <div class="mb-3"><input type="text" class="form-control" name="preferred_timing_slots" placeholder="Time Slots (e.g., 6–8 p.m.)" required><div class="form-text">Preferred tuition time slots.</div></div>
-                    <div class="mb-3"><input type="text" class="form-control" name="tuition_fee_range" placeholder="Fee Range (e.g., ₹3,000–₹10,000)" required><div class="form-text">Preferred tuition fee range.</div></div>
-                    <div class="mb-3"><input type="text" class="form-control" name="teacher_gender_preference" placeholder="Teacher Gender Preference" required><div class="form-text">Preferred teacher gender.</div></div>
-                    <div class="mb-3"><input type="text" class="form-control" name="student_address" placeholder="Student Address" autocomplete="street-address" required><div class="form-text">Full residential address.</div></div>
-                    <div class="mb-0"><input type="tel" class="form-control" name="student_mobile_number" placeholder="Mobile Number" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" required><div class="form-text">10-digit contact number.</div></div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="student_name" placeholder="Student Full Name" autocomplete="name" required>
+                      </label>
+                      <div class="form-text">Enter the student's full name.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="guardian_name" placeholder="Guardian Full Name" autocomplete="name" required>
+                      </label>
+                      <div class="form-text">Enter the guardian's full name.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="batch_details" placeholder="Batch (e.g., Grade 5 CBSE)" required>
+                      </label>
+                      <div class="form-text">Enter the student's batch details.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="subjects_interested" placeholder="Subjects (e.g., Maths, Science)" required>
+                      </label>
+                      <div class="form-text">Subjects of interest.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="preferred_timing_slots" placeholder="Time Slots (e.g., 6–8 p.m.)" required>
+                      </label>
+                      <div class="form-text">Preferred tuition time slots.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="tuition_fee_range" placeholder="Fee Range (e.g.,₹3,000–₹10,000)" required>
+                      </label>
+                      <div class="form-text">Preferred tuition fee range.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="teacher_gender_preference" placeholder="Teacher Gender Preference" required>
+                      </label>
+                      <div class="form-text">Preferred teacher gender.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="student_address" placeholder="Student Address" autocomplete="street-address" required>
+                      </label>
+                      <div class="form-text">Full residential address.</div>
+                    </div>
+                    <div class="mb-0">
+                      <label>
+                        <input type="tel" class="form-control" name="student_mobile_number" placeholder="Mobile Number" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" required>
+                      </label>
+                      <div class="form-text">10-digit contact number.</div>
+                    </div>
                   </div>
 
                   <!-- FACULTY + INSTITUTE -->
                   <div id="faculty-institute" class="d-none">
-                    <div class="mb-3"><input type="text" class="form-control" name="faculty_name" placeholder="Faculty Full Name" autocomplete="name" required><div class="form-text">Enter the faculty member's full name.</div></div>
-                    <div class="mb-3"><input type="text" class="form-control" name="faculty_last_qualification" placeholder="Highest Qualification" required><div class="form-text">Faculty member's highest qualification.</div></div>
-                    <div class="mb-3"><input type="number" class="form-control" name="faculty_experience" placeholder="Experience (Years)" min="0" required><div class="form-text">Teaching experience in years.</div></div>
-                    <div class="mb-3"><input type="text" class="form-control" name="classes_interested" placeholder="Classes (e.g., Grade 6–8)" required><div class="form-text">Classes the faculty wishes to teach.</div></div>
-                    <div class="mb-3"><input type="text" class="form-control" name="subjects_interested" placeholder="Subjects (e.g., Maths, Science)" required><div class="form-text">Subjects the faculty wishes to teach.</div></div>
-                    <div class="mb-3"><input type="text" class="form-control" name="preferred_timing_slots" placeholder="Time Slots (e.g., 6–8 p.m.)" required><div class="form-text">Preferred teaching time slots.</div></div>
-                    <div class="mb-3"><input type="number" class="form-control" name="minimum_tuition_fee" placeholder="Minimum Fee (₹)" min="0" required><div class="form-text">Minimum tuition fee expected.</div></div>
-                    <div class="mb-0"><input type="text" class="form-control" name="teacher_gender" placeholder="Gender (e.g., Male, Female)" required><div class="form-text">Faculty member's gender.</div></div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="faculty_name" placeholder="Faculty Full Name" autocomplete="name" required>
+                      </label>
+                      <div class="form-text">Enter the faculty member's full name.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="faculty_last_qualification" placeholder="Highest Qualification" required>
+                      </label>
+                      <div class="form-text">Faculty member's highest qualification.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="number" class="form-control" name="faculty_experience" placeholder="Experience (Years)" min="0" required>
+                      </label>
+                      <div class="form-text">Teaching experience in years.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="classes_interested" placeholder="Classes (e.g., Grade 6–8)" required>
+                      </label>
+                      <div class="form-text">Classes the faculty wishes to teach.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="subjects_interested" placeholder="Subjects (e.g., Maths, Science)" required>
+                      </label>
+                      <div class="form-text">Subjects the faculty wishes to teach.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="preferred_timing_slots" placeholder="Time Slots (e.g., 6–8 p.m.)" required>
+                      </label>
+                      <div class="form-text">Preferred teaching time slots.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="number" class="form-control" name="minimum_tuition_fee" placeholder="Minimum Fee (₹)" min="0" required>
+                      </label>
+                      <div class="form-text">Minimum tuition fee expected.</div>
+                    </div>
+                    <div class="mb-0">
+                      <label>
+                        <input type="text" class="form-control" name="teacher_gender" placeholder="Gender (e.g., Male, Female)" required>
+                      </label>
+                      <div class="form-text">Faculty member's gender.</div>
+                    </div>
                   </div>
 
                   <!-- FACULTY + TUITION -->
                   <div id="faculty-tuition" class="d-none">
-                    <div class="mb-3"><input type="text" class="form-control" name="faculty_name" placeholder="Faculty Full Name" autocomplete="name" required><div class="form-text">Enter the faculty member's full name.</div></div>
-                    <div class="mb-3"><input type="text" class="form-control" name="faculty_last_qualification" placeholder="Highest Qualification" required><div class="form-text">Faculty member's highest qualification.</div></div>
-                    <div class="mb-3"><input type="number" class="form-control" name="faculty_experience" placeholder="Experience (Years)" min="0" required><div class="form-text">Teaching experience in years.</div></div>
-                    <div class="mb-3"><input type="text" class="form-control" name="classes_interested" placeholder="Classes (e.g., Grade 6–8)" required><div class="form-text">Classes the faculty wishes to teach.</div></div>
-                    <div class="mb-3"><input type="text" class="form-control" name="subjects_interested" placeholder="Subjects (e.g., Maths, Science)" required><div class="form-text">Subjects the faculty wishes to teach.</div></div>
-                    <div class="mb-3"><input type="text" class="form-control" name="preferred_timing_slots" placeholder="Time Slots (e.g., 6–8 p.m.)" required><div class="form-text">Preferred teaching time slots.</div></div>
-                    <div class="mb-3"><input type="number" class="form-control" name="minimum_tuition_fee" placeholder="Minimum Fee (₹)" min="0" required><div class="form-text">Minimum tuition fee expected.</div></div>
-                    <div class="mb-0"><input type="text" class="form-control" name="teacher_gender" placeholder="Gender (e.g., Male, Female)" required><div class="form-text">Faculty member's gender.</div></div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="faculty_name" placeholder="Faculty Full Name" autocomplete="name" required>
+                      </label>
+                      <div class="form-text">Enter the faculty member's full name.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="faculty_last_qualification" placeholder="Highest Qualification" required>
+                      </label>
+                      <div class="form-text">Faculty member's highest qualification.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="number" class="form-control" name="faculty_experience" placeholder="Experience (Years)" min="0" required>
+                      </label>
+                      <div class="form-text">Teaching experience in years.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="classes_interested" placeholder="Classes (e.g.,Grade 6–8)" required>
+                      </label>
+                      <div class="form-text">Classes the faculty wishes to teach.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="subjects_interested" placeholder="Subjects (e.g., Maths, Science)" required>
+                      </label>
+                      <div class="form-text">Subjects the faculty wishes to teach.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="text" class="form-control" name="preferred_timing_slots" placeholder="Time Slots(e.g., 6–8 p.m.)" required>
+                      </label>
+                      <div class="form-text">Preferred teaching time slots.</div>
+                    </div>
+                    <div class="mb-3">
+                      <label>
+                        <input type="number" class="form-control" name="minimum_tuition_fee" placeholder="Minimum Fee (₹)" min="0" required>
+                      </label>
+                      <div class="form-text">Minimum tuition fee expected.</div>
+                    </div>
+                    <div class="mb-0">
+                      <label>
+                        <input type="text" class="form-control" name="teacher_gender" placeholder="Gender (e.g.,Male, Female)" required>
+                      </label>
+                      <div class="form-text">Faculty member's gender.</div>
+                    </div>
                   </div>
 
                 </div>
@@ -264,7 +415,7 @@
             </form>
           </div>
 
-          <!-- ========== RIGHT: RECORDS ========== -->
+          <!-- RIGHT PANEL: RECORDS DISPLAY -->
           <div class="col-12 col-lg-7 col-xl-8">
             <div class="card border shadow-lg">
               <div class="card-header py-3">
@@ -274,34 +425,42 @@
                     <small class="text-body-secondary">All submitted enquiry entries</small>
                   </div>
                   <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fs-sm" id="enquiryCountBadge">
-                    <?php echo count($enquiryRecords); ?> <?php echo count($enquiryRecords) === 1 ? 'Record' : 'Records'; ?>
+                    <?php echo count(value: $enquiryRecords); ?> <?php echo count(value: $enquiryRecords) === 1 ? 'Record' : 'Records'; ?>
                   </span>
                 </div>
 
                 <?php if (!empty($enquiryRecords)): ?>
                   <div class="d-flex flex-wrap gap-2">
-                    <select class="form-select form-select-sm w-auto" id="filterType">
-                      <option value="">All Roles</option>
-                      <option value="student">Student</option>
-                      <option value="faculty">Faculty</option>
-                    </select>
-                    <select class="form-select form-select-sm w-auto" id="filterCategory">
-                      <option value="">All Categories</option>
-                      <option value="institute">Institute</option>
-                      <option value="tuition">Tuition</option>
-                    </select>
-                    <select class="form-select form-select-sm w-auto" id="filterStatus">
-                      <option value="">All Status</option>
-                      <option value="0">New</option>
-                      <option value="1">Reviewed</option>
-                    </select>
-                    <input type="search"
-                           id="enquirySearchInput"
-                           class="form-control form-control-sm"
-                           placeholder="Search by name…"
-                           autocomplete="off"
-                           style="min-width:160px;">
+                    <label for="filterType">
+                      <select class="form-select form-select-sm w-auto" id="filterType">
+                        <option value="">All Roles</option>
+                        <option value="student">Student</option>
+                        <option value="faculty">Faculty</option>
+                      </select>
+                    </label>
+                    <label for="filterCategory">
+                      <select class="form-select form-select-sm w-auto" id="filterCategory">
+                        <option value="">All Categories</option>
+                        <option value="institute">Institute</option>
+                        <option value="tuition">Tuition</option>
+                      </select>
+                    </label>
+                    <label for="filterStatus">
+                      <select class="form-select form-select-sm w-auto" id="filterStatus">
+                        <option value="">All Status</option>
+                        <option value="0">New</option>
+                        <option value="1">Reviewed</option>
+                      </select>
+                    </label>
+                    <label for="enquirySearchInput">
+                      <input type="search" id="enquirySearchInput"
+                             class="form-control form-control-sm"
+                             placeholder="Search by name…"
+                             autocomplete="off"
+                             style="min-width:160px;">
+                    </label>
                   </div>
+
                 <?php endif; ?>
               </div>
 
@@ -327,19 +486,19 @@
                       </thead>
                       <tbody id="enquiryTableBody">
                         <?php foreach ($enquiryRecords as $index => $record):
-                          $meta         = json_decode($record['enquiry_metadata'], true) ?? [];
-                          $displayName  = htmlspecialchars($meta['student_name'] ?? $meta['faculty_name'] ?? '—', ENT_QUOTES, 'UTF-8');
-                          $displayType  = htmlspecialchars($record['enquiry_type']      ?? '—', ENT_QUOTES, 'UTF-8');
-                          $displayCat   = htmlspecialchars($record['enquiry_category']  ?? '—', ENT_QUOTES, 'UTF-8');
-                          $displayTs    = htmlspecialchars($record['enquiry_timestamp'] ?? '—', ENT_QUOTES, 'UTF-8');
+                          $meta         = json_decode(json: $record['enquiry_metadata'], associative: true) ?? [];
+                          $displayName  = htmlspecialchars(string: $meta['student_name'] ?? $meta['faculty_name'] ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
+                          $displayType  = htmlspecialchars(string: $record['enquiry_type']      ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
+                          $displayCat   = htmlspecialchars(string: $record['enquiry_category']  ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
+                          $displayTs    = htmlspecialchars(string: $record['enquiry_timestamp'] ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
                           $isReviewed   = (bool)($record['enquiry_has_been_previewed'] ?? false);
                           $enquiryId    = (int)$record['enquiry_id'];
-                          $metaJson     = htmlspecialchars(json_encode($meta), ENT_QUOTES, 'UTF-8');
+                          $metaJson     = htmlspecialchars(string: json_encode(value: $meta), flags: ENT_QUOTES, encoding: 'UTF-8');
                         ?>
                           <tr data-type="<?php echo $displayType; ?>"
                               data-category="<?php echo $displayCat; ?>"
                               data-status="<?php echo $isReviewed ? '1' : '0'; ?>"
-                              data-search-name="<?php echo strtolower(strip_tags($displayName)); ?>">
+                              data-search-name="<?php echo strtolower(string: strip_tags(string: $displayName)); ?>">
 
                             <td class="ps-4 py-3 text-body-secondary fs-sm"><?php echo $index + 1; ?></td>
 
@@ -347,15 +506,15 @@
                               <div class="d-flex align-items-center gap-3">
                                 <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
                                      style="width:36px;height:36px;font-size:.8rem;">
-                                  <?php echo strtoupper(substr(strip_tags($displayName), 0, 1)); ?>
+                                  <?php echo strtoupper(string: substr(string: strip_tags(string: $displayName), offset: 0, length: 1)); ?>
                                 </div>
                                 <span class="fw-semibold lh-sm"><?php echo $displayName; ?></span>
                               </div>
                             </td>
 
                             <td class="py-3">
-                              <span class="badge bg-info-subtle text-info rounded-pill px-2"><?php echo ucfirst($displayType); ?></span>
-                              <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2 ms-1"><?php echo ucfirst($displayCat); ?></span>
+                              <span class="badge bg-info-subtle text-info rounded-pill px-2"><?php echo ucfirst(string: $displayType); ?></span>
+                              <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2 ms-1"><?php echo ucfirst(string: $displayCat); ?></span>
                             </td>
 
                             <td class="py-3 fs-sm text-body-secondary"><?php echo $displayTs; ?></td>
@@ -478,7 +637,7 @@
 
 <script type="text/javascript" src="../library/js/utils.js"></script>
 <script type="text/javascript">
-  // ── Form visibility ──────────────────────────────────────────────────────────
+  // Form visibility
   const enquiryTypeInput     = document.getElementById('enquiryType');
   const enquiryCategoryInput = document.getElementById('enquiryCategory');
   const enquiryFieldsCard    = document.getElementById('enquiryFieldsCard');
@@ -527,7 +686,7 @@
     });
   });
 
-  // ── Edit dialog ──────────────────────────────────────────────────────────────
+  // Edit dialog
   function escapeHtml(str) {
     return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
   }
@@ -559,7 +718,7 @@
     openDialog('editEnquiryDialog');
   }
 
-  // ── Delete dialog ────────────────────────────────────────────────────────────
+  // Delete dialog
   function openDeleteModal(btn) {
     const { id, name } = btn.dataset;
     document.getElementById('delete_enquiry_id').value            = id;
@@ -567,12 +726,24 @@
     openDialog('deleteEnquiryDialog');
   }
 
-  // ── Filtering ────────────────────────────────────────────────────────────────
+  // Filtering
   function applyFilters() {
-    const typeVal   = document.getElementById('filterType')?.value   ?? '';
-    const catVal    = document.getElementById('filterCategory')?.value ?? '';
-    const statusVal = document.getElementById('filterStatus')?.value  ?? '';
-    const searchVal = (document.getElementById('enquirySearchInput')?.value ?? '').toLowerCase().trim();
+    /** @type {HTMLSelectElement} */
+    const filterType = document.getElementById('filterType');
+
+    /** @type {HTMLSelectElement} */
+    const filterCategory = document.getElementById('filterCategory');
+
+    /** @type {HTMLSelectElement} */
+    const filterStatus = document.getElementById('filterStatus');
+
+    /** @type {HTMLInputElement} */
+    const enquirySearchInput = document.getElementById('enquirySearchInput');
+
+    const typeVal   = filterType.value;
+    const catVal    = filterCategory.value;
+    const statusVal = filterStatus.value;
+    const searchVal = enquirySearchInput.value.toLowerCase().trim();
     const rows      = document.querySelectorAll('#enquiryTableBody tr');
     let   visible   = 0;
 

@@ -419,7 +419,7 @@
   </section>
 
 <?php elseif (checkForEquality(value1: checkRememberMeCookiePresence(), value2: false, equalityType: 'strict')): // REMEMBER ME Cookie Not Present ?>
-  <section>
+  <section class="flex-grow-1 justify-content-start">
     <div class="container d-flex flex-column">
       <div class="row gx-0 align-items-center justify-content-center">
         <div class="col-12 col-lg-6 col-md-9 px-8 px-md-5 py-8">

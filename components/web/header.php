@@ -20,14 +20,14 @@
     <link rel="stylesheet" href="/library/css/libs.bundle.css">
     <link rel="stylesheet" href="/library/css/theme.bundle.css">
 
-    <title><?php echo isset($page_title) ? $page_title : 'Unknown Page Title'; ?></title>
+    <title><?php echo $page_title ?? 'Unknown Page Title'; ?></title>
   </head>
 
   <!-- LARGE SCREEN NAVBAR -->
   <nav class="navbar navbar-expand-lg bg-white d-none d-lg-flex">
     <div class="container-xl">
       <a class="navbar-brand display-4 me-4" href="/">
-        <?php echo isset($logo_text) ? $logo_text: '#'; ?>
+        <?php echo $logo_text ?? '#'; ?>
       </a>
       <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasExample" aria-controls="offcanvasExample">
         <span class="navbar-toggler-icon"></span>
@@ -65,7 +65,7 @@
   <nav class="navbar navbar-expand-lg bg-white border-bottom d-flex d-lg-none">
     <div class="container">
       <a class="navbar-brand display-4" href="/">
-        <?php echo isset($logo_text) ? $logo_text : '#'; ?>
+        <?php echo $logo_text ?? '#'; ?>
       </a>
       <button class="navbar-toggler" 
               type="button" 
@@ -93,7 +93,7 @@
                  href="/aboutUs/">About Us</a>
             </li>
             <li class="nav-item-responsive row mb-3">
-              <i class="fa-solid fa-crosshairs col-2"></i></i>
+              <i class="fa-solid fa-crosshairs col-2"></i>
               <a class="nav-link col-10 mt-n3 fs-lg" 
                  href="/ourMission/">Our Mission</a>
             </li>
@@ -128,10 +128,10 @@
                  href="/sitemaps/">Sitemap</a>
             </li>
           </ul>
-          <li class="nav-item btn btn-primary mt-5 rounded-pill w-100">
+          <span class="nav-item btn btn-primary mt-5 rounded-pill w-100">
             <a class="nav-link fs-lg text-white" 
                href="/admissionProcedure/">Admission Procedure</a>
-          </li>
+          </span>
         </div>
       </div>
     </div>

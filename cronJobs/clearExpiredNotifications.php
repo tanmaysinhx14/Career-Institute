@@ -6,49 +6,48 @@
   require_once $functionsRoot . '/utility/errorLogger.php';
   require_once $functionsRoot . '/cron/cron.php';
 
-  loadEnv($functionsRoot . '/security/credentials.env');
+  loadEnv(filePath: $functionsRoot . '/security/credentials.env');
 
-  echo "[START] Cron started at " . date('Y-m-d H:i:s') . PHP_EOL;
+  echo "[START] Cron started at " . date(format: 'Y-m-d H:i:s') . PHP_EOL;
 
-  $db2 = connectDatabase('DB2', PDO::ERRMODE_SILENT);
+  $db2 = connectDatabase(dbPrefix: 'DB2', connectionMode: PDO::ERRMODE_SILENT);
 
   $deletedCount = 0;
 
   if ($db2 instanceof PDO) {
     $fetchExpired = $db2->prepare(
-      'SELECT id, notification_heading, notification_expire_timestamp
-       FROM notification_records'
+      query: 'SELECT id, notification_heading, notification_expire_timestamp
+              FROM notification_records'
     );
     $fetchExpired->execute();
-    $records = $fetchExpired->fetchAll(PDO::FETCH_ASSOC);
+    $records = $fetchExpired->fetchAll(mode: PDO::FETCH_ASSOC);
 
     foreach ($records as $record) {
       $expiry = $record['notification_expire_timestamp'] ?? null;
 
-      if (empty($expiry) || strtotime($expiry) > time()) {
+      if (empty($expiry) || strtotime(datetime: $expiry) > time()) {
         continue;
       }
 
       try {
         $deleteNotif = $db2->prepare(
-          'DELETE FROM notification_records WHERE id = :id LIMIT 1'
+          query: 'DELETE FROM notification_records WHERE id = :id LIMIT 1'
         );
-        $deleteNotif->bindValue(':id', (int) $record['id'], PDO::PARAM_INT);
+        $deleteNotif->bindValue(param: ':id', value: (int) $record['id'], type: PDO::PARAM_INT);
         $deleteNotif->execute();
 
         $deletedCount++;
         echo "[DELETED] Notification ID: " . $record['id'] . " | " . $record['notification_heading'] . PHP_EOL;
       }
       catch (Throwable $ex) {
-        logAppError($db2, null, 'cron://deleteExpiredNotifications', 'DATABASE', 'Notification deletion failed: ' . $ex->getMessage());
+        logAppError(db: $db2, usercode: null, url: 'cron://deleteExpiredNotifications', type: 'DATABASE', desc: 'Notification deletion failed: ' . $ex->getMessage());
       }
     }
   }
 
   if ($db2 instanceof PDO) {
-    updateCronRunLog($db2, 'clearExpiredNotifications', 'OK', "Notifications deleted: $deletedCount");
+    updateCronRunLog(db: $db2, cronName: 'clearExpiredNotifications', status: 'OK', summary: "Notifications deleted: $deletedCount");
   }
   
-  echo "[END] Cron finished at " . date('Y-m-d H:i:s') .
+  echo "[END] Cron finished at " . date(format: 'Y-m-d H:i:s') .
        " | Notifications deleted: $deletedCount" . PHP_EOL;
-?>

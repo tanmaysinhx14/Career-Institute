@@ -1,15 +1,15 @@
 <?php
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts([
+  $bootstrapData = bootstrapAccounts(options: [
     'require_login' => true,
     'skip_malpractice_check' => true
   ]);
 
-  extract($bootstrapData, EXTR_OVERWRITE);
+  extract(array: $bootstrapData);
 
   if (!$isMalpracticeLocked) {
-    redirectTo('../dashboard/', 0);
+    redirectTo(url: '../dashboard/');
   }
 ?>
 
@@ -19,11 +19,11 @@
   require_once '../components/accounts/header.php'; 
 ?>
 
-<section>
+<section class="flex-grow-1 justify-content-start">
   <div class="container d-flex flex-column">
     <div class="row gx-0 align-items-center justify-content-center">
       <div class="d-flex flex-column align-items-center justify-content-center col-md-8 px-8 px-md-8 py-8 py-md-8">
-        <svg fill="#ff0000" width="150px" height="150px" viewBox="-3.2 -3.2 38.40 38.40" version="1.1" xmlns="http://www.w3.org/2000/svg" stroke="#ff0000" stroke-width="0.8" transform="rotate(90)">
+        <svg fill="#ff0000" width="150px" height="150px" viewBox="-3.2 -3.2 38.40 38.40" version="1.1" xmlns="http://www.w3.org/2000/svg" stroke="#ff0000" stroke-width="0.8" style="transform: rotate(90deg)">
           <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
           <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round" stroke="#CCCCCC" stroke-width="0.192"></g>
           <g id="SVGRepo_iconCarrier">

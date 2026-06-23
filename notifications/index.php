@@ -1,18 +1,18 @@
 <?php
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts([
+  $bootstrapData = bootstrapAccounts(options: [
     'require_login' => true,
     'required_roles' => ['admin'],
   ]);
 
-  extract($bootstrapData, EXTR_OVERWRITE);
+  extract(array: $bootstrapData);
 ?>
 
 <?php // Backend for Notification Manager
   function fetchNotificationRecords(PDO $db): array {
     try {
-      $stmt = $db->query('SELECT id,
+      $stmt = $db->query(query: 'SELECT id,
                                   notification_heading,
                                   notification_subheading,
                                   notification_expire_timestamp,
@@ -20,57 +20,57 @@
                                   notification_batch_value
                           FROM notification_records
                           ORDER BY id DESC');
-      return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+      return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
     }
     catch (PDOException) { return []; }
   }
 
   function formatBatchLabel(string $code): string {
-    [$grade, $board, $stream] = array_pad(explode('-', $code, 3), 3, 'NULL');
+    [$grade, $board, $stream] = array_pad(array: explode(separator: '-', string: $code, limit: 3), length: 3, value: 'NULL');
     $roman = ['5'=>'V','6'=>'VI','7'=>'VII','8'=>'VIII','9'=>'IX','10'=>'X','11'=>'XI','12'=>'XII'];
     $gradeLabel = $roman[$grade] ?? $grade;
-    $streamLabel = ($stream && $stream !== 'NULL') ? ' (' . ucfirst(strtolower($stream)) . ')' : '';
+    $streamLabel = ($stream && $stream !== 'NULL') ? ' (' . ucfirst(string: strtolower(string: $stream)) . ')' : '';
     return $gradeLabel . ' ' . $board . $streamLabel;
   }
 
-  $activeBatchesRaw  = retrieveActiveBatchlist($db2);
-  $activeBatchList   = json_decode($activeBatchesRaw['value'] ?? '[]', true) ?: [];
+  $activeBatchesRaw  = retrieveActiveBatchlist(db: $db2);
+  $activeBatchList   = json_decode(json: $activeBatchesRaw['value'] ?? '[]', associative: true) ?: [];
 
   // Create Notifications
   if (isset($_POST['createNotificationBtn'])) {
-    $notificationHeading    = escapeOutput($_POST['notification_heading'])          ?? null;
-    $notificationSubheading = escapeOutput($_POST['notification_subheading'])       ?? null;
-    $notificationExpiry     = escapeOutput($_POST['notification_expire_timestamp']) ?? null;
-    $notificationRole       = escapeOutput($_POST['notification_user_role'])        ?? null;
+    $notificationHeading    = escapeOutput(value: $_POST['notification_heading'])          ?? null;
+    $notificationSubheading = escapeOutput(value: $_POST['notification_subheading'])       ?? null;
+    $notificationExpiry     = escapeOutput(value: $_POST['notification_expire_timestamp']) ?? null;
+    $notificationRole       = escapeOutput(value: $_POST['notification_user_role'])        ?? null;
     $batches    = ($notificationRole === 'student' && isset($_POST['notification_batches']))
-                    ? array_map('htmlspecialchars', $_POST['notification_batches'])
+                    ? array_map(callback: 'htmlspecialchars', array: $_POST['notification_batches'])
                     : [];
-    $batchValue = ($notificationRole === 'student') ? json_encode($batches) : json_encode([]);
-    $csrfToken  = escapeOutput($_POST['csrf_token']) ?? null;
+    $batchValue = ($notificationRole === 'student') ? json_encode(value: $batches) : json_encode(value: []);
+    $csrfToken  = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCsrfToken($csrfToken)) {
+    if (validateCsrfToken(token: $csrfToken)) {
       unsetCsrfToken();
 
       $isValidNotification = true;
 
-      if (empty($notificationHeading) || strlen($notificationHeading) < 3) {
-        setToast('Heading must be at least 3 characters.', 'danger', 6000);
+      if (empty($notificationHeading) || strlen(string: $notificationHeading) < 3) {
+        setToast(message: 'Heading must be at least 3 characters.', type: 'danger', duration: 6000);
         $isValidNotification = false;
       }
       if ($isValidNotification && empty($notificationSubheading)) {
-        setToast('Subheading cannot be empty.', 'danger', 6000);
+        setToast(message: 'Subheading cannot be empty.', type: 'danger', duration: 6000);
         $isValidNotification = false;
       }
       if ($isValidNotification && empty($notificationExpiry)) {
-        setToast('Please select an expiry date and time.', 'danger', 6000);
+        setToast(message: 'Please select an expiry date and time.', type: 'danger', duration: 6000);
         $isValidNotification = false;
       }
-      if ($isValidNotification && !in_array($notificationRole, ['faculty', 'student'], true)) {
-        setToast('Please select a valid target role.', 'danger', 6000);
+      if ($isValidNotification && !in_array(needle: $notificationRole, haystack: ['faculty', 'student'], strict: true)) {
+        setToast(message: 'Please select a valid target role.', type: 'danger', duration: 6000);
         $isValidNotification = false;
       }
       if ($isValidNotification && $notificationRole === 'student' && empty($batches)) {
-        setToast('Please select at least one batch for student notifications.', 'danger', 6000);
+        setToast(message: 'Please select at least one batch for student notifications.', type: 'danger', duration: 6000);
         $isValidNotification = false;
       }
 
@@ -80,77 +80,77 @@
 
         while ($currentAttemptForInsertingNotificationRecord < $maxRetriesForInsertingNotificationRecord) {
           try {
-            $STMT_insertNotificationRecord = $db2->prepare('INSERT INTO notification_records
+            $STMT_insertNotificationRecord = $db2->prepare(query: 'INSERT INTO notification_records
                                                           (notification_heading, notification_subheading, notification_expire_timestamp, notification_user_role, notification_batch_value)
                                                           VALUES (:heading, :subheading, :expiry, :role, :batches)');
-            $STMT_insertNotificationRecord->bindValue(':heading',    $notificationHeading,    PDO::PARAM_STR);
-            $STMT_insertNotificationRecord->bindValue(':subheading', $notificationSubheading, PDO::PARAM_STR);
-            $STMT_insertNotificationRecord->bindValue(':expiry',     $notificationExpiry,     PDO::PARAM_STR);
-            $STMT_insertNotificationRecord->bindValue(':role',       $notificationRole,       PDO::PARAM_STR);
-            $STMT_insertNotificationRecord->bindValue(':batches',    $batchValue, PDO::PARAM_STR);
+            $STMT_insertNotificationRecord->bindValue(param: ':heading', value: $notificationHeading);
+            $STMT_insertNotificationRecord->bindValue(param: ':subheading', value: $notificationSubheading);
+            $STMT_insertNotificationRecord->bindValue(param: ':expiry', value: $notificationExpiry);
+            $STMT_insertNotificationRecord->bindValue(param: ':role', value: $notificationRole);
+            $STMT_insertNotificationRecord->bindValue(param: ':batches', value: $batchValue);
             $STMT_insertNotificationRecord->execute();
 
-            setToast('Notification created successfully.', 'success', 5000);
+            setToast(message: 'Notification created successfully.', type: 'success', duration: 5000);
             break;
           }
           catch (PDOException $ex) {
-            if (!isRetryablePdoException($ex)) {
-              setToast('Failed to create notification. Please contact the system administrator.', 'danger', 7000);
-              logAppError($db2, null, getCurrentURL(), 'DATABASE', 'Error creating notification: ' . $ex->getMessage());
+            if (!isRetryablePdoException(ex: $ex)) {
+              setToast(message: 'Failed to create notification. Please contact the system administrator.', type: 'danger');
+              logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error creating notification: ' . $ex->getMessage());
               break;
             }
             $currentAttemptForInsertingNotificationRecord++;
-            sleep(3);
+            sleep(seconds: 3);
           }
         }
         if ($currentAttemptForInsertingNotificationRecord >= $maxRetriesForInsertingNotificationRecord) {
-          setToast('Failed to create notification after multiple attempts. Please try again later.', 'danger', 7000);
+          setToast(message: 'Failed to create notification after multiple attempts. Please try again later.', type: 'danger');
         }
       }
     }
-    else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+    else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
   // Edit Notifications
   if (isset($_POST['editNotificationBtn'])) {
-    $notificationEditID      = (int) (escapeOutput($_POST['edit_notification_id'])          ?? 0);
-    $notificationHeading     = escapeOutput($_POST['edit_notification_heading'])             ?? null;
-    $notificationSubheading  = escapeOutput($_POST['edit_notification_subheading'])          ?? null;
-    $notificationExpiry      = escapeOutput($_POST['edit_notification_expire_timestamp'])    ?? null;
-    $notificationRole        = escapeOutput($_POST['edit_notification_user_role'])           ?? null;
+    $notificationEditID      = (int) (escapeOutput(value: $_POST['edit_notification_id'])          ?? 0);
+    $notificationHeading     = escapeOutput(value: $_POST['edit_notification_heading'])             ?? null;
+    $notificationSubheading  = escapeOutput(value: $_POST['edit_notification_subheading'])          ?? null;
+    $notificationExpiry      = escapeOutput(value: $_POST['edit_notification_expire_timestamp'])    ?? null;
+    $notificationRole        = escapeOutput(value: $_POST['edit_notification_user_role'])           ?? null;
     $notificationBatches     = ($notificationRole === 'student' && isset($_POST['edit_notification_batches']))
-                      ? array_map('htmlspecialchars', $_POST['edit_notification_batches'])
+                      ? array_map(callback: 'htmlspecialchars', array: $_POST['edit_notification_batches'])
                       : [];
-    $batchValue  = ($notificationRole === 'student') ? json_encode($notificationBatches) : json_encode([]);
-    $csrfToken   = escapeOutput($_POST['csrf_token']) ?? null;
+    $batchValue  = ($notificationRole === 'student') ? json_encode(value: $notificationBatches) : json_encode(value: []);
+    $csrfToken   = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCsrfToken($csrfToken)) {
+    if (validateCsrfToken(token: $csrfToken)) {
       unsetCsrfToken();
 
       $isValidNotification = true;
 
       if ($notificationEditID <= 0) { 
-        setToast('Invalid notification record.', 'danger', 6000); 
+        setToast(message: 'Invalid notification record.', type: 'danger', duration: 6000);
         $isValidNotification = false; 
       }
-      if ($isValidNotification && (empty($notificationHeading) || strlen($notificationHeading) < 3)) { 
-        setToast('Heading must be at least 3 characters.', 'danger', 6000); 
+      if ($isValidNotification && (empty($notificationHeading) || strlen(string: $notificationHeading) < 3)) {
+        setToast(message: 'Heading must be at least 3 characters.', type: 'danger', duration: 6000);
         $isValidNotification = false;
       }
       if ($isValidNotification && empty($notificationSubheading)) {
-        setToast('Subheading cannot be empty.', 'danger', 6000);
+        setToast(message: 'Subheading cannot be empty.', type: 'danger', duration: 6000);
         $isValidNotification = false;
       }
       if ($isValidNotification && empty($notificationExpiry)) {
-        setToast('Please select an expiry date and time.', 'danger', 6000);
+        setToast(message: 'Please select an expiry date and time.', type: 'danger', duration: 6000);
         $isValidNotification = false;
       }
-      if ($isValidNotification && !in_array($notificationRole, ['faculty', 'student'], true)) {
-        setToast('Please select a valid target role.', 'danger', 6000);
+      if ($isValidNotification && !in_array(needle: $notificationRole, haystack: ['faculty', 'student'], strict: true)) {
+        setToast(message: 'Please select a valid target role.', type: 'danger', duration: 6000);
         $isValidNotification = false;
       }
       if ($isValidNotification && $notificationRole === 'student' && empty($notificationBatches)) {
-        setToast('Please select at least one batch for student notifications.', 'danger', 6000);
+        setToast(message: 'Please select at least one batch for student notifications.', type: 'danger', duration: 6000);
         $isValidNotification = false;
       }
 
@@ -160,7 +160,7 @@
 
         while ($currentAttemptForUpdatingNotificationRecord < $maxRetriesForUpdatingNotificationRecord) {
           try {
-            $STMT_updateNotificationRecord = $db2->prepare('UPDATE notification_records
+            $STMT_updateNotificationRecord = $db2->prepare(query: 'UPDATE notification_records
                                     SET notification_heading             = :heading,
                                         notification_subheading          = :subheading,
                                         notification_expire_timestamp    = :expiry,
@@ -168,41 +168,41 @@
                                         notification_batch_value         = :batches
                                     WHERE id = :id
                                     LIMIT 1');
-            $STMT_updateNotificationRecord->bindValue(':heading',    $notificationHeading,    PDO::PARAM_STR);
-            $STMT_updateNotificationRecord->bindValue(':subheading', $notificationSubheading, PDO::PARAM_STR);
-            $STMT_updateNotificationRecord->bindValue(':expiry',     $notificationExpiry,     PDO::PARAM_STR);
-            $STMT_updateNotificationRecord->bindValue(':role',       $notificationRole,       PDO::PARAM_STR);
-            $STMT_updateNotificationRecord->bindValue(':batches',    $batchValue,             PDO::PARAM_STR);
-            $STMT_updateNotificationRecord->bindValue(':id',         $notificationEditID,     PDO::PARAM_INT);
+            $STMT_updateNotificationRecord->bindValue(param: ':heading', value: $notificationHeading);
+            $STMT_updateNotificationRecord->bindValue(param: ':subheading', value: $notificationSubheading);
+            $STMT_updateNotificationRecord->bindValue(param: ':expiry', value: $notificationExpiry);
+            $STMT_updateNotificationRecord->bindValue(param: ':role', value: $notificationRole);
+            $STMT_updateNotificationRecord->bindValue(param: ':batches', value: $batchValue);
+            $STMT_updateNotificationRecord->bindValue(param: ':id', value: $notificationEditID, type: PDO::PARAM_INT);
             $STMT_updateNotificationRecord->execute();
 
-            setToast('Notification updated successfully.', 'success', 5000);
+            setToast(message: 'Notification updated successfully.', type: 'success', duration: 5000);
             break;
           }
           catch (PDOException $ex) {
-            if (!isRetryablePdoException($ex)) {
-              setToast('Failed to update notification. Please contact the system administrator.', 'danger', 7000);
-              logAppError($db2, null, getCurrentURL(), 'DATABASE', 'Error updating notification: ' . $ex->getMessage());
+            if (!isRetryablePdoException(ex: $ex)) {
+              setToast(message: 'Failed to update notification. Please contact the system administrator.', type: 'danger');
+              logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error updating notification: ' . $ex->getMessage());
               break;
             }
             $currentAttemptForUpdatingNotificationRecord++;
-            sleep(3);
+            sleep(seconds: 3);
           }
         }
         if ($currentAttemptForUpdatingNotificationRecord >= $maxRetriesForUpdatingNotificationRecord) {
-          setToast('Failed to update notification after multiple attempts. Please try again later.', 'danger', 7000);
+          setToast(message: 'Failed to update notification after multiple attempts. Please try again later.', type: 'danger');
         }
       }
     }
-    else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+    else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
   // Delete Notifications
   if (isset($_POST['deleteNotificationBtn'])) {
-    $notificationDeleteID  = (int) (escapeOutput($_POST['delete_notification_id']) ?? 0);
-    $csrfToken = escapeOutput($_POST['csrf_token']) ?? null;
+    $notificationDeleteID  = (int) (escapeOutput(value: $_POST['delete_notification_id']) ?? 0);
+    $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCsrfToken($csrfToken)) {
+    if (validateCsrfToken(token: $csrfToken)) {
       unsetCsrfToken();
 
       if ($notificationDeleteID > 0) {
@@ -211,34 +211,34 @@
 
         while ($currentAttemptForDeletingNotificationRecord < $maxRetriesForDeletingNotificationRecord) {
           try {
-            $STMT_deleteNotificationRecord = $db2->prepare('DELETE FROM notification_records WHERE id = :id LIMIT 1');
-            $STMT_deleteNotificationRecord->bindValue(':id', $notificationDeleteID, PDO::PARAM_INT);
+            $STMT_deleteNotificationRecord = $db2->prepare(query: 'DELETE FROM notification_records WHERE id = :id LIMIT 1');
+            $STMT_deleteNotificationRecord->bindValue(param: ':id', value: $notificationDeleteID, type: PDO::PARAM_INT);
             $STMT_deleteNotificationRecord->execute();
 
-            setToast('Notification deleted successfully.', 'success', 5000);
+            setToast(message: 'Notification deleted successfully.', type: 'success', duration: 5000);
             break;
           }
           catch (PDOException $ex) {
-            if (!isRetryablePdoException($ex)) {
-              setToast('Failed to delete notification. Please contact the system administrator.', 'danger', 7000);
-              logAppError($db2, null, getCurrentURL(), 'DATABASE', 'Error deleting notification: ' . $ex->getMessage());
+            if (!isRetryablePdoException(ex: $ex)) {
+              setToast(message: 'Failed to delete notification. Please contact the system administrator.', type: 'danger');
+              logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error deleting notification: ' . $ex->getMessage());
               break;
             }
             $currentAttemptForDeletingNotificationRecord++;
-            sleep(3);
+            sleep(seconds: 3);
           }
         }
         if ($currentAttemptForDeletingNotificationRecord >= $maxRetriesForDeletingNotificationRecord) {
-          setToast('Failed to delete notification after multiple attempts. Please try again later.', 'danger', 7000);
+          setToast(message: 'Failed to delete notification after multiple attempts. Please try again later.', type: 'danger');
         }
       }
-      else setToast('Invalid notification record.', 'danger', 6000);
+      else setToast(message: 'Invalid notification record.', type: 'danger', duration: 6000);
     }
-    else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+    else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
-  $notificationRecords = fetchNotificationRecords($db2);
-  $csrfTokenValue      = htmlspecialchars(generateCsrfToken(), ENT_QUOTES, 'UTF-8');
+  $notificationRecords = fetchNotificationRecords(db: $db2);
+  $csrfTokenValue      = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 ?>
 
 <?php // Headers
@@ -254,7 +254,7 @@
   require_once '../components/breadcrumb.php';
 ?>
 
-<section>
+<section class="flex-grow-1 justify-content-start">
   <div class="container-xxl d-flex flex-column">
 
     <div class="row g-4 align-items-start justify-content-center">
@@ -277,20 +277,23 @@
                     <small class="text-body-secondary">All active and scheduled notifications</small>
                   </div>
                   <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fs-sm" id="notifCountBadge">
-                    <?php echo count($notificationRecords); ?> <?php echo count($notificationRecords) === 1 ? 'Record' : 'Records'; ?>
+                    <?php echo count(value: $notificationRecords); ?> <?php echo count(value: $notificationRecords) === 1 ? 'Record' : 'Records'; ?>
                   </span>
                 </div>
 
                 <?php if (!empty($notificationRecords)): ?>
-                <div class="position-relative">
-                  <span class="material-symbols-outlined position-absolute text-body-tertiary"
-                        style="top:50%;right:1rem;transform:translateY(-50%);font-size:1.1rem;pointer-events:none;">search</span>
-                  <input type="search"
-                          id="notifSearchInput"
-                          class="form-control ps-5"
-                          placeholder="Search by heading or subheading…"
-                          autocomplete="off" />
-                </div>
+                  <div class="position-relative">
+                    <span class="material-symbols-outlined position-absolute text-body-tertiary"
+                          style="top:50%;right:1rem;transform:translateY(-50%);font-size:1.1rem;pointer-events:none;">search</span>
+                    <label for="notifSearchInput">
+                      <input type="search"
+                             id="notifSearchInput"
+                             class="form-control ps-5"
+                             placeholder="Search by heading or subheading…"
+                             autocomplete="off" />
+                    </label>
+
+                  </div>
                 <?php endif; ?>
               </div>
 
@@ -301,6 +304,7 @@
                     <p class="fw-semibold mb-1">No Notifications Found</p>
                     <p class="text-body-secondary fs-sm mb-0">Use the form on the right to create the first notification.</p>
                   </div>
+
                 <?php else: ?>
                   <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0" id="notifTable">
@@ -315,17 +319,17 @@
                       <tbody id="notifTableBody">
                         <?php foreach ($notificationRecords as $record):
                           $notifId         = (int) ($record['id'] ?? 0);
-                          $displayHeading  = escapeOutput(decodeOutput($record['notification_heading']    ?? '—'));
-                          $displaySub      = escapeOutput(decodeOutput($record['notification_subheading'] ?? '—'));
-                          $displayExpiry   = htmlspecialchars($record['notification_expire_timestamp'] ?? '—', ENT_QUOTES, 'UTF-8');
-                          $displayRole     = htmlspecialchars($record['notification_user_role']        ?? '—', ENT_QUOTES, 'UTF-8');
-                          $rawBatches      = json_decode($record['notification_batch_value'] ?? '[]', true) ?: [];
-                          $batchLabels     = array_map('formatBatchLabel', $rawBatches);
-                          $isExpired       = !empty($displayExpiry) && strtotime($displayExpiry) < time();
-                          $batchDataAttr   = htmlspecialchars(json_encode($rawBatches), ENT_QUOTES, 'UTF-8');
+                          $displayHeading  = escapeOutput(value: decodeOutput(value: $record['notification_heading']    ?? '—'));
+                          $displaySub      = escapeOutput(value: decodeOutput(value: $record['notification_subheading'] ?? '—'));
+                          $displayExpiry   = htmlspecialchars(string: $record['notification_expire_timestamp'] ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
+                          $displayRole     = htmlspecialchars(string: $record['notification_user_role']        ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
+                          $rawBatches      = json_decode(json: $record['notification_batch_value'] ?? '[]', associative: true) ?: [];
+                          $batchLabels     = array_map(callback: 'formatBatchLabel', array: $rawBatches);
+                          $isExpired       = !empty($displayExpiry) && strtotime(datetime: $displayExpiry) < time();
+                          $batchDataAttr   = htmlspecialchars(string: json_encode(value: $rawBatches), flags: ENT_QUOTES, encoding: 'UTF-8');
                         ?>
-                        <tr data-search-heading="<?php echo strtolower($displayHeading); ?>"
-                            data-search-sub="<?php echo strtolower($displaySub); ?>">
+                        <tr data-search-heading="<?php echo strtolower(string: $displayHeading); ?>"
+                            data-search-sub="<?php echo strtolower(string: $displaySub); ?>">
                           <td class="ps-4 py-3">
                             <div class="fw-semibold lh-sm"><?php echo $displayHeading; ?></div>
                             <div class="text-body-secondary fs-xs mt-1"><?php echo $displaySub; ?></div>
@@ -337,7 +341,7 @@
                               <div>
                                 <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 mb-1">Students</span>
                                 <?php if (!empty($batchLabels)): ?>
-                                  <div class="fs-xs text-body-tertiary"><?php echo implode(', ', array_map('htmlspecialchars', $batchLabels)); ?></div>
+                                  <div class="fs-xs text-body-tertiary"><?php echo implode(separator: ', ', array: array_map(callback: 'htmlspecialchars', array: $batchLabels)); ?></div>
                                 <?php endif; ?>
                               </div>
                             <?php endif; ?>
@@ -415,7 +419,7 @@
                             type="text"
                             name="notification_heading"
                             placeholder="Enter notification heading..."
-                            value="<?php echo htmlspecialchars($_POST['notification_heading'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                            value="<?php echo htmlspecialchars(string: $_POST['notification_heading'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8'); ?>"
                             required />
                   </div>
 
@@ -427,7 +431,7 @@
                               rows="2"
                               maxlength="255"
                               placeholder="Enter notification subheading..."
-                              required><?php echo htmlspecialchars($_POST['notification_subheading'] ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea>
+                              required><?php echo htmlspecialchars(string: $_POST['notification_subheading'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8'); ?></textarea>
                   </div>
 
                   <div>
@@ -436,7 +440,7 @@
                             id="notification_expire_timestamp"
                             type="datetime-local"
                             name="notification_expire_timestamp"
-                            value="<?php echo htmlspecialchars($_POST['notification_expire_timestamp'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                            value="<?php echo htmlspecialchars(string: $_POST['notification_expire_timestamp'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8'); ?>"
                             required />
                   </div>
 
@@ -463,11 +467,11 @@
                             <input class="form-check-input"
                                     type="checkbox"
                                     name="notification_batches[]"
-                                    id="create_batch_<?php echo htmlspecialchars($batchCode, ENT_QUOTES, 'UTF-8'); ?>"
-                                    value="<?php echo htmlspecialchars($batchCode, ENT_QUOTES, 'UTF-8'); ?>"
-                                    <?php echo (isset($_POST['notification_batches']) && in_array($batchCode, $_POST['notification_batches'])) ? 'checked' : ''; ?> />
-                            <label class="form-check-label fs-sm" for="create_batch_<?php echo htmlspecialchars($batchCode, ENT_QUOTES, 'UTF-8'); ?>">
-                              <?php echo htmlspecialchars(formatBatchLabel($batchCode), ENT_QUOTES, 'UTF-8'); ?>
+                                    id="create_batch_<?php echo htmlspecialchars(string: $batchCode, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>"
+                                    value="<?php echo htmlspecialchars(string: $batchCode, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>"
+                                    <?php echo (isset($_POST['notification_batches']) && in_array(needle: $batchCode, haystack: $_POST['notification_batches'])) ? 'checked' : ''; ?> />
+                            <label class="form-check-label fs-sm" for="create_batch_<?php echo htmlspecialchars(string: $batchCode, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
+                              <?php echo htmlspecialchars(string: formatBatchLabel(code: $batchCode), flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
                             </label>
                           </div>
                         <?php endforeach; ?>
@@ -549,10 +553,10 @@
                 <input class="form-check-input edit-batch-check"
                         type="checkbox"
                         name="edit_notification_batches[]"
-                        id="edit_batch_<?php echo htmlspecialchars($batchCode, ENT_QUOTES, 'UTF-8'); ?>"
-                        value="<?php echo htmlspecialchars($batchCode, ENT_QUOTES, 'UTF-8'); ?>" />
-                <label class="form-check-label fs-sm" for="edit_batch_<?php echo htmlspecialchars($batchCode, ENT_QUOTES, 'UTF-8'); ?>">
-                  <?php echo htmlspecialchars(formatBatchLabel($batchCode), ENT_QUOTES, 'UTF-8'); ?>
+                        id="edit_batch_<?php echo htmlspecialchars(string: $batchCode, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>"
+                        value="<?php echo htmlspecialchars(string: $batchCode, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>" />
+                <label class="form-check-label fs-sm" for="edit_batch_<?php echo htmlspecialchars(string: $batchCode, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
+                  <?php echo htmlspecialchars(string: formatBatchLabel(code: $batchCode), flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
                 </label>
               </div>
             <?php endforeach; ?>
@@ -649,7 +653,7 @@
     tableBodyId:  'notifTableBody',
     noResultsId:  'noSearchResults',
     badgeId:      'notifCountBadge',
-    total:        <?php echo count($notificationRecords); ?>,
+    total:        <?php echo count(value: $notificationRecords); ?>,
     searchAttrs:  ['searchHeading', 'searchSub'],
     singularLabel: 'Record',
     pluralLabel:   'Records',

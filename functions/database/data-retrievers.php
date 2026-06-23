@@ -3,13 +3,13 @@
 # Identifiers are column names.
 function isValidSqlIdentifier(string $identifier): bool
 {
-  return (bool) preg_match('/^[A-Za-z0-9_]+$/', $identifier);
+  return (bool) preg_match(pattern: '/^[A-Za-z0-9_]+$/', subject: $identifier);
 }
 
 # Maps a PHP value to its corresponding PDO parameter type for safe binding in prepared statements.
 function getPdoParamType(mixed $value): int
 {
-  return match (gettype($value)) {
+  return match (gettype(value: $value)) {
     'boolean' => PDO::PARAM_BOOL,
     'integer' => PDO::PARAM_INT,
     'NULL'    => PDO::PARAM_NULL,
@@ -20,34 +20,34 @@ function getPdoParamType(mixed $value): int
 # Checks if a record exists in a table matching given conditions; returns false on invalid input or query failure.
 function checkUserRecord(PDO $db, string $table, array $conditions): bool
 {
-  if (!isValidSqlIdentifier($table) || $conditions === []) {
+  if (!isValidSqlIdentifier(identifier: $table) || $conditions === []) {
     return false;
   }
 
   $queryParts = [];
 
   foreach ($conditions as $column => $value) {
-    if (!isValidSqlIdentifier((string) $column)) {
+    if (!isValidSqlIdentifier(identifier: (string) $column)) {
       return false;
     }
 
     $queryParts[] = $value === null
-    ? "`{$column}` IS NULL"
-    : "`{$column}` = :{$column}";
+    ? "`$column` IS NULL"
+    : "`$column` = :$column";
   }
 
-  $STMT_fetchUserRecord = "SELECT 1 FROM `{$table}` WHERE " . implode(' AND ', $queryParts) . " LIMIT 1";
+  $STMT_fetchUserRecord = "SELECT 1 FROM `$table` WHERE " . implode(separator: ' AND ', array: $queryParts) . " LIMIT 1";
 
   $maxRetriesForCheckingUserRecord = 3;
   for ($currentAttemptForCheckingUserRecord = 0; 
         $currentAttemptForCheckingUserRecord < $maxRetriesForCheckingUserRecord; 
         $currentAttemptForCheckingUserRecord++) {
     try {
-      $fetchUserRecord = $db->prepare($STMT_fetchUserRecord);
+      $fetchUserRecord = $db->prepare(query: $STMT_fetchUserRecord);
 
       foreach ($conditions as $key => $value) {
-        if (!is_null($value)) {
-          $fetchUserRecord->bindValue(':' . $key, $value, getPdoParamType($value));
+        if (!is_null(value: $value)) {
+          $fetchUserRecord->bindValue(param: ':' . $key, value: $value, type: getPdoParamType(value: $value));
         }
       }
 
@@ -55,11 +55,11 @@ function checkUserRecord(PDO $db, string $table, array $conditions): bool
       return $fetchUserRecord->fetchColumn() !== false;
     }
     catch(PDOException $ex) {
-      if(!isRetryablePdoException($ex) || ($currentAttemptForCheckingUserRecord === $maxRetriesForCheckingUserRecord - 1)) {
+      if(!isRetryablePdoException(ex: $ex) || ($currentAttemptForCheckingUserRecord === $maxRetriesForCheckingUserRecord - 1)) {
         return false;
       }
       
-      sleep(5);
+      sleep(seconds: 5);
     }
   }
 
@@ -69,31 +69,29 @@ function checkUserRecord(PDO $db, string $table, array $conditions): bool
 # Fetches a single user record from a table based on a column value; returns null on invalid input or query failure.
 function fetchUserRecord(PDO $db, string $tname, string $cname, mixed $cvalue): ?array
 {
-  if (!isValidSqlIdentifier($tname) || !isValidSqlIdentifier($cname)) {
+  if (!isValidSqlIdentifier(identifier: $tname) || !isValidSqlIdentifier(identifier: $cname)) {
     return null;
   }
 
-  $currentAttemptForFetchingUserRecord = 0;
   $maxRetriesForFetchingUserRecord = 3;
-
-  for (
-    $currentAttemptForFetchingUserRecord = 0;
-    $currentAttemptForFetchingUserRecord < $maxRetriesForFetchingUserRecord;
-    $currentAttemptForFetchingUserRecord++
+  for ($currentAttemptForFetchingUserRecord = 0;
+       $currentAttemptForFetchingUserRecord < $maxRetriesForFetchingUserRecord;
+       $currentAttemptForFetchingUserRecord++
   ) {
     try {
-      $STMT_fetchUserRecord  = $db->prepare("SELECT * FROM `{$tname}` WHERE `{$cname}` = :cvalue LIMIT 1");
-      $STMT_fetchUserRecord->bindValue(':cvalue', $cvalue, getPdoParamType($cvalue));
+      $STMT_fetchUserRecord  = $db->prepare(query: "SELECT * FROM `$tname` WHERE `$cname` = :cvalue LIMIT 1");
+      $STMT_fetchUserRecord->bindValue(param: ':cvalue', value: $cvalue, type: getPdoParamType(value: $cvalue));
       $STMT_fetchUserRecord->execute();
 
-      $userRecord = $STMT_fetchUserRecord->fetch(PDO::FETCH_ASSOC);
+      $userRecord = $STMT_fetchUserRecord->fetch(mode: PDO::FETCH_ASSOC);
       return $userRecord ?: null;
-    } catch (PDOException $ex) {
-      if (!isRetryablePdoException($ex) || ($currentAttemptForFetchingUserRecord >= $maxRetriesForFetchingUserRecord)) {
+    }
+    catch (PDOException $ex) {
+      if (!isRetryablePdoException(ex: $ex) || ($currentAttemptForFetchingUserRecord === $maxRetriesForFetchingUserRecord - 1)) {
         return null;
       }
 
-      sleep(5);
+      sleep(seconds: 5);
     }
   }
 
@@ -111,7 +109,7 @@ function fetchUserRecordsFromMultipleTables(PDO $db, array $tables, array $crite
   $mergedUserRecord = [];
 
   foreach ($tables as $table) {
-    if (!isValidSqlIdentifier((string) $table)) {
+    if (!isValidSqlIdentifier(identifier: (string) $table)) {
       continue;
     }
 
@@ -122,32 +120,32 @@ function fetchUserRecordsFromMultipleTables(PDO $db, array $tables, array $crite
         $whereParts = [];
 
         foreach ($criteria as $column => $value) {
-          if (!isValidSqlIdentifier((string) $column)) {
+          if (!isValidSqlIdentifier(identifier: (string) $column)) {
             return null;
           }
 
           $whereParts[] = $value === null
-            ? "`{$column}` IS NULL"
-            : "`{$column}` = :{$column}";
+            ? "`$column` IS NULL"
+            : "`$column` = :$column";
         }
 
-        $STMT_fetchUserRecord = "SELECT * FROM `$table` WHERE " . implode(' AND ', $whereParts) . " LIMIT 1";
-        $fetchUserRecord = $db->prepare($STMT_fetchUserRecord);
+        $STMT_fetchUserRecord = "SELECT * FROM `$table` WHERE " . implode(separator: ' AND ', array: $whereParts) . " LIMIT 1";
+        $fetchUserRecord = $db->prepare(query: $STMT_fetchUserRecord);
 
         foreach ($criteria as $column => $value) {
           if ($value === null) {
             continue;
           }
 
-          $fetchUserRecord->bindValue(':' . $column, $value, getPdoParamType($value));
+          $fetchUserRecord->bindValue(param: ':' . $column, value: $value, type: getPdoParamType(value: $value));
         }
 
         $fetchUserRecord->execute();
-        $row = $fetchUserRecord->fetch(PDO::FETCH_ASSOC);
+        $row = $fetchUserRecord->fetch(mode: PDO::FETCH_ASSOC);
 
         if ($row !== false) {
           foreach ($row as $column => $value) {
-            if (!array_key_exists($column, $mergedUserRecord) || is_null($mergedUserRecord[$column]) || checkForEquality($mergedUserRecord[$column], '', 'strict')) {
+            if (!array_key_exists(key: $column, array: $mergedUserRecord) || is_null(value: $mergedUserRecord[$column]) || checkForEquality(value1: $mergedUserRecord[$column], value2: '', equalityType: 'strict')) {
               $mergedUserRecord[$column] = $value;
             }
           }
@@ -157,11 +155,11 @@ function fetchUserRecordsFromMultipleTables(PDO $db, array $tables, array $crite
       } catch (PDOException $ex) {
         $currentAttemptForFetchingUserRecords++;
 
-        if (!isRetryablePdoException($ex) || ($currentAttemptForFetchingUserRecords >= $maxRetriesForFetchingUserRecords)) {
+        if (!isRetryablePdoException(ex: $ex) || ($currentAttemptForFetchingUserRecords >= $maxRetriesForFetchingUserRecords)) {
           break;
         }
 
-        sleep(5);
+        sleep(seconds: 5);
       }
     }
   }
@@ -172,16 +170,16 @@ function fetchUserRecordsFromMultipleTables(PDO $db, array $tables, array $crite
 # Retrieves a user record by role and lookup column with retry logic; returns null on failure or if not found.
 function fetchUserRecordByRoleAndLookup(PDO $db, string $role, string $lookupColumn, mixed $lookupValue, bool $composite = true): ?array
 {
-  $roleMap = getRoleDatabaseMap($role);
+  $roleMap = getRoleDatabaseMap(role: $role);
 
-  if (is_null($roleMap) || !isValidSqlIdentifier($lookupColumn)) {
+  if (is_null(value: $roleMap) || !isValidSqlIdentifier(identifier: $lookupColumn)) {
     return null;
   }
 
   if ($composite) {
-    return fetchUserRecordsFromMultipleTables($db, getTableArray($role), [$lookupColumn => $lookupValue]);
+    return fetchUserRecordsFromMultipleTables(db: $db, tables: getTableArray(userType: $role), criteria: [$lookupColumn => $lookupValue]);
   } else {
-    return fetchUserRecord($db, $roleMap['details_table'], $lookupColumn, $lookupValue);
+    return fetchUserRecord(db: $db, tname: $roleMap['details_table'], cname: $lookupColumn, cvalue: $lookupValue);
   }
 }
 
@@ -194,23 +192,23 @@ function retrieveActiveBatchlist(PDO $db): ?array
   while ($currentAttemptForRetrieveActiveBatchlist < $maxRetriesForRetrieveActiveBatchlist) {
     try {
       $retrieveActiveBatchlist  = $db->prepare(
-        "SELECT * FROM app_configurations 
+        query: "SELECT * FROM app_configurations 
               WHERE parameter = :parameter 
               LIMIT 1"
       );
-      $retrieveActiveBatchlist->bindValue(':parameter', 'active_batchlist', PDO::PARAM_STR);
+      $retrieveActiveBatchlist->bindValue(param: ':parameter', value: 'active_batchlist');
       $retrieveActiveBatchlist->execute();
 
-      $result = $retrieveActiveBatchlist->fetch(PDO::FETCH_ASSOC);
+      $result = $retrieveActiveBatchlist->fetch(mode: PDO::FETCH_ASSOC);
       return $result ?: null;
     } catch (PDOException $ex) {
-      if (!isRetryablePdoException($ex) || ($currentAttemptForRetrieveActiveBatchlist >= $maxRetriesForRetrieveActiveBatchlist)) {
+      if (!isRetryablePdoException(ex: $ex) || ($currentAttemptForRetrieveActiveBatchlist >= $maxRetriesForRetrieveActiveBatchlist)) {
         return null;
       }
     }
 
     $currentAttemptForRetrieveActiveBatchlist++;
-    sleep(5);
+    sleep(seconds: 5);
   }
 
   return null;
@@ -225,23 +223,23 @@ function retrieveAppStatus(PDO $db): ?array
   while ($currentAttemptForRetrieveAppStatus < $maxRetriesForRetrieveAppStatus) {
     try {
       $retrieveAppStatus  = $db->prepare(
-        "SELECT * FROM app_configurations 
+        query: "SELECT * FROM app_configurations 
               WHERE parameter = :parameter 
               LIMIT 1"
       );
-      $retrieveAppStatus->bindValue(':parameter', 'app_status', PDO::PARAM_STR);
+      $retrieveAppStatus->bindValue(param: ':parameter', value: 'app_status');
       $retrieveAppStatus->execute();
 
-      $result = $retrieveAppStatus->fetch(PDO::FETCH_ASSOC);
+      $result = $retrieveAppStatus->fetch(mode: PDO::FETCH_ASSOC);
       return $result ?: null;
     } catch (PDOException $ex) {
-      if (!isRetryablePdoException($ex) || ($currentAttemptForRetrieveAppStatus >= $maxRetriesForRetrieveAppStatus)) {
+      if (!isRetryablePdoException(ex: $ex) || ($currentAttemptForRetrieveAppStatus >= $maxRetriesForRetrieveAppStatus)) {
         return null;
       }
     }
 
     $currentAttemptForRetrieveAppStatus++;
-    sleep(5);
+    sleep(seconds: 5);
   }
 
   return null;
@@ -256,25 +254,24 @@ function retrieveActiveSubjectlist(PDO $db): ?array
   while ($currentAttemptForRetrieveActiveSubjectlist < $maxRetriesForRetrieveActiveSubjectlist) {
     try {
       $retrieveActiveSubjectlist  = $db->prepare(
-        "SELECT * FROM app_configurations 
+        query: "SELECT * FROM app_configurations 
               WHERE parameter = :parameter 
               LIMIT 1"
       );
-      $retrieveActiveSubjectlist->bindValue(':parameter', 'active_subjectlist', PDO::PARAM_STR);
+      $retrieveActiveSubjectlist->bindValue(param: ':parameter', value: 'active_subjectlist');
       $retrieveActiveSubjectlist->execute();
 
-      $result = $retrieveActiveSubjectlist->fetch(PDO::FETCH_ASSOC);
+      $result = $retrieveActiveSubjectlist->fetch(mode: PDO::FETCH_ASSOC);
       return $result ?: null;
     } catch (PDOException $ex) {
-      if (!isRetryablePdoException($ex) || ($currentAttemptForRetrieveActiveSubjectlist >= $maxRetriesForRetrieveActiveSubjectlist)) {
+      if (!isRetryablePdoException(ex: $ex) || ($currentAttemptForRetrieveActiveSubjectlist >= $maxRetriesForRetrieveActiveSubjectlist)) {
         return null;
       }
     }
 
     $currentAttemptForRetrieveActiveSubjectlist++;
-    sleep(5);
+    sleep(seconds: 5);
   }
 
   return null;
 }
-?>

@@ -1,22 +1,22 @@
 <?php
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts([
+  $bootstrapData = bootstrapAccounts(options: [
     'require_login' => true,
     'required_roles' => ['admin'],
   ]);
 
-  extract($bootstrapData, EXTR_OVERWRITE);
+  extract(array: $bootstrapData);
 ?>
 
 <?php // Backend for Approvals
-  $csrfTokenValue  = htmlspecialchars(generateCsrfToken(), ENT_QUOTES, 'UTF-8');
+  $csrfTokenValue  = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 
   try { // By Default, Display Approval List
     $STMT_retrieveApprovalsList = 'SELECT * FROM approval_users ORDER BY approval_rate_limiting_timestamp DESC';
-    $retrieveApprovalsList      = $db1->prepare($STMT_retrieveApprovalsList);
+    $retrieveApprovalsList      = $db1->prepare(query: $STMT_retrieveApprovalsList);
     $retrieveApprovalsList->execute();
-    $approvalRecords = $retrieveApprovalsList->fetchAll(PDO::FETCH_ASSOC);
+    $approvalRecords = $retrieveApprovalsList->fetchAll(mode: PDO::FETCH_ASSOC);
   }
   catch (PDOException $ex) {
     $approvalRecords = [];
@@ -24,18 +24,18 @@
 
   // Approval Button Logic
   if (isset($_POST['approveStudentRecord'])) {
-    $approvedEmail = escapeOutput($_POST['approved_email'] ?? null);
-    $csrfToken     = escapeOutput($_POST['csrf_token']     ?? null);
+    $approvedEmail = escapeOutput(value: $_POST['approved_email'] ?? null);
+    $csrfToken     = escapeOutput(value: $_POST['csrf_token']     ?? null);
 
-    if (validateCsrfToken($csrfToken)) {
+    if (validateCsrfToken(token: $csrfToken)) {
       unsetCsrfToken();
 
-      $STMT_fetchUserRecord = $db1->prepare('SELECT * FROM approval_users WHERE approval_email = :email LIMIT 1');
-      $STMT_fetchUserRecord->execute([':email' => $approvedEmail]);
-      $fetchedUserRecord = $STMT_fetchUserRecord->fetch(PDO::FETCH_ASSOC);
+      $STMT_fetchUserRecord = $db1->prepare(query: 'SELECT * FROM approval_users WHERE approval_email = :email LIMIT 1');
+      $STMT_fetchUserRecord->execute(params: [':email' => $approvedEmail]);
+      $fetchedUserRecord = $STMT_fetchUserRecord->fetch(mode: PDO::FETCH_ASSOC);
 
       if (!$fetchedUserRecord) {
-        setToast('User already approved or not found.', 'warning', 5000);
+        setToast(message: 'User already approved or not found.', type: 'warning', duration: 5000);
       }
       else {
         $approvedName         = $fetchedUserRecord['approval_name'];
@@ -52,81 +52,82 @@
 
             $STMT_insertStudentDetails = 'INSERT INTO student_details (student_email, student_name, student_password, student_father_name, student_batch_details)
                                           VALUES (:student_email, :student_name, :student_password, :student_father_name, :student_batch_details)';
-            $insertStudentDetails = $db1->prepare($STMT_insertStudentDetails);
-            $insertStudentDetails->bindValue(':student_email',        $approvedEmail,        PDO::PARAM_STR);
-            $insertStudentDetails->bindValue(':student_name',         $approvedName,         PDO::PARAM_STR);
-            $insertStudentDetails->bindValue(':student_password',     $approvedPassword,     PDO::PARAM_STR);
-            $insertStudentDetails->bindValue(':student_father_name',  $approvedFatherName,   PDO::PARAM_STR);
-            $insertStudentDetails->bindValue(':student_batch_details',$approvedBatchDetails, PDO::PARAM_STR);
+            $insertStudentDetails = $db1->prepare(query: $STMT_insertStudentDetails);
+            $insertStudentDetails->bindValue(param: ':student_email', value: $approvedEmail);
+            $insertStudentDetails->bindValue(param: ':student_name', value: $approvedName);
+            $insertStudentDetails->bindValue(param: ':student_password', value: $approvedPassword);
+            $insertStudentDetails->bindValue(param: ':student_father_name', value: $approvedFatherName);
+            $insertStudentDetails->bindValue(param: ':student_batch_details', value: $approvedBatchDetails);
             $insertStudentDetails->execute();
 
             $studentID         = (int) $db1->lastInsertId();
-            $generatedUserCode = generateUserCode('student', $studentID);
+            $generatedUserCode = generateUserCode(userType: 'student', lastEnteredID: $studentID);
 
             $STMT_updateStudentDetails = 'UPDATE student_details
                                           SET student_usercode = :student_usercode
                                           WHERE student_id = :student_id
                                           LIMIT 1';
-            $updateStudentDetails = $db1->prepare($STMT_updateStudentDetails);
-            $updateStudentDetails->bindValue(':student_usercode', $generatedUserCode, PDO::PARAM_STR);
-            $updateStudentDetails->bindValue(':student_id',       $studentID,         PDO::PARAM_INT);
+            $updateStudentDetails = $db1->prepare(query: $STMT_updateStudentDetails);
+            $updateStudentDetails->bindValue(param: ':student_usercode', value: $generatedUserCode);
+            $updateStudentDetails->bindValue(param: ':student_id', value: $studentID, type: PDO::PARAM_INT);
             $updateStudentDetails->execute();
 
             $STMT_insertStudentConfigurations = 'INSERT INTO student_configurations (student_id, student_usercode, student_email, student_account_activation_status)
                                                 VALUES (:student_id, :student_usercode, :student_email, 1)';
-            $insertStudentConfigurations = $db1->prepare($STMT_insertStudentConfigurations);
-            $insertStudentConfigurations->bindValue(':student_id',       $studentID,         PDO::PARAM_INT);
-            $insertStudentConfigurations->bindValue(':student_usercode', $generatedUserCode, PDO::PARAM_STR);
-            $insertStudentConfigurations->bindValue(':student_email',    $approvedEmail,     PDO::PARAM_STR);
+            $insertStudentConfigurations = $db1->prepare(query: $STMT_insertStudentConfigurations);
+            $insertStudentConfigurations->bindValue(param: ':student_id', value: $studentID, type: PDO::PARAM_INT);
+            $insertStudentConfigurations->bindValue(param: ':student_usercode', value: $generatedUserCode);
+            $insertStudentConfigurations->bindValue(param: ':student_email', value: $approvedEmail);
             $insertStudentConfigurations->execute();
 
             $generatedCurrentTimestamp = getCurrentTimestamp();
             $STMT_insertStudentTimestamps = 'INSERT INTO student_timestamps (student_id, student_usercode, student_email, student_account_creation_timestamp, student_batch_updating_timestamp)
                                             VALUES (:student_id, :student_usercode, :student_email, :student_account_creation_timestamp, :student_batch_updating_timestamp)';
-            $insertStudentTimestamps = $db1->prepare($STMT_insertStudentTimestamps);
-            $insertStudentTimestamps->bindValue(':student_id',                         $studentID,                PDO::PARAM_INT);
-            $insertStudentTimestamps->bindValue(':student_usercode',                   $generatedUserCode,        PDO::PARAM_STR);
-            $insertStudentTimestamps->bindValue(':student_email',                      $approvedEmail,            PDO::PARAM_STR);
-            $insertStudentTimestamps->bindValue(':student_account_creation_timestamp', $generatedCurrentTimestamp,PDO::PARAM_STR);
-            $insertStudentTimestamps->bindValue(':student_batch_updating_timestamp',   $generatedCurrentTimestamp,PDO::PARAM_STR);
+            $insertStudentTimestamps = $db1->prepare(query: $STMT_insertStudentTimestamps);
+            $insertStudentTimestamps->bindValue(param: ':student_id', value: $studentID, type: PDO::PARAM_INT);
+            $insertStudentTimestamps->bindValue(param: ':student_usercode', value: $generatedUserCode);
+            $insertStudentTimestamps->bindValue(param: ':student_email', value: $approvedEmail);
+            $insertStudentTimestamps->bindValue(param: ':student_account_creation_timestamp', value: $generatedCurrentTimestamp);
+            $insertStudentTimestamps->bindValue(param: ':student_batch_updating_timestamp', value: $generatedCurrentTimestamp);
             $insertStudentTimestamps->execute();
 
             $STMT_deleteApprovalRecord = 'DELETE FROM approval_users WHERE approval_email = :approval_email LIMIT 1';
-            $deleteApprovalRecord      = $db1->prepare($STMT_deleteApprovalRecord);
-            $deleteApprovalRecord->bindValue(':approval_email', $approvedEmail, PDO::PARAM_STR);
+            $deleteApprovalRecord      = $db1->prepare(query: $STMT_deleteApprovalRecord);
+            $deleteApprovalRecord->bindValue(param: ':approval_email', value: $approvedEmail);
             $deleteApprovalRecord->execute();
 
             $db1->commit();
-            setToast('Student approved successfully.', 'success', 5000);
+            setToast(message: 'Student approved successfully.', type: 'success', duration: 5000);
             break;
           }
           catch (PDOException $ex) {
             if ($db1->inTransaction()) $db1->rollBack();
 
-            if (!isRetryablePdoException($ex)) {
-              setToast('An error occurred while approving the student. Please contact the administrator.', 'danger', 7000);
-              logAppError($db2, null, getCurrentURL(), 'DATABASE', 'Error approving student: ' . $ex->getMessage());
+            if (!isRetryablePdoException(ex: $ex)) {
+              setToast(message: 'An error occurred while approving the student. Please contact the administrator.',
+                type: 'danger');
+              logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error approving student: ' . $ex->getMessage());
               break;
             }
 
             $currentAttempt++;
-            sleep(3);
+            sleep(seconds: 3);
           }
         }
         if ($currentAttempt >= $maxAttempts) {
-          setToast('Failed to approve student after multiple attempts. Please try again later.', 'danger', 7000);
+          setToast(message: 'Failed to approve student after multiple attempts. Please try again later.', type: 'danger');
         }
       }
     }
-    else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+    else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
   // Deletion Button Logic
   if (isset($_POST['deleteApprovalRecord'])) {
-    $deleteEmail = escapeOutput($_POST['delete_email'] ?? null);
-    $csrfToken   = escapeOutput($_POST['csrf_token']   ?? null);
+    $deleteEmail = escapeOutput(value: $_POST['delete_email'] ?? null);
+    $csrfToken   = escapeOutput(value: $_POST['csrf_token']   ?? null);
 
-    if (validateCsrfToken($csrfToken)) {
+    if (validateCsrfToken(token: $csrfToken)) {
       unsetCsrfToken();
 
       if (!empty($deleteEmail)) {
@@ -136,43 +137,43 @@
         while ($currentAttempt < $maxAttempts) {
           try {
             $STMT_deleteApproval = 'DELETE FROM approval_users WHERE approval_email = :email LIMIT 1';
-            $deleteApproval      = $db1->prepare($STMT_deleteApproval);
-            $deleteApproval->bindValue(':email', $deleteEmail, PDO::PARAM_STR);
+            $deleteApproval      = $db1->prepare(query: $STMT_deleteApproval);
+            $deleteApproval->bindValue(param: ':email', value: $deleteEmail);
             $deleteApproval->execute();
 
             if ($deleteApproval->rowCount() > 0) {
-              setToast('Approval request deleted successfully.', 'success', 5000);
+              setToast(message: 'Approval request deleted successfully.', type: 'success', duration: 5000);
             } else {
-              setToast('Record not found or already deleted.', 'warning', 5000);
+              setToast(message: 'Record not found or already deleted.', type: 'warning', duration: 5000);
             }
 
             break;
           }
           catch (PDOException $ex) {
-            if (!isRetryablePdoException($ex)) {
-              setToast('An error occurred while deleting the record. Please contact the administrator.', 'danger', 7000);
-              logAppError($db2, null, getCurrentURL(), 'DATABASE', 'Error deleting approval record: ' . $ex->getMessage());
+            if (!isRetryablePdoException(ex: $ex)) {
+              setToast(message: 'An error occurred while deleting the record. Please contact the administrator.', type: 'danger');
+              logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error deleting approval record: ' . $ex->getMessage());
               break;
             }
 
             $currentAttempt++;
-            sleep(3);
+            sleep(seconds: 3);
           }
         }
         if ($currentAttempt >= $maxAttempts) {
-          setToast('Failed to delete record after multiple attempts. Please try again later.', 'danger', 7000);
+          setToast(message: 'Failed to delete record after multiple attempts. Please try again later.', type: 'danger');
         }
       }
-      else setToast('Invalid record. Please try again.', 'danger', 5000);
+      else setToast(message: 'Invalid record. Please try again.', type: 'danger', duration: 5000);
     }
-    else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+    else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
   try { // After Button Actions, Reload the Approval List
     $STMT_retrieveApprovalsList = 'SELECT * FROM approval_users ORDER BY approval_rate_limiting_timestamp DESC';
-    $retrieveApprovalsList      = $db1->prepare($STMT_retrieveApprovalsList);
+    $retrieveApprovalsList      = $db1->prepare(query: $STMT_retrieveApprovalsList);
     $retrieveApprovalsList->execute();
-    $approvalRecords = $retrieveApprovalsList->fetchAll(PDO::FETCH_ASSOC);
+    $approvalRecords = $retrieveApprovalsList->fetchAll(mode: PDO::FETCH_ASSOC);
   }
   catch (PDOException) {
     $approvalRecords = [];
@@ -192,7 +193,7 @@
   require_once '../components/breadcrumb.php';
 ?>
 
-<section>
+<section class="flex-grow-1 justify-content-start">
   <div class="container-xxl d-flex flex-column">
     <div class="row gx-0 align-items-center justify-content-center">
       <div class="col-12 px-8 py-8">
@@ -211,14 +212,16 @@
                     style="top:50%;right:.75rem;transform:translateY(-50%);font-size:1.1rem;pointer-events:none;">
                 search
               </span>
-              <input type="search"
-                    id="approvalSearchInput"
-                    class="form-control ps-5"
-                    placeholder="Search by name or email…"
-                    autocomplete="off" />
+              <label for="approvalSearchInput">
+                <input type="search"
+                       id="approvalSearchInput"
+                       class="form-control ps-5"
+                       placeholder="Search by name or email…"
+                       autocomplete="off" />
+              </label>
             </div>
             <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fs-sm" id="approvalCountBadge">
-              <?php echo count($approvalRecords); ?> Pending
+              <?php echo count(value: $approvalRecords); ?> Pending
             </span>
           </div>
 
@@ -229,14 +232,9 @@
               'approval_rate_limiting_timestamp'
             ];
 
-            $columns = [];
-
-            if (!empty($approvalRecords)) {
-              $columns = array_filter(
-                array_keys($approvalRecords[0]),
-                fn($col) => !in_array($col, $excludedColumns, true)
-              );
-            }
+            $columns = array_filter(
+              array: array_keys(array: $approvalRecords[0]), callback: fn($col) => !in_array(needle: $col, haystack: $excludedColumns, strict: true)
+            );
           ?>
 
           <!-- Table -->
@@ -250,9 +248,7 @@
                     <th>
                       <?php 
                         echo htmlspecialchars(
-                          ucwords(str_replace('_', ' ', preg_replace('/^approval_/', '', $column))),
-                          ENT_QUOTES,
-                          'UTF-8'
+                          string: ucwords(string: str_replace(search: '_', replace: ' ', subject: preg_replace(pattern: '/^approval_/', replacement: '', subject: $column))), flags: ENT_QUOTES, encoding: 'UTF-8'
                         ); 
                       ?>
                     </th>
@@ -264,19 +260,19 @@
               <!-- TBODY -->
               <tbody id="approvalTableBody">
                 <?php foreach ($approvalRecords as $record):
-                  $rowEmail = htmlspecialchars($record['approval_email'] ?? '', ENT_QUOTES, 'UTF-8');
-                  $rowName  = htmlspecialchars($record['approval_name']  ?? '', ENT_QUOTES, 'UTF-8');
+                  $rowEmail = htmlspecialchars(string: $record['approval_email'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
+                  $rowName  = htmlspecialchars(string: $record['approval_name']  ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
                 ?>
-                <tr data-search-email="<?php echo strtolower($rowEmail); ?>"
-                    data-search-name="<?php echo strtolower($rowName); ?>">
+                <tr data-search-email="<?php echo strtolower(string: $rowEmail); ?>"
+                    data-search-name="<?php echo strtolower(string: $rowName); ?>">
                   
                   <?php foreach ($columns as $column): ?>
                     <td>
                       <?php 
-                        if(checkForEquality($column, 'approval_batch_details', 'strict')) {
-                          echo prettyPrintClassCode($record[$column] ?? '');
+                        if(checkForEquality(value1: $column, value2: 'approval_batch_details', equalityType: 'strict')) {
+                          echo prettyPrintClassCode(code: $record[$column] ?? '');
                         }
-                        else echo htmlspecialchars((string) ($record[$column] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
+                        else echo htmlspecialchars(string: (string) ($record[$column] ?? ''), flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
                     </td>
                   <?php endforeach; ?>
 
@@ -374,7 +370,7 @@
     tableBodyId:  'approvalTableBody',
     noResultsId:  'noApprovalResults',
     badgeId:      'approvalCountBadge',
-    total:        <?php echo count($approvalRecords); ?>,
+    total:        <?php echo count(value: $approvalRecords); ?>,
     searchAttrs:  ['searchEmail', 'searchName'],
     singularLabel: 'Pending',
     pluralLabel:   'Pending',

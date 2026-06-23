@@ -1,17 +1,20 @@
 <?php
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts([
+  $bootstrapData = bootstrapAccounts(options: [
     'require_login' => true,
     'required_roles' => ['admin'],
   ]);
 
-  extract($bootstrapData, EXTR_OVERWRITE);
+  extract(array: $bootstrapData);
 ?>
 
 <?php // Backend for Faculty Manager
-  $activeBatchesRaw = retrieveActiveBatchlist($db2);
-  $activeBatchList  = json_decode($activeBatchesRaw['value'] ?? '[]', true) ?: [];
+  $activeBatchesRaw = retrieveActiveBatchlist(db: $db2);
+  $activeBatchList  = json_decode(json: $activeBatchesRaw['value'] ?? '[]', associative: true) ?: [];
+
+  $activeSubjectsRaw = retrieveActiveSubjectlist(db: $db2);
+  $activeSubjects = json_decode(json: $activeSubjectsRaw['value'] ?? '[]', associative: true) ?: [];
 
   function fetchFacultyRecords(PDO $db): array {
     try {
@@ -31,8 +34,8 @@
                               LEFT JOIN faculty_timestamps ft
                                 ON fd.faculty_id = ft.faculty_id
                               ORDER BY fd.faculty_id DESC';
-      $fetchFaculty = $db->query($STMT_fetchFaculty);
-      return $fetchFaculty->fetchAll(PDO::FETCH_ASSOC) ?: [];
+      $fetchFaculty = $db->query(query: $STMT_fetchFaculty);
+      return $fetchFaculty->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
     } 
     catch (PDOException) {
       return [];
@@ -40,65 +43,68 @@
   }
 
   function formatBatchLabel(string $code): string {
-    [$grade, $board, $stream] = array_pad(explode('-', $code, 3), 3, 'NULL');
+    [$grade, $board, $stream] = array_pad(array: explode(separator: '-', string: $code, limit: 3), length: 3, value: 'NULL');
     $roman = ['5' => 'V', '6' => 'VI', '7' => 'VII', '8' => 'VIII', '9' => 'IX', '10' => 'X', '11' => 'XI', '12' => 'XII'];
     $gradeLabel = $roman[$grade] ?? $grade;
-    $streamLabel = ($stream && $stream !== 'NULL') ? ' (' . ucfirst(strtolower($stream)) . ')' : '';
+    $streamLabel = ($stream && $stream !== 'NULL') ? ' (' . ucfirst(string: strtolower(string: $stream)) . ')' : '';
     return $gradeLabel . ' ' . $board . $streamLabel;
+  }
+
+  function buildValidPairs(array $rawPairs, array $activeBatchlist, array $activeSubjects): array {
+    $validPairs = [];
+    $seenPairs = [];
+
+    foreach ($rawPairs as $pair) {
+      $b = htmlspecialchars(string: $pair['batch'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
+      $s = htmlspecialchars(string: $pair['subject'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
+      $key = $b . '|' . $s;
+
+      if (in_array(needle: $b, haystack: $activeBatchlist, strict: true)
+            &&
+          in_array(needle: $s, haystack: $activeSubjects, strict: true)
+            &&
+          !isset($seenPairs[$key])) {
+        $seenPairs[$key] = true;
+        $validPairs[] = ['batch' => $b, 'subject' => $s];
+      }
+    }
+    return $validPairs;
   }
 
   // Backend for Faculty Account Creation
   if (isset($_POST['createFacultyBtn'])) {
-    $enteredName     = escapeOutput($_POST['faculty_name'])     ?? null;
-    $enteredEmail    = escapeOutput($_POST['faculty_email'])    ?? null;
-    $csrfToken       = escapeOutput($_POST['csrf_token'])       ?? null;
+    $enteredName     = escapeOutput(value: $_POST['faculty_name'])     ?? null;
+    $enteredEmail    = escapeOutput(value: $_POST['faculty_email'])    ?? null;
+    $csrfToken       = escapeOutput(value: $_POST['csrf_token'])       ?? null;
     $rawPairsJson = $_POST['faculty_batch_subject_map'] ?? '[]';
-    $rawPairs = json_decode($rawPairsJson, true) ?: [];
+    $rawPairs = json_decode(json: $rawPairsJson, associative: true) ?: [];
 
-    $activeSubjectsRaw = retrieveActiveSubjectlist($db2);
-    $activeSubjects = json_decode($activeSubjectsRaw['value'] ?? '[]', true) ?: [];
+    $validPairs = buildValidPairs(rawPairs: $rawPairs, activeBatchlist: $activeBatchList, activeSubjects: $activeSubjects);
+    $batchValue = json_encode(value: $validPairs);
 
-    $validPairs = [];
-    $seen = [];
-    foreach ($rawPairs as $pair) {
-      $b = htmlspecialchars($pair['batch'] ?? '', ENT_QUOTES, 'UTF-8');
-      $s = htmlspecialchars($pair['subject'] ?? '', ENT_QUOTES, 'UTF-8');
-      $pairKey = $b . '|' . $s;
-      if (in_array($b, $activeBatchList, true) && in_array($s, $activeSubjects, true) && !isset($seen[$pairKey])) {
-        $seen[$pairKey] = true;
-        $validPairs[] = ['batch' => $b, 'subject' => $s];
-      }
-    }
-    $batchValue = json_encode($validPairs);
-
-    if (validateCsrfToken($csrfToken)) {
+    if (validateCsrfToken(token: $csrfToken)) {
       unsetCsrfToken();
 
-      $isValid = true;
-
       if (empty($validPairs)) {
-        setToast('Please select at least one batch for this faculty member.', 'danger', 6000);
-        $isValid = false;
-      } 
-      elseif ($isValid && !validateEmail($enteredEmail)) {
+        setToast(message: 'Please select at least one batch for this faculty member.', type: 'danger', duration: 6000);
+      }
+      elseif (!validateEmail(email: $enteredEmail)) {
         $facultyEmailValidationStatus = 'is-invalid';
         $facultyEmailHelpText         = '<span class="text-danger d-flex align-items-center gap-1 mt-1">
                                             <span class="material-symbols-outlined" style="font-size:1rem;">info</span>
                                             Please enter a valid email address.
                                           </span>';
-        $isValid = false;
       } 
-      elseif ($isValid && checkUserRecord($db1, 'faculty_details', ['faculty_email' => $enteredEmail])) {
+      elseif (checkUserRecord(db: $db1, table: 'faculty_details', conditions: ['faculty_email' => $enteredEmail])) {
         $facultyEmailValidationStatus = 'is-invalid';
         $facultyEmailHelpText         = '<span class="text-danger d-flex align-items-center gap-1 mt-1">
                                             <span class="material-symbols-outlined" style="font-size:1rem;">info</span>
                                             This email address is already associated with another faculty member.
                                           </span>';
-        $isValid = false;
       } 
-      elseif ($isValid) {
+      else {
         $generatedCode        = generateReferenceCode();
-        $hashedPassword       = password_hash($generatedCode, PASSWORD_DEFAULT);
+        $hashedPassword       = password_hash(password: $generatedCode, algo: PASSWORD_DEFAULT);
         $creationTimestamp    = getCurrentTimestamp();
 
         $currentAttemptForInsertingFacultyData = 0;
@@ -110,51 +116,60 @@
 
             $STMT_insertFacultyDetails = 'INSERT INTO faculty_details (faculty_email, faculty_name, faculty_password, faculty_reference_code)
                                                                 VALUES (:faculty_email, :faculty_name, :faculty_password, :faculty_reference_code)';
-            $insertFacultyDetails = $db1->prepare($STMT_insertFacultyDetails);
-            $insertFacultyDetails->bindValue(':faculty_email',          $enteredEmail,   PDO::PARAM_STR);
-            $insertFacultyDetails->bindValue(':faculty_name',           $enteredName,    PDO::PARAM_STR);
-            $insertFacultyDetails->bindValue(':faculty_password',       $hashedPassword, PDO::PARAM_STR);
-            $insertFacultyDetails->bindValue(':faculty_reference_code', $generatedCode,  PDO::PARAM_STR);
+            $insertFacultyDetails = $db1->prepare(query: $STMT_insertFacultyDetails);
+            $insertFacultyDetails->bindValue(param: ':faculty_email', value: $enteredEmail);
+            $insertFacultyDetails->bindValue(param: ':faculty_name', value: $enteredName);
+            $insertFacultyDetails->bindValue(param: ':faculty_password', value: $hashedPassword);
+            $insertFacultyDetails->bindValue(param: ':faculty_reference_code', value: $generatedCode);
             $insertFacultyDetails->execute();
 
             $facultyId       = (int) $db1->lastInsertId();
-            $facultyUsercode = generateUserCode('faculty', $facultyId);
+            $facultyUsercode = generateUserCode(userType: 'faculty', lastEnteredID: $facultyId);
 
             $STMT_updateFacultyUsercode = 'UPDATE faculty_details 
                                             SET faculty_usercode = :faculty_usercode 
                                             WHERE faculty_id = :faculty_id
                                             LIMIT 1';
-            $updateFacultyUsercode = $db1->prepare($STMT_updateFacultyUsercode);
-            $updateFacultyUsercode->bindValue(':faculty_usercode', $facultyUsercode, PDO::PARAM_STR);
-            $updateFacultyUsercode->bindValue(':faculty_id',       $facultyId,       PDO::PARAM_INT);
+            $updateFacultyUsercode = $db1->prepare(query: $STMT_updateFacultyUsercode);
+            $updateFacultyUsercode->bindValue(param: ':faculty_usercode', value: $facultyUsercode);
+            $updateFacultyUsercode->bindValue(param: ':faculty_id', value: $facultyId, type: PDO::PARAM_INT);
             $updateFacultyUsercode->execute();
 
             $STMT_insertFacultyConfig = 'INSERT INTO faculty_configurations (faculty_id, faculty_usercode, faculty_email, faculty_account_activation_status, faculty_batch_subject_map, faculty_has_updated_username, faculty_has_updated_account_profile, faculty_has_updated_password, faculty_has_opted_email_communication)
                         VALUES (:faculty_id, :faculty_usercode, :faculty_email, 1, :faculty_batch_subject_map, 0, 0, 0, 1)';
-            $insertFacultyConfig = $db1->prepare($STMT_insertFacultyConfig);
-            $insertFacultyConfig->bindValue(':faculty_id',                $facultyId,       PDO::PARAM_INT);
-            $insertFacultyConfig->bindValue(':faculty_usercode',          $facultyUsercode, PDO::PARAM_STR);
-            $insertFacultyConfig->bindValue(':faculty_email',             $enteredEmail,    PDO::PARAM_STR);
-            $insertFacultyConfig->bindValue(':faculty_batch_subject_map', $batchValue,      PDO::PARAM_STR);
+            $insertFacultyConfig = $db1->prepare(query: $STMT_insertFacultyConfig);
+            $insertFacultyConfig->bindValue(param: ':faculty_id', value: $facultyId, type: PDO::PARAM_INT);
+            $insertFacultyConfig->bindValue(param: ':faculty_usercode', value: $facultyUsercode);
+            $insertFacultyConfig->bindValue(param: ':faculty_email', value: $enteredEmail);
+            $insertFacultyConfig->bindValue(param: ':faculty_batch_subject_map', value: $batchValue);
             $insertFacultyConfig->execute();
 
             $STMT_insertFacultyTimestamps = 'INSERT INTO faculty_timestamps (faculty_id, faculty_usercode, faculty_email, faculty_account_creation_timestamp, faculty_profile_updating_timestamp)
                                                                       VALUES (:faculty_id, :faculty_usercode, :faculty_email, :faculty_account_creation_timestamp, :faculty_profile_updating_timestamp)';
-            $insertFacultyTimestamps = $db1->prepare($STMT_insertFacultyTimestamps);
-            $insertFacultyTimestamps->bindValue(':faculty_id',                         $facultyId,         PDO::PARAM_INT);
-            $insertFacultyTimestamps->bindValue(':faculty_usercode',                   $facultyUsercode,   PDO::PARAM_STR);
-            $insertFacultyTimestamps->bindValue(':faculty_email',                      $enteredEmail,      PDO::PARAM_STR);
-            $insertFacultyTimestamps->bindValue(':faculty_account_creation_timestamp', $creationTimestamp, PDO::PARAM_STR);
-            $insertFacultyTimestamps->bindValue(':faculty_profile_updating_timestamp', $creationTimestamp, PDO::PARAM_STR);
+            $insertFacultyTimestamps = $db1->prepare(query: $STMT_insertFacultyTimestamps);
+            $insertFacultyTimestamps->bindValue(param: ':faculty_id', value: $facultyId, type: PDO::PARAM_INT);
+            $insertFacultyTimestamps->bindValue(param: ':faculty_usercode', value: $facultyUsercode);
+            $insertFacultyTimestamps->bindValue(param: ':faculty_email', value: $enteredEmail);
+            $insertFacultyTimestamps->bindValue(param: ':faculty_account_creation_timestamp', value: $creationTimestamp);
+            $insertFacultyTimestamps->bindValue(param: ':faculty_profile_updating_timestamp', value: $creationTimestamp);
             $insertFacultyTimestamps->execute();
 
             $db1->commit();
 
-            $displayEmail = htmlspecialchars($enteredEmail,  ENT_QUOTES, 'UTF-8');
+            $displayEmail = htmlspecialchars(string: $enteredEmail, flags: ENT_QUOTES, encoding: 'UTF-8');
 
-            $mail = createConfiguredMailer();
-            $mail->addAddress($enteredEmail);
-            $mail->isHTML(true);
+            $mail = createConfiguredMailer($db2, $facultyUsercode);
+            try {
+              $mail->addAddress(address: $enteredEmail);
+            }
+            catch(Exception $ex) {
+              if($db1->inTransaction()) {
+                $db1->rollback();
+              }
+              logAppError(db: $db2, usercode: $facultyUsercode, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while parsing email address. ' . $ex->getMessage());
+              setToast(message: 'Error occurred while parsing email address.', type: 'danger');
+            }
+            $mail->isHTML();
             $mail->Subject = 'Faculty Account Created | Career Institute';
             $mail->Body    = '<!DOCTYPE html>
                               <html lang="en">
@@ -204,7 +219,7 @@
                                                               font-weight:bold;
                                                               color:#ffffff;
                                                               border-radius:4px;">
-                                                    ' . escapeOutput($generatedCode) . '
+                                                    ' . escapeOutput(value: $generatedCode) . '
                                                   </span>
                                                 </td>
                                               </tr>
@@ -255,7 +270,7 @@
                               </body>
                               </html>';
 
-            $mail->AltBody = "Welcome to Career Institute!\n\nYour faculty account was created successfully.\nReference code: " . escapeOutput($generatedCode) . "\n\nDon/'t share this code with anyone, as it serves as your temporary password for first-time login. Make sure to reset your password after logging in.";
+            $mail->AltBody = "Welcome to Career Institute!\n\nYour faculty account was created successfully.\nReference code: " . escapeOutput(value: $generatedCode) . "\n\nDon/'t share this code with anyone, as it serves as your temporary password for first-time login. Make sure to reset your password after logging in.";
 
             $currentAttemptForSendingFacultyEmail = 0;
             $maxRetriesForSendingFacultyEmail     = 3;
@@ -263,201 +278,164 @@
             while ($currentAttemptForSendingFacultyEmail < $maxRetriesForSendingFacultyEmail) {
               try {
                 if ($mail->send()) {
-                  setToast('Faculty account for ' . escapeOutput($enteredName) . ' was created successfully.', 'success', 6000);
+                  setToast(message: 'Faculty account for ' . escapeOutput(value: $enteredName) . ' was created successfully.', type: 'success', duration: 6000);
                   break;
                 }
               } catch (Exception $ex) {
-                if (!isRetryableSmtpFailure($mail)) {
-                  logAppError($db2, null, getCurrentURL(), 'MAIL', 'Error occurred while Sending Activation Mail: ' . $mail->ErrorInfo);
+                if (!isRetryableSmtpFailure(mail: $mail)) {
+                  logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while Sending Activation Mail: ' . $mail->ErrorInfo);
                   break;
                 }
               }
               $currentAttemptForSendingFacultyEmail++;
-              sleep(5);
+              sleep(seconds: 5);
             }
 
             break;
-          } catch (PDOException $ex) {
+          }
+          catch (PDOException $ex) {
             if ($db1->inTransaction()) $db1->rollBack();
 
-            if (!isRetryablePdoException($ex)) {
-              setToast('An error occurred while creating the faculty account. Please contact the system administrator.' . $ex->getMessage(), 'danger', 7000);
-              logAppError($db2, null, getCurrentURL(), 'DATABASE', 'Error creating faculty record: ' . $ex->getMessage());
+            if (!isRetryablePdoException(ex: $ex)) {
+              setToast(message: 'An error occurred while creating the faculty account. Please contact the system administrator.' . $ex->getMessage(), type: 'danger');
+              logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error creating faculty record: ' . $ex->getMessage());
               break;
             }
 
             $currentAttemptForInsertingFacultyData++;
-            sleep(3);
+            sleep(seconds: 3);
           }
         }
         if ($currentAttemptForInsertingFacultyData >= $maxRetriesForInsertingFacultyData) {
-          setToast('Failed to create faculty account after multiple attempts. Please try again later.', 'danger', 7000);
+          setToast(message: 'Failed to create faculty account after multiple attempts. Please try again later.', type: 'danger');
         }
       }
-    } else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+    }
+    else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
   // Backend for Faculty Account Editing (using Dialog Box)
   if (isset($_POST['editFacultyBtn'])) {
-    $editId         = (int) (escapeOutput($_POST['edit_faculty_id'])   ?? 0);
-    $editName       = escapeOutput($_POST['edit_faculty_name'])          ?? null;
-    $editEmail      = escapeOutput($_POST['edit_faculty_email'])         ?? null;
-    $editUsername   = escapeOutput($_POST['edit_faculty_username'])      ?? null;
-    $editBio        = escapeOutput($_POST['edit_faculty_bio'])           ?? null;
+    $editId         = (int) (escapeOutput(value: $_POST['edit_faculty_id'])         ?? 0);
+    $editName       = escapeOutput(value: $_POST['edit_faculty_name'])              ?? null;
+    $editEmail      = escapeOutput(value: $_POST['edit_faculty_email'])             ?? null;
+    $editUsername   = escapeOutput(value: $_POST['edit_faculty_username'])          ?? null;
+    $editBio        = escapeOutput(value: $_POST['edit_faculty_bio'])               ?? null;
     $editActivation = (int) isset($_POST['edit_faculty_account_activation_status']);
-    $rawEditPairs = json_decode($_POST['edit_faculty_batch_subject_map'] ?? '[]', true) ?: [];
-    $activeSubjectsRaw = retrieveActiveSubjectlist($db2);
-    $activeSubjects = json_decode($activeSubjectsRaw['value'] ?? '[]', true) ?: [];
+    $csrfToken      = escapeOutput(value: $_POST['csrf_token'])                     ?? null;
 
-    $editValidPairs = [];
-    $editSeen = [];
-    foreach ($rawEditPairs as $pair) {
-      $b = htmlspecialchars($pair['batch'] ?? '', ENT_QUOTES, 'UTF-8');
-      $s = htmlspecialchars($pair['subject'] ?? '', ENT_QUOTES, 'UTF-8');
-      $pairKey = $b . '|' . $s;
-      if (in_array($b, $activeBatchList, true) && in_array($s, $activeSubjects, true) && !isset($editSeen[$pairKey])) {
-        $editSeen[$pairKey] = true;
-        $editValidPairs[] = ['batch' => $b, 'subject' => $s];
-      }
-    }
-    $editBatchValue = json_encode($editValidPairs);
-    $csrfToken      = escapeOutput($_POST['csrf_token'])                 ?? null;
+    $rawEditPairs = json_decode(json: $_POST['edit_faculty_batch_subject_map'] ?? '[]', associative: true) ?: [];
+    $editValidPairs = buildValidPairs(rawPairs: $rawEditPairs, activeBatchlist: $activeBatchList, activeSubjects: $activeSubjects);
+    $editBatchValue = json_encode(value: $editValidPairs);
 
-    if (validateCsrfToken($csrfToken)) {
+    if (validateCsrfToken(token: $csrfToken)) {
       unsetCsrfToken();
 
-      $isValid = true;
-
       if ($editId <= 0) {
-        setToast('Invalid faculty record. Please try again.', 'danger', 6000);
-        $isValid = false;
+        setToast(message: 'Invalid faculty record. Please try again.', type: 'danger');
       }
-
-      if ($isValid && (empty($editName) || strlen($editName) < 2)) {
-        setToast('Please enter a valid full name (min. 2 characters).', 'danger', 6000);
-        $isValid = false;
+      elseif ((empty($editName) || strlen(string: $editName) < 2)) {
+        setToast(message: 'Please enter a valid full name (min. 2 characters).', type: 'danger');
       }
-
-      if ($isValid && !validateEmail($editEmail)) {
-        setToast('Please enter a valid email address.', 'danger', 6000);
-        $isValid = false;
+      elseif (!validateEmail(email: $editEmail)) {
+        setToast(message: 'Please enter a valid email address.', type: 'danger');
       }
-      
-      if ($isValid && empty($editValidPairs)) {
-        setToast('Please select at least one batch and subject combination for this faculty member.', 'danger', 6000);
-        $isValid = false;
+      elseif (empty($editValidPairs)) {
+        setToast(message: 'Please select at least one batch and subject combination for this faculty member.', type: 'danger');
       }
-
-      if ($isValid) {
-        try {
-          $checkEmail = $db1->prepare('SELECT faculty_id FROM faculty_details WHERE faculty_email = :email AND faculty_id != :id');
-          $checkEmail->bindValue(':email', $editEmail, PDO::PARAM_STR);
-          $checkEmail->bindValue(':id',    $editId,    PDO::PARAM_INT);
-          $checkEmail->execute();
-          if ($checkEmail->fetch()) {
-            setToast('This email address is already in use by another faculty member.', 'danger', 6000);
-            $isValid = false;
-          }
-        } catch (PDOException) {
-          setToast('An error occurred during validation. Please try again.', 'danger', 6000);
-          $isValid = false;
-        }
+      elseif(!validateUsername(username: $editUsername)) {
+        setToast(message: 'Please enter a valid username.', type: 'danger');
       }
+      else {
+        if(!checkUserRecord(db: $db1, table: 'faculty_details', conditions: ['faculty_email' => $editEmail])) {
+          $finalUsername = !empty($editUsername) ? $editUsername : null;
+          $finalBio      = !empty($editBio)      ? $editBio      : null;
 
-      $finalUsername = !empty($editUsername) ? $editUsername : null;
-      $finalBio      = !empty($editBio)      ? $editBio      : null;
+          if(!checkUserRecord(db: $db1, table: 'faculty_details', conditions: ['faculty_username' => $finalUsername])) {
+            $currentAttemptForUpdatingFacultyRecord = 0;
+            $maxRetriesForUpdatingFacultyRecord     = 3;
 
-      if ($isValid && $finalUsername !== null) {
-        try {
-          $checkUsername = $db1->prepare('SELECT faculty_id FROM faculty_details WHERE faculty_username = :un AND faculty_id != :id');
-          $checkUsername->bindValue(':un',  $finalUsername, PDO::PARAM_STR);
-          $checkUsername->bindValue(':id',  $editId,        PDO::PARAM_INT);
-          $checkUsername->execute();
-          if ($checkUsername->fetch()) {
-            setToast('This username is already taken by another faculty member.', 'danger', 6000);
-            $isValid = false;
-          }
-        } catch (PDOException) {
-          setToast('An error occurred during validation. Please try again.', 'danger', 6000);
-          $isValid = false;
-        }
-      }
+            while ($currentAttemptForUpdatingFacultyRecord < $maxRetriesForUpdatingFacultyRecord) {
+              try {
+                $db1->beginTransaction();
 
-      if ($isValid) {
-        $currentAttempt = 0;
-        $maxRetries     = 3;
-
-        while ($currentAttempt < $maxRetries) {
-          try {
-            $db1->beginTransaction();
-
-            $STMT_updateFacultyDetails = 'UPDATE faculty_details
+                $STMT_updateFacultyDetails = 'UPDATE faculty_details
                                             SET faculty_name     = :name,
                                                 faculty_email    = :email,
                                                 faculty_username = :username,
                                                 faculty_bio      = :bio
                                             WHERE faculty_id = :id
                                             LIMIT 1';
-            $updateFacultyDetails = $db1->prepare($STMT_updateFacultyDetails);
-            $updateFacultyDetails->bindValue(':name',     $editName,      PDO::PARAM_STR);
-            $updateFacultyDetails->bindValue(':email',    $editEmail,     PDO::PARAM_STR);
-            $updateFacultyDetails->bindValue(':username', $finalUsername, $finalUsername ? PDO::PARAM_STR : PDO::PARAM_NULL);
-            $updateFacultyDetails->bindValue(':bio',      $finalBio,      $finalBio      ? PDO::PARAM_STR : PDO::PARAM_NULL);
-            $updateFacultyDetails->bindValue(':id',       $editId,        PDO::PARAM_INT);
-            $updateFacultyDetails->execute();
+                $updateFacultyDetails = $db1->prepare(query: $STMT_updateFacultyDetails);
+                $updateFacultyDetails->bindValue(param: ':name', value: $editName);
+                $updateFacultyDetails->bindValue(param: ':email', value: $editEmail);
+                $updateFacultyDetails->bindValue(param: ':username', value: $finalUsername, type: $finalUsername ? PDO::PARAM_STR : PDO::PARAM_NULL);
+                $updateFacultyDetails->bindValue(param: ':bio', value: $finalBio, type: $finalBio      ? PDO::PARAM_STR : PDO::PARAM_NULL);
+                $updateFacultyDetails->bindValue(param: ':id', value: $editId, type: PDO::PARAM_INT);
+                $updateFacultyDetails->execute();
 
-            $STMT_updateFacultyConfig = 'UPDATE faculty_configurations
+                $STMT_updateFacultyConfig = 'UPDATE faculty_configurations
                                           SET faculty_account_activation_status = :status,
                                               faculty_email                     = :email,
                                               faculty_batch_subject_map        = :batch_list
                                           WHERE faculty_id = :id
                                           LIMIT 1';
-            $updateFacultyConfig = $db1->prepare($STMT_updateFacultyConfig);
-            $updateFacultyConfig->bindValue(':status',      $editActivation, PDO::PARAM_INT);
-            $updateFacultyConfig->bindValue(':email',       $editEmail,      PDO::PARAM_STR);
-            $updateFacultyConfig->bindValue(':batch_list',  $editBatchValue, PDO::PARAM_STR);
-            $updateFacultyConfig->bindValue(':id',          $editId,         PDO::PARAM_INT);
-            $updateFacultyConfig->execute();
+                $updateFacultyConfig = $db1->prepare(query: $STMT_updateFacultyConfig);
+                $updateFacultyConfig->bindValue(param: ':status', value: $editActivation, type: PDO::PARAM_INT);
+                $updateFacultyConfig->bindValue(param: ':email', value: $editEmail);
+                $updateFacultyConfig->bindValue(param: ':batch_list', value: $editBatchValue);
+                $updateFacultyConfig->bindValue(param: ':id', value: $editId, type: PDO::PARAM_INT);
+                $updateFacultyConfig->execute();
 
-            $STMT_updateFacultyTimestamps = 'UPDATE faculty_timestamps
+                $STMT_updateFacultyTimestamps = 'UPDATE faculty_timestamps
                                               SET faculty_email = :email
                                               WHERE faculty_id = :id
                                               LIMIT 1';
-            $updateFacultyTimestamps = $db1->prepare($STMT_updateFacultyTimestamps);
-            $updateFacultyTimestamps->bindValue(':email', $editEmail, PDO::PARAM_STR);
-            $updateFacultyTimestamps->bindValue(':id',    $editId,    PDO::PARAM_INT);
-            $updateFacultyTimestamps->execute();
+                $updateFacultyTimestamps = $db1->prepare(query: $STMT_updateFacultyTimestamps);
+                $updateFacultyTimestamps->bindValue(param: ':email', value: $editEmail);
+                $updateFacultyTimestamps->bindValue(param: ':id', value: $editId, type: PDO::PARAM_INT);
+                $updateFacultyTimestamps->execute();
 
-            $db1->commit();
+                $db1->commit();
 
-            setToast('Faculty record updated successfully.', 'success', 5000);
-            break;
-          } catch (PDOException $ex) {
-            if ($db1->inTransaction()) $db1->rollBack();
+                setToast(message: 'Faculty record updated successfully.', type: 'success', duration: 5000);
+                break;
+              }
+              catch (PDOException $ex) {
+                if ($db1->inTransaction()) $db1->rollBack();
 
-            if (!isRetryablePdoException($ex)) {
-              setToast('An error occurred while updating the record. Please contact the system administrator.', 'danger', 7000);
-              logAppError($db2, null, getCurrentURL(), 'DATABASE', 'Error updating faculty record: ' . $ex->getMessage());
-              break;
+                if (!isRetryablePdoException(ex: $ex)) {
+                  setToast(message: 'An error occurred while updating the record. Please contact the system administrator.', type: 'danger');
+                  logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error updating faculty record: ' . $ex->getMessage());
+                  break;
+                }
+
+                $currentAttemptForUpdatingFacultyRecord++;
+                sleep(seconds: 3);
+              }
             }
-
-            $currentAttempt++;
-            sleep(3);
+            if ($currentAttemptForUpdatingFacultyRecord >= $maxRetriesForUpdatingFacultyRecord) {
+              setToast(message: 'Failed to update the record after multiple attempts. Please try again later.', type: 'danger');
+            }
+          }
+          else {
+            setToast(message: 'This username is already taken by another faculty member.', type: 'danger');
           }
         }
-        if ($currentAttempt >= $maxRetries) {
-          setToast('Failed to update the record after multiple attempts. Please try again later.', 'danger', 7000);
+        else {
+          setToast(message: 'This email address is already in use by another faculty member.', type: 'danger');
         }
       }
-    } else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+    }
+    else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
   // Backend for Faculty Account Deletion (using Dialog Box)
   if (isset($_POST['deleteFacultyBtn'])) {
-    $deleteId  = (int) (escapeOutput($_POST['delete_faculty_id']) ?? null);
-    $csrfToken = escapeOutput($_POST['csrf_token'])               ?? null;
+    $deleteId  = (int) (escapeOutput(value: $_POST['delete_faculty_id']) ?? null);
+    $csrfToken = escapeOutput(value: $_POST['csrf_token'])               ?? null;
 
-    if (validateCsrfToken($csrfToken)) {
+    if (validateCsrfToken(token: $csrfToken)) {
       unsetCsrfToken();
 
       if ($deleteId != null) {
@@ -468,47 +446,47 @@
           try {
             $db1->beginTransaction();
 
-            $generatedUsercode = generateUserCode('faculty', $deleteId);
+            $generatedUsercode = generateUserCode(userType: 'faculty', lastEnteredID: $deleteId);
 
             // Multiple Rows to be deleted
             foreach (['faculty_configurations', 'faculty_timestamps', 'faculty_devicedetails'] as $table) {
-              $stmt = $db1->prepare("DELETE FROM {$table} WHERE faculty_usercode = :usercode");
-              $stmt->bindValue(':usercode', $generatedUsercode, PDO::PARAM_STR);
+              $stmt = $db1->prepare(query: "DELETE FROM $table WHERE faculty_usercode = :usercode");
+              $stmt->bindValue(param: ':usercode', value: $generatedUsercode);
               $stmt->execute();
             }
 
             // One unique row to be deleted
             $STMT_deleteFacultyDetails = 'DELETE FROM faculty_details WHERE faculty_usercode = :usercode LIMIT 1';
-            $deleteFacultyDetails = $db1->prepare($STMT_deleteFacultyDetails);
-            $deleteFacultyDetails->bindValue(':usercode', $generatedUsercode, PDO::PARAM_STR);
+            $deleteFacultyDetails = $db1->prepare(query: $STMT_deleteFacultyDetails);
+            $deleteFacultyDetails->bindValue(param: ':usercode', value: $generatedUsercode);
             $deleteFacultyDetails->execute();
 
             $db1->commit();
 
-            setToast('Faculty record deleted successfully.', 'success', 5000);
+            setToast(message: 'Faculty record deleted successfully.', type: 'success', duration: 5000);
             break;
           } catch (PDOException $ex) {
             if ($db1->inTransaction()) $db1->rollBack();
 
-            if (!isRetryablePdoException($ex)) {
-              setToast('An error occurred while deleting the record. Please contact the system administrator.', 'danger', 7000);
-              logAppError($db2, null, getCurrentURL(), 'DATABASE', 'Error deleting faculty record: ' . $ex->getMessage());
+            if (!isRetryablePdoException(ex: $ex)) {
+              setToast(message: 'An error occurred while deleting the record. Please contact the system administrator.', type: 'danger');
+              logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error deleting faculty record: ' . $ex->getMessage());
               break;
             }
 
             $currentAttemptForDeletingFacultyRecord++;
-            sleep(3);
+            sleep(seconds: 3);
           }
         }
         if ($currentAttemptForDeletingFacultyRecord >= $maxRetriesForDeletingFacultyRecord) {
-          setToast('Failed to delete the record after multiple attempts. Please try again later.', 'danger', 7000);
+          setToast(message: 'Failed to delete the record after multiple attempts. Please try again later.', type: 'danger');
         }
-      } else setToast('Invalid faculty record. Please try again.', 'danger', 6000);
-    } else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+      } else setToast(message: 'Invalid faculty record. Please try again.', type: 'danger', duration: 6000);
+    } else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
-  $facultyRecords = fetchFacultyRecords($db1);
-  $csrfTokenValue = htmlspecialchars(generateCsrfToken(), ENT_QUOTES, 'UTF-8');
+  $facultyRecords = fetchFacultyRecords(db: $db1);
+  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 ?>
 
 <?php // Headers 
@@ -546,7 +524,7 @@
                     <small class="text-body-secondary">All registered faculty members in the system</small>
                   </div>
                   <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fs-sm" id="facultyCountBadge">
-                    <?php echo count($facultyRecords); ?> <?php echo count($facultyRecords) === 1 ? 'Member' : 'Members'; ?>
+                    <?php echo count(value: $facultyRecords); ?> <?php echo count(value: $facultyRecords) === 1 ? 'Member' : 'Members'; ?>
                   </span>
                 </div>
 
@@ -557,11 +535,13 @@
                       style="top:50%;right:1rem;transform:translateY(-50%);font-size:1.1rem;pointer-events:none;">
                       search
                     </span>
-                    <input type="search"
-                      id="facultySearchInput"
-                      class="form-control ps-5"
-                      placeholder="Search by name or email…"
-                      autocomplete="off" />
+                    <label for="facultySearchInput">
+                      <input type="search"
+                             id="facultySearchInput"
+                             class="form-control ps-5"
+                             placeholder="Search by name or email…"
+                             autocomplete="off" />
+                    </label>
                   </div>
                 <?php endif; ?>
 
@@ -589,24 +569,24 @@
                       <tbody id="facultyTableBody">
                         <?php foreach ($facultyRecords as $record):
                           $facultyId              = (int) ($record['faculty_id']                                   ?? 0);
-                          $displayFacultyName     = htmlspecialchars($record['faculty_name']                       ?? '—',  ENT_QUOTES, 'UTF-8');
-                          $displayFacultyEmail    = htmlspecialchars($record['faculty_email']                      ?? '—',  ENT_QUOTES, 'UTF-8');
-                          $displayFacultyUsercode = htmlspecialchars($record['faculty_usercode']                   ?? '—',  ENT_QUOTES, 'UTF-8');
-                          $displayFacultyUsername = htmlspecialchars($record['faculty_username']                   ?? '',   ENT_QUOTES, 'UTF-8');
-                          $displayFacultyBio      = htmlspecialchars_decode($record['faculty_bio']                 ?? '',   ENT_QUOTES);
-                          $displayReferenceCode   = htmlspecialchars($record['faculty_reference_code']             ?? '',   ENT_QUOTES, 'UTF-8');
-                          $displayBatchValue      = htmlspecialchars($record['faculty_batch_subject_map']          ?? '[]', ENT_QUOTES, 'UTF-8');
-                          $displayCreationTs      = htmlspecialchars($record['faculty_account_creation_timestamp'] ?? '—',  ENT_QUOTES, 'UTF-8');
+                          $displayFacultyName     = htmlspecialchars(string: $record['faculty_name']                       ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
+                          $displayFacultyEmail    = htmlspecialchars(string: $record['faculty_email']                      ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
+                          $displayFacultyUsercode = htmlspecialchars(string: $record['faculty_usercode']                   ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
+                          $displayFacultyUsername = htmlspecialchars(string: $record['faculty_username']                   ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
+                          $displayFacultyBio      = htmlspecialchars_decode(string: $record['faculty_bio']                 ?? '', flags: ENT_QUOTES);
+                          $displayReferenceCode   = htmlspecialchars(string: $record['faculty_reference_code']             ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
+                          $displayBatchValue      = htmlspecialchars(string: $record['faculty_batch_subject_map']          ?? '[]', flags: ENT_QUOTES, encoding: 'UTF-8');
+                          $displayCreationTs      = htmlspecialchars(string: $record['faculty_account_creation_timestamp'] ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
                           $isActivated            = (bool) ($record['faculty_account_activation_status']           ?? false);
                           $hasCredentials         = !empty($displayReferenceCode) && $isActivated;
                         ?>
-                          <tr data-search-name="<?php echo strtolower($displayFacultyName); ?>"
-                            data-search-email="<?php echo strtolower($displayFacultyEmail); ?>">
+                          <tr data-search-name="<?php echo strtolower(string: $displayFacultyName); ?>"
+                            data-search-email="<?php echo strtolower(string: $displayFacultyEmail); ?>">
                             <td class="ps-4 py-3">
                               <div class="d-flex align-items-center gap-3">
                                 <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold"
                                   style="width:38px;height:38px;font-size:.85rem;flex-shrink:0;">
-                                  <?php echo strtoupper(substr($record['faculty_name'] ?? '?', 0, 1)); ?>
+                                  <?php echo strtoupper(string: substr(string: $record['faculty_name'] ?? '?', offset: 0, length: 1)); ?>
                                 </div>
                                 <div>
                                   <div class="fw-semibold lh-sm"><?php echo $displayFacultyName; ?></div>
@@ -732,7 +712,7 @@
                       type="text"
                       name="faculty_name"
                       placeholder="Enter Full Name..."
-                      value="<?php echo htmlspecialchars($_POST['faculty_name'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                      value="<?php echo htmlspecialchars(string: $_POST['faculty_name'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8'); ?>"
                       required />
                     <div class="form-text">
                       <?php echo $facultyNameHelpText ?? 'Enter the faculty member\'s full name.'; ?>
@@ -746,7 +726,7 @@
                       type="email"
                       name="faculty_email"
                       placeholder="Enter Email Address..."
-                      value="<?php echo htmlspecialchars($_POST['faculty_email'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"
+                      value="<?php echo htmlspecialchars(string: $_POST['faculty_email'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8'); ?>"
                       required />
                     <div class="form-text">
                       <?php echo $facultyEmailHelpText ?? 'This will be used for login and communication.'; ?>
@@ -763,27 +743,33 @@
                 </div>
                 <div class="card-body p-4">
                   <?php
-                    $activeSubjectsRaw = retrieveActiveSubjectlist($db2);
-                    $activeSubjectsList = json_decode($activeSubjectsRaw['value'] ?? '[]', true) ?: [];
+                    $activeSubjectsRaw = retrieveActiveSubjectlist(db: $db2);
+                    $activeSubjectsList = json_decode(json: $activeSubjectsRaw['value'] ?? '[]', associative: true) ?: [];
                   ?>
                   <?php if (!empty($activeBatchList) && !empty($activeSubjectsList)): ?>
                     <div class="d-flex gap-2 mb-3">
-                      <select class="form-select form-select-sm" id="pickerBatch">
-                        <option value="">Select batch...</option>
-                        <?php foreach ($activeBatchList as $code): ?>
-                          <option value="<?php echo htmlspecialchars($code, ENT_QUOTES, 'UTF-8'); ?>">
-                            <?php echo htmlspecialchars(formatBatchLabel($code), ENT_QUOTES, 'UTF-8'); ?>
-                          </option>
-                        <?php endforeach; ?>
-                      </select>
-                      <select class="form-select form-select-sm" id="pickerSubject">
-                        <option value="">Select subject...</option>
-                        <?php foreach ($activeSubjectsList as $subj): ?>
-                          <option value="<?php echo htmlspecialchars($subj, ENT_QUOTES, 'UTF-8'); ?>">
-                            <?php echo htmlspecialchars($subj, ENT_QUOTES, 'UTF-8'); ?>
-                          </option>
-                        <?php endforeach; ?>
-                      </select>
+                      <label for="pickerBatch">
+                        <select class="form-select form-select-sm" id="pickerBatch">
+                          <option value="">Select batch...</option>
+                          <?php foreach ($activeBatchList as $code): ?>
+                            <option value="<?php echo htmlspecialchars(string: $code, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
+                              <?php echo htmlspecialchars(string: formatBatchLabel(code: $code), flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                            </option>
+                          <?php endforeach; ?>
+                        </select>
+                      </label>
+
+                      <label for="pickerSubject">
+                        <select class="form-select form-select-sm" id="pickerSubject">
+                          <option value="">Select subject...</option>
+                          <?php foreach ($activeSubjectsList as $subj): ?>
+                            <option value="<?php echo htmlspecialchars(string: $subj, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
+                              <?php echo htmlspecialchars(string: $subj, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                            </option>
+                          <?php endforeach; ?>
+                        </select>
+                      </label>
+
                       <button type="button" class="btn btn-sm btn-outline-primary" onclick="addBatchSubjectPair('create')">Add</button>
                     </div>
                     <div id="pairChipContainer_create" class="d-flex flex-wrap gap-2 border rounded-3 p-3" style="min-height:50px;"></div>
@@ -893,22 +879,28 @@
         <label class="form-label fw-semibold fs-sm mb-2">Assigned Batches & Subjects</label>
         <?php if (!empty($activeBatchList) && !empty($activeSubjectsList)): ?>
           <div class="d-flex gap-2 mb-3">
-            <select class="form-select form-select-sm" id="editPickerBatch">
-              <option value="">Select batch...</option>
-              <?php foreach ($activeBatchList as $code): ?>
-                <option value="<?php echo htmlspecialchars($code, ENT_QUOTES, 'UTF-8'); ?>">
-                  <?php echo htmlspecialchars(formatBatchLabel($code), ENT_QUOTES, 'UTF-8'); ?>
-                </option>
-              <?php endforeach; ?>
-            </select>
-            <select class="form-select form-select-sm" id="editPickerSubject">
-              <option value="">Select subject...</option>
-              <?php foreach ($activeSubjectsList as $subj): ?>
-                <option value="<?php echo htmlspecialchars($subj, ENT_QUOTES, 'UTF-8'); ?>">
-                  <?php echo htmlspecialchars($subj, ENT_QUOTES, 'UTF-8'); ?>
-                </option>
-              <?php endforeach; ?>
-            </select>
+            <label for="editPickerBatch">
+              <select class="form-select form-select-sm" id="editPickerBatch">
+                <option value="">Select batch...</option>
+                <?php foreach ($activeBatchList as $code): ?>
+                  <option value="<?php echo htmlspecialchars(string: $code, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
+                    <?php echo htmlspecialchars(string: formatBatchLabel(code: $code), flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                  </option>
+                <?php endforeach; ?>
+              </select>
+            </label>
+
+            <label for="editPickerSubject">
+              <select class="form-select form-select-sm" id="editPickerSubject">
+                <option value="">Select subject...</option>
+                <?php foreach ($activeSubjectsList as $subj): ?>
+                  <option value="<?php echo htmlspecialchars(string: $subj, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
+                    <?php echo htmlspecialchars(string: $subj, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                  </option>
+                <?php endforeach; ?>
+              </select>
+            </label>
+
             <button type="button" class="btn btn-sm btn-outline-primary" onclick="addBatchSubjectPair('edit')">Add</button>
           </div>
           <div id="pairChipContainer_edit" class="d-flex flex-wrap gap-2 border rounded-3 p-3" style="min-height:50px;"></div>
@@ -1084,7 +1076,7 @@
     tableBodyId: 'facultyTableBody',
     noResultsId: 'noSearchResults',
     badgeId: 'facultyCountBadge',
-    total: <?php echo count($facultyRecords); ?>,
+    total: <?php echo count(value: $facultyRecords); ?>,
     searchAttrs: ['searchName', 'searchEmail'],
     singularLabel: 'Member',
     pluralLabel: 'Members',

@@ -1,18 +1,18 @@
 <?php
-  if (function_exists('set_time_limit')) {
-    set_time_limit(0);
+  if (function_exists(function: 'set_time_limit')) {
+    set_time_limit(seconds: 0);
   }
 
-  $lockHandle = fopen(sys_get_temp_dir() . '/career-institute-email-queue.lock', 'c');
+  $lockHandle = fopen(filename: sys_get_temp_dir() . '/career-institute-email-queue.lock', mode: 'c');
 
-  if ($lockHandle === false || !flock($lockHandle, LOCK_EX | LOCK_NB)) {
+  if ($lockHandle === false || !flock(stream: $lockHandle, operation: LOCK_EX | LOCK_NB)) {
     echo "Queued email cron is already running.\n";
     exit(0);
   }
 
-  register_shutdown_function(function () use ($lockHandle): void {
-    flock($lockHandle, LOCK_UN);
-    fclose($lockHandle);
+  register_shutdown_function(callback: function () use ($lockHandle): void {
+    flock(stream: $lockHandle, operation: LOCK_UN);
+    fclose(stream: $lockHandle);
   });
 
   $functionsRoot = __DIR__ . '/../functions';
@@ -22,7 +22,7 @@
   require_once $functionsRoot . '/security/envLoader.php';
   require_once $functionsRoot . '/cron/cron.php';
 
-  loadEnv($functionsRoot . '/security/credentials.env');
+  loadEnv(filePath: $functionsRoot . '/security/credentials.env');
 
   require_once $functionsRoot . '/mail/Exception.php';
   require_once $functionsRoot . '/mail/PHPMailer.php';
@@ -33,26 +33,22 @@
   function logQueuedEmailCronError(PDO $db, ?string $userCode, string $description): void {
     try {
       logAppError(
-        $db,
-        $userCode ?? 'SYSTEM',
-        'email-queue-cron',
-        'MAIL_QUEUE',
-        substr($description, 0, 240)
+        db: $db, usercode: $userCode ?? 'SYSTEM', url: 'email-queue-cron', type: 'MAIL_QUEUE', desc: substr(string: $description, offset: 0, length: 240)
       );
     }
     catch (Throwable) {
     }
   }
 
-  $db2 = connectDatabase('DB2');
+  $db2 = connectDatabase(dbPrefix: 'DB2');
 
   if ($db2 === null) {
-    fwrite(STDERR, "Unable to connect to the metadata database.\n");
+    fwrite(stream: STDERR, data: "Unable to connect to the metadata database.\n");
     exit(1);
   }
 
   $limit = isset($argv[1]) ? (int) $argv[1] : 25;
-  $records = fetchQueuedEmailRecords($db2, $limit);
+  $records = fetchQueuedEmailRecords(db: $db2, limit: $limit);
   $sentCount = 0;
   $failedCount = 0;
 
@@ -60,15 +56,15 @@
     $userCode = isset($record['email_usercode']) ? (string) $record['email_usercode'] : null;
 
     try {
-      if (!sendQueuedEmailRecord($record)) {
+      if (!sendQueuedEmailRecord(db: $db2, record: $record, usercode: $userCode)) {
         $failedCount++;
-        logQueuedEmailCronError($db2, $userCode, 'Queued email send returned false.');
+        logQueuedEmailCronError(db: $db2, userCode: $userCode, description: 'Queued email send returned false.');
         continue;
       }
 
-      if (!deleteQueuedEmailRecord($db2, $record)) {
+      if (!deleteQueuedEmailRecord(db: $db2, record: $record)) {
         $failedCount++;
-        logQueuedEmailCronError($db2, $userCode, 'Queued email was sent but could not be removed from email_records.');
+        logQueuedEmailCronError(db: $db2, userCode: $userCode, description: 'Queued email was sent but could not be removed from email_records.');
         continue;
       }
 
@@ -76,11 +72,11 @@
     }
     catch (Throwable $ex) {
       $failedCount++;
-      logQueuedEmailCronError($db2, $userCode, 'Queued email send failed: ' . $ex->getMessage());
+      logQueuedEmailCronError(db: $db2, userCode: $userCode, description: 'Queued email send failed: ' . $ex->getMessage());
     }
   }
 
-  updateCronRunLog($db2, 'sendQueuedEmails', $failedCount > 0 ? 'PARTIAL' : 'OK', "Sent: $sentCount, Failed: $failedCount");
+  updateCronRunLog(db: $db2, cronName: 'sendQueuedEmails', status: $failedCount > 0 ? 'PARTIAL' : 'OK', summary: "Sent: $sentCount, Failed: $failedCount");
 
   echo 'Queued email cron completed. Sent: ' . $sentCount . '. Failed: ' . $failedCount . ".\n";
 ?>

@@ -5,7 +5,7 @@
   require_once '../components/web/header.php';
 ?>
 
-<?php // Breadrumb
+<?php // Breadcrumb
   $breadcrumb_url_1 = '../';
   $breadcrumb_title_1 = 'Information Pages';
 

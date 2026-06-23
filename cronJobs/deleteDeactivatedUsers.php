@@ -7,47 +7,47 @@
   require_once $functionsRoot . '/utility/utilities.php';
   require_once $functionsRoot . '/cron/cron.php';
 
-  loadEnv($functionsRoot . '/security/credentials.env');
+  loadEnv(filePath: $functionsRoot . '/security/credentials.env');
 
-  echo "[START] Cron started at " . date('Y-m-d H:i:s') . PHP_EOL;
+  echo "[START] Cron started at " . date(format: 'Y-m-d H:i:s') . PHP_EOL;
 
-  $db1 = connectDatabase('DB1', PDO::ERRMODE_EXCEPTION);
-  $db2 = connectDatabase('DB2', PDO::ERRMODE_SILENT);
+  $db1 = connectDatabase(dbPrefix: 'DB1');
+  $db2 = connectDatabase(dbPrefix: 'DB2', connectionMode: PDO::ERRMODE_SILENT);
 
   $deletedCount = 0;
 
   if ($db1 instanceof PDO) {
     $fetchExpired = $db1->prepare(
-      'SELECT sc.student_usercode
+      query: 'SELECT sc.student_usercode
       FROM student_configurations sc
       INNER JOIN student_timestamps st
         ON sc.student_usercode COLLATE utf8mb4_unicode_ci = st.student_usercode COLLATE utf8mb4_unicode_ci
       WHERE sc.student_account_activation_status = 0
         AND st.student_account_deactivation_timestamp != :sentinel'
     );
-    $fetchExpired->bindValue(':sentinel', '01/01/2000 00:00:00', PDO::PARAM_STR);
+    $fetchExpired->bindValue(param: ':sentinel', value: '01/01/2000 00:00:00');
     $fetchExpired->execute();
 
-    $candidates = $fetchExpired->fetchAll(PDO::FETCH_ASSOC);
+    $candidates = $fetchExpired->fetchAll(mode: PDO::FETCH_ASSOC);
 
     foreach ($candidates as $candidate) {
       $usercode = $candidate['student_usercode'];
 
       $fetchTimestamp = $db1->prepare(
-        'SELECT student_account_deactivation_timestamp
+        query: 'SELECT student_account_deactivation_timestamp
          FROM student_timestamps
          WHERE student_usercode = :usercode
          LIMIT 1'
       );
-      $fetchTimestamp->bindValue(':usercode', $usercode, PDO::PARAM_STR);
+      $fetchTimestamp->bindValue(param: ':usercode', value: $usercode);
       $fetchTimestamp->execute();
-      $row = $fetchTimestamp->fetch(PDO::FETCH_ASSOC);
+      $row = $fetchTimestamp->fetch(mode: PDO::FETCH_ASSOC);
 
       if (!$row) {
         continue;
       }
 
-      if (getSecondsPassed($row['student_account_deactivation_timestamp']) <= 2592000) {
+      if (getSecondsPassed(inputTimestamp: $row['student_account_deactivation_timestamp']) <= 2592000) {
         continue;
       }
 
@@ -61,10 +61,10 @@
           'student_details',
         ] as $table) {
           $stmt = $db1->prepare(
-            'DELETE FROM ' . $table . '
+            query: 'DELETE FROM ' . $table . '
              WHERE student_usercode = :usercode'
           );
-          $stmt->bindValue(':usercode', $usercode, PDO::PARAM_STR);
+          $stmt->bindValue(param: ':usercode', value: $usercode);
           $stmt->execute();
         }
 
@@ -79,16 +79,15 @@
         }
 
         if ($db2 instanceof PDO) {
-          logAppError($db2, $usercode, 'cron://deleteExpiredStudents', 'DATABASE', 'Student deletion failed: ' . $ex->getMessage());
+          logAppError(db: $db2, usercode: $usercode, url: 'cron://deleteExpiredStudents', type: 'DATABASE', desc: 'Student deletion failed: ' . $ex->getMessage());
         }
       }
     }
   }
 
   if ($db2 instanceof PDO) {
-    updateCronRunLog($db2, 'deleteDeactivatedUsers', 'OK', "Students deleted: $deletedCount");
+    updateCronRunLog(db: $db2, cronName: 'deleteDeactivatedUsers', status: 'OK', summary: "Students deleted: $deletedCount");
   }
 
-  echo "[END] Cron finished at " . date('Y-m-d H:i:s') .
+  echo "[END] Cron finished at " . date(format: 'Y-m-d H:i:s') .
        " | Students deleted: $deletedCount" . PHP_EOL;
-?>

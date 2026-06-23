@@ -1,4 +1,4 @@
-<?php 
+<?php
   $root_directory = "/";
   $page_title     = "Courses | Career Institute";
   $logo_href      = "../";
@@ -8,7 +8,7 @@
   require_once '../components/web/header.php';
 ?>
 
-<?php // Breadrumb
+<?php // Breadcrumb
   $breadcrumb_url_1 = '../';
   $breadcrumb_title_1 = 'Information Pages';
 
@@ -31,7 +31,7 @@
   </div>
 </section>
 
-<section id="course-details">
+<section id="course-details" class="pb-7">
   <div class="container">
     <div class="row align-items-center">
       <div class="col-12 col-md-6 col-lg-5 pt-3" data-aos="fade-up">
@@ -48,28 +48,60 @@
                   <p class="fw-bold mb-1">Bihar School Examination Board (BSEB/ Bihar Board)</p>
                   <p class="fs-sm text-body-secondary mb-0">Grade 7 to Grade 12</p>
                 </div>
-                <div class="badge badge-rounded-circle text-bg-success-subtle ms-4"><i class="fe fe-check"></i></div>
+                <div class="badge badge-rounded-circle text-bg-success-subtle ms-4">
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                    <g id="SVGRepo_iconCarrier">
+                      <path d="M4 12.6111L8.92308 17.5L20 6.5" stroke="#2f8717" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </g>
+                  </svg>
+                </div>
               </div>
               <div class="list-group-item d-flex align-items-center">
                 <div class="me-auto">
                   <p class="fw-bold mb-1">Central Board of Secondary Education (CBSE)</p>
                   <p class="fs-sm text-body-secondary mb-0">Grade 5 to Grade 12</p>
                 </div>
-                <div class="badge badge-rounded-circle text-bg-success-subtle ms-4"><i class="fe fe-check"></i></div>
+                <div class="badge badge-rounded-circle text-bg-success-subtle ms-4">
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                    <g id="SVGRepo_iconCarrier">
+                      <path d="M4 12.6111L8.92308 17.5L20 6.5" stroke="#2f8717" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </g>
+                  </svg>
+                </div>
               </div>
               <div class="list-group-item d-flex align-items-center">
                 <div class="me-auto">
                   <p class="fw-bold mb-1">Indian Certificate of Secondary Education</p>
                   <p class="fs-sm text-body-secondary mb-0">Grade 7 to Grade 10</p>
                 </div>
-                <div class="badge badge-rounded-circle text-bg-success-subtle ms-4"><i class="fe fe-check"></i></div>
+                <div class="badge badge-rounded-circle text-bg-success-subtle ms-4">
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                    <g id="SVGRepo_iconCarrier">
+                      <path d="M4 12.6111L8.92308 17.5L20 6.5" stroke="#2f8717" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </g>
+                  </svg>
+                </div>
               </div>
               <div class="list-group-item d-flex align-items-center">
                 <div class="me-auto">
                   <p class="fw-bold mb-1">General Competition and Competitive Examinations</p>
                   <p class="fs-sm text-body-secondary mb-0">SSC/ Banking/ Railway/ JEE/ NEET/ KVPY/ Olympiads</p>
                 </div>
-                <div class="badge badge-rounded-circle text-bg-success-subtle ms-4"><i class="fe fe-check"></i></div>
+                <div class="badge badge-rounded-circle text-bg-success-subtle ms-4">
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                    <g id="SVGRepo_iconCarrier">
+                      <path d="M4 12.6111L8.92308 17.5L20 6.5" stroke="#2f8717" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </g>
+                  </svg>
+                </div>
               </div>
             </div>
           </div>
@@ -79,12 +111,23 @@
   </div>
 </section>
 
-<section class="pt-8 pt-md-10" id="about">
+<section class="section-border border-top" id="about">
   <div class="container">
-    <div class="row">
-      <div class="col-12 text-center">
-        <a href="#about" class="btn btn-white btn-rounded-circle shadow mt-n10" data-scroll='{"offset":0}'><i class="fe fe-arrow-down"></i></a>
-      </div>
+    <div class="row text-center justify-content-center mb-7 mb-sm-5">
+      <a href="#about"
+         class="btn btn-white btn-rounded-circle shadow w-auto"
+         style="position: relative; top: -20px;"
+         data-scroll='{"offset":0}'>
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
+             stroke="#000000">
+          <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+          <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+          <g id="SVGRepo_iconCarrier">
+            <path d="M12 6V18M12 18L7 13M12 18L17 13" stroke="#000000" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round"></path>
+          </g>
+        </svg>
+      </a>
     </div>
     <div class="row justify-content-center">
       <div class="col-12 col-md-10 col-lg-8 text-center">
@@ -113,7 +156,7 @@
       </div>
       <div class="col-12 col-lg-4">
         <div class="row align-items-center mb-8" data-aos="fade-up">
-          <div class="col-4 col-lg-5"><img src="../library/svg/arts.svg" alt="..." class="img-fluid"></div>
+          <div class="col-4 col-lg-5"><img src="../library/svg/language.svg" alt="..." class="img-fluid"></div>
           <div class="col-8 col-lg-7">
             <h3 class="fw-bold mb-2">Arts Stream</h3>
             <p class="text-gray-700 mb-0">Philosophy, History, Computer Science, Political Science, Sociology, Regional language, Economics, Hindi, Psychology</p>
@@ -128,11 +171,11 @@
   <div class="shape shape-bottom shape-fluid-x text-dark">
     <svg viewBox="0 0 2880 48" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M0 48h2880V0h-720C1442.5 52 720 0 720 0H0v48z" fill="currentColor"/>
-    </svg>      
+    </svg>
   </div>
 </div>
 
-<section class="pt-6 pt-md-8 bg-dark">
+<section class="pt-6 pt-md-8 bg-dark border-bottom border-white">
   <div class="container pb-6 pb-md-8">
     <div class="row align-items-center">
       <div class="col-12 col-md">

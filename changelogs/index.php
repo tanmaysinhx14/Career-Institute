@@ -5,7 +5,7 @@
   require_once '../components/web/header.php';
 ?>
 
-<?php // Breadrumb
+<?php // Breadcrumb
   $breadcrumb_url_1 = '../';
   $breadcrumb_title_1 = 'Service Pages';
 
@@ -46,7 +46,11 @@
 </div>
 
 <section class="pt-8 pt-md-10 overlay overlay-white overlay-90" 
-         style="background-image: url(/library/favicon/original512.png); background-size: auto 100%; background-repeat: no-repeat; background-position: center; overlay: 95%" id="about">
+         style="background-image: url(/library/favicon/original512.png);
+                background-size: auto 100%;
+                background-repeat: no-repeat;
+                background-position: center;"
+         id="about">
   <div class="container">
     <div class="row">
       <div class="col-12 text-center">
@@ -86,7 +90,7 @@
         <div class="card card-border border-dark shadow-lg mb-6 mb-md-8 mb-lg-0 lift lift-lg">
           <div class="card-body p-0 pt-5 px-5 text-center">
             <h4 class="fw-bold">Ease in Navigation</h4>
-            <p class="text-gray-700 mb-5">Offcanvas Navigation Bars rolled-out. Optimized Navigation Bars for All Screeens.</p>
+            <p class="text-gray-700 mb-5">Off-Canvas Navigation Bars rolled-out. Optimized Navigation Bars for All Screens.</p>
           </div>
         </div>
       </div>

@@ -1,11 +1,11 @@
 <?php
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts([
+  $bootstrapData = bootstrapAccounts(options: [
     'require_login' => false,
   ]);
 
-  extract($bootstrapData, EXTR_OVERWRITE);
+  extract(array: $bootstrapData);
 ?>
 
 <?php // Headers 
@@ -14,7 +14,7 @@
   require_once '../components/accounts/header.php'; 
 ?>
 
-<section>
+<section class="flex-grow-1 justify-content-start">
   <div class="container d-flex flex-column">
     <div class="row gx-0 align-items-center justify-content-center">
       <div class="d-flex flex-column align-items-center justify-content-center col-md-8 px-8 px-md-8 py-8 py-md-8">

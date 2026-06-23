@@ -31,7 +31,7 @@
   <body class="d-flex flex-column min-vh-100">
     <nav class="navbar navbar-expand-lg bg-dark border-bottom d-none d-lg-flex">
       <div class="container">
-        <a class="navbar-brand text-white" href="\">
+        <a class="navbar-brand text-white" href="/">
           <span class="logo-text">
             Career Institute
           </span>
@@ -42,7 +42,7 @@
 
     <nav class="navbar navbar-expand-lg bg-dark border-bottom d-flex d-lg-none">
       <div class="container">
-        <a class="navbar-brand text-white" href="\">
+        <a class="navbar-brand text-white" href="/">
           <span class="logo-text">
             Career Institute
           </span>

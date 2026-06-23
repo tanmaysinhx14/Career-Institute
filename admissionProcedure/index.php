@@ -1,11 +1,11 @@
 <?php 
-  $page_title     = "Admission Procedure | Career Institute";
+  $page_title = "Admission Procedure | Career Institute";
 
   require_once '../configurations/web/main.php';
   require_once '../components/web/header.php';
 ?>
 
-<?php // Breadrumb
+<?php // Breadcrumb
   $breadcrumb_url_1 = '../';
   $breadcrumb_title_1 = 'Information Pages';
 
@@ -39,7 +39,7 @@
         </div>
         <div class="d-flex">
           <div class="badge badge-rounded-circle text-bg-primary mt-1 me-4">&nbsp;2&nbsp;</div>
-          <p class="text-gray-800">Any one of the Identification Cards (like Aadhar Card/ Voter ID Card/ Driving License) would be also needed.</p>
+          <p class="text-gray-800">Any one of the Identification Cards (like Aadhaar Card/ Voter ID Card/ Driving License) would be also needed.</p>
         </div>
         <div class="d-flex">
           <div class="badge badge-rounded-circle text-bg-primary mt-1 me-4">&nbsp;3&nbsp;</div>
@@ -47,7 +47,7 @@
         </div>
         <div class="d-flex">
           <div class="badge badge-rounded-circle text-bg-primary mt-1 me-4">&nbsp;4&nbsp;</div>
-          <p class="text-gray-800">By filling the Form, you also get the privelige to have 7 Days of Free Demo Classes!</p>
+          <p class="text-gray-800">By filling the Form, you also get the privilege to have 7 Days of Free Demo Classes!</p>
         </div>
       </div>
 

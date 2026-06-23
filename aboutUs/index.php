@@ -5,7 +5,7 @@
   require_once '../components/web/header.php';
 ?>
 
-<?php // Breadrumb
+<?php // Breadcrumb
   $breadcrumb_url_1 = '/';
   $breadcrumb_title_1 = 'Information Pages';
 
@@ -21,7 +21,7 @@
       <div class="col-12 col">
         <a class="fs-sm text-decoration-none mb-3"><i class="fe fe-arrow-start"></i> Information Page</a>
         <h1 class="display-4 mb-2 fw-bold">About Career Institute</h1>
-        <p class="fs-sm text-gray-700">Last Updated <span><?php echo (new DateTime('01-06-2026'))->diff(new DateTime())->days; ?> days</span> ago  by Tanmay Sinha</p>
+        <p class="fs-sm text-gray-700">Last Updated <span><?php echo (new DateTime('01-06-2026'))->diff(new DateTime())->days; ?> days</span> ago by Tanmay Sinha</p>
       </div>
     </div>
 
@@ -32,7 +32,11 @@
     <div class="row">
       <div class="col-12 col-md-8">
         <h3>Who are we?</h3>
-        <p class="text-gray-800 mb-6 mb-md-8">Career Institute is recognized as one of the premier institutes in Patna, offering a comprehensive and affordable learning experience for students from Class 5 to 12 (CBSE/BSEB/ICSE) as well as those preparing for competitive exams like JEE/ NEET/ KVPY/ Olympiads/ SSC/ Banking/ Railways. We provide an extensive array of NCERT-aligned assignments, sample papers, mock tests, chapter-wise assessments, and scholarship tests, making us the ultimate destination for all educational resources.</p>
+        <p class="text-gray-800 mb-6 mb-md-8">Career Institute is recognized as one of the premier institutes in
+          Patna, offering a comprehensive and affordable learning experience for students from Class 5 to 12
+          (CBSE/BSEB/ICSE) as well as those preparing for competitive exams like JEE/ NEET/ KVPY/ Olympiads/ SSC/
+          Banking/ Railway. We provide an extensive array of NCERT-aligned assignments, sample papers, mock tests,
+          chapter-wise assessments, and scholarship tests, making us the ultimate destination for all educational resources.</p>
         <h3>What makes Career Institute exceptional?</h3>
         <p class="text-gray-800 mb-5">We recognize that each student has unique needs and potential, which is why we have meticulously designed a dynamic and individualized curriculum to cater to every learner. Here's how we achieve that:</p>
         <?php 

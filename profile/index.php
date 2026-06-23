@@ -1,67 +1,66 @@
 <?php
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts([
+  $bootstrapData = bootstrapAccounts(options: [
     'require_login' => true,
     'required_roles' => ['student', 'faculty', 'admin']
   ]);
 
-  extract($bootstrapData, EXTR_OVERWRITE);
+  extract(array: $bootstrapData);
 ?>
 
 <?php // Backend for Profile
-  if(checkForEquality(getUserRoleUsingUsercode($_SESSION['usercode']), 'student', 'strict')) { // For Students 
-    $isProfileEditable = getSecondsPassed($userRecord['student_profile_updating_timestamp']) >= 86400;
-    $isBatchEditable = isEligibleForBatchChange($userRecord['student_batch_updating_timestamp']);
-    $profileComplete = checkForEquality($userRecord['student_has_updated_username'], 1, 'strict');
+  if(checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'student', equalityType: 'strict')) { // For Students
+    $isProfileEditable = getSecondsPassed(inputTimestamp: $userRecord['student_profile_updating_timestamp']) >= 86400;
+    $isBatchEditable = isEligibleForBatchChange(lastUpdatedAt: $userRecord['student_batch_updating_timestamp']);
+    $profileComplete = checkForEquality(value1: $userRecord['student_has_updated_username'], value2: 1, equalityType: 'strict');
 
     function canSubmitStudentProfileForm(PDO $db, string $userCode): bool {
-      $rateLimit = getUserTimestampRateLimitStatus($db, 'student', $userCode, 'student_profile_rate_limit_timestamp', 60);
+      $rateLimit = getUserTimestampRateLimitStatus(db: $db, role: 'student', userCode: $userCode, column: 'student_profile_rate_limit_timestamp', cooldownSeconds: 60);
 
       if (($rateLimit['limited'] ?? false) === true) {
-        setToast('Please wait ' . max(1, (int) ($rateLimit['retry_after'] ?? 0)) . ' seconds before submitting another profile change.', 'warning', 7000);
+        setToast(message: 'Please wait ' . max(1, (int) ($rateLimit['retry_after'] ?? 0)) . ' seconds before submitting another profile change.', type: 'warning');
         return false;
       }
 
-      touchUserRateLimitTimestamp($db, 'student', $userCode, 'student_profile_rate_limit_timestamp');
+      touchUserRateLimitTimestamp(db: $db, role: 'student', userCode: $userCode, column: 'student_profile_rate_limit_timestamp');
       return true;
     }
 
     if (isset($_POST['saveAdditionalDetails'])) {
-      $updatedUsername     = normalizeInput($_POST['updatedUsername'] ?? null);
-      $updatedFatherName   = normalizeInput($_POST['fatherName'] ?? null);
-      $updatedGuardianName = normalizeInput($_POST['guardianName'] ?? null);
-      $batchDetails        = normalizeInput($_POST['batchDetails'] ?? null);
-      $updatedSchoolName   = normalizeInput($_POST['schoolName'] ?? null);
-      $updatedStudentBio   = normalizeInput($_POST['studentBio'] ?? null);
-      $csrfToken           = normalizeInput($_POST['csrf_token'] ?? null);
+      $updatedUsername     = normalizeInput(value: $_POST['updatedUsername'] ?? null);
+      $updatedFatherName   = normalizeInput(value: $_POST['fatherName'] ?? null);
+      $updatedGuardianName = normalizeInput(value: $_POST['guardianName'] ?? null);
+      $batchDetails        = normalizeInput(value: $_POST['batchDetails'] ?? null);
+      $updatedSchoolName   = normalizeInput(value: $_POST['schoolName'] ?? null);
+      $updatedStudentBio   = normalizeInput(value: $_POST['studentBio'] ?? null);
+      $csrfToken           = normalizeInput(value: $_POST['csrf_token'] ?? null);
 
-      if(validateCsrfToken($csrfToken)) {
+      if(validateCsrfToken(token: $csrfToken)) {
         unsetCsrfToken();
 
-        if (!canSubmitStudentProfileForm($db1, $_SESSION['usercode'])) {
-        }
-        elseif (!$profileComplete && !validateUsername($updatedUsername)) {
-          setToast('Enter Username according to the Instructions provided.', 'danger', 7000);
-        }
-        elseif (!$profileComplete) {
-          $usernameCheckStatus = checkUserRecord($db1, 'student_details', ['student_username' => $updatedUsername]);
-
-          if(checkForEquality($usernameCheckStatus, true, 'strict')) {
-            setToast('This Username has already been taken. Please try another one.', 'danger', 7000);
+        if (canSubmitStudentProfileForm(db: $db1, userCode: $_SESSION['usercode'])) {
+          if (!$profileComplete && !validateUsername(username: $updatedUsername)) {
+            setToast(message: 'Enter Username according to the Instructions provided.', type: 'danger');
           }
-          elseif (!validateRequiredFormFields([$updatedFatherName, $updatedGuardianName, $batchDetails, $updatedSchoolName])) {
-            setToast('One or more required fields are empty!', 'danger', 7000);
-          }
-          else {
-            $currentTimestamp = getCurrentTimestamp();
-            $attempt = 0;
-            $maxAttempts = 3;
-            while ($attempt < $maxAttempts) {
-              try {
-                $db1->beginTransaction();
+          elseif (!$profileComplete) {
+            $usernameCheckStatus = checkUserRecord(db: $db1, table: 'student_details', conditions: ['student_username' => $updatedUsername]);
 
-                $STMT_firstTimeStudentDetails = 'UPDATE student_details
+            if(checkForEquality(value1: $usernameCheckStatus, value2: true, equalityType: 'strict')) {
+              setToast(message: 'This Username has already been taken. Please try another one.', type: 'danger');
+            }
+            elseif (!validateRequiredFormFields(fields: [$updatedFatherName, $updatedGuardianName, $batchDetails, $updatedSchoolName])) {
+              setToast(message: 'One or more required fields are empty!', type: 'danger');
+            }
+            else {
+              $currentTimestamp = getCurrentTimestamp();
+              $attempt = 0;
+              $maxAttempts = 3;
+              while ($attempt < $maxAttempts) {
+                try {
+                  $db1->beginTransaction();
+
+                  $STMT_firstTimeStudentDetails = 'UPDATE student_details
                                                   SET student_username       = :student_username,
                                                       student_father_name    = :student_father_name,
                                                       student_guardian_name  = :student_guardian_name,
@@ -69,462 +68,458 @@
                                                       student_school_name    = :student_school_name,
                                                       student_bio            = :student_bio
                                                   WHERE student_usercode = :student_usercode';
-                $firstTimeStudentDetails = $db1->prepare($STMT_firstTimeStudentDetails);
-                $firstTimeStudentDetails->bindValue(':student_username',      $updatedUsername,      PDO::PARAM_STR);
-                $firstTimeStudentDetails->bindValue(':student_father_name',   $updatedFatherName,    PDO::PARAM_STR);
-                $firstTimeStudentDetails->bindValue(':student_guardian_name', $updatedGuardianName,  PDO::PARAM_STR);
-                $firstTimeStudentDetails->bindValue(':student_batch_details', $batchDetails,         PDO::PARAM_STR);
-                $firstTimeStudentDetails->bindValue(':student_school_name',   $updatedSchoolName,    PDO::PARAM_STR);
-                $firstTimeStudentDetails->bindValue(':student_bio',           $updatedStudentBio,    PDO::PARAM_STR);
-                $firstTimeStudentDetails->bindValue(':student_usercode',      $_SESSION['usercode'], PDO::PARAM_STR);
-                $firstTimeStudentDetails->execute();
+                  $firstTimeStudentDetails = $db1->prepare(query: $STMT_firstTimeStudentDetails);
+                  $firstTimeStudentDetails->bindValue(param: ':student_username', value: $updatedUsername);
+                  $firstTimeStudentDetails->bindValue(param: ':student_father_name', value: $updatedFatherName);
+                  $firstTimeStudentDetails->bindValue(param: ':student_guardian_name', value: $updatedGuardianName);
+                  $firstTimeStudentDetails->bindValue(param: ':student_batch_details', value: $batchDetails);
+                  $firstTimeStudentDetails->bindValue(param: ':student_school_name', value: $updatedSchoolName);
+                  $firstTimeStudentDetails->bindValue(param: ':student_bio', value: $updatedStudentBio);
+                  $firstTimeStudentDetails->bindValue(param: ':student_usercode', value: $_SESSION['usercode']);
+                  $firstTimeStudentDetails->execute();
 
-                $STMT_firstTimeStudentConfigurations = 'UPDATE student_configurations
+                  $STMT_firstTimeStudentConfigurations = 'UPDATE student_configurations
                                                         SET student_has_updated_username       = :student_has_updated_username,
                                                             student_has_updated_account_profile = :student_has_updated_account_profile
                                                         WHERE student_usercode = :student_usercode';
-                $firstTimeStudentConfigurations = $db1->prepare($STMT_firstTimeStudentConfigurations);
-                $firstTimeStudentConfigurations->bindValue(':student_has_updated_username', 1, PDO::PARAM_BOOL);
-                $firstTimeStudentConfigurations->bindValue(':student_has_updated_account_profile', 1, PDO::PARAM_INT);
-                $firstTimeStudentConfigurations->bindValue(':student_usercode', $_SESSION['usercode'], PDO::PARAM_STR);
-                $firstTimeStudentConfigurations->execute();
+                  $firstTimeStudentConfigurations = $db1->prepare(query: $STMT_firstTimeStudentConfigurations);
+                  $firstTimeStudentConfigurations->bindValue(param: ':student_has_updated_username', value: 1, type: PDO::PARAM_BOOL);
+                  $firstTimeStudentConfigurations->bindValue(param: ':student_has_updated_account_profile', value: 1, type: PDO::PARAM_INT);
+                  $firstTimeStudentConfigurations->bindValue(param: ':student_usercode', value: $_SESSION['usercode']);
+                  $firstTimeStudentConfigurations->execute();
 
-                $STMT_firstTimeStudentTimestamps = 'UPDATE student_timestamps
+                  $STMT_firstTimeStudentTimestamps = 'UPDATE student_timestamps
                                                     SET student_profile_updating_timestamp = :student_profile_updating_timestamp
                                                     WHERE student_usercode = :student_usercode';
-                $firstTimeStudentTimestamps = $db1->prepare($STMT_firstTimeStudentTimestamps);
-                $firstTimeStudentTimestamps->bindValue(':student_profile_updating_timestamp', $currentTimestamp, PDO::PARAM_STR);
-                $firstTimeStudentTimestamps->bindValue(':student_usercode', $_SESSION['usercode'], PDO::PARAM_STR);
-                $firstTimeStudentTimestamps->execute();
+                  $firstTimeStudentTimestamps = $db1->prepare(query: $STMT_firstTimeStudentTimestamps);
+                  $firstTimeStudentTimestamps->bindValue(param: ':student_profile_updating_timestamp', value: $currentTimestamp);
+                  $firstTimeStudentTimestamps->bindValue(param: ':student_usercode', value: $_SESSION['usercode']);
+                  $firstTimeStudentTimestamps->execute();
 
-                if ($db1->commit()) {
-                  setToast('Profile created successfully.', 'success', 7000);
-                  redirectTo('./', 0);
-                  break;
+                  if ($db1->commit()) {
+                    setToast(message: 'Profile created successfully.', type: 'success');
+                    redirectTo(url: './');
+                    // Redirect To Function is equivalent of using break; statement
+                  }
+                }
+                catch (PDOException $ex) {
+                  if ($db1->inTransaction()) $db1->rollBack();
+                  if (!isRetryablePdoException(ex: $ex)) {
+                    setToast(message: 'Error occurred while Creating Profile. Contact Admin.', type: 'danger');
+                    logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE',  desc: 'Error occurred while Creating Student Profile: ' . $ex->getMessage());
+                    break;
+                  }
+                  $attempt++;
+                  sleep(seconds: 5);
                 }
               }
-              catch (PDOException $ex) {
-                if ($db1->inTransaction()) $db1->rollBack();
-                if (!isRetryablePdoException($ex)) {
-                  setToast('Error occured while Creating Profile. Contact Admin.', 'danger', 7000);
-                  logAppError($db2, $_SESSION['usercode'], getCurrentURL(), 'DATABASE', 'Error occured while Creating Student Profile: ' . $ex->getMessage());
-                  break;
-                }
-                $attempt++;
-                sleep(5);
+              if ($attempt >= $maxAttempts) {
+                setToast(message: 'Error occurred while Creating Profile. Contact Admin.', type: 'danger');
               }
-            }
-            if ($attempt >= $maxAttempts) {
-              setToast('Error occured while Creating Profile. Contact Admin.', 'danger', 7000);
             }
           }
-        }
-        elseif($isProfileEditable) {
-          if (validateRequiredFormFields([$updatedFatherName, $updatedGuardianName, $batchDetails, $updatedSchoolName])) {
-            $currentTimestamp = getCurrentTimestamp();
-            $attempt = 0;
-            $maxAttempts = 3;
-            while ($attempt < $maxAttempts) {
-              try {
-                $db1->beginTransaction();
+          elseif($isProfileEditable) {
+            if (validateRequiredFormFields(fields: [$updatedFatherName, $updatedGuardianName, $batchDetails, $updatedSchoolName])) {
+              $currentTimestamp = getCurrentTimestamp();
+              $attempt = 0;
+              $maxAttempts = 3;
+              while ($attempt < $maxAttempts) {
+                try {
+                  $db1->beginTransaction();
 
-                if ($isBatchEditable) {
-                  $STMT_updateStudentDetails = 'UPDATE student_details
+                  if ($isBatchEditable) {
+                    $STMT_updateStudentDetails = 'UPDATE student_details
                                                 SET student_father_name      = :student_father_name,
                                                     student_guardian_name    = :student_guardian_name,
                                                     student_batch_details    = :student_batch_details,
                                                     student_school_name      = :student_school_name,
                                                     student_bio              = :student_bio
                                                 WHERE student_usercode = :student_usercode';
-                }
-                else {
-                  $STMT_updateStudentDetails = 'UPDATE student_details
+                  }
+                  else {
+                    $STMT_updateStudentDetails = 'UPDATE student_details
                                                 SET student_father_name      = :student_father_name,
                                                     student_guardian_name    = :student_guardian_name,
                                                     student_school_name      = :student_school_name,
                                                     student_bio              = :student_bio
                                                 WHERE student_usercode = :student_usercode';
-                }
+                  }
 
-                $update_studentDetails = $db1->prepare($STMT_updateStudentDetails);
-                $update_studentDetails->bindValue(':student_father_name',     $updatedFatherName,    PDO::PARAM_STR);
-                $update_studentDetails->bindValue(':student_guardian_name',   $updatedGuardianName,  PDO::PARAM_STR);
-                if ($isBatchEditable) {
-                  $update_studentDetails->bindValue(':student_batch_details', $batchDetails,         PDO::PARAM_STR);
-                }
-                $update_studentDetails->bindValue(':student_school_name',     $updatedSchoolName,    PDO::PARAM_STR);
-                $update_studentDetails->bindValue(':student_bio',             $updatedStudentBio,    PDO::PARAM_STR);
-                $update_studentDetails->bindValue(':student_usercode',        $_SESSION['usercode'], PDO::PARAM_STR);
-                $update_studentDetails->execute();
+                  $update_studentDetails = $db1->prepare(query: $STMT_updateStudentDetails);
+                  $update_studentDetails->bindValue(param: ':student_father_name', value: $updatedFatherName);
+                  $update_studentDetails->bindValue(param: ':student_guardian_name', value: $updatedGuardianName);
+                  if ($isBatchEditable) {
+                    $update_studentDetails->bindValue(param: ':student_batch_details', value: $batchDetails);
+                  }
+                  $update_studentDetails->bindValue(param: ':student_school_name', value: $updatedSchoolName);
+                  $update_studentDetails->bindValue(param: ':student_bio', value: $updatedStudentBio);
+                  $update_studentDetails->bindValue(param: ':student_usercode', value: $_SESSION['usercode']);
+                  $update_studentDetails->execute();
 
-                $STMT_uploadProfileUpdationTimestamp = 'UPDATE student_timestamps
+                  $STMT_uploadProfileUpdationTimestamp = 'UPDATE student_timestamps
                                                         SET student_profile_updating_timestamp = :student_profile_updating_timestamp
                                                         WHERE student_usercode = :student_usercode';
-                $uploadProfileUpdationTimestamp = $db1->prepare($STMT_uploadProfileUpdationTimestamp);
-                $uploadProfileUpdationTimestamp->bindValue(':student_profile_updating_timestamp', $currentTimestamp, PDO::PARAM_STR);
-                $uploadProfileUpdationTimestamp->bindValue(':student_usercode', $_SESSION['usercode'], PDO::PARAM_STR);
-                $uploadProfileUpdationTimestamp->execute();
+                  $uploadProfileUpdationTimestamp = $db1->prepare(query: $STMT_uploadProfileUpdationTimestamp);
+                  $uploadProfileUpdationTimestamp->bindValue(param: ':student_profile_updating_timestamp', value: $currentTimestamp);
+                  $uploadProfileUpdationTimestamp->bindValue(param: ':student_usercode', value: $_SESSION['usercode']);
+                  $uploadProfileUpdationTimestamp->execute();
 
-                if ($db1->commit()) {
-                  setToast('Profile Details updated successfully.', 'success', 7000);
-                  redirectTo('./', 0);
-                  break;
+                  if ($db1->commit()) {
+                    setToast(message: 'Profile Details updated successfully.', type: 'success');
+                    redirectTo(url: './');
+                    // Redirect To Function is equivalent of using break; statement
+                  }
+                }
+                catch (PDOException $ex) {
+                  if($db1->inTransaction()) $db1->rollBack();
+                  if(!isRetryablePdoException(ex: $ex)) {
+                    setToast(message: 'Error occurred while Updating Additional Details. Contact Admin.', type: 'danger');
+                    logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE',
+                      desc: 'Error occurred while Updating Additional Details: ' . $ex->getMessage());
+                    break;
+                  }
+                  $attempt++;
+                  sleep(seconds: 5);
                 }
               }
-              catch (PDOException $ex) {
-                if($db1->inTransaction()) $db1->rollBack();
-                if(!isRetryablePdoException($ex)) {
-                  setToast('Error occured while Updating Additional Details. Contact Admin.', 'danger', 7000);
-                  logAppError($db2, $_SESSION['usercode'], getCurrentURL(), 'DATABASE', 'Error occured while Updating Additional Details: ' . $ex->getMessage());
-                  break;
-                }
-                $attempt++;
-                sleep(5);
+              if($attempt >= $maxAttempts) {
+                setToast(message: 'Error occurred while Updating Additional Details. Contact Admin.', type: 'danger');
               }
             }
-            if($attempt >= $maxAttempts) {
-              setToast('Error occured while Updating Additional Details. Contact Admin.', 'danger', 7000);
+            else {
+              setToast(message: 'One or more required fields are empty!', type: 'danger');
             }
           }
           else {
-            setToast('One or more required fields are empty!', 'danger', 7000);
+            setToast(message: 'Profile Details can be changed again after 1 day!', type: 'danger');
           }
         }
-        else {
-          setToast('Profile Details can be changed again after 1 day!', 'danger', 7000);
-        }
       }
-      else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+      else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
 
     elseif (isset($_POST['saveConfigurations'])) {
-      $csrfToken = normalizeInput($_POST['csrf_token'] ?? null);
+      $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
 
-      if(validateCsrfToken($csrfToken)) {
+      if(validateCsrfToken(token: $csrfToken)) {
         unsetCsrfToken();
 
-        if (!canSubmitStudentProfileForm($db1, $_SESSION['usercode'])) {
-        }
-        else {
+        if (canSubmitStudentProfileForm(db: $db1, userCode: $_SESSION['usercode'])) {
           $STMT_updateStudentEmailPreference = 'UPDATE student_configurations
                                                 SET student_has_opted_email_communication = :student_has_opted_email_communication
                                                 WHERE student_usercode = :student_usercode
                                                 LIMIT 1';
-          $updateStudentEmailPreference = $db1->prepare($STMT_updateStudentEmailPreference);
-          $updateStudentEmailPreference->bindValue(':student_has_opted_email_communication', isset($_POST['emailConfiguration']) ? 1 : 0, PDO::PARAM_INT);
-          $updateStudentEmailPreference->bindValue(':student_usercode', $_SESSION['usercode'], PDO::PARAM_STR);
+          $updateStudentEmailPreference = $db1->prepare(query: $STMT_updateStudentEmailPreference);
+          $updateStudentEmailPreference->bindValue(param: ':student_has_opted_email_communication', value: isset($_POST['emailConfiguration']) ? 1 : 0, type: PDO::PARAM_INT);
+          $updateStudentEmailPreference->bindValue(param: ':student_usercode', value: $_SESSION['usercode']);
 
-          $attempt = 0;
-          $maxAttempts = 3;
-          while($attempt < $maxAttempts) {
+          $currentAttemptForUpdatingEmailPreference = 0;
+          $maxAttemptsForUpdatingEmailPreference = 3;
+          while($currentAttemptForUpdatingEmailPreference < $maxAttemptsForUpdatingEmailPreference) {
             try {
               if($updateStudentEmailPreference->execute()) {
-                setToast('Email Communication Preference saved successfully.', 'success', 7000);
-                redirectTo('./', 0);
-                break;
+                setToast(message: 'Email Communication Preference saved successfully.', type: 'success');
+                redirectTo(url: './');
+                // Redirect To Function is equivalent of using break; statement
               }
             }
             catch (PDOException $ex) {
-              if(!isRetryablePdoException($ex)) {
-                setToast('Error occured while Updating Email Preference. Contact Admin.', 'danger', 7000);
-                logAppError($db2, $_SESSION['usercode'], getCurrentURL(), 'DATABASE', 'Error occured while updating Email Preference: ' . $ex->getMessage());
+              if(!isRetryablePdoException(ex: $ex)) {
+                setToast(message: 'Error occurred while Updating Email Preference. Contact Admin.', type: 'danger');
+                logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Error occurred while updating Email Preference: ' . $ex->getMessage());
                 break;
               }
             }
-            $attempt++;
-            sleep(5);
+            $currentAttemptForUpdatingEmailPreference++;
+            sleep(seconds: 5);
           }
-          if($attempt >= $maxAttempts) {
-            setToast('Error occured while updating Email Preference. Contact Admin.', 'danger', 7000);
+          if($currentAttemptForUpdatingEmailPreference >= $maxAttemptsForUpdatingEmailPreference) {
+            setToast(message: 'Error occurred while updating Email Preference. Contact Admin.', type: 'danger');
           }
+
         }
       }
-      else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+      else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
   }
 
-  if(checkForEquality(getUserRoleUsingUsercode($_SESSION['usercode']), 'faculty', 'strict')) { // For Faculties 
-    $isProfileEditable = getSecondsPassed($userRecord['faculty_profile_updating_timestamp']) >= 86400;
+  if(checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'faculty', equalityType: 'strict')) { // For Faculties
+    $isProfileEditable = getSecondsPassed(inputTimestamp: $userRecord['faculty_profile_updating_timestamp']) >= 86400;
 
-    $isUsernameEditable = checkForEquality($userRecord['faculty_has_updated_username'], 0, 'strict');
-    $profileComplete = checkForEquality($userRecord['faculty_has_updated_username'], 1, 'strict');
+    $isUsernameEditable = checkForEquality(value1: $userRecord['faculty_has_updated_username'], value2: 0, equalityType: 'strict');
+    $profileComplete = checkForEquality(value1: $userRecord['faculty_has_updated_username'], value2: 1, equalityType: 'strict');
 
     function canSubmitFacultyProfileForm(PDO $db, string $userCode): bool {
-      $rateLimit = getUserTimestampRateLimitStatus($db, 'faculty', $userCode, 'faculty_profile_rate_limit_timestamp', 60);
+      $rateLimit = getUserTimestampRateLimitStatus(db: $db, role: 'faculty', userCode: $userCode, column: 'faculty_profile_rate_limit_timestamp', cooldownSeconds: 60);
 
       if (($rateLimit['limited'] ?? false) === true) {
-        setToast('Please wait ' . max(1, (int) ($rateLimit['retry_after'] ?? 0)) . ' seconds before submitting another profile change.', 'warning', 7000);
+        setToast(message: 'Please wait ' . max(1, (int) ($rateLimit['retry_after'] ?? 0)) . ' seconds before submitting another profile change.', type: 'warning');
         return false;
       }
 
-      touchUserRateLimitTimestamp($db, 'faculty', $userCode, 'faculty_profile_rate_limit_timestamp');
+      touchUserRateLimitTimestamp(db: $db, role: 'faculty', userCode: $userCode, column: 'faculty_profile_rate_limit_timestamp');
       return true;
     }
 
     if (isset($_POST['saveFacultyProfileBtn'])) {
-      $updatedName     = normalizeInput($_POST['facultyName']     ?? null);
-      $updatedBio      = normalizeInput($_POST['facultyBio']      ?? null);
-      $updatedUsername = normalizeInput($_POST['facultyUsername']  ?? null);
-      $csrfToken       = normalizeInput($_POST['csrf_token']       ?? null);
+      $updatedName     = normalizeInput(value: $_POST['facultyName']      ?? null);
+      $updatedBio      = normalizeInput(value: $_POST['facultyBio']       ?? null);
+      $updatedUsername = normalizeInput(value: $_POST['facultyUsername']  ?? null);
+      $csrfToken       = normalizeInput(value: $_POST['csrf_token']       ?? null);
 
-      if (validateCsrfToken($csrfToken)) {
+      if (validateCsrfToken(token: $csrfToken)) {
         unsetCsrfToken();
 
-        if (!canSubmitFacultyProfileForm($db1, $_SESSION['usercode'])) {
-          // toast already set inside canSubmitFacultyProfileForm
-        }
-        elseif (!$profileComplete && !validateUsername($updatedUsername)) {
-          setToast('Enter a valid Username (3–16 alphanumeric characters, must contain at least one letter and one number).', 'danger', 7000);
-        }
-        elseif (!$profileComplete) {
-          $usernameExists = checkUserRecord($db1, 'faculty_details', ['faculty_username' => $updatedUsername]);
-
-          if (checkForEquality($usernameExists, true, 'strict')) {
-            setToast('This Username has already been taken. Please try another one.', 'danger', 7000);
+        if (canSubmitFacultyProfileForm(db: $db1, userCode: $_SESSION['usercode'])) {
+          if (!$profileComplete && !validateUsername(username: $updatedUsername)) {
+            setToast(message: 'Enter a valid Username (3–16 alphanumeric characters, must contain at least one letter and one number).', type: 'danger');
           }
-          elseif (!validateRequiredFormFields([$updatedName])) {
-            setToast('Name is required.', 'danger', 7000);
-          }
-          else {
-            $currentAttemptForUpdatingProfileDetails = 0;
-            while ($currentAttemptForUpdatingProfileDetails < 3) {
-              try {
-                $db1->beginTransaction();
+          elseif (!$profileComplete) {
+            $usernameExists = checkUserRecord(db: $db1, table: 'faculty_details', conditions: ['faculty_username' => $updatedUsername]);
 
-                $db1->prepare('UPDATE faculty_details
+            if (checkForEquality(value1: $usernameExists, value2: true, equalityType: 'strict')) {
+              setToast(message: 'This Username has already been taken. Please try another one.', type: 'danger');
+            }
+            elseif (!validateRequiredFormFields(fields: [$updatedName])) {
+              setToast(message: 'Name is required.', type: 'danger');
+            }
+            else {
+              $currentAttemptForUpdatingProfileDetails = 0;
+              while ($currentAttemptForUpdatingProfileDetails < 3) {
+                try {
+                  $db1->beginTransaction();
+
+                  $db1->prepare(query: 'UPDATE faculty_details
                               SET faculty_username = :username,
                                   faculty_name     = :name,
                                   faculty_bio      = :bio
                               WHERE faculty_usercode = :usercode')
-                    ->execute([
+                    ->execute(params: [
                       ':username' => $updatedUsername,
                       ':name'     => $updatedName,
                       ':bio'      => $updatedBio,
                       ':usercode' => $_SESSION['usercode'],
                     ]);
 
-                $db1->prepare('UPDATE faculty_configurations
+                  $db1->prepare(query: 'UPDATE faculty_configurations
                               SET faculty_has_updated_username        = 1,
                                   faculty_has_updated_account_profile = 1
                               WHERE faculty_usercode = :usercode')
-                    ->execute([':usercode' => $_SESSION['usercode']]);
+                    ->execute(params: [':usercode' => $_SESSION['usercode']]);
 
-                $db1->prepare('UPDATE faculty_timestamps
+                  $db1->prepare(query: 'UPDATE faculty_timestamps
                               SET faculty_profile_updating_timestamp = :ts
                               WHERE faculty_usercode = :usercode')
-                    ->execute([
+                    ->execute(params: [
                       ':ts'      => getCurrentTimestamp(),
                       ':usercode'=> $_SESSION['usercode'],
                     ]);
 
-                if ($db1->commit()) {
-                  setToast('Profile saved successfully.', 'success', 7000);
-                  redirectTo('./', 0);
-                  break;
+                  if ($db1->commit()) {
+                    setToast(message: 'Profile saved successfully.', type: 'success');
+                    redirectTo(url: './');
+                    // Redirect To Function is equivalent of using break; statement
+                  }
+                }
+                catch (PDOException $ex) {
+                  if ($db1->inTransaction()) $db1->rollBack();
+                  if (!isRetryablePdoException(ex: $ex)) {
+                    setToast(message: 'Error saving profile. Contact Admin.', type: 'danger');
+                    logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Faculty first-time profile save error: ' . $ex->getMessage());
+                    break;
+                  }
+                  $currentAttemptForUpdatingProfileDetails++;
+                  sleep(seconds: 5);
                 }
               }
-              catch (PDOException $ex) {
-                if ($db1->inTransaction()) $db1->rollBack();
-                if (!isRetryablePdoException($ex)) {
-                  setToast('Error saving profile. Contact Admin.', 'danger', 7000);
-                  logAppError($db2, $_SESSION['usercode'], getCurrentURL(), 'DATABASE', 'Faculty first-time profile save error: ' . $ex->getMessage());
-                  break;
-                }
-                $currentAttemptForUpdatingProfileDetails++;
-                sleep(5);
-              }
+              if ($currentAttemptForUpdatingProfileDetails >= 3) setToast(message: 'Error saving profile. Contact Admin.', type: 'danger');
             }
-            if ($currentAttemptForUpdatingProfileDetails >= 3) setToast('Error saving profile. Contact Admin.', 'danger', 7000);
-          }
-        }
-        else {
-          if (!$isProfileEditable) {
-            setToast('Profile Details can only be changed once per day.', 'danger', 7000);
-          }
-          elseif (!validateRequiredFormFields([$updatedName])) {
-            setToast('Name is required.', 'danger', 7000);
           }
           else {
-            $currentAttemptForUpdatingProfileDetails = 0;
-            while ($currentAttemptForUpdatingProfileDetails < 3) {
-              try {
-                $db1->beginTransaction();
+            if (!$isProfileEditable) {
+              setToast(message: 'Profile Details can only be changed once per day.', type: 'danger');
+            }
+            elseif (!validateRequiredFormFields(fields: [$updatedName])) {
+              setToast(message: 'Name is required.', type: 'danger');
+            }
+            else {
+              $currentAttemptForUpdatingProfileDetails = 0;
+              while ($currentAttemptForUpdatingProfileDetails < 3) {
+                try {
+                  $db1->beginTransaction();
 
-                $db1->prepare('UPDATE faculty_details
+                  $db1->prepare(query: 'UPDATE faculty_details
                               SET faculty_name = :name,
                                   faculty_bio  = :bio
                               WHERE faculty_usercode = :usercode')
-                    ->execute([
+                    ->execute(params: [
                       ':name'    => $updatedName,
                       ':bio'     => $updatedBio,
                       ':usercode'=> $_SESSION['usercode'],
                     ]);
 
-                // Mark profile as updated (idempotent)
-                $db1->prepare('UPDATE faculty_configurations
+                  // Mark profile as updated (idempotent)
+                  $db1->prepare(query: 'UPDATE faculty_configurations
                               SET faculty_has_updated_account_profile = 1
                               WHERE faculty_usercode = :usercode')
-                    ->execute([':usercode' => $_SESSION['usercode']]);
+                    ->execute(params: [':usercode' => $_SESSION['usercode']]);
 
-                $db1->prepare('UPDATE faculty_timestamps
+                  $db1->prepare(query: 'UPDATE faculty_timestamps
                               SET faculty_profile_updating_timestamp = :ts
                               WHERE faculty_usercode = :usercode')
-                    ->execute([
+                    ->execute(params: [
                       ':ts'      => getCurrentTimestamp(),
                       ':usercode'=> $_SESSION['usercode'],
                     ]);
 
-                if ($db1->commit()) {
-                  setToast('Profile updated successfully.', 'success', 7000);
-                  redirectTo('./', 0);
-                  break;
+                  if ($db1->commit()) {
+                    setToast(message: 'Profile updated successfully.', type: 'success');
+                    redirectTo(url: './');
+                    // Redirect To Function is equivalent of using break; statement
+                  }
+                }
+                catch (PDOException $ex) {
+                  if ($db1->inTransaction()) $db1->rollBack();
+                  if (!isRetryablePdoException(ex: $ex)) {
+                    setToast(message: 'Error updating profile. Contact Admin.', type: 'danger');
+                    logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Faculty profile update error: ' . $ex->getMessage());
+                    break;
+                  }
+                  $currentAttemptForUpdatingProfileDetails++;
+                  sleep(seconds: 5);
                 }
               }
-              catch (PDOException $ex) {
-                if ($db1->inTransaction()) $db1->rollBack();
-                if (!isRetryablePdoException($ex)) {
-                  setToast('Error updating profile. Contact Admin.', 'danger', 7000);
-                  logAppError($db2, $_SESSION['usercode'], getCurrentURL(), 'DATABASE', 'Faculty profile update error: ' . $ex->getMessage());
-                  break;
-                }
-                $currentAttemptForUpdatingProfileDetails++;
-                sleep(5);
-              }
+              if ($currentAttemptForUpdatingProfileDetails >= 3) setToast(message: 'Error updating profile. Contact Admin.', type: 'danger');
             }
-            if ($currentAttemptForUpdatingProfileDetails >= 3) setToast('Error updating profile. Contact Admin.', 'danger', 7000);
           }
         }
       }
-      else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+      else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
 
     elseif (isset($_POST['saveConfigurations'])) {
-      $csrfToken = normalizeInput($_POST['csrf_token'] ?? null);
+      $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
 
-      if (validateCsrfToken($csrfToken)) {
+      if (validateCsrfToken(token: $csrfToken)) {
         unsetCsrfToken();
 
-        if (!canSubmitFacultyProfileForm($db1, $_SESSION['usercode'])) {
-          // toast already set
-        }
-        else {
+        if (canSubmitFacultyProfileForm(db: $db1, userCode: $_SESSION['usercode'])) {
           $emailOptIn = isset($_POST['emailConfiguration']) ? 1 : 0;
 
           $currentAttemptForUpdatingEmailPreference = 0;
           while ($currentAttemptForUpdatingEmailPreference < 3) {
             try {
-              $db1->prepare('UPDATE faculty_configurations
-                            SET faculty_has_opted_email_communication = :opt
-                            WHERE faculty_usercode = :usercode
-                            LIMIT 1')
-                  ->execute([
-                    ':opt'     => $emailOptIn,
-                    ':usercode'=> $_SESSION['usercode'],
-                  ]);
+              $db1->prepare(query: 'UPDATE faculty_configurations
+                          SET faculty_has_opted_email_communication = :opt
+                          WHERE faculty_usercode = :usercode
+                          LIMIT 1')
+                ->execute(params: [
+                  ':opt'     => $emailOptIn,
+                  ':usercode'=> $_SESSION['usercode'],
+                ]);
 
-              setToast('Email Communication Preference saved successfully.', 'success', 7000);
-              redirectTo('./', 0);
-              break;
+              setToast(message: 'Email Communication Preference saved successfully.', type: 'success');
+              redirectTo(url: './');
+              // Redirect To Function is equivalent of using break; statement
             }
             catch (PDOException $ex) {
-              if (!isRetryablePdoException($ex)) {
-                setToast('Error updating Email Preference. Contact Admin.', 'danger', 7000);
-                logAppError($db2, $_SESSION['usercode'], getCurrentURL(), 'DATABASE', 'Faculty email preference error: ' . $ex->getMessage());
+              if (!isRetryablePdoException(ex: $ex)) {
+                setToast(message: 'Error updating Email Preference. Contact Admin.', type: 'danger');
+                logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Faculty email preference error: ' . $ex->getMessage());
                 break;
               }
               $currentAttemptForUpdatingEmailPreference++;
-              sleep(5);
+              sleep(seconds: 5);
             }
           }
-          if ($currentAttemptForUpdatingEmailPreference >= 3) setToast('Error updating Email Preference. Contact Admin.', 'danger', 7000);
+          if ($currentAttemptForUpdatingEmailPreference >= 3) setToast(message: 'Error updating Email Preference. Contact Admin.', type: 'danger');
         }
+
       }
-      else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+      else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
   }
 
-  if(checkForEquality(getUserRoleUsingUsercode($_SESSION['usercode']), 'admin', 'strict')) { // For Admins 
+  if(checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'admin', equalityType: 'strict')) { // For Admins
     function canSubmitAdminPreferencesForm(PDO $db, string $userCode): bool {
-      $rateLimit = getUserTimestampRateLimitStatus($db, 'admin', $userCode, 'admin_password_change_rate_limit_timestamp', 60);
+      $rateLimit = getUserTimestampRateLimitStatus(db: $db, role: 'admin', userCode: $userCode, column: 'admin_password_change_rate_limit_timestamp', cooldownSeconds: 60);
 
       if (($rateLimit['limited'] ?? false) === true) {
-        setToast('Please wait ' . max(1, (int) ($rateLimit['retry_after'] ?? 0)) . ' seconds before submitting again.', 'warning', 7000);
+        setToast(message: 'Please wait ' . max(1, (int) ($rateLimit['retry_after'] ?? 0)) . ' seconds before submitting again.', type: 'warning');
         return false;
       }
 
-      touchUserRateLimitTimestamp($db, 'admin', $userCode, 'admin_password_change_rate_limit_timestamp');
+      touchUserRateLimitTimestamp(db: $db, role: 'admin', userCode: $userCode, column: 'admin_password_change_rate_limit_timestamp');
       return true;
     }
 
     if (isset($_POST['saveConfigurations'])) {
-      $csrfToken = normalizeInput($_POST['csrf_token'] ?? null);
+      $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
 
-      if (validateCsrfToken($csrfToken)) {
+      if (validateCsrfToken(token: $csrfToken)) {
         unsetCsrfToken();
 
-        if (!canSubmitAdminPreferencesForm($db1, $_SESSION['usercode'])) {
-          // toast already set
-        }
-        else {
+        if (canSubmitAdminPreferencesForm(db: $db1, userCode: $_SESSION['usercode'])) {
           $emailOptIn = isset($_POST['emailConfiguration']) ? 1 : 0;
 
           $currentAttemptForUpdatingEmailPreference = 0;
           while ($currentAttemptForUpdatingEmailPreference < 3) {
             try {
-              $db1->prepare('UPDATE admin_details
-                            SET admin_has_opted_email_communication = :opt
-                            WHERE admin_usercode = :usercode
-                            LIMIT 1')
-                  ->execute([
-                    ':opt'     => $emailOptIn,
-                    ':usercode'=> $_SESSION['usercode'],
-                  ]);
+              $db1->prepare(
+                query: 'UPDATE admin_configurations
+                        SET admin_has_opted_email_communication = :opt
+                        WHERE admin_usercode = :usercode
+                        LIMIT 1'
+              )->execute(
+                params: [':opt'     => $emailOptIn,
+                  ':usercode'=> $_SESSION['usercode']]
+              );
 
-              setToast('Email Communication Preference saved successfully.', 'success', 7000);
-              redirectTo('./', 0);
-              break;
+              setToast(message: 'Email Communication Preference saved successfully.', type: 'success');
+              redirectTo(url: './');
+              // Redirect To Function is equivalent of using break; statement
             }
             catch (PDOException $ex) {
-              if (!isRetryablePdoException($ex)) {
-                setToast('Error updating Email Preference. Contact Super-Admin.', 'danger', 7000);
-                logAppError($db2, $_SESSION['usercode'], getCurrentURL(), 'DATABASE', 'Admin email preference error: ' . $ex->getMessage());
+              if (!isRetryablePdoException(ex: $ex)) {
+                setToast(message: 'Error updating Email Preference. Contact Super-Admin.', type: 'danger');
+                logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Admin email preference error: ' . $ex->getMessage());
                 break;
               }
               $currentAttemptForUpdatingEmailPreference++;
-              sleep(5);
+              sleep(seconds: 5);
             }
           }
-          if ($currentAttemptForUpdatingEmailPreference >= 3) setToast('Error updating Email Preference. Contact Super-Admin.', 'danger', 7000);
+          if ($currentAttemptForUpdatingEmailPreference >= 3) setToast(message: 'Error updating Email Preference. Contact Super-Admin.', type: 'danger');
         }
       }
-      else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+      else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
   }
 
   if (isset($_POST['revokeSession'])) {
-    $csrfToken = normalizeInput($_POST['csrf_token'] ?? null);
-    $targetSessionID = normalizeInput($_POST['target_session_id'] ?? null);
+    $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
+    $targetSessionID = normalizeInput(value: $_POST['target_session_id'] ?? null);
 
-    if (validateCsrfToken($csrfToken)) {
+    if (validateCsrfToken(token: $csrfToken)) {
       unsetCsrfToken();
 
       if ($targetSessionID === ($_SESSION['sessionID'] ?? null)) {
-        setToast('Use the Logout page to end your current session.', 'warning', 7000);
+        setToast(message: 'Use the Logout page to end your current session.', type: 'warning');
       }
       else {
-        removeRememberMeDevice($db1, $db2, $currentUserRole, $_SESSION['usercode'], $targetSessionID);
-        setToast('Session revoked successfully.', 'success', 7000);
+        removeRememberMeDevice(db1: $db1, db2: $db2, role: $currentUserRole, userCode: $_SESSION['usercode'], sessionID: $targetSessionID);
+        setToast(message: 'Session revoked successfully.', type: 'success');
       }
-      redirectTo('./', 0);
+      redirectTo(url: './');
     }
-    else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+    else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
-  $activeSessions = fetchActiveSessions($db1, $currentUserRole, $_SESSION['usercode']);
+  $activeSessions = fetchActiveSessions(db: $db1, role: $currentUserRole, usercode: $_SESSION['usercode']);
 
   function getDeviceIcon(string $deviceType): string
   {
-      return match (strtolower($deviceType)) {
+      return match (strtolower(string: $deviceType)) {
           'mobile', 'phone'   => 'mobile-3',
           'tablet'            => 'tablet',
           'laptop'            => 'computer',
@@ -535,8 +530,8 @@
   function formatRelativeTime(string $timestamp, bool $isFuture = false): string
   {
       $diff = $isFuture
-          ? strtotime($timestamp) - time()
-          : time() - strtotime($timestamp);
+          ? strtotime(datetime: $timestamp) - time()
+          : time() - strtotime(datetime: $timestamp);
 
       if ($diff < 0) {
           return $isFuture ? 'Expired' : 'Just now';
@@ -554,10 +549,10 @@
       ];
 
       foreach ($units as $seconds => $label) {
-          $count = intdiv($diff, $seconds);
+          $count = intdiv(num1: $diff, num2: $seconds);
           if ($count >= 1) {
               $unitLabel = $count === 1 ? $label : $label . 's';
-              return $isFuture ? "in {$count} {$unitLabel}" : "{$count} {$unitLabel} ago";
+              return $isFuture ? "in $count $unitLabel" : "$count $unitLabel ago";
           }
       }
 
@@ -566,35 +561,34 @@
 
   $currentSessionId = $_SESSION['sessionID'] ?? null;
 
-  usort($activeSessions, function ($a, $b) use ($currentSessionId) {
-      $aIsCurrent = checkForEquality($a['session_id'], $currentSessionId, 'strict');
-      $bIsCurrent = checkForEquality($b['session_id'], $currentSessionId, 'strict');
+  usort(array: $activeSessions, callback: function ($a, $b) use ($currentSessionId) {
+      $aIsCurrent = checkForEquality(value1: $a['session_id'], value2: $currentSessionId, equalityType: 'strict');
+      $bIsCurrent = checkForEquality(value1: $b['session_id'], value2: $currentSessionId, equalityType: 'strict');
       if ($aIsCurrent !== $bIsCurrent) {
           return $bIsCurrent <=> $aIsCurrent;
       }
-      return strtotime($b['created_at']) <=> strtotime($a['created_at']);
+      return strtotime(datetime: $b['created_at']) <=> strtotime(datetime: $a['created_at']);
   });
 
   $currentSessionId   = $_SESSION['sessionID'] ?? null;
-  $otherSessionsExist = count(array_filter(
-      $activeSessions,
-      fn ($s) => !checkForEquality($s['session_id'], $currentSessionId, 'strict')
+  $otherSessionsExist = count(value: array_filter(
+      array: $activeSessions, callback: fn ($s) => !checkForEquality(value1: $s['session_id'], value2: $currentSessionId, equalityType: 'strict')
   )) > 0;
 
   if (isset($_POST['revokeAllOtherSessions'])) {
-    $csrfToken = normalizeInput($_POST['csrf_token'] ?? null);
-    if (validateCsrfToken($csrfToken)) {
+    $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
+    if (validateCsrfToken(token: $csrfToken)) {
       unsetCsrfToken();
-      foreach (fetchActiveSessions($db1, $currentUserRole, $_SESSION['usercode']) as $session) {
-        if (!checkForEquality($session['session_id'], $_SESSION['sessionID'] ?? null, 'strict')) {
-          removeRememberMeDevice($db1, $db2, $currentUserRole, $_SESSION['usercode'], $session['session_id']);
+      foreach (fetchActiveSessions(db: $db1, role: $currentUserRole, usercode: $_SESSION['usercode']) as $session) {
+        if (!checkForEquality(value1: $session['session_id'], value2: $_SESSION['sessionID'] ?? null, equalityType: 'strict')) {
+          removeRememberMeDevice(db1: $db1, db2: $db2, role: $currentUserRole, userCode: $_SESSION['usercode'], sessionID: $session['session_id']);
         }
       }
-      setToast('Signed out of all other sessions.', 'success', 7000);
+      setToast(message: 'Signed out of all other sessions.', type: 'success');
     } else {
-      setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
+      setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
-    redirectTo('./', 0);
+    redirectTo(url: './');
 }
 ?>
 
@@ -612,7 +606,7 @@
   require_once '../components/breadcrumb.php';
 ?>
 
-<?php if(checkForEquality(getUserRoleUsingUsercode($_SESSION['usercode']), 'student', 'strict')): ?>
+<?php if(checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'student', equalityType: 'strict')): ?>
   <section class="flex-grow-1 justify-content-center">
     <!-- STUDENT: TOP HEADER FOR SMALL SCREENS -->
     <header class="bg-dark pt-9 pb-11 d-md-none">
@@ -621,7 +615,7 @@
           <div class="col">
             <h1 class="fw-bold text-white mb-2">Account Settings</h1>
             <p class="fs-lg text-white text-opacity-75 mb-0">
-              Settings for <span class="text-white fw-bold"><?php echo escapeOutput($_SESSION['email'] ?? null); ?></span>
+              Settings for <span class="text-white fw-bold"><?php echo escapeOutput(value: $_SESSION['email'] ?? null); ?></span>
             </p>
           </div>
           <div class="col-auto mt-7">
@@ -638,7 +632,7 @@
           <div class="col">
             <h1 class="fw-bold text-white mb-2">Account Settings</h1>
             <p class="fs-lg text-white text-opacity-75 mb-0">
-              Settings for <span class="text-white fw-bold"><?php echo escapeOutput($_SESSION['email'] ?? null); ?></span>
+              Settings for <span class="text-white fw-bold"><?php echo escapeOutput(value: $_SESSION['email'] ?? null); ?></span>
             </p>
           </div>
           <div class="col-auto">
@@ -697,28 +691,28 @@
                     <div class="form-group">
                       <label class="form-label" for="usercode">Student Usercode</label>
                       <input class="form-control bg-body" type="text" id="usercode"
-                            value="<?php echo escapeOutput($userRecord['student_usercode'] ?? ''); ?>" disabled />
+                             value="<?php echo escapeOutput(value: $userRecord['student_usercode'] ?? ''); ?>" disabled />
                     </div>
                   </div>
                   <div class="col-12 col-md-6">
                     <div class="form-group">
                       <label class="form-label" for="email">Student Email</label>
                       <input class="form-control bg-body" type="text" id="email"
-                            value="<?php echo escapeOutput($userRecord['student_email'] ?? ''); ?>" disabled />
+                             value="<?php echo escapeOutput(value: $userRecord['student_email'] ?? ''); ?>" disabled />
                     </div>
                   </div>
                   <div class="col-12 col-md-6">
                     <div class="form-group">
                       <label class="form-label" for="usernameDisplay">Student Username</label>
                       <input class="form-control bg-body" type="text" id="usernameDisplay"
-                            value="<?php echo isset($userRecord['student_username']) ? escapeOutput($userRecord['student_username']) : 'Not set yet'; ?>" disabled />
+                             value="<?php echo isset($userRecord['student_username']) ? escapeOutput(value: $userRecord['student_username']) : 'Not set yet'; ?>" disabled />
                     </div>
                   </div>
                   <div class="col-12 col-md-6">
                     <div class="form-group">
                       <label class="form-label" for="createdAt">Account Created at</label>
                       <input class="form-control bg-body" type="text" id="createdAt"
-                            value="<?php echo escapeOutput($userRecord['student_account_creation_timestamp'] ?? ''); ?>" disabled />
+                             value="<?php echo escapeOutput(value: $userRecord['student_account_creation_timestamp'] ?? ''); ?>" disabled />
                     </div>
                   </div>
                 </div>
@@ -770,7 +764,7 @@
                       <div class="form-group">
                         <label class="form-label" for="fatherName">Father's Name <span class="text-danger">*</span></label>
                         <input class="form-control" id="fatherName" type="text" name="fatherName"
-                              value="<?php echo escapeOutput($userRecord['student_father_name'] ?? ''); ?>"
+                              value="<?php echo escapeOutput(value: $userRecord['student_father_name'] ?? ''); ?>"
                               placeholder="Enter your Father's Name"
                               <?php echo ($profileComplete && !$isProfileEditable) ? 'disabled' : 'required'; ?> />
                       </div>
@@ -779,7 +773,7 @@
                       <div class="form-group">
                         <label class="form-label" for="guardianName">Guardian's Name <span class="text-danger">*</span></label>
                         <input class="form-control" id="guardianName" type="text" name="guardianName"
-                              value="<?php echo escapeOutput($userRecord['student_guardian_name'] ?? ''); ?>"
+                              value="<?php echo escapeOutput(value: $userRecord['student_guardian_name'] ?? ''); ?>"
                               placeholder="Enter your Guardian's Name"
                               <?php echo ($profileComplete && !$isProfileEditable) ? 'disabled' : 'required'; ?> />
                       </div>
@@ -791,9 +785,9 @@
                       <div class="col-auto">
                         <div class="form-group">
                           <button id="batchBtn" class="btn btn-primary dropdown-toggle mb-3" type="button" disabled>
-                            <?php echo isset($userRecord['student_batch_details']) ? prettyPrintClassCode(escapeOutput($userRecord['student_batch_details'])) : 'Select Your Batch Details'; ?>
+                            <?php echo isset($userRecord['student_batch_details']) ? prettyPrintClassCode(code: escapeOutput(value: $userRecord['student_batch_details'])) : 'Select Your Batch Details'; ?>
                           </button>
-                          <input type="hidden" name="batchDetails" value="<?php echo escapeOutput($userRecord['student_batch_details'] ?? ''); ?>" />
+                          <input type="hidden" name="batchDetails" value="<?php echo escapeOutput(value: $userRecord['student_batch_details'] ?? ''); ?>" />
                         </div>
                       </div>
                     </div>
@@ -822,12 +816,12 @@
                       </div>
 
                       <?php
-                        $array_batchlist = retrieveActiveBatchlist($db2);
-                        $batches = array_values(json_decode($array_batchlist["value"], true));
+                        $array_batchlist = retrieveActiveBatchlist(db: $db2);
+                        $batches = array_values(array: json_decode(json: $array_batchlist["value"], associative: true));
                         $prettyMap = [];
-                        foreach ($batches as $code) { $prettyMap[$code] = prettyPrintClassCode($code); }
-                        $js_batches = json_encode($batches, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
-                        $js_pretty  = json_encode($prettyMap, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+                        foreach ($batches as $code) { $prettyMap[$code] = prettyPrintClassCode(code: $code); }
+                        $js_batches = json_encode(value: $batches, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+                        $js_pretty  = json_encode(value: $prettyMap, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
                       ?>
                       <script>
                         const ALL_BATCHES = <?php echo $js_batches; ?>;
@@ -888,7 +882,7 @@
                       <div class="form-group">
                         <label class="form-label" for="schoolName">School Name <span class="text-danger">*</span></label>
                         <input class="form-control" id="schoolName" type="text" name="schoolName"
-                              value="<?php echo escapeOutput($userRecord['student_school_name'] ?? ''); ?>"
+                              value="<?php echo escapeOutput(value: $userRecord['student_school_name'] ?? ''); ?>"
                               placeholder="Enter your School Name"
                               <?php echo ($profileComplete && !$isProfileEditable) ? 'disabled' : 'required'; ?> />
                       </div>
@@ -897,14 +891,14 @@
                       <div class="form-group">
                         <label class="form-label" for="studentBio">Student Bio</label>
                         <input class="form-control" id="studentBio" type="text" name="studentBio"
-                              value="<?php echo escapeOutput(decodeOutput($userRecord['student_bio'] ?? '')); ?>"
+                              value="<?php echo escapeOutput(value: decodeOutput(value: $userRecord['student_bio'] ?? '')); ?>"
                               placeholder="Enter something about you ..."
                               <?php echo ($profileComplete && !$isProfileEditable) ? 'disabled' : ''; ?> />
                       </div>
                     </div>
                   </div>
 
-                  <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>" />
+                  <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>" />
                   <?php echo $profileAdditionalInfoFormStatus ?? null; ?>
 
                   <?php if (!$profileComplete): ?>
@@ -934,17 +928,24 @@
                     <div class="list-group-item">
                       <div class="row align-items-center">
                         <div class="col">
-                          <p class="mb-3">E-Mail Notifications on <span class="text-primary"><?php echo escapeOutput($_SESSION['email'] ?? ''); ?></span></p>
-                          <small class="text-gray-700">You will receieve promotional messages/advertisements along with important security notifications regarding your account.</small>
+                          <p class="mb-3">E-Mail Notifications on <span class="text-primary"><?php echo escapeOutput(value: $_SESSION['email'] ?? ''); ?></span></p>
+                          <small class="text-gray-700">You will receive promotional messages/advertisements along with important security notifications regarding your account.</small>
                         </div>
                         <div class="col-auto">
                           <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" role="switch" id="emailNotifications" name="emailConfiguration"
-                                  <?php echo (isset($userRecord['student_has_opted_email_communication']) && $userRecord['student_has_opted_email_communication'] === 1) ? 'checked' : ''; ?> />
+                            <label for="emailNotifications">
+                              <input class="form-check-input"
+                                     type="checkbox"
+                                     role="switch"
+                                     id="emailNotifications"
+                                     name="emailConfiguration"
+                                <?php echo (isset($userRecord['student_has_opted_email_communication']) &&
+                                  $userRecord['student_has_opted_email_communication'] === 1) ? 'checked' : ''; ?> />
+                            </label>
                           </div>
                         </div>
                       </div>
-                      <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>" />
+                      <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>" />
                       <?php echo $profileConfigurationFormStatus ?? null; ?>
                       <button class="btn btn-sm btn-warning rounded-pill text-dark mt-5" type="submit" name="saveConfigurations">Save Configurations</button>
                     </div>
@@ -959,11 +960,11 @@
               <div class="card-header d-flex justify-content-between align-items-center">
                 <div>
                   <h4 class="mb-0">Active Sessions</h4>
-                  <small class="text-muted"><?php echo count($activeSessions); ?> device<?php echo count($activeSessions) === 1 ? '' : 's'; ?> signed in</small>
+                  <small class="text-muted"><?php echo count(value: $activeSessions); ?> device<?php echo count(value: $activeSessions) === 1 ? '' : 's'; ?> signed in</small>
                 </div>
                 <?php if ($otherSessionsExist): ?>
                   <form method="POST" action="./" onsubmit="return confirm('Sign out every other session? You\'ll stay signed in on this device.');">
-                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>">
                     <button class="btn btn-sm btn-outline-danger" type="submit" name="revokeAllOtherSessions">
                       <i class="ti ti-logout me-1"></i>Sign out other sessions
                     </button>
@@ -980,38 +981,38 @@
                 <?php else: ?>
                   <?php foreach ($activeSessions as $session): ?>
                     <?php
-                      $isCurrent     = checkForEquality($session['session_id'], $currentSessionId, 'strict');
-                      $secondsToExpiry = strtotime($session['expires_at']) - time();
+                      $isCurrent     = checkForEquality(value1: $session['session_id'], value2: $currentSessionId, equalityType: 'strict');
+                      $secondsToExpiry = strtotime(datetime: $session['expires_at']) - time();
                       $expiringSoon  = $secondsToExpiry > 0 && $secondsToExpiry < 86400;
-                      $icon          = getDeviceIcon($session['device_type']);
+                      $icon          = getDeviceIcon(deviceType: $session['device_type']);
                     ?>
                     <div class="d-flex align-items-center gap-3 px-4 py-3 <?php echo $isCurrent ? 'bg-success bg-opacity-10' : ''; ?> border-bottom">
 
                       <div class="d-flex align-items-center justify-content-center rounded-circle bg-light flex-shrink-0"
                           style="width: 38px; height: 38px;">
                         <span class="material-symbols-outlined <?php echo $isCurrent ? 'text-success' : 'text-muted'; ?>">
-                          <?php echo escapeOutput($icon); ?>
+                          <?php echo escapeOutput(value: $icon); ?>
                         </span>
                       </div>
 
                       <div class="flex-grow-1 min-width-0">
                         <div class="d-flex align-items-center gap-2 flex-wrap">
-                          <strong><?php echo escapeOutput($session['browser']); ?> on <?php echo escapeOutput($session['platform']); ?></strong>
+                          <strong><?php echo escapeOutput(value: $session['browser']); ?> on <?php echo escapeOutput(value: $session['platform']); ?></strong>
                           <?php if ($isCurrent): ?>
                             <span class="badge bg-success">This device</span>
                           <?php endif; ?>
                         </div>
                         <small class="text-muted d-block mt-1">
                           <i class="ti ti-map-pin"></i>
-                          <?php echo escapeOutput($session['location'] ?? $session['ip_address']); ?>
+                          <?php echo escapeOutput(value: $session['location'] ?? $session['ip_address']); ?>
                           &nbsp;·&nbsp;
-                          <?php echo $isCurrent ? 'Active now' : 'Last active ' . escapeOutput(formatRelativeTime($session['created_at'])); ?>
+                          <?php echo $isCurrent ? 'Active now' : 'Last active ' . escapeOutput(value: formatRelativeTime(timestamp: $session['created_at'])); ?>
                           &nbsp;·&nbsp;
                           <?php if ($expiringSoon): ?>
-                            <span class="text-warning">Expires <?php echo escapeOutput(formatRelativeTime($session['expires_at'], true)); ?></span>
+                            <span class="text-warning">Expires <?php echo escapeOutput(value: formatRelativeTime(timestamp: $session['expires_at'], isFuture: true)); ?></span>
                           <?php else: ?>
                             <?php echo ((int) $session['remember_me'] === 1)
-                                ? 'Remembered · expires ' . escapeOutput(formatRelativeTime($session['expires_at'], true))
+                                ? 'Remembered · expires ' . escapeOutput(value: formatRelativeTime(timestamp: $session['expires_at'], isFuture: true))
                                 : 'This session only'; ?>
                           <?php endif; ?>
                         </small>
@@ -1020,8 +1021,8 @@
                       <?php if (!$isCurrent): ?>
                         <form method="POST" action="./" class="flex-shrink-0"
                               onsubmit="return confirm('Sign out this device? It will need to log in again.');">
-                          <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>">
-                          <input type="hidden" name="target_session_id" value="<?php echo escapeOutput($session['session_id']); ?>">
+                          <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>">
+                          <input type="hidden" name="target_session_id" value="<?php echo escapeOutput(value: $session['session_id']); ?>">
                           <button class="btn btn-sm btn-outline-danger" type="submit" name="revokeSession">Revoke</button>
                         </form>
                       <?php endif; ?>
@@ -1040,18 +1041,30 @@
   <?php if (!$profileComplete): ?>
     <script type="text/javascript">
       function confirmFirstTimeSave() {
-        const username = document.getElementById('updatedUsername')?.value?.trim();
+        const input = document.getElementById('updatedUsername');
+
+        const username =
+          input instanceof HTMLInputElement
+            ? input.value.trim()
+            : '';
         if (!username) { alert('Please enter a username before saving.'); return; }
         const confirmed = confirm(
           'You are about to set your username to "' + username + '".\n\nThis CANNOT be changed once saved.\n\nAre you sure you want to continue?'
         );
-        if (confirmed) document.getElementById('realSubmitBtn').click();
+
+        if (confirmed) {
+          const btn = document.getElementById('realSubmitBtn');
+          if(btn instanceof HTMLButtonElement) {
+            btn.click();
+          }
+
+        }
       }
     </script>
     
   <?php endif; ?>
 
-<?php elseif(checkForEquality(getUserRoleUsingUsercode($_SESSION['usercode']), 'faculty', 'strict')): ?>
+<?php elseif(checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'faculty', equalityType: 'strict')): ?>
   <section class="flex-grow-1 justify-content-center">
     <!-- FACULTY: TOP HEADER FOR SMALL SCREENS -->
     <header class="bg-dark pt-9 pb-11 d-md-none">
@@ -1060,7 +1073,7 @@
           <div class="col">
             <h1 class="fw-bold text-white mb-2">Account Settings</h1>
             <p class="fs-lg text-white text-opacity-75 mb-0">
-              Settings for <span class="text-white fw-bold"><?php echo escapeOutput($_SESSION['email']); ?></span>
+              Settings for <span class="text-white fw-bold"><?php echo escapeOutput(value: $_SESSION['email']); ?></span>
             </p>
           </div>
           <div class="col-auto mt-7">
@@ -1077,7 +1090,7 @@
           <div class="col">
             <h1 class="fw-bold text-white mb-2">Account Settings</h1>
             <p class="fs-lg text-white text-opacity-75 mb-0">
-              Settings for <span class="text-white fw-bold"><?php echo escapeOutput($_SESSION['email']); ?></span>
+              Settings for <span class="text-white fw-bold"><?php echo escapeOutput(value: $_SESSION['email']); ?></span>
             </p>
           </div>
           <div class="col-auto">
@@ -1140,30 +1153,41 @@
                   <div class="col-12 col-md-6">
                     <div class="form-group">
                       <label class="form-label">Faculty Usercode</label>
-                      <input class="form-control bg-body" type="text"
-                            value="<?php echo escapeOutput($userRecord['faculty_usercode'] ?? ''); ?>" disabled />
+                      <label>
+                        <input class="form-control bg-body" type="text"
+                               value="<?php echo escapeOutput(value: $userRecord['faculty_usercode'] ?? ''); ?>"
+                               disabled />
+                      </label>
                     </div>
                   </div>
                   <div class="col-12 col-md-6">
                     <div class="form-group">
                       <label class="form-label">Associated Email</label>
-                      <input class="form-control bg-body" type="text"
-                            value="<?php echo escapeOutput($userRecord['faculty_email'] ?? ''); ?>" disabled />
+                      <label>
+                        <input class="form-control bg-body" type="text"
+                               value="<?php echo escapeOutput(value: $userRecord['faculty_email'] ?? ''); ?>"
+                               disabled />
+                      </label>
                     </div>
                   </div>
                   <div class="col-12 col-md-6">
                     <div class="form-group">
                       <label class="form-label">Username</label>
-                      <input class="form-control bg-body" type="text"
-                            value="<?php echo escapeOutput($userRecord['faculty_username'] ?? ($profileComplete ? '—' : 'Not set yet')); ?>"
-                            disabled />
+                      <label>
+                        <input class="form-control bg-body" type="text"
+                              value="<?php echo escapeOutput(value: $userRecord['faculty_username'] ?? ($profileComplete ? '—' : 'Not set yet')); ?>"
+                              disabled />
+                      </label>
                     </div>
                   </div>
                   <div class="col-12 col-md-6">
                     <div class="form-group">
                       <label class="form-label">Account Created at</label>
-                      <input class="form-control bg-body" type="text"
-                            value="<?php echo escapeOutput($userRecord['faculty_account_creation_timestamp'] ?? ''); ?>" disabled />
+                      <label>
+                        <input class="form-control bg-body" type="text"
+                               value="<?php echo escapeOutput(value: $userRecord['faculty_account_creation_timestamp'] ?? ''); ?>"
+                               disabled />
+                      </label>
                     </div>
                   </div>
                 </div>
@@ -1233,7 +1257,7 @@
                               id="facultyName"
                               type="text"
                               name="facultyName"
-                              value="<?php echo escapeOutput($userRecord['faculty_name'] ?? ''); ?>"
+                              value="<?php echo escapeOutput(value: $userRecord['faculty_name'] ?? ''); ?>"
                               placeholder="Enter your full name"
                               <?php echo ($profileComplete && !$isProfileEditable) ? 'disabled' : 'required'; ?> />
                       </div>
@@ -1245,14 +1269,14 @@
                               id="facultyBio"
                               type="text"
                               name="facultyBio"
-                              value="<?php echo escapeOutput(decodeOutput($userRecord['faculty_bio'] ?? '')); ?>"
+                              value="<?php echo escapeOutput(value: decodeOutput(value: $userRecord['faculty_bio'] ?? '')); ?>"
                               placeholder="Tell students something about yourself…"
                               <?php echo ($profileComplete && !$isProfileEditable) ? 'disabled' : ''; ?> />
                       </div>
                     </div>
                   </div>
 
-                  <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>" />
+                  <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>" />
 
                   <?php if (!$profileComplete): ?>
                     <button class="btn btn-sm btn-warning rounded-pill text-dark"
@@ -1290,7 +1314,7 @@
                 <div class="card-body">
                   <?php
                     $rawBatchList = $userRecord['faculty_batch_subject_map'] ?? '[]';
-                    $batchList    = json_decode($rawBatchList, true);
+                    $batchList    = json_decode(json: $rawBatchList, associative: true);
                   ?>
                   <?php if (empty($batchList)): ?>
                     <p class="text-muted mb-0">No batches have been assigned yet.</p>
@@ -1308,8 +1332,8 @@
                           <?php foreach ($batchList as $index => $pair): ?>
                           <tr>
                             <td><?php echo $index + 1; ?></td>
-                            <td><code><?php echo escapeOutput(prettyPrintClassCode($pair['batch'] ?? '')); ?></code></td>
-                            <td><?php echo escapeOutput($pair['subject'] ?? '—'); ?></td>
+                            <td><code><?php echo escapeOutput(value: prettyPrintClassCode(code: $pair['batch'] ?? '')); ?></code></td>
+                            <td><?php echo escapeOutput(value: $pair['subject'] ?? '—'); ?></td>
                           </tr>
                           <?php endforeach; ?>
                         </tbody>
@@ -1333,7 +1357,7 @@
                         <div class="col">
                           <p class="mb-3">
                             E-Mail Notifications on
-                            <span class="text-primary"><?php echo escapeOutput($_SESSION['email'] ?? ''); ?></span>
+                            <span class="text-primary"><?php echo escapeOutput(value: $_SESSION['email'] ?? ''); ?></span>
                           </p>
                           <small class="text-gray-700">
                             You will receive important security notifications and platform announcements for your account.
@@ -1350,7 +1374,7 @@
                           </div>
                         </div>
                       </div>
-                      <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>" />
+                      <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>" />
                       <button class="btn btn-sm btn-warning rounded-pill text-dark mt-5"
                               type="submit"
                               name="saveConfigurations">
@@ -1367,24 +1391,24 @@
               <div class="card-header"><h4 class="mb-0">Active Sessions</h4></div>
               <div class="card-body">
                 <?php foreach ($activeSessions as $session): ?>
-                  <?php $isCurrent = checkForEquality($session['session_id'], $_SESSION['sessionID'] ?? null, 'strict'); ?>
+                  <?php $isCurrent = checkForEquality(value1: $session['session_id'], value2: $_SESSION['sessionID'] ?? null, equalityType: 'strict'); ?>
                   <div class="list-group-item d-flex justify-content-between align-items-center mb-2">
                     <div>
-                      <strong><?php echo escapeOutput($session['browser']); ?> on <?php echo escapeOutput($session['platform']); ?></strong>
+                      <strong><?php echo escapeOutput(value: $session['browser']); ?> on <?php echo escapeOutput(value: $session['platform']); ?></strong>
                       <?php if ($isCurrent): ?><span class="badge bg-success ms-2">This device</span><?php endif; ?>
                       <br>
                       <small class="text-muted">
-                        <?php echo escapeOutput($session['device_type']); ?> ·
-                        <?php echo escapeOutput($session['ip_address']); ?> ·
-                        Created <?php echo escapeOutput(formatTimestampForDisplay($session['created_at'])); ?> ·
-                        Expires <?php echo escapeOutput(formatTimestampForDisplay($session['expires_at'])); ?>
+                        <?php echo escapeOutput(value: $session['device_type']); ?> ·
+                        <?php echo escapeOutput(value: $session['ip_address']); ?> ·
+                        Created <?php echo escapeOutput(value: formatTimestampForDisplay(storedTimestamp: $session['created_at'])); ?> ·
+                        Expires <?php echo escapeOutput(value: formatTimestampForDisplay(storedTimestamp: $session['expires_at'])); ?>
                         <?php echo ((int) $session['remember_me'] === 1) ? ' · Remembered' : ' · This session only'; ?>
                       </small>
                     </div>
                     <?php if (!$isCurrent): ?>
                       <form method="POST" action="./">
-                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>">
-                        <input type="hidden" name="target_session_id" value="<?php echo escapeOutput($session['session_id']); ?>">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>">
+                        <input type="hidden" name="target_session_id" value="<?php echo escapeOutput(value: $session['session_id']); ?>">
                         <button class="btn btn-sm btn-outline-danger" type="submit" name="revokeSession">Revoke</button>
                       </form>
                     <?php endif; ?>
@@ -1401,7 +1425,12 @@
   <?php if (!$profileComplete): ?>
     <script type="text/javascript">
       function confirmFirstTimeSave() {
-        const username = document.getElementById('facultyUsername')?.value?.trim();
+        const input = document.getElementById('updatedUsername');
+
+        const username =
+          input instanceof HTMLInputElement
+            ? input.value.trim()
+            : '';
         if (!username) {
           alert('Please enter a username before saving.');
           return;
@@ -1412,14 +1441,17 @@
           'Are you sure you want to continue?'
         );
         if (confirmed) {
-          document.getElementById('realSubmitBtn').click();
+          const btn = document.getElementById('realSubmitBtn');
+          if(btn instanceof HTMLButtonElement) {
+            btn.click();
+          }
         }
       }
     </script>
 
   <?php endif; ?>
 
-<?php elseif(checkForEquality(getUserRoleUsingUsercode($_SESSION['usercode']), 'admin', 'strict')): ?>
+<?php elseif(checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'admin', equalityType: 'strict')): ?>
   <section class="flex-grow-1 justify-content-center">
     <!-- FOR SMALL SCREENS -->
     <header class="bg-dark pt-9 pb-11 d-md-none">
@@ -1428,7 +1460,7 @@
           <div class="col">
             <h1 class="fw-bold text-white mb-2">Account Settings</h1>
             <p class="fs-lg text-white text-opacity-75 mb-0">
-              Settings for <span class="text-white fw-bold"><?php echo escapeOutput($_SESSION['email'] ?? ''); ?></span>
+              Settings for <span class="text-white fw-bold"><?php echo escapeOutput(value: $_SESSION['email'] ?? ''); ?></span>
             </p>
           </div>
           <div class="col-auto mt-7">
@@ -1445,7 +1477,7 @@
           <div class="col">
             <h1 class="fw-bold text-white mb-2">Account Settings</h1>
             <p class="fs-lg text-white text-opacity-75 mb-0">
-              Settings for <span class="text-white fw-bold"><?php echo escapeOutput($_SESSION['email'] ?? ''); ?></span>
+              Settings for <span class="text-white fw-bold"><?php echo escapeOutput(value: $_SESSION['email'] ?? ''); ?></span>
             </p>
           </div>
           <div class="col-auto">
@@ -1494,36 +1526,50 @@
                   <div class="col-12 col-md-6">
                     <div class="form-group">
                       <label class="form-label">Admin Usercode</label>
-                      <input class="form-control bg-body" type="text"
-                            value="<?php echo escapeOutput($userRecord['admin_usercode'] ?? ''); ?>" disabled />
+                      <label>
+                        <input class="form-control bg-body" type="text"
+                               value="<?php echo escapeOutput(value: $userRecord['admin_usercode'] ?? ''); ?>"
+                               disabled />
+                      </label>
                     </div>
                   </div>
                   <div class="col-12 col-md-6">
                     <div class="form-group">
                       <label class="form-label">Associated Email</label>
-                      <input class="form-control bg-body" type="text"
-                            value="<?php echo escapeOutput($userRecord['admin_email'] ?? ''); ?>" disabled />
+                      <label>
+                        <input class="form-control bg-body" type="text"
+                               value="<?php echo escapeOutput(value: $userRecord['admin_email'] ?? ''); ?>"
+                               disabled />
+                      </label>
                     </div>
                   </div>
                   <div class="col-12 col-md-6">
                     <div class="form-group">
                       <label class="form-label">Username</label>
-                      <input class="form-control bg-body" type="text"
-                            value="<?php echo escapeOutput($userRecord['admin_username'] ?? ''); ?>" disabled />
+                      <label>
+                        <input class="form-control bg-body" type="text"
+                               value="<?php echo escapeOutput(value: $userRecord['admin_username'] ?? ''); ?>"
+                               disabled />
+                      </label>
                     </div>
                   </div>
                   <div class="col-12 col-md-6">
                     <div class="form-group">
                       <label class="form-label">Full Name</label>
-                      <input class="form-control bg-body" type="text"
-                            value="<?php echo escapeOutput($userRecord['admin_name'] ?? ''); ?>" disabled />
+                      <label>
+                        <input class="form-control bg-body" type="text"
+                               value="<?php echo escapeOutput(value: $userRecord['admin_name'] ?? ''); ?>" disabled />
+                      </label>
                     </div>
                   </div>
                   <div class="col-12">
                     <div class="form-group">
                       <label class="form-label">Bio</label>
-                      <input class="form-control bg-body" type="text"
-                            value="<?php echo escapeOutput(decodeOutput($userRecord['admin_bio'] ?? '')); ?>" disabled />
+                      <label>
+                        <input class="form-control bg-body" type="text"
+                               value="<?php echo escapeOutput(value: decodeOutput(value: $userRecord['admin_bio'] ?? '')); ?>"
+                               disabled />
+                      </label>
                     </div>
                   </div>
                 </div>
@@ -1545,7 +1591,7 @@
                       <div class="col">
                         <p class="mb-3">
                           E-Mail Notifications on
-                          <span class="text-primary"><?php echo escapeOutput($_SESSION['email'] ?? ''); ?></span>
+                          <span class="text-primary"><?php echo escapeOutput(value: $_SESSION['email'] ?? ''); ?></span>
                         </p>
                         <small class="text-gray-700">
                           You will receive important security notifications and platform announcements for your account.
@@ -1562,7 +1608,7 @@
                         </div>
                       </div>
                     </div>
-                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>" />
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>" />
                     <button class="btn btn-sm btn-warning rounded-pill text-dark mt-5"
                             type="submit"
                             name="saveConfigurations">
@@ -1578,24 +1624,24 @@
               <div class="card-header"><h4 class="mb-0">Active Sessions</h4></div>
               <div class="card-body">
                 <?php foreach ($activeSessions as $session): ?>
-                  <?php $isCurrent = checkForEquality($session['session_id'], $_SESSION['sessionID'] ?? null, 'strict'); ?>
+                  <?php $isCurrent = checkForEquality(value1: $session['session_id'], value2: $_SESSION['sessionID'] ?? null, equalityType: 'strict'); ?>
                   <div class="list-group-item d-flex justify-content-between align-items-center mb-2">
                     <div>
-                      <strong><?php echo escapeOutput($session['browser']); ?> on <?php echo escapeOutput($session['platform']); ?></strong>
+                      <strong><?php echo escapeOutput(value: $session['browser']); ?> on <?php echo escapeOutput(value: $session['platform']); ?></strong>
                       <?php if ($isCurrent): ?><span class="badge bg-success ms-2">This device</span><?php endif; ?>
                       <br>
                       <small class="text-muted">
-                        <?php echo escapeOutput($session['device_type']); ?> ·
-                        <?php echo escapeOutput($session['ip_address']); ?> ·
-                        Created <?php echo escapeOutput(formatTimestampForDisplay($session['created_at'])); ?> ·
-                        Expires <?php echo escapeOutput(formatTimestampForDisplay($session['expires_at'])); ?>
+                        <?php echo escapeOutput(value: $session['device_type']); ?> ·
+                        <?php echo escapeOutput(value: $session['ip_address']); ?> ·
+                        Created <?php echo escapeOutput(value: formatTimestampForDisplay(storedTimestamp: $session['created_at'])); ?> ·
+                        Expires <?php echo escapeOutput(value: formatTimestampForDisplay(storedTimestamp: $session['expires_at'])); ?>
                         <?php echo ((int) $session['remember_me'] === 1) ? ' · Remembered' : ' · This session only'; ?>
                       </small>
                     </div>
                     <?php if (!$isCurrent): ?>
                       <form method="POST" action="./">
-                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCsrfToken()); ?>">
-                        <input type="hidden" name="target_session_id" value="<?php echo escapeOutput($session['session_id']); ?>">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>">
+                        <input type="hidden" name="target_session_id" value="<?php echo escapeOutput(value: $session['session_id']); ?>">
                         <button class="btn btn-sm btn-outline-danger" type="submit" name="revokeSession">Revoke</button>
                       </form>
                     <?php endif; ?>

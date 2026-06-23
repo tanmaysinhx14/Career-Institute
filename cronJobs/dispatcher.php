@@ -10,13 +10,11 @@
   require_once $functionsRoot . '/cron/cron.php';
   loadEnv($functionsRoot . '/security/credentials.env');
 
-  $db2 = connectDatabase('DB2', PDO::ERRMODE_SILENT);
-
-
+  $db2 = connectDatabase(dbPrefix: 'DB2', connectionMode: PDO::ERRMODE_SILENT);
 
   function runScript(string $path, string $php): void {
     $descriptors = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
-    $process = proc_open([$php, $path], $descriptors, $pipes);
+    $process = proc_open(command: [$php, $path], descriptor_spec: $descriptors, pipes: $pipes);
     if (is_resource($process)) {
       fclose($pipes[0]);
       $out = stream_get_contents($pipes[1]);
@@ -31,17 +29,17 @@
     }
   }
 
-  runScript($root . '/sendQueuedEmails.php', $php);
+  runScript(path: $root . '/sendQueuedEmails.php', php: $php);
 
   if ($db2 instanceof PDO) {
-    if (shouldRunCron($db2, 'clearDeviceDetails', 86400)) {
-      runScript($root . '/clearDeviceDetails.php', $php);
+    if (shouldRunCron(db: $db2, cronName: 'clearDeviceDetails', minIntervalSeconds: 86400)) {
+      runScript(path: $root . '/clearDeviceDetails.php', php: $php);
     }
-    if (shouldRunCron($db2, 'clearExpiredNotifications', 86400)) {
-      runScript($root . '/clearExpiredNotifications.php', $php);
+    if (shouldRunCron(db: $db2, cronName: 'clearExpiredNotifications', minIntervalSeconds: 86400)) {
+      runScript(path: $root . '/clearExpiredNotifications.php', php: $php);
     }
-    if (shouldRunCron($db2, 'deleteDeactivatedUsers', 86400)) {
-      runScript($root . '/deleteDeactivatedUsers.php', $php);
+    if (shouldRunCron(db: $db2, cronName: 'deleteDeactivatedUsers', minIntervalSeconds: 86400)) {
+      runScript(path: $root . '/deleteDeactivatedUsers.php', php: $php);
     }
   }
 
@@ -52,8 +50,7 @@
       $ts = $row['last_run_timestamp'] ?? 'NEVER';
       $status = $row['last_status'] ?? 'UNKNOWN';
       $summary = $row['last_summary'] ?? '-';
-      echo str_pad($row['cron_name'], 28) . " | " . str_pad($status, 8) . " | " . $ts . " | " . $summary . "\n";
+      echo str_pad(string: $row['cron_name'], length: 28) . " | " . str_pad(string: $status, length: 8) . " | " . $ts . " | " . $summary . "\n";
     }
     echo "--------------------------------\n";
   }
-?>

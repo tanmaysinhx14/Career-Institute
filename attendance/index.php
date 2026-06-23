@@ -1,236 +1,249 @@
 <?php
-require __DIR__ . '/../bootstrap.php';
+  require __DIR__ . '/../bootstrap.php';
 
-$bootstrapData = bootstrapAccounts([
-  'require_login' => true,
-  'required_roles' => ['admin', 'student'],
-]);
+  $bootstrapData = bootstrapAccounts(options: [
+    'require_login' => true,
+    'required_roles' => ['admin', 'student'],
+  ]);
 
-extract($bootstrapData, EXTR_OVERWRITE);
+  extract(array: $bootstrapData);
 ?>
 
 <?php // Backend for Attendances
-if (checkForEquality(getUserRoleUsingUsercode($_SESSION['usercode']), 'admin', 'strict')) {
-  $csrfToken       = htmlspecialchars(generateCsrfToken(), ENT_QUOTES, 'UTF-8');
-  $batchListConfig = retrieveActiveBatchlist($db2);
-  $activeBatchList = json_decode((string)($batchListConfig['value'] ?? '[]'), true);
-  if (!is_array($activeBatchList)) $activeBatchList = [];
+  if (checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'admin', equalityType: 'strict')) {
+    $csrfToken       = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
+    $batchListConfig = retrieveActiveBatchlist(db: $db2);
+    $activeBatchList = json_decode(json: (string)($batchListConfig['value'] ?? '[]'), associative: true);
+    if (!is_array(value: $activeBatchList)) $activeBatchList = [];
 
-  $selectedBatch   = isset($_GET['batch']) ? escapeOutput($_GET['batch']) : null;
-  $studentsInBatch = [];
-  $batchAttendance = [];
+    $selectedBatch   = isset($_GET['batch']) ? escapeOutput(value: $_GET['batch']) : null;
+    $studentsInBatch = [];
+    $batchAttendance = [];
 
-  if (!checkForEquality($selectedBatch, null, 'strict')) {
-    try { // Get List of Enrolled Students in a Batch 
-      $STMT_fetchStudentListUsingBatchCode = $db1->prepare('SELECT student_usercode, student_name FROM student_details WHERE student_batch_details = :b ORDER BY student_name ASC');
-      $STMT_fetchStudentListUsingBatchCode->bindValue(':b', $selectedBatch, PDO::PARAM_STR);
-      $STMT_fetchStudentListUsingBatchCode->execute();
+    if (!checkForEquality(value1: $selectedBatch, value2: null, equalityType: 'strict')) {
+      try { // Get List of Enrolled Students in a Batch
+        $STMT_fetchStudentListUsingBatchCode = $db1->prepare(
+          query: 'SELECT student_usercode, student_name 
+                  FROM student_details 
+                  WHERE student_batch_details = :b 
+                  ORDER BY student_name'
+        );
+        $STMT_fetchStudentListUsingBatchCode->bindValue(param: ':b', value: $selectedBatch);
+        $STMT_fetchStudentListUsingBatchCode->execute();
 
-      $studentsInBatch = $STMT_fetchStudentListUsingBatchCode->fetchAll(PDO::FETCH_ASSOC);
-    } catch (PDOException) {
-    }
-
-    try { // Fetch Attendance Records of a Batch
-      $STMT_fetchBatchAttendance = $db2->prepare('SELECT attendance_id, attendance_timestamp, attendance_value FROM attendance_records WHERE attendance_batch_code = :b');
-      $STMT_fetchBatchAttendance->bindValue(':b', $selectedBatch, PDO::PARAM_STR);
-      $STMT_fetchBatchAttendance->execute();
-
-      foreach ($STMT_fetchBatchAttendance->fetchAll(PDO::FETCH_ASSOC) as $row) {
-        $dt  = parseStoredTimestamp($row['attendance_timestamp']);
-        $key = $dt ? $dt->format('Y-m-d') : date('Y-m-d', strtotime($row['attendance_timestamp']));
-        $batchAttendance[$key] = [
-          'id'        => (int)$row['attendance_id'],
-          'usercodes' => json_decode((string)$row['attendance_value'], true) ?? [],
-        ];
+        $studentsInBatch = $STMT_fetchStudentListUsingBatchCode->fetchAll(mode: PDO::FETCH_ASSOC);
+      } catch (PDOException) {
       }
-    } catch (PDOException) {
-    }
-  }
 
-  if (isset($_POST['createAttendance'])) {
-    $csrfToken = escapeOutput($_POST['csrf_token'] ?? null);
+      try { // Fetch Attendance Records of a Batch
+        $STMT_fetchBatchAttendance = $db2->prepare(
+          query: 'SELECT attendance_id, attendance_timestamp, attendance_value 
+                  FROM attendance_records 
+                  WHERE attendance_batch_code = :b'
+        );
+        $STMT_fetchBatchAttendance->bindValue(param: ':b', value: $selectedBatch);
+        $STMT_fetchBatchAttendance->execute();
 
-    if (validateCsrfToken($csrfToken)) {
-      unsetCsrfToken();
-
-      $postBatch    = escapeOutput($_POST['attendance_batch'] ?? '');
-      $postDate     = escapeOutput($_POST['attendance_date']  ?? '');
-      $presentCodes = array_values(array_map('strval', (array)($_POST['present_students'] ?? [])));
-      $timestamp    = strtotime($postDate . ' 00:00:00');
-
-      if (!$timestamp || !$postBatch) {
-        setToast('Invalid batch or date.', 'danger', 5000);
-      } else {
-        $isAttendanceRecordPresent = false;
-        try {
-          $checkAttendanceRecord = $db2->prepare("SELECT attendance_id FROM attendance_records WHERE attendance_batch_code = :b AND DATE(attendance_timestamp) = :d LIMIT 1");
-          $checkAttendanceRecord->execute([':b' => $postBatch, ':d' => date('Y-m-d', $timestamp)]);
-          $isAttendanceRecordPresent = $checkAttendanceRecord->fetchColumn();
-        } catch (PDOException) {
+        foreach ($STMT_fetchBatchAttendance->fetchAll(mode: PDO::FETCH_ASSOC) as $row) {
+          $dt  = parseStoredTimestamp(inputTimestamp: $row['attendance_timestamp']);
+          $key = $dt ? $dt->format(format: 'Y-m-d') : date(format: 'Y-m-d', timestamp: strtotime(datetime: $row['attendance_timestamp']));
+          $batchAttendance[$key] = [
+            'id'        => (int)$row['attendance_id'],
+            'usercodes' => is_array($decoded = json_decode($row['attendance_value'], true)) ? $decoded : [],
+          ];
         }
+      } catch (PDOException) {
+      }
+    }
 
-        if ($isAttendanceRecordPresent !== false) {
-          setToast('Attendance for this date already exists. Use Edit instead.', 'warning', 6000);
+    if (isset($_POST['createAttendance'])) {
+      $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
+
+      if (validateCsrfToken(token: $csrfToken)) {
+        unsetCsrfToken();
+
+        $postBatch    = escapeOutput(value: $_POST['attendance_batch'] ?? '');
+        $postDate     = escapeOutput(value: $_POST['attendance_date']  ?? '');
+        $presentCodes = array_values(array: array_map(callback: 'strval', array: (array)($_POST['present_students'] ?? [])));
+        $timestamp    = strtotime(datetime: $postDate . ' 00:00:00');
+
+        if (!$timestamp || !$postBatch) {
+          setToast(message: 'Invalid batch or date.', type: 'danger', duration: 5000);
         } else {
-          $formattedTimestamp = formatTimestampForStorage($timestamp);
-          $attendanceValue    = json_encode($presentCodes);
+          $isAttendanceRecordPresent = false;
+          try {
+            $checkAttendanceRecord = $db2->prepare(query: "SELECT attendance_id FROM attendance_records WHERE attendance_batch_code = :b AND DATE(attendance_timestamp) = :d LIMIT 1");
+            $checkAttendanceRecord->execute(params: [':b' => $postBatch, ':d' => date(format: 'Y-m-d', timestamp: $timestamp)]);
+            $isAttendanceRecordPresent = $checkAttendanceRecord->fetchColumn();
+          } catch (PDOException) {
+          }
 
-          $currentAttemptForInsertingAttendanceRecords = 0;
-          while ($currentAttemptForInsertingAttendanceRecords < 3) {
-            try {
-              $STMT_insertAttendanceRecord = $db2->prepare('INSERT INTO attendance_records (attendance_batch_code, attendance_timestamp, attendance_value) VALUES (:b, :t, :v)');
-              $STMT_insertAttendanceRecord->execute([':b' => $postBatch, ':t' => $formattedTimestamp, ':v' => $attendanceValue]);
+          if ($isAttendanceRecordPresent !== false) {
+            setToast(message: 'Attendance for this date already exists. Use Edit instead.', type: 'warning', duration: 6000);
+          } else {
+            $formattedTimestamp = formatTimestampForStorage(timestamp: $timestamp);
+            $attendanceValue    = json_encode(value: $presentCodes);
 
-              setToast('Attendance created successfully.', 'success', 5000);
-              redirectTo('./?batch=' . rawurlencode($postBatch), 0);
-              break;
-            } catch (PDOException $ex) {
-              if (!isRetryablePdoException($ex)) {
-                setToast('Error creating attendance. Contact administrator.', 'danger', 7000);
-                logAppError($db2, $_SESSION['usercode'], getCurrentURL(), 'DATABASE', 'Create attendance: ' . $ex->getMessage());
-                break;
+            $currentAttemptForInsertingAttendanceRecords = 0;
+            while ($currentAttemptForInsertingAttendanceRecords < 3) {
+              try {
+                $STMT_insertAttendanceRecord = $db2->prepare(query: 'INSERT INTO attendance_records (attendance_batch_code, attendance_timestamp, attendance_value) VALUES (:b, :t, :v)');
+                $STMT_insertAttendanceRecord->execute(params: [':b' => $postBatch, ':t' => $formattedTimestamp, ':v' => $attendanceValue]);
+
+                setToast(message: 'Attendance created successfully.', type: 'success', duration: 5000);
+
+                redirectTo(url: './?batch=' . rawurlencode(string: $postBatch));
+                // Redirect To Function is equivalent of using break; statement
+              } catch (PDOException $ex) {
+                if (!isRetryablePdoException(ex: $ex)) {
+                  setToast(message: 'Error creating attendance. Contact administrator.', type: 'danger');
+                  logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Create attendance: ' . $ex->getMessage());
+                  break;
+                }
+                $currentAttemptForInsertingAttendanceRecords++;
+                sleep(seconds: 3);
               }
-              $currentAttemptForInsertingAttendanceRecords++;
-              sleep(3);
             }
+            if ($currentAttemptForInsertingAttendanceRecords >= 3) setToast(message: 'Failed after multiple attempts. Try again later.',
+              type: 'danger');
           }
-          if ($currentAttemptForInsertingAttendanceRecords >= 3) setToast('Failed after multiple attempts. Try again later.', 'danger', 7000);
         }
-      }
-    } else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
-  }
-
-  if (isset($_POST['updateAttendance'])) {
-    $csrfToken = escapeOutput($_POST['csrf_token'] ?? null);
-
-    if (validateCsrfToken($csrfToken)) {
-      unsetCsrfToken();
-
-      $postBatch    = escapeOutput($_POST['attendance_batch'] ?? '');
-      $postId       = (int)($_POST['attendance_id'] ?? 0);
-      $presentCodes = array_values(array_map('strval', (array)($_POST['present_students'] ?? [])));
-      $attendanceValue = json_encode($presentCodes);
-
-      $currentAttemptForUpdatingAttendanceRecords = 0;
-      while ($currentAttemptForUpdatingAttendanceRecords < 3) {
-        try {
-          $STMT_updateAttendanceRecord = $db2->prepare('UPDATE attendance_records SET attendance_value = :v WHERE attendance_id = :id LIMIT 1');
-          $STMT_updateAttendanceRecord->execute([':v' => $attendanceValue, ':id' => $postId]);
-
-          setToast('Attendance updated successfully.', 'success', 5000);
-          redirectTo('./?batch=' . rawurlencode($postBatch), 0);
-          break;
-        } catch (PDOException $ex) {
-          if (!isRetryablePdoException($ex)) {
-            setToast('Error updating attendance. Contact administrator.', 'danger', 7000);
-            logAppError($db2, $_SESSION['usercode'], getCurrentURL(), 'DATABASE', 'Update attendance: ' . $ex->getMessage());
-            break;
-          }
-          $currentAttemptForUpdatingAttendanceRecords++;
-          sleep(3);
-        }
-      }
-      if ($currentAttemptForUpdatingAttendanceRecords >= 3) setToast('Failed after multiple attempts. Try again later.', 'danger', 7000);
-    } else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
-  }
-
-  if (isset($_POST['deleteAttendance'])) {
-    $csrfToken = escapeOutput($_POST['csrf_token'] ?? null);
-
-    if (validateCsrfToken($csrfToken)) {
-      unsetCsrfToken();
-
-      $postBatch = escapeOutput($_POST['attendance_batch'] ?? '');
-      $postId    = (int)($_POST['attendance_id'] ?? 0);
-
-      $currentAttemptForDeletingAttendanceRecords = 0;
-      while ($currentAttemptForDeletingAttendanceRecords < 3) {
-        try {
-          $STMT_deleteAttendanceRecord = $db2->prepare('DELETE FROM attendance_records WHERE attendance_id = :id LIMIT 1');
-          $STMT_deleteAttendanceRecord->execute([':id' => $postId]);
-
-          setToast('Attendance record deleted successfully.', 'success', 5000);
-          redirectTo('./?batch=' . rawurlencode($postBatch), 0);
-
-          break;
-        } catch (PDOException $ex) {
-          if (!isRetryablePdoException($ex)) {
-            setToast('Error deleting attendance. Contact administrator.', 'danger', 7000);
-            logAppError($db2, $_SESSION['usercode'], getCurrentURL(), 'DATABASE', 'Delete attendance: ' . $ex->getMessage());
-            break;
-          }
-          $currentAttemptForDeletingAttendanceRecords++;
-          sleep(3);
-        }
-      }
-      if ($currentAttemptForDeletingAttendanceRecords >= 3) setToast('Failed after multiple attempts. Try again later.', 'danger', 7000);
-    } else setToast('Page Reload Activity detected. Please avoid reloading the page.', 'danger', 7000);
-  }
-} elseif (checkForEquality(getUserRoleUsingUsercode($_SESSION['usercode']), 'student', 'strict')) {
-  $attendanceByDate = [];
-  $attendanceStats  = [];
-  $month = (int)date('n');
-  $year  = (int)date('Y');
-  $academicYearStart = ($month >= 4) ? $year : $year - 1;
-
-  try {
-    $s = $db1->prepare('SELECT student_batch_details FROM student_details WHERE student_usercode = :uc LIMIT 1');
-    $s->bindValue(':uc', $_SESSION['usercode'], PDO::PARAM_STR);
-    $s->execute();
-    $studentBatch = $s->fetchColumn();
-
-    if ($studentBatch) {
-      $s = $db2->prepare('SELECT attendance_timestamp, attendance_value FROM attendance_records WHERE attendance_batch_code = :b');
-      $s->bindValue(':b', $studentBatch, PDO::PARAM_STR);
-      $s->execute();
-
-      foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $row) {
-        $dt  = parseStoredTimestamp($row['attendance_timestamp']);
-        $key = $dt ? $dt->format('Y-m-d') : date('Y-m-d', strtotime($row['attendance_timestamp']));
-        $ucs = json_decode((string)$row['attendance_value'], true) ?? [];
-
-        if (in_array($_SESSION['usercode'], $ucs, true)) {
-          if (isset($attendanceByDate[$key])) continue;
-          $attendanceByDate[$key] = true;
-          $recYear  = (int)substr($key, 0, 4);
-          $recMonth = (int)substr($key, 5, 2);
-
-          if (!isset($attendanceStats[$recYear])) {
-            $attendanceStats[$recYear] = ['yearTotal' => 0, 'months' => array_fill(1, 12, 0)];
-          }
-          $attendanceStats[$recYear]['yearTotal']++;
-          $attendanceStats[$recYear]['months'][$recMonth]++;
-        }
-      }
+      } else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
-  } catch (PDOException) {
+
+    if (isset($_POST['updateAttendance'])) {
+      $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
+
+      if (validateCsrfToken(token: $csrfToken)) {
+        unsetCsrfToken();
+
+        $postBatch    = escapeOutput(value: $_POST['attendance_batch'] ?? '');
+        $postId = isset($_POST['attendance_id']) ? (int) $_POST['attendance_id'] : 0;
+        $presentCodes = array_values(array: array_map(callback: 'strval', array: (array)($_POST['present_students'] ?? [])));
+        $attendanceValue = json_encode(value: $presentCodes);
+
+        $currentAttemptForUpdatingAttendanceRecords = 0;
+        while ($currentAttemptForUpdatingAttendanceRecords < 3) {
+          try {
+            $STMT_updateAttendanceRecord = $db2->prepare(query: 'UPDATE attendance_records SET attendance_value = :v WHERE attendance_id = :id LIMIT 1');
+            $STMT_updateAttendanceRecord->execute(params: [':v' => $attendanceValue, ':id' => $postId]);
+
+            setToast(message: 'Attendance updated successfully.', type: 'success', duration: 5000);
+            redirectTo(url: './?batch=' . rawurlencode(string: $postBatch));
+            // Redirect To Function is equivalent of using break; statement
+          } catch (PDOException $ex) {
+            if (!isRetryablePdoException(ex: $ex)) {
+              setToast(message: 'Error updating attendance. Contact administrator.', type: 'danger');
+              logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Update attendance: ' . $ex->getMessage());
+              break;
+            }
+            $currentAttemptForUpdatingAttendanceRecords++;
+            sleep(seconds: 3);
+          }
+        }
+        if ($currentAttemptForUpdatingAttendanceRecords >= 3) setToast(message: 'Failed after multiple attempts. Try again later.',
+          type: 'danger');
+      } else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    }
+
+    if (isset($_POST['deleteAttendance'])) {
+      $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
+
+      if (validateCsrfToken(token: $csrfToken)) {
+        unsetCsrfToken();
+
+        $postBatch = escapeOutput(value: $_POST['attendance_batch'] ?? '');
+        $postId    = (int)($_POST['attendance_id'] ?? 0);
+
+        $currentAttemptForDeletingAttendanceRecords = 0;
+        while ($currentAttemptForDeletingAttendanceRecords < 3) {
+          try {
+            $STMT_deleteAttendanceRecord = $db2->prepare(query: 'DELETE FROM attendance_records WHERE attendance_id = :id LIMIT 1');
+            $STMT_deleteAttendanceRecord->execute(params: [':id' => $postId]);
+
+            setToast(message: 'Attendance record deleted successfully.', type: 'success', duration: 5000);
+            redirectTo(url: './?batch=' . rawurlencode(string: $postBatch));
+            // Redirect To Function is equivalent of using break; statement
+          } catch (PDOException $ex) {
+            if (!isRetryablePdoException(ex: $ex)) {
+              setToast(message: 'Error deleting attendance. Contact administrator.', type: 'danger');
+              logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Delete attendance: ' . $ex->getMessage());
+              break;
+            }
+            $currentAttemptForDeletingAttendanceRecords++;
+            sleep(seconds: 3);
+          }
+        }
+        if ($currentAttemptForDeletingAttendanceRecords >= 3) setToast(message: 'Failed after multiple attempts. Try again later.',
+          type: 'danger');
+      } else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    }
   }
-}
+  elseif (checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'student', equalityType: 'strict')) {
+    $attendanceByDate = [];
+    $attendanceStats  = [];
+    $month = (int)date(format: 'n');
+    $year  = (int)date(format: 'Y');
+    $academicYearStart = ($month >= 4) ? $year : $year - 1;
+
+    try {
+      $s = $db1->prepare(query: 'SELECT student_batch_details FROM student_details WHERE student_usercode = :uc LIMIT 1');
+      $s->bindValue(param: ':uc', value: $_SESSION['usercode']);
+      $s->execute();
+      $studentBatch = $s->fetchColumn();
+
+      if ($studentBatch) {
+        $s = $db2->prepare(query: 'SELECT attendance_timestamp, attendance_value FROM attendance_records WHERE attendance_batch_code = :b');
+        $s->bindValue(param: ':b', value: $studentBatch);
+        $s->execute();
+
+        foreach ($s->fetchAll(mode: PDO::FETCH_ASSOC) as $row) {
+          $dt  = parseStoredTimestamp(inputTimestamp: $row['attendance_timestamp']);
+          $key = $dt ? $dt->format(format: 'Y-m-d') : date(format: 'Y-m-d', timestamp: strtotime(datetime: $row['attendance_timestamp']));
+          $ucs = json_decode(json: (string)$row['attendance_value'], associative: true) ?? [];
+
+          if (in_array(needle: $_SESSION['usercode'], haystack: $ucs, strict: true)) {
+            if (isset($attendanceByDate[$key])) continue;
+            $attendanceByDate[$key] = true;
+            $recYear  = (int)substr(string: $key, offset: 0, length: 4);
+            $recMonth = (int)substr(string: $key, offset: 5, length: 2);
+
+            if (!isset($attendanceStats[$recYear])) {
+              $attendanceStats[$recYear] = ['yearTotal' => 0, 'months' => array_fill(start_index: 1, count: 12, value: 0)];
+            }
+            $attendanceStats[$recYear]['yearTotal']++;
+            $attendanceStats[$recYear]['months'][$recMonth]++;
+          }
+        }
+      }
+    } catch (PDOException) {
+    }
+  }
 ?>
 
 <?php // Headers
-$page_title = "Attendance | Career Institute";
+  $page_title = "Attendance | Career Institute";
 
-require_once '../components/accounts/header.php';
+  require_once '../components/accounts/header.php';
 
-$breadcrumb_url_1        = '../dashboard/';
-$breadcrumb_title_1      = 'Dashboard';
+  $breadcrumb_url_1        = '../dashboard/';
+  $breadcrumb_title_1      = 'Dashboard';
 
-$breadcrumb_url_active   = './';
-$breadcrumb_title_active = 'Attendance';
+  $breadcrumb_url_active   = './';
+  $breadcrumb_title_active = 'Attendance';
 
-require_once '../components/breadcrumb.php';
+  require_once '../components/breadcrumb.php';
 ?>
 
 <link rel="stylesheet" href="./attendance-styler.css" />
 
-<?php if (checkForEquality(getUserRoleUsingUsercode($_SESSION['usercode']), 'admin', 'strict')): ?>
+<?php if (checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'admin', equalityType: 'strict')): ?>
   <section class="flex-grow-1 justify-content-start">
     <div class="container-xxl">
       <div class="row gx-0 justify-content-center">
         <div class="col-12 px-8 py-8">
 
-          <?php if (checkForEquality($selectedBatch, null, 'strict')): ?>
+          <?php if (checkForEquality(value1: $selectedBatch, value2: null, equalityType: 'strict')): ?>
 
             <h2 class="fw-bold mb-1">Attendance</h2>
             <p class="text-body-secondary mb-6">Select a batch to manage or view attendance records.</p>
@@ -241,14 +254,16 @@ require_once '../components/breadcrumb.php';
               <form method="GET" action="./" class="row g-3 align-items-end" style="max-width: 520px;">
                 <div class="col">
                   <label class="form-label fw-semibold">Select Batch</label>
-                  <select name="batch" class="form-select form-select-lg" required>
-                    <option value="" disabled selected>Choose a batch…</option>
-                    <?php foreach ($activeBatchList as $batch): ?>
-                      <option value="<?= htmlspecialchars($batch, ENT_QUOTES, 'UTF-8'); ?>">
-                        <?= htmlspecialchars(prettyPrintClassCode($batch), ENT_QUOTES, 'UTF-8'); ?>
-                      </option>
-                    <?php endforeach; ?>
-                  </select>
+                  <label>
+                    <select name="batch" class="form-select form-select-lg" required>
+                      <option value="" disabled selected>Choose a batch…</option>
+                      <?php foreach ($activeBatchList as $batch): ?>
+                        <option value="<?= htmlspecialchars(string: $batch, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
+                          <?= htmlspecialchars(string: prettyPrintClassCode(code: $batch), flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                        </option>
+                      <?php endforeach; ?>
+                    </select>
+                  </label>
                 </div>
                 <div class="col-auto">
                   <button type="submit" class="btn btn-primary rounded-pill px-4">Continue</button>
@@ -262,11 +277,13 @@ require_once '../components/breadcrumb.php';
               <div class="col">
                 <h2 class="fw-bold mb-1">
                   Attendance &mdash;
-                  <span class="text-primary"><?= htmlspecialchars(prettyPrintClassCode($selectedBatch), ENT_QUOTES, 'UTF-8'); ?></span>
+                  <span class="text-primary"><?= htmlspecialchars(string: prettyPrintClassCode(code: $selectedBatch),
+                      flags: ENT_QUOTES,
+                      encoding: 'UTF-8'); ?></span>
                 </h2>
                 <p class="text-body-secondary mb-0">
-                  <?= count($studentsInBatch); ?> student(s) &middot;
-                  <?= count($batchAttendance); ?> recorded session(s)
+                  <?= count(value: $studentsInBatch); ?> student(s) &middot;
+                  <?= count(value: $batchAttendance); ?> recorded session(s)
                 </p>
               </div>
               <a href="./" class="col-auto btn btn-secondary rounded-pill px-4 ">Change Batch</a>
@@ -325,7 +342,7 @@ require_once '../components/breadcrumb.php';
 
                 <!-- Attendance Dialog (Create/Edit) -->
                 <dialog class="ci-dialog" id="attendanceDialog" aria-labelledby="attendanceDialogTitle">
-                  <form method="POST" action="./?batch=<?= rawurlencode($selectedBatch); ?>" id="attendanceForm">
+                  <form method="POST" action="./?batch=<?= rawurlencode(string: $selectedBatch); ?>" id="attendanceForm">
                     <div class="ci-dialog__header">
                       <div>
                         <h5 class="fw-semibold mb-0" id="attendanceDialogTitle">Attendance</h5>
@@ -334,7 +351,9 @@ require_once '../components/breadcrumb.php';
                       <button type="button" class="ci-dialog__close" onclick="closeDialog('attendanceDialog')" aria-label="Close"></button>
                     </div>
                     <div class="ci-dialog__body">
-                      <input type="hidden" name="attendance_batch" value="<?= htmlspecialchars($selectedBatch, ENT_QUOTES, 'UTF-8'); ?>">
+                      <input type="hidden" name="attendance_batch" value="<?= htmlspecialchars(string: $selectedBatch,
+                        flags: ENT_QUOTES,
+                        encoding: 'UTF-8'); ?>">
                       <input type="hidden" name="attendance_date" id="dialogDate">
                       <input type="hidden" name="attendance_id" id="dialogRecordId">
                       <input type="hidden" name="csrf_token" value="<?= $csrfToken; ?>">
@@ -354,7 +373,7 @@ require_once '../components/breadcrumb.php';
 
                 <!-- Attendance Dialog (Delete Confirmation) -->
                 <dialog class="ci-dialog ci-dialog--sm" id="deleteConfirmDialog" aria-labelledby="deleteConfirmTitle">
-                  <form method="POST" action="./?batch=<?= rawurlencode($selectedBatch); ?>">
+                  <form method="POST" action="./?batch=<?= rawurlencode(string: $selectedBatch); ?>">
                     <div class="ci-dialog__header">
                       <h5 class="fw-semibold mb-0" id="deleteConfirmTitle">Delete Attendance Record</h5>
                       <button type="button" class="ci-dialog__close" onclick="closeDialog('deleteConfirmDialog')" aria-label="Close"></button>
@@ -366,7 +385,9 @@ require_once '../components/breadcrumb.php';
                         <span class="material-symbols-outlined mt-1" style="font-size:1rem;">warning</span>
                         This permanently removes attendance data for all students on this date.
                       </p>
-                      <input type="hidden" name="attendance_batch" value="<?= htmlspecialchars($selectedBatch, ENT_QUOTES, 'UTF-8'); ?>">
+                      <input type="hidden" name="attendance_batch" value="<?= htmlspecialchars(string: $selectedBatch,
+                        flags: ENT_QUOTES,
+                        encoding: 'UTF-8'); ?>">
                       <input type="hidden" name="attendance_id" id="deleteConfirmId">
                       <input type="hidden" name="csrf_token" value="<?= $csrfToken; ?>">
                     </div>
@@ -422,8 +443,9 @@ require_once '../components/breadcrumb.php';
   </section>
 
   <script type="text/javascript">
-    const BATCH_STUDENTS = <?= json_encode(array_values($studentsInBatch), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
-    const BATCH_ATTENDANCE = <?= json_encode($batchAttendance,               JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+    const BATCH_STUDENTS = <?= json_encode(value: array_values(array: $studentsInBatch), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+    /** @type {{[key: string]: {id: number, usercodes: string[]}}} */
+    const BATCH_ATTENDANCE = <?= json_encode(value: $batchAttendance, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
     const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -441,7 +463,11 @@ require_once '../components/breadcrumb.php';
     }
 
     function closeDialog(id) {
-      document.getElementById(id).close();
+      const dialog = document.getElementById(id);
+      if (dialog instanceof HTMLDialogElement) {
+        dialog.close();
+      }
+
     }
 
     function toggleAll(checked) {
@@ -498,7 +524,7 @@ require_once '../components/breadcrumb.php';
         if (day === today.getDate() && month === today.getMonth() + 1 && year === today.getFullYear()) {
           cell.classList.add('att-day--today');
         }
-        cell.textContent = day;
+        cell.textContent = String(day);
         cell.title = hasRec ?
           `${dateKey} — ${BATCH_ATTENDANCE[dateKey].usercodes.length} present` :
           `${dateKey} — no record`;
@@ -553,14 +579,21 @@ require_once '../components/breadcrumb.php';
            <button type="submit" name="createAttendance" class="btn btn-primary rounded-pill px-4 py-1">Create Record</button>`;
       }
 
-      document.getElementById('attendanceDialog').showModal();
+      const dialog = document.getElementById('attendanceDialog');
+      if (dialog instanceof HTMLDialogElement) {
+        dialog.showModal();
+      }
     }
 
     function openDeleteConfirm(dateKey, recordId) {
       document.getElementById('deleteConfirmDateDisplay').textContent = dateKey + '?';
       document.getElementById('deleteConfirmId').value = recordId;
       closeDialog('attendanceDialog');
-      document.getElementById('deleteConfirmDialog').showModal();
+
+      const dialog = document.getElementById('deleteConfirmDialog');
+      if (dialog instanceof HTMLDialogElement) {
+        dialog.showModal();
+      }
     }
 
     document.getElementById('prevMonth')?.addEventListener('click', () => {
@@ -662,7 +695,7 @@ require_once '../components/breadcrumb.php';
     });
   </script>
 
-<?php elseif (checkForEquality(getUserRoleUsingUsercode($_SESSION['usercode']), 'student', 'strict')): ?>
+<?php elseif (checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'student', equalityType: 'strict')): ?>
   <section class="flex-grow-1 justify-content-start">
     <div class="container-xxl d-flex flex-column">
       <div class="row gx-0 align-items-center justify-content-center">
@@ -691,7 +724,7 @@ require_once '../components/breadcrumb.php';
           <div class="calendar-grid" id="calendarGrid"></div>
           <div class="mt-4" id="calendar-data">
             <p class="my-1 fs-sm text-body-secondary">
-              Days present this year (<?= date('Y'); ?>):
+              Days present this year (<?= date(format: 'Y'); ?>):
               <strong class="text-body" id="yearTotal"></strong>
             </p>
             <p class="my-1 fs-sm text-body-secondary">
@@ -740,8 +773,8 @@ require_once '../components/breadcrumb.php';
 
   <script type="text/javascript">
     window.ATTENDANCE_CONFIG = {
-      attendanceDates: <?= json_encode(array_keys($attendanceByDate)); ?>,
-      attendanceStats: <?= json_encode($attendanceStats); ?>,
+      attendanceDates: <?= json_encode(value: array_keys(array: $attendanceByDate)); ?>,
+      attendanceStats: <?= json_encode(value: $attendanceStats); ?>,
       currentMonth: <?= $month; ?>,
       currentYear: <?= $year; ?>
     };

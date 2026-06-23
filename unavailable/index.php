@@ -1,7 +1,7 @@
 <?php 
-  $page_title = "Unavailable | Career Institute"; 
+  $page_title = "Unavailable | Career Institute";
 
-  require_once '../configurations/main.php'; 
+  require_once '../configurations/web/main.php';
 ?>
   
 <?php // Breadcrumb

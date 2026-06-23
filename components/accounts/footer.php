@@ -1,5 +1,5 @@
-    <script src="../library/js/vendor.bundle.js"></script>
-    <script src="../library/js/theme.bundle.js"></script>
+    <script src="/library/js/vendor.bundle.js"></script>
+    <script src="/library/js/theme.bundle.js"></script>
 
     <footer>
       <div class="row text-center bg-dark text-white py-5">

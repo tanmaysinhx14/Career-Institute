@@ -34,10 +34,10 @@
     }
 
     $dbErrorMode = $options['db_error_mode'] ?? PDO::ERRMODE_EXCEPTION;
-    $db1 = connectDatabase('DB1', $dbErrorMode);
-    $db2 = connectDatabase('DB2', $dbErrorMode);
+    $db1 = connectDatabase(dbPrefix: 'DB1', connectionMode: $dbErrorMode);
+    $db2 = connectDatabase(dbPrefix: 'DB2', connectionMode: $dbErrorMode);
 
-    if (checkForEquality($db1, null, 'strict') || checkForEquality($db2, null, 'strict')) {
+    if (checkForEquality(value1: $db1, value2: null, equalityType: 'strict') || checkForEquality(value1: $db2, value2: null, equalityType: 'strict')) {
       throw new RuntimeException('Unable to connect to the application database.');
     }
 
@@ -57,13 +57,13 @@
       if ($staleUsercode !== null && $staleSessionID !== null) {
         $staleRole = getUserRoleUsingUsercode($staleUsercode);
         if ($staleRole !== null) {
-          $staleDeviceRecord = fetchDeviceSessionRecord($db1, $staleRole, $staleUsercode, $staleSessionID);
+          $staleDeviceRecord = fetchDeviceSessionRecord(db: $db1, role: $staleRole, userCode: $staleUsercode, sessionID: $staleSessionID);
           if ($staleDeviceRecord === null) {
             destroyCookie('rememberMe');
           } else {
             $staleRoleMap = getRoleDatabaseMap($staleRole);
             if ((int) ($staleDeviceRecord[$staleRoleMap['remember_me_column']] ?? 0) === 1) {
-              deleteRememberMeData($db1, $db2, $staleRole, $staleUsercode, $staleSessionID);
+              deleteRememberMeData(db1: $db1, db2: $db2, role: $staleRole, userCode: $staleUsercode, sessionID: $staleSessionID);
             }
           }
         }
@@ -75,10 +75,10 @@
       ? getUserRoleUsingUsercode($_SESSION['usercode'])
       : null;
 
-    if (checkForEquality($appStatus, 'MAINTENANCE_MODE', 'strict')
-        && !checkForEquality($currentUserRole, 'admin', 'strict')
+    if (checkForEquality(value1: $appStatus, value2: 'MAINTENANCE_MODE', equalityType: 'strict')
+        && !checkForEquality(value1: $currentUserRole, value2: 'admin', equalityType: 'strict')
         && empty($options['skip_maintenance_check'])) {
-      redirectTo('../maintenance/', 0);
+      redirectTo(url: '../maintenance/');
     }
 
     $userRecord = null;
@@ -96,13 +96,13 @@
     $malpracticeThreshold = $options['malpractice_threshold'] ?? 3;
 
     $isMalpracticeLocked = $isLoggedIn
-      && checkForEquality($currentUserRole, 'student', 'strict')
+      && checkForEquality(value1: $currentUserRole, value2: 'student', equalityType: 'strict')
       && $userRecord !== null
       && (int) ($userRecord['student_malpractice_counter'] ?? 0) >= $malpracticeThreshold;
 
     if ($isMalpracticeLocked && empty($options['skip_malpractice_check'])) {
-      setToast('Your account has been restricted due to repeated unauthorized access attempts. Contact the administration.', 'danger', 9000);
-      redirectTo($options['malpractice_redirect'] ?? '../restricted/', 0);
+      setToast(message: 'Your account has been restricted due to repeated unauthorized access attempts. Contact the administration.', type: 'danger', duration: 9000);
+      redirectTo(url: $options['malpractice_redirect'] ?? '../restricted/');
     }
 
     $requiredRoles = $options['required_roles'] ?? [];
@@ -114,27 +114,27 @@
     $isGuest = $options['guest_only'] ?? false;
 
     if ($isGuest && $isLoggedIn) {
-      setToast('You are already logged in. Please log out to access this page.', 'info', 7000);
-      redirectTo($options['redirect_if_logged_in'] ?? '../dashboard/', 0);
+      setToast(message: 'You are already logged in. Please log out to access this page.');
+      redirectTo(url: $options['redirect_if_logged_in'] ?? '../dashboard/');
     }
 
     if ($requiresLogin && !$isLoggedIn) {
-      setToast('You are not logged in. Please log in to access this page.', 'danger', 7000);
-      redirectTo($options['login_redirect'] ?? '../login/', 0);
+      setToast(message: 'You are not logged in. Please log in to access this page.', type: 'danger');
+      redirectTo(url: $options['login_redirect'] ?? '../login/');
     }
 
-    if ($requiredRoles !== [] && !in_array($currentUserRole, $requiredRoles, true)) {
-      if (checkForEquality($currentUserRole, 'student', 'strict')) {
-        $newCount = incrementStudentMalpracticeCounter($db1, $_SESSION['usercode']);
+    if ($requiredRoles !== [] && !in_array(needle: $currentUserRole, haystack: $requiredRoles, strict: true)) {
+      if (checkForEquality(value1: $currentUserRole, value2: 'student', equalityType: 'strict')) {
+        $newCount = incrementStudentMalpracticeCounter(db: $db1, usercode: $_SESSION['usercode']);
 
         if ($newCount >= $malpracticeThreshold) {
-          setToast('Your account has been restricted due to repeated unauthorized access attempts. Contact the administration.', 'danger', 9000);
-          redirectTo($options['malpractice_redirect'] ?? '../restricted/', 0);
+          setToast(message: 'Your account has been restricted due to repeated unauthorized access attempts. Contact the administration.', type: 'danger', duration: 9000);
+          redirectTo(url: $options['malpractice_redirect'] ?? '../restricted/');
         }
       }
 
-      setToast('You do not have permission to access that page. Unauthorized access are being monitored.', 'danger', 7000);
-      redirectTo($options['forbidden_redirect'] ?? '../dashboard/', 0);
+      setToast(message: 'You do not have permission to access that page. Unauthorized access are being monitored.', type: 'danger');
+      redirectTo(url: $options['forbidden_redirect'] ?? '../dashboard/');
     }
 
     return [
@@ -149,4 +149,3 @@
       'isMalpracticeLocked' => $isMalpracticeLocked,
     ];
   }
-?>

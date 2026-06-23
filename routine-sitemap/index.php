@@ -1,11 +1,11 @@
 <?php
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts([
+  $bootstrapData = bootstrapAccounts(options: [
     'require_login' => false,
   ]);
 
-  extract($bootstrapData, EXTR_OVERWRITE);
+  extract(array: $bootstrapData);
 ?>
 
 <?php // Headers 
@@ -23,7 +23,7 @@
 ?>
 
 <!-- ACCESS DENIED: PAGE UNDER DEVELOPMENT -->
-<section>
+<section class="flex-grow-1 justify-content-start">
   <div class="container-lg">
     <div class="d-flex flex-column align-items-center justify-content-center">
       <svg fill="#000000" width="100px" height="100px" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -52,5 +52,5 @@
 
 <?php 
   require_once __DIR__ . '/../components/accounts/footer.php'; 
-  redirectTo('../routines/', 3);
+  redirectTo(url: '../routines/', timeout: 3);
 ?>

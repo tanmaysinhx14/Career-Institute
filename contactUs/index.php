@@ -5,7 +5,7 @@
   require_once '../components/web/header.php';
 ?>
 
-<?php // Breadrumb
+<?php // Breadcrumb
   $breadcrumb_url_1 = '../';
   $breadcrumb_title_1 = 'Information Pages';
 
@@ -99,8 +99,7 @@
       <div class="col-12 col-md-12 col-lg-12 pb-7">
         <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1799.213658527274!2d85.1594268274028!3d25.590713107739514!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39ed59b60a266231%3A0xdfdbc9b13ad8fef5!2sCareer%20Institute!5e0!3m2!1sen!2sin!4v1702289651976!5m2!1sen!2sin" 
                 class="rounded-2"
-                style="border: 0; width: 100%; height: 80vh;" 
-                allowfullscreen="no" 
+                style="border: 0; width: 100%; height: 80vh;"
                 loading="lazy" 
                 referrerpolicy="no-referrer-when-downgrade">
         </iframe>

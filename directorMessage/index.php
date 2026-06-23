@@ -5,7 +5,7 @@
   require_once '../components/web/header.php';
 ?>
 
-<?php // Breadrumb
+<?php // Breadcrumb
   $breadcrumb_url_1 = '../';
   $breadcrumb_title_1 = 'Information Pages';
 
@@ -32,7 +32,7 @@
     <div class="row mb-5">
       <div class="col-12 col-md-8">
         <h3>About the Director</h3>
-        <p class="text-gray-800 mb-6 mb-md-8">Mr. Navin Kumar Sinha, a visionary pioneer started with Tuition Center way back from 1995. From Home Tuitions to the base of Career Institute, he had lead the way at the forefront and has made the Education a Status-Symbol among the Students. </p>
+        <p class="text-gray-800 mb-6 mb-md-8">Mr. Navin Kumar Sinha, a visionary pioneer started with Tuition Center way back from 1995. From Home Tuition to the base of Career Institute, he had lead the way at the forefront and has made the Education a Status-Symbol among the Students. </p>
         <h3>His Thought Process</h3>
         <p class="text-gray-800 mb-5">As a firm believer in the irreplaceable value of hard work, I acknowledge that, in today's era, success in both life and education necessitates the combination of hard work with strategic thinking. While personal satisfaction is heightened upon achieving ambitious goals, the spirit of victory is rooted in diligence, unwavering determination, and the ability to perceive opportunities. During this critical phase of life, profound inspiration and guidance are essential to shape one's career. The dedicated members of the Career team have embraced an innovative, meticulous, and exceptionally clear teaching approach, complemented by modern academic support. Our commitment lies in establishing a robust and enjoyable learning process at every stage. No student is overlooked; every action and thought are centered around the students. At Career, we function as your friend, motivator, and guide, aiming to unlock your full potential and pave the way to success. We tirelessly collaborate with you, optimizing your energy and efforts in the right direction, ensuring each step you take leads you closer to the summit. Over the years, we have assisted thousands of students in realizing their dreams.</p>
       </div>
