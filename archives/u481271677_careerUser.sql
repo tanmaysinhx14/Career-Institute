@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Jun 21, 2026 at 12:21 PM
+-- Generation Time: Jun 23, 2026 at 05:09 PM
 -- Server version: 11.8.6-MariaDB-log
 -- PHP Version: 7.2.34
 
@@ -98,7 +98,8 @@ CREATE TABLE `admin_devicedetails` (
 --
 
 INSERT INTO `admin_devicedetails` (`entry_id`, `admin_id`, `admin_usercode`, `admin_email`, `admin_IP_address`, `admin_browser`, `admin_browser_version`, `admin_platform`, `admin_device_type`, `admin_user_agent`, `admin_session_ID`, `admin_session_creation_timestamp`, `admin_session_expire_timestamp`, `admin_opted_for_remember_me`, `admin_last_activity_timestamp`, `admin_session_token_hash`) VALUES
-(1, 1, 'CI-AD20250001', 'careerinstitutepatna@gmail.com', '223.181.26.215', 'Google Chrome', '149.0.0.0', 'Android', 'Desktop', 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Mobile Safari/537.36', 'FW2oXgAuT7HheOdQS6tDfVxdO2HZMebm', '2026-06-19 15:30:37', '2026-06-26 15:30:37', 1, NULL, NULL);
+(1, 1, 'CI-AD20250001', 'careerinstitutepatna@gmail.com', '223.181.26.215', 'Google Chrome', '149.0.0.0', 'Android', 'Desktop', 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Mobile Safari/537.36', 'FW2oXgAuT7HheOdQS6tDfVxdO2HZMebm', '2026-06-19 15:30:37', '2026-06-26 15:30:37', 1, NULL, NULL),
+(2, 1, 'CI-AD20250001', 'careerinstitutepatna@gmail.com', '::1', 'Google Chrome', '149.0.0.0', 'Windows', 'Desktop', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36', '5lShj1TqQ6GLukIMSePPUwoHrYo0OrSG', '2026-06-22 20:47:30', '2026-06-29 20:47:30', 1, '2026-06-22 20:48:43', NULL);
 
 -- --------------------------------------------------------
 
@@ -121,7 +122,7 @@ CREATE TABLE `admin_timestamps` (
 --
 
 INSERT INTO `admin_timestamps` (`admin_id`, `admin_usercode`, `admin_email`, `admin_last_login_timestamp`, `admin_last_OTP_request_timestamp`, `admin_last_email_request_timestamp`, `admin_password_change_rate_limit_timestamp`) VALUES
-(1, 'CI-AD20250001', 'careerinstitutepatna@gmail.com', '2026-06-20 15:07:54', '2026-06-15 13:36:41', '01/01/2000 00:00:00', NULL);
+(1, 'CI-AD20250001', 'careerinstitutepatna@gmail.com', '2026-06-22 20:47:30', '2026-06-15 13:36:41', '01/01/2000 00:00:00', NULL);
 
 -- --------------------------------------------------------
 
@@ -216,7 +217,7 @@ INSERT INTO `faculty_configurations` (`faculty_id`, `faculty_usercode`, `faculty
 
 CREATE TABLE `faculty_details` (
   `faculty_id` int(10) NOT NULL,
-  `faculty_usercode` varchar(255) NOT NULL,
+  `faculty_usercode` varchar(255) DEFAULT NULL,
   `faculty_email` varchar(255) NOT NULL,
   `faculty_username` varchar(255) DEFAULT NULL,
   `faculty_name` varchar(255) DEFAULT NULL,
@@ -318,7 +319,7 @@ INSERT INTO `student_configurations` (`student_id`, `student_usercode`, `student
 
 CREATE TABLE `student_details` (
   `student_id` int(10) NOT NULL,
-  `student_usercode` varchar(255) NOT NULL,
+  `student_usercode` varchar(255) DEFAULT NULL,
   `student_email` varchar(255) NOT NULL,
   `student_username` varchar(255) DEFAULT NULL,
   `student_name` varchar(255) DEFAULT NULL,
@@ -367,7 +368,7 @@ CREATE TABLE `student_devicedetails` (
 --
 
 INSERT INTO `student_devicedetails` (`entry_id`, `student_id`, `student_usercode`, `student_email`, `student_IP_address`, `student_browser`, `student_browser_version`, `student_platform`, `student_device_type`, `student_user_agent`, `student_session_ID`, `student_session_creation_timestamp`, `student_session_expire_timestamp`, `student_opted_for_remember_me`, `student_last_activity_timestamp`, `student_session_token_hash`) VALUES
-(22, 1, 'CI-ST20260001', 'mail.tanmaysinha@gmail.com', '::1', 'Google Chrome', '149.0.0.0', 'Windows', 'Desktop', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36', 'EXE3FDKqZJ9PGKBpKFzP0wPKYiNjiaXf', '2026-06-21 17:12:39', '2026-06-28 17:12:39', 1, '2026-06-21 17:49:24', NULL);
+(22, 1, 'CI-ST20260001', 'mail.tanmaysinha@gmail.com', '::1', 'Google Chrome', '149.0.0.0', 'Windows', 'Desktop', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36', 'EXE3FDKqZJ9PGKBpKFzP0wPKYiNjiaXf', '2026-06-21 17:12:39', '2026-06-28 17:12:39', 1, '2026-06-21 18:04:50', NULL);
 
 -- --------------------------------------------------------
 
@@ -397,7 +398,7 @@ CREATE TABLE `student_timestamps` (
 --
 
 INSERT INTO `student_timestamps` (`student_id`, `student_usercode`, `student_email`, `student_account_creation_timestamp`, `student_last_login_timestamp`, `student_last_OTP_request_timestamp`, `student_last_email_request_timestamp`, `student_batch_updating_timestamp`, `student_profile_updating_timestamp`, `student_account_deactivation_timestamp`, `student_profile_rate_limit_timestamp`, `student_deactivation_rate_limit_timestamp`, `student_reactivation_rate_limit_timestamp`, `student_password_change_rate_limit_timestamp`) VALUES
-(1, 'CI-ST20260001', 'mail.tanmaysinha@gmail.com', '2026-06-12 21:11:21', '2026-06-21 17:48:32', '01/01/2000 00:00:00', '01/01/2000 00:00:00', '2026-06-12 21:11:21', '2026-06-19 20:20:56', '01/01/2000 00:00:00', NULL, NULL, NULL, NULL);
+(1, 'CI-ST20260001', 'mail.tanmaysinha@gmail.com', '2026-06-12 21:11:21', '2026-06-22 19:51:19', '01/01/2000 00:00:00', '01/01/2000 00:00:00', '2026-06-12 21:11:21', '2026-06-19 20:20:56', '01/01/2000 00:00:00', NULL, NULL, NULL, NULL);
 
 --
 -- Indexes for dumped tables
@@ -543,7 +544,7 @@ ALTER TABLE `admin_details`
 -- AUTO_INCREMENT for table `admin_devicedetails`
 --
 ALTER TABLE `admin_devicedetails`
-  MODIFY `entry_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `entry_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `approval_users`
@@ -579,7 +580,7 @@ ALTER TABLE `student_details`
 -- AUTO_INCREMENT for table `student_devicedetails`
 --
 ALTER TABLE `student_devicedetails`
-  MODIFY `entry_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
+  MODIFY `entry_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=30;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

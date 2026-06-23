@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Jun 21, 2026 at 12:21 PM
+-- Generation Time: Jun 23, 2026 at 05:11 PM
 -- Server version: 11.8.6-MariaDB-log
 -- PHP Version: 7.2.34
 
@@ -120,7 +120,8 @@ INSERT INTO `app_rate_limits` (`id`, `limiter_key`, `action_key`, `identity_hash
 (121, 'd05493c46ed014b22eb9b46dd0a7beb3b1e33f48acc327ab0a61f67af44fe94d', 'accounts_login', '5f554ea8aef7ad877da66dfbfa34631c5892186695e56fae8cc7c88356687955', 1, '2026-06-20 08:26:35', NULL, '2026-06-20 08:26:35', '2026-06-20 02:56:35', '2026-06-20 08:26:35'),
 (122, '667f49be1a320dd84221cc0e7827957aa0aa80fb495a4094b542c7762b7f1441', 'accounts_login', '872457d979a5f109b339d85aa26dfedbb4c266976d2e0558f1fca3884163f4ef', 1, '2026-06-20 09:06:55', NULL, '2026-06-20 09:06:55', '2026-06-20 03:36:55', '2026-06-20 09:06:55'),
 (123, '32890aaa57bbc5632446f28838508d2b182aeeb324b8504390784291b8b68ff2', 'accounts_student_registration', '74888def8f718736eb27d28f2d1d75bad54603174e02e2e6f97f7302aaaca286', 1, '2026-06-20 09:08:53', NULL, '2026-06-20 09:08:53', '2026-06-20 03:38:53', '2026-06-20 09:08:53'),
-(124, '08b772d6aea535d04092afd6108889c38e35b93793f1ae3c2387e5df2b7cf967', 'accounts_login', 'b93e4ab709cc768b51e816911b35739afbf65b779d4a392853c7bc7b80ceecd6', 1, '2026-06-20 14:13:15', NULL, '2026-06-20 14:13:15', '2026-06-20 08:43:15', '2026-06-20 14:13:15');
+(124, '08b772d6aea535d04092afd6108889c38e35b93793f1ae3c2387e5df2b7cf967', 'accounts_login', 'b93e4ab709cc768b51e816911b35739afbf65b779d4a392853c7bc7b80ceecd6', 1, '2026-06-20 14:13:15', NULL, '2026-06-20 14:13:15', '2026-06-20 08:43:15', '2026-06-20 14:13:15'),
+(126, '2dc0eb1f577d91fef5c6d4510dccf70bffbe019e17dc1680100bc931d5b2fede', 'accounts_login', '43e8acb8bb6f601a0ab72bbfab9c57557e96003b09db9e0455b94b0d5bdf2b68', 2, '2026-06-22 20:51:08', NULL, '2026-06-22 20:51:11', '2026-06-22 15:21:08', '2026-06-22 20:51:11');
 
 -- --------------------------------------------------------
 
@@ -192,10 +193,10 @@ CREATE TABLE `cron_run_log` (
 --
 
 INSERT INTO `cron_run_log` (`cron_name`, `last_run_timestamp`, `last_status`, `last_summary`) VALUES
-('clearDeviceDetails', NULL, 'NEVER_RUN', NULL),
-('clearExpiredNotifications', '2026-06-21 02:05:05', 'OK', 'Notifications deleted: 0'),
-('deleteDeactivatedUsers', NULL, 'NEVER_RUN', NULL),
-('sendQueuedEmails', '2026-06-21 17:51:06', 'OK', 'Sent: 0, Failed: 0');
+('clearDeviceDetails', '2026-06-23 12:53:06', 'OK', 'Sessions deleted: 0'),
+('clearExpiredNotifications', '2026-06-23 02:06:06', 'OK', 'Notifications deleted: 0'),
+('deleteDeactivatedUsers', '2026-06-23 12:58:05', 'OK', 'Students deleted: 0'),
+('sendQueuedEmails', '2026-06-23 22:41:04', 'OK', 'Sent: 0, Failed: 0');
 
 -- --------------------------------------------------------
 
@@ -292,7 +293,7 @@ ALTER TABLE `notification_records`
 -- AUTO_INCREMENT for table `app_rate_limits`
 --
 ALTER TABLE `app_rate_limits`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=126;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=128;
 
 --
 -- AUTO_INCREMENT for table `attendance_records`
