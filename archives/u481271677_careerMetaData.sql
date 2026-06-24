@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Jun 23, 2026 at 05:11 PM
+-- Generation Time: Jun 24, 2026 at 07:39 AM
 -- Server version: 11.8.6-MariaDB-log
 -- PHP Version: 7.2.34
 
@@ -178,6 +178,31 @@ INSERT INTO `attendance_records` (`attendance_id`, `attendance_batch_code`, `att
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `class_records`
+--
+
+CREATE TABLE `class_records` (
+  `record_id` int(10) UNSIGNED NOT NULL,
+  `faculty_usercode` varchar(64) NOT NULL,
+  `batch_code` varchar(64) NOT NULL,
+  `subject` varchar(64) NOT NULL,
+  `chapter` varchar(255) NOT NULL,
+  `topic` varchar(255) NOT NULL,
+  `description` text DEFAULT NULL,
+  `word_count` smallint(5) UNSIGNED NOT NULL DEFAULT 0,
+  `record_timestamp` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `class_records`
+--
+
+INSERT INTO `class_records` (`record_id`, `faculty_usercode`, `batch_code`, `subject`, `chapter`, `topic`, `description`, `word_count`, `record_timestamp`) VALUES
+(1, 'CI-FC20260001', '12-CBSE-Science', 'Physics', 'Electrostatics', 'Electric Field due to an infinite long wire', 'Taught concepts regarding electric field produced by infinte long wire. Conducted problem-solving session also.', 14, '2026-06-24 07:23:40');
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `cron_run_log`
 --
 
@@ -193,10 +218,10 @@ CREATE TABLE `cron_run_log` (
 --
 
 INSERT INTO `cron_run_log` (`cron_name`, `last_run_timestamp`, `last_status`, `last_summary`) VALUES
-('clearDeviceDetails', '2026-06-23 12:53:06', 'OK', 'Sessions deleted: 0'),
-('clearExpiredNotifications', '2026-06-23 02:06:06', 'OK', 'Notifications deleted: 0'),
-('deleteDeactivatedUsers', '2026-06-23 12:58:05', 'OK', 'Students deleted: 0'),
-('sendQueuedEmails', '2026-06-23 22:41:04', 'OK', 'Sent: 0, Failed: 0');
+('clearDeviceDetails', '2026-06-24 12:54:04', 'OK', 'Sessions deleted: 0'),
+('clearExpiredNotifications', '2026-06-24 02:07:04', 'OK', 'Notifications deleted: 0'),
+('deleteDeactivatedUsers', '2026-06-24 12:58:05', 'OK', 'Students deleted: 0'),
+('sendQueuedEmails', '2026-06-24 13:09:07', 'OK', 'Sent: 0, Failed: 0');
 
 -- --------------------------------------------------------
 
@@ -273,6 +298,17 @@ ALTER TABLE `attendance_records`
   ADD KEY `attendance_batch_code` (`attendance_batch_code`);
 
 --
+-- Indexes for table `class_records`
+--
+ALTER TABLE `class_records`
+  ADD PRIMARY KEY (`record_id`),
+  ADD KEY `idx_cr_faculty` (`faculty_usercode`),
+  ADD KEY `idx_cr_batch` (`batch_code`),
+  ADD KEY `idx_cr_faculty_batch_subj` (`faculty_usercode`,`batch_code`,`subject`),
+  ADD KEY `idx_cr_timestamp` (`record_timestamp`),
+  ADD KEY `idx_cr_chapter_lookup` (`faculty_usercode`,`batch_code`,`subject`,`chapter`);
+
+--
 -- Indexes for table `cron_run_log`
 --
 ALTER TABLE `cron_run_log`
@@ -293,13 +329,19 @@ ALTER TABLE `notification_records`
 -- AUTO_INCREMENT for table `app_rate_limits`
 --
 ALTER TABLE `app_rate_limits`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=128;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=132;
 
 --
 -- AUTO_INCREMENT for table `attendance_records`
 --
 ALTER TABLE `attendance_records`
   MODIFY `attendance_id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
+-- AUTO_INCREMENT for table `class_records`
+--
+ALTER TABLE `class_records`
+  MODIFY `record_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `notification_records`
