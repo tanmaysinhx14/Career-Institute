@@ -52,7 +52,7 @@
       return ['label' => 'Good', 'class' => 'bg-primary-subtle text-primary'];
     }
     if ($wordCount >= 10) {
-      return ['label' => 'Brief', 'class' => 'bg-warning-subtle text-warning'];
+      return ['label' => 'Brief', 'class' => 'bg-secondary-subtle text-dark'];
     }
     return ['label' => 'Very Low', 'class' => 'bg-danger-subtle text-danger'];
   }
@@ -511,7 +511,6 @@
     <div class="container-xxl d-flex flex-column">
       <div class="row gx-0 align-items-start justify-content-center">
         <div class="col-12 px-4 px-md-8 py-8">
-
           <div class="d-flex align-items-start justify-content-between gap-3 mb-4">
             <div>
               <h2 class="fw-bold mb-1">Daily Class Records</h2>
@@ -526,7 +525,7 @@
             <?php endif; ?>
           </div>
 
-          <!-- Stat Cards -->
+          <!-- Faculty Stat Cards -->
           <div class="row g-4 mb-6">
             <?php
               $facultyStats = [['icon' => 'class', 'label' => 'Total Classes', 'value' => $facultyDCRStats['total_classes']], ['icon' => 'menu_book', 'label' => 'Chapters Covered', 'value' => $facultyDCRStats['total_chapters']], ['icon' => 'calendar_today', 'label' => 'Teaching Days', 'value' => $facultyDCRStats['teaching_days']], ['icon' => 'groups', 'label' => 'Active Batches', 'value' => $facultyDCRStats['active_batches']],];
@@ -541,7 +540,7 @@
                       </div>
                       <div>
                         <div class="fs-4 fw-bold lh-sm"><?php echo (int)$card['value']; ?></div>
-                        <div class="text-body-secondary fs-xs"><?php echo $card['label']; ?></div>
+                        <div class="text-body-secondary fs-sm"><?php echo $card['label']; ?></div>
                       </div>
                     </div>
                   </div>
@@ -604,7 +603,7 @@
             </div>
           <?php endif; ?>
 
-          <!-- Main Row: Table + Form -->
+          <!-- Faculty Records Table -->
           <div class="row g-4 align-items-start">
             <div class="col-12 col-lg-8 mb-5 mb-lg-0">
               <div class="card border shadow-lg">
@@ -623,7 +622,11 @@
                     <div class="d-flex gap-2 flex-wrap">
                       <div class="flex-grow-1 position-relative">
                       <span class="material-symbols-outlined position-absolute text-body-tertiary"
-                            style="top:50%;right: 1rem;transform:translateY(-50%);font-size:1.5rem;pointer-events:none;">search</span>
+                            style="top:50%;
+                                   right: 1rem;
+                                   transform:translateY(-50%);
+                                   font-size:1.5rem;
+                                   pointer-events:none;">search</span>
                         <label for="recordSearchInput" class="w-100">
                           <input type="search"
                                  id="recordSearchInput"
@@ -656,16 +659,18 @@
                       <p class="fw-semibold mb-1">No Records Yet</p>
                       <p class="text-body-secondary fs-sm mb-0">Use the form on the right to submit your first class entry.</p>
                     </div>
+
                   <?php else: ?>
                     <div class="table-responsive">
-                      <table class="table table-hover table-sm table-striped align-middle mb-0" id="recordsTable">
+                      <table class="table table-sm table-hover table-striped align-middle mb-0" id="recordsTable">
                         <thead class="table-light">
                           <tr>
-                            <th class="px-0 ps-4 fw-semibold text-body-secondary text-uppercase fs-sm">Batch / Subject</th>
-                            <th class="fw-semibold text-body-secondary text-uppercase fs-sm">Chapter / Topic</th>
-                            <th class="px-0 fw-semibold text-body-secondary text-uppercase fs-sm text-center">Quality</th>
-                            <th class="fw-semibold text-body-secondary text-uppercase fs-sm">Date</th>
-                            <th class="px-0 pe-4 fw-semibold text-body-secondary text-uppercase fs-sm">Action</th>
+                            <th class="px-0 ps-4 fw-semibold text-body-secondary text-uppercase fs-sm"
+                                style="min-width: 100px;">Batch / Subject</th>
+                            <th class="fw-semibold text-body-secondary text-uppercase fs-sm">Chapter / Topic / Date</th>
+                            <th class="px-0 fw-semibold text-body-secondary text-uppercase fs-sm text-center"
+                                style="min-width: 100px;">Quality</th>
+                            <th class="px-0 pe-4 fw-semibold text-body-secondary text-uppercase fs-sm" style="min-width: 40px;"></th>
                           </tr>
                         </thead>
                         <tbody id="recordsTableBody">
@@ -685,22 +690,20 @@
                               data-batch-code="<?php echo htmlspecialchars(string: $record['batch_code'], flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
                             <td class="px-0 ps-4 py-1">
                               <div class="fw-semibold lh-sm"><?php echo $displayBatch; ?></div>
-                              <div class="text-body-secondary fs-xs"><?php echo $displaySubject; ?></div>
+                              <div class="text-body-secondary fs-sm"><?php echo $displaySubject; ?></div>
                             </td>
-                            <td class="pe-1 py-1">
+                            <td class="px-0 py-1">
                               <div class="fw-semibold lh-sm"><?php echo $displayChapter; ?></div>
-                              <div class="text-body-secondary fs-xs"><?php echo $displayTopic; ?></div>
+                              <div class="text-body-secondary fs-sm"><?php echo $displayTopic; ?></div>
+                              <div class="fs-sm"><?php echo $displayDate; ?></div>
                             </td>
                             <td class="px-0 py-1 text-center">
                               <span class="badge rounded-pill px-3 <?php echo $score['class']; ?>">
                                 <?php echo $score['label']; ?>
                               </span>
+                              <div class="text-body-tertiary fs-sm"><?php echo (int)$record['word_count']; ?> words</div>
                             </td>
-                            <td class="pe-1 py-1">
-                              <div class="fs-sm"><?php echo $displayDate; ?></div>
-                              <div class="text-body-tertiary fs-xs"><?php echo (int)$record['word_count']; ?> words</div>
-                            </td>
-                            <td class="px-0 pe-4 py-1">
+                            <td class="px-2 py-1">
                               <div class="d-flex flex-column gap-2">
                                 <?php if (!empty($displayDesc)): ?>
                                   <button type="button"
@@ -722,13 +725,13 @@
                         <?php endforeach; ?>
                         </tbody>
                       </table>
-
                       <div id="noRecordResults" class="text-center py-7 px-4 d-none">
                         <span class="material-symbols-outlined text-body-tertiary mb-3" style="font-size:3rem;">search_off</span>
                         <p class="fw-semibold mb-1">No Results Found</p>
                         <p class="text-body-secondary fs-sm mb-0">No entries match your filter.</p>
                       </div>
                     </div>
+
                   <?php endif; ?>
                 </div>
               </div>
@@ -813,7 +816,7 @@
                                   placeholder="Briefly describe what was covered, key points discussed, homework assigned…"></textarea>
                         <div class="d-flex justify-content-between mt-1">
                           <div class="form-text">Detailed descriptions improve your quality score.</div>
-                          <small class="text-body-tertiary" id="wordCounter">0 words</small>
+                          <div class="text-body-tertiary" id="wordCounter">0 words</div>
                         </div>
                       </div>
                     <?php endif; ?>
@@ -842,16 +845,16 @@
     <div class="container-xxl d-flex flex-column">
       <div class="row gx-0 align-items-start justify-content-center">
         <div class="col-12 px-8 py-8">
-
-          <!-- Header -->
           <div class="d-flex align-items-start justify-content-between gap-3 mb-5">
             <div>
               <h2 class="fw-bold mb-1">Class Records Dashboard</h2>
               <p class="text-body-secondary mb-0">Monitor class activity and entry quality across all faculty members.</p>
             </div>
             <?php if (!empty($allRecords)): ?>
-              <button class="btn btn-sm btn-outline-primary flex-shrink-0" id="adminChartToggleBtn"
-                      onclick="toggleAdminCharts(this)" style="margin-top:.2rem">
+              <button class="btn btn-sm btn-outline-primary flex-shrink-0"
+                      id="adminChartToggleBtn"
+                      onclick="toggleAdminCharts(this)"
+                      style="margin-top:.2rem">
                 <span class="material-symbols-outlined align-middle" style="font-size:.9rem;vertical-align:-2px">bar_chart</span>
                 <span id="adminChartToggleLbl">Charts</span>
               </button>
@@ -873,7 +876,7 @@
                       </div>
                       <div>
                         <div class="fs-4 fw-bold lh-sm"><?php echo $card['value']; ?></div>
-                        <div class="text-body-secondary fs-xs"><?php echo $card['label']; ?></div>
+                        <div class="text-body-secondary fs-sm"><?php echo $card['label']; ?></div>
                       </div>
                     </div>
                   </div>
@@ -881,11 +884,11 @@
               <?php endforeach; ?>
           </div>
 
-          <div id="adminChartsSection" class="d-none">
+          <div id="adminChartsSection" class="d-none mb-5">
             <!-- Charts Row 1: Faculty Bar + Batch Donut -->
-            <div class="row g-4 mb-4">
-              <div class="col-12 col-lg-7">
-                <div class="card border shadow-sm h-100">
+            <div class="row g-3">
+              <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                <div class="card border shadow-lg h-100">
                   <div class="card-header py-3">
                     <h5 class="mb-0 fw-semibold">Classes per Faculty</h5>
                     <small class="text-body-secondary">Total entries submitted by each faculty member</small>
@@ -899,8 +902,8 @@
                   </div>
                 </div>
               </div>
-              <div class="col-12 col-lg-5">
-                <div class="card border shadow-sm h-100">
+              <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                <div class="card border shadow-lg h-100">
                   <div class="card-header py-3">
                     <h5 class="mb-0 fw-semibold">Classes per Batch</h5>
                     <small class="text-body-secondary">Distribution across active batches</small>
@@ -914,12 +917,8 @@
                   </div>
                 </div>
               </div>
-            </div>
-
-            <!-- Charts Row 2: Timeline + Quality -->
-            <div class="row g-4 mb-6">
-              <div class="col-12 col-lg-8">
-                <div class="card border shadow-sm h-100">
+              <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                <div class="card border shadow-lg h-100">
                   <div class="card-header py-3">
                     <h5 class="mb-0 fw-semibold">Class Activity — Last 30 Days</h5>
                     <small class="text-body-secondary">Number of entries submitted per day</small>
@@ -929,8 +928,8 @@
                   </div>
                 </div>
               </div>
-              <div class="col-12 col-lg-4">
-                <div class="card border shadow-sm h-100">
+              <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                <div class="card border shadow-lg h-100">
                   <div class="card-header py-3">
                     <h5 class="mb-0 fw-semibold">Description Quality</h5>
                     <small class="text-body-secondary">Entries by word count range</small>
@@ -945,9 +944,10 @@
                 </div>
               </div>
             </div>
+
           </div>
 
-          <!-- Full Records Table -->
+          <!-- Admin Records Table -->
           <div class="row">
             <div class="col-12">
               <div class="card border shadow-lg">
@@ -958,16 +958,22 @@
                       <small class="text-body-secondary">Complete log across all faculty members</small>
                     </div>
                     <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fs-sm" id="adminRecordCountBadge">
-                    <?php echo count(value: $allRecords); ?><?php echo count(value: $allRecords) === 1 ? 'Entry' : 'Entries'; ?>
+                    <?php echo count(value: $allRecords); ?><?php echo count(value: $allRecords) === 1 ? ' Entry' : ' Entries'; ?>
                   </span>
                   </div>
 
                   <?php if (!empty($allRecords)): ?>
                     <div class="d-flex gap-2 flex-wrap">
                       <div class="flex-grow-1 position-relative">
-                      <span class="material-symbols-outlined position-absolute text-body-tertiary"
-                            style="top:50%;left:.75rem;transform:translateY(-50%);font-size:1rem;pointer-events:none;">search</span>
-                        <label for="adminSearchInput">
+                        <span class="material-symbols-outlined position-absolute text-body-tertiary"
+                              style="top:50%;
+                                     right: 1rem;
+                                     transform:translateY(-50%);
+                                     font-size:1.5rem;
+                                     pointer-events:none;">
+                          search
+                        </span>
+                        <label for="adminSearchInput" class="w-100">
                           <input type="search"
                                  id="adminSearchInput"
                                  class="form-control ps-5 form-control-sm"
@@ -975,7 +981,7 @@
                                  autocomplete="off"/>
                         </label>
                       </div>
-                      <label for="adminFacultyFilter">
+                      <label for="adminFacultyFilter" class="col">
                         <select id="adminFacultyFilter" class="form-select form-select-sm" style="max-width:200px;">
                           <option value="">All Faculty</option>
                           <?php foreach (array_unique(array: array_column(array: $allRecords, column_key: 'faculty_usercode')) as $uc): ?>
@@ -985,7 +991,7 @@
                           <?php endforeach; ?>
                         </select>
                       </label>
-                      <label for="adminQualityFilter">
+                      <label for="adminQualityFilter" class="col">
                         <select id="adminQualityFilter" class="form-select form-select-sm" style="max-width:160px;">
                           <option value="">All Quality</option>
                           <option value="Detailed">Detailed</option>
@@ -1005,18 +1011,21 @@
                       <p class="fw-semibold mb-1">No Class Records Yet</p>
                       <p class="text-body-secondary fs-sm mb-0">Faculty members haven't submitted any entries yet.</p>
                     </div>
+
                   <?php else: ?>
                     <div class="table-responsive">
-                      <table class="table table-hover align-middle mb-0" id="adminRecordsTable">
+                      <table class="table table-sm table-hover table-striped table-align-middle mb-0" id="adminRecordsTable">
                         <thead class="table-light">
-                        <tr>
-                          <th class="ps-4 py-3 fw-semibold text-body-secondary text-uppercase fs-xs">Faculty</th>
-                          <th class="py-3 fw-semibold text-body-secondary text-uppercase fs-xs">Batch / Subject</th>
-                          <th class="py-3 fw-semibold text-body-secondary text-uppercase fs-xs">Chapter / Topic</th>
-                          <th class="py-3 fw-semibold text-body-secondary text-uppercase fs-xs">Description</th>
-                          <th class="py-3 fw-semibold text-body-secondary text-uppercase fs-xs text-center">Quality</th>
-                          <th class="py-3 fw-semibold text-body-secondary text-uppercase fs-xs">Timestamp</th>
-                          <th class="pe-4 py-3 fw-semibold text-body-secondary text-uppercase fs-xs">Action</th>
+                        <tr class="text-center">
+                          <th class="px-0 ps-4 fw-semibold text-body-secondary text-uppercase fs-sm"
+                              style="min-width: 100px;">Faculty</th>
+                          <th class="px-0 fw-semibold text-body-secondary text-uppercase fs-sm">Batch /Subject</th>
+                          <th class="px-0 fw-semibold text-body-secondary text-uppercase fs-sm">Chapter /Topic /Timestamp</th>
+                          <th class="px-0 fw-semibold text-body-secondary text-uppercase fs-sm">Description</th>
+                          <th class="px-0 fw-semibold text-body-secondary text-uppercase fs-sm text-center"
+                              style="min-width: 100px;">Quality</th>
+                          <th class="px-0 pe-4 fw-semibold text-body-secondary text-uppercase fs-sm"
+                              style="min-width: 40px;">Action</th>
                         </tr>
                         </thead>
                         <tbody id="adminRecordsTableBody">
@@ -1046,45 +1055,43 @@
                                 </div>
                                 <div>
                                   <div class="fw-semibold lh-sm fs-sm"><?php echo $displayFacultyName; ?></div>
-                                  <code class="fs-xs text-body-tertiary"><?php echo $displayFacultyUc; ?></code>
+                                  <code class="fs-sm text-body-tertiary"><?php echo $displayFacultyUc; ?></code>
                                 </div>
                               </div>
                             </td>
                             <td class="py-3">
                               <div class="fw-semibold lh-sm fs-sm"><?php echo $displayBatch; ?></div>
-                              <div class="text-body-secondary fs-xs"><?php echo $displaySubject; ?></div>
+                              <div class="text-body-secondary fs-sm"><?php echo $displaySubject; ?></div>
                             </td>
                             <td class="py-3">
                               <div class="fw-semibold lh-sm fs-sm"><?php echo $displayChapter; ?></div>
-                              <div class="text-body-secondary fs-xs"><?php echo $displayTopic; ?></div>
+                              <div class="text-body-secondary fs-sm"><?php echo $displayTopic; ?></div>
+                              <div class="fs-sm"><?php echo $displayTs; ?></div>
                             </td>
                             <td class="py-3" style="max-width:200px;">
                               <?php if (!empty($displayDesc)): ?>
-                                <p class="mb-0 fs-xs text-body-secondary text-truncate" style="max-width:200px;"
+                                <p class="mb-0 fs-sm text-body-secondary text-truncate" style="max-width:200px;"
                                    title="<?php echo $displayDesc; ?>">
                                   <?php echo $displayDesc; ?>
                                 </p>
                                 <button type="button"
-                                        class="btn btn-link btn-sm p-0 fs-xs"
+                                        class="btn btn-link btn-sm p-0 fs-sm"
                                         onclick="openDescModal('<?php echo addslashes(string: $displayDesc); ?>', '<?php echo $displayChapter; ?>', '<?php echo $displayTopic; ?>')">
                                   View full
                                 </button>
                               <?php else: ?>
-                                <span class="text-body-tertiary fst-italic fs-xs">—</span>
+                                <span class="text-body-tertiary fst-italic fs-sm">—</span>
                               <?php endif; ?>
                             </td>
                             <td class="py-3 text-center">
                               <span class="badge rounded-pill px-3 <?php echo $score['class']; ?>">
                                 <?php echo $score['label']; ?>
                               </span>
-                              <div class="text-body-tertiary fs-xs mt-1"><?php echo (int)$record['word_count']; ?> words</div>
+                              <div class="text-body-tertiary fs-sm mt-1"><?php echo (int)$record['word_count']; ?> words</div>
                             </td>
-                            <td class="py-3">
-                              <div class="fs-xs"><?php echo $displayTs; ?></div>
-                            </td>
-                            <td class="pe-4 py-3">
+                            <td class="px-2 py-1">
                               <button type="button"
-                                      class="btn btn-sm btn-outline-danger px-2"
+                                      class="btn btn-sm btn-danger text-white px-1 py-0"
                                       onclick="openDeleteModal(<?php echo $recordId; ?>, '<?php echo $displayChapter; ?>')"
                                       title="Delete record">
                                 <span class="material-symbols-outlined" style="font-size:.95rem;vertical-align:middle;">delete</span>
@@ -1117,8 +1124,8 @@
                 </div>
                 <div class="card-body px-4 py-4">
 
-                  <form method="GET" action="#paymentSection" class="row g-3 align-items-end mb-4">
-                    <div class="col-12 col-md-4">
+                  <form method="GET" action="#paymentSection" class="row g-3 align-items-end mb-7">
+                    <div class="col">
                       <label class="form-label fw-semibold fs-sm mb-1" for="payFacultySelect">Faculty</label>
                       <select class="form-select" id="payFacultySelect" name="pay_uc" required>
                         <option value="">Select faculty…</option>
@@ -1130,18 +1137,18 @@
                         <?php endforeach; ?>
                       </select>
                     </div>
-                    <div class="col-6 col-md-3">
+                    <div class="col-auto">
                       <label class="form-label fw-semibold fs-sm mb-1" for="payFromDate">From</label>
                       <input type="date" class="form-control" id="payFromDate" name="pay_from"
                              value="<?php echo htmlspecialchars(string: $paymentPreviewFrom, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>" required>
                     </div>
-                    <div class="col-6 col-md-3">
+                    <div class="col-auto">
                       <label class="form-label fw-semibold fs-sm mb-1" for="payToDate">To</label>
                       <input type="date" class="form-control" id="payToDate" name="pay_to"
                              value="<?php echo htmlspecialchars(string: $paymentPreviewTo, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>" required>
                     </div>
-                    <div class="col-12 col-md-2">
-                      <button type="submit" class="btn btn-primary w-100">Fetch</button>
+                    <div class="col-auto">
+                      <button type="submit" class="btn btn-primary w-100">Fetch Class Records</button>
                     </div>
                   </form>
 
@@ -1149,22 +1156,22 @@
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                       <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2"><?php echo $paymentPreviewStats['total']; ?> Total</span>
                       <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2"><?php echo $paymentPreviewStats['paid']; ?> Paid</span>
-                      <span class="badge bg-warning-subtle text-warning rounded-pill px-3 py-2"><?php echo $paymentPreviewStats['unpaid']; ?> Unpaid</span>
-                      <span class="ms-auto text-body-secondary fs-xs">
+                      <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2"><?php echo $paymentPreviewStats['unpaid']; ?> Unpaid</span>
+                      <span class="ms-auto text-body-secondary fs-sm">
                         <?php echo htmlspecialchars(string: $paymentPreviewFacultyName, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
                         &nbsp;·&nbsp; <?php echo $paymentPreviewFrom; ?> → <?php echo $paymentPreviewTo; ?>
                       </span>
                     </div>
 
                     <div class="table-responsive mb-4">
-                      <table class="table table-sm table-hover align-middle mb-0">
+                      <table class="table table-sm table-hover table-striped align-middle mb-0">
                         <thead class="table-light">
                         <tr>
-                          <th class="ps-3 py-2 fw-semibold text-body-secondary text-uppercase fs-xs">Date</th>
-                          <th class="py-2 fw-semibold text-body-secondary text-uppercase fs-xs">Batch / Subject</th>
-                          <th class="py-2 fw-semibold text-body-secondary text-uppercase fs-xs">Chapter / Topic</th>
-                          <th class="py-2 fw-semibold text-body-secondary text-uppercase fs-xs text-center">Quality</th>
-                          <th class="pe-3 py-2 fw-semibold text-body-secondary text-uppercase fs-xs">Payment</th>
+                          <th class="ps-3 py-2 fw-semibold text-body-secondary text-uppercase fs-sm">Date</th>
+                          <th class="py-2 fw-semibold text-body-secondary text-uppercase fs-sm">Batch / Subject</th>
+                          <th class="py-2 fw-semibold text-body-secondary text-uppercase fs-sm">Chapter / Topic</th>
+                          <th class="py-2 fw-semibold text-body-secondary text-uppercase fs-sm text-center">Quality</th>
+                          <th class="pe-3 py-2 fw-semibold text-body-secondary text-uppercase fs-sm">Payment</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -1172,26 +1179,26 @@
                           $pvScore = dcrGenuinenessScore(wordCount: (int)$pvRec['word_count']);
                           ?>
                           <tr>
-                            <td class="ps-3 py-2 fs-xs"><?php echo $pvRec['ts_display']; ?></td>
+                            <td class="ps-3 py-2 fs-sm"><?php echo $pvRec['ts_display']; ?></td>
                             <td class="py-2">
-                              <div class="fw-semibold fs-xs"><?php echo htmlspecialchars(string: dcrFormatBatchLabel(code: $pvRec['batch_code']), flags: ENT_QUOTES, encoding: 'UTF-8'); ?></div>
-                              <div class="text-body-secondary fs-xs"><?php echo htmlspecialchars(string: $pvRec['subject'], flags: ENT_QUOTES, encoding: 'UTF-8'); ?></div>
+                              <div class="fw-semibold fs-sm"><?php echo htmlspecialchars(string: dcrFormatBatchLabel(code: $pvRec['batch_code']), flags: ENT_QUOTES, encoding: 'UTF-8'); ?></div>
+                              <div class="text-body-secondary fs-sm"><?php echo htmlspecialchars(string: $pvRec['subject'], flags: ENT_QUOTES, encoding: 'UTF-8'); ?></div>
                             </td>
                             <td class="py-2">
-                              <div class="fw-semibold fs-xs"><?php echo htmlspecialchars(string: $pvRec['chapter'], flags: ENT_QUOTES, encoding: 'UTF-8'); ?></div>
-                              <div class="text-body-secondary fs-xs"><?php echo htmlspecialchars(string: $pvRec['topic'], flags: ENT_QUOTES, encoding: 'UTF-8'); ?></div>
+                              <div class="fw-semibold fs-sm"><?php echo htmlspecialchars(string: $pvRec['chapter'], flags: ENT_QUOTES, encoding: 'UTF-8'); ?></div>
+                              <div class="text-body-secondary fs-sm"><?php echo htmlspecialchars(string: $pvRec['topic'], flags: ENT_QUOTES, encoding: 'UTF-8'); ?></div>
                             </td>
                             <td class="py-2 text-center">
-                              <span class="badge rounded-pill fs-xs px-2 <?php echo $pvScore['class']; ?>"><?php echo $pvScore['label']; ?></span>
+                              <span class="badge rounded-pill fs-sm px-2 <?php echo $pvScore['class']; ?>"><?php echo $pvScore['label']; ?></span>
                             </td>
                             <td class="pe-3 py-2">
                               <?php if ($pvRec['payment_ref']): ?>
-                                <span class="badge bg-success-subtle text-success rounded-pill px-2 fs-xs">
+                                <span class="badge bg-success-subtle text-success rounded-pill px-2 fs-sm">
                                     <span class="material-symbols-outlined align-middle" style="font-size:.7rem;vertical-align:-1px">check_circle</span>
                                     <?php echo htmlspecialchars(string: $pvRec['payment_ref'], flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
                                   </span>
                               <?php else: ?>
-                                <span class="badge bg-warning-subtle text-warning rounded-pill px-2 fs-xs">Unpaid</span>
+                                <span class="badge bg-warning-subtle text-warning rounded-pill px-2 fs-sm">Unpaid</span>
                               <?php endif; ?>
                             </td>
                           </tr>
@@ -1222,7 +1229,7 @@
                         </div>
                       </form>
                     <?php else: ?>
-                      <div class="alert alert-success mb-0 py-2 fs-sm">
+                      <div class="alert bg-success-subtle text-bg-success-subtle mb-0 py-2 fs-sm">
                         <span class="material-symbols-outlined align-middle" style="font-size:1rem;vertical-align:-2px">check_circle</span>
                         All records in this period are already paid.
                       </div>
@@ -1240,7 +1247,7 @@
       </div>
     </div>
   </section>
-<?php endif; // end role branching ?>
+<?php endif; ?>
 
 
   <!-- Shared Description View Dialog -->
