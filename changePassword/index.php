@@ -230,6 +230,7 @@
   $resetIdentity = getPasswordResetIdentity(db1: $db1, currentUserRecord: $userRecord ?? null);
   $passwordResetRequestRateLimitKey = 'accounts_password_reset_request';
   $passwordResetVerifyRateLimitKey = 'accounts_password_reset_verify';
+  $passwordResetRequestRateLimitIdentity = buildRequestRateLimitIdentity(extra: $passwordResetRequestRateLimitKey);
 
   if (isset($_POST['generateOTPButton'])) {
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
@@ -237,7 +238,12 @@
     if (validateCsrfToken(token: $csrfToken)) {
       unsetCsrfToken();
 
-      $requestRateLimit = getRateLimitStatus(key: $passwordResetRequestRateLimitKey, maxAttempts: 4);
+      $requestRateLimit = getDatabaseRateLimitStatus(
+        db: $db2,
+        actionKey: $passwordResetRequestRateLimitKey,
+        identityHash: $passwordResetRequestRateLimitIdentity,
+        maxAttempts: 4
+      );
       if (($requestRateLimit['limited'] ?? false) === true) {
         setToast(
           message: 'Too many OTP requests. Please wait ' . max(1, (int) ($requestRateLimit['retry_after'] ?? 0)) . ' seconds before trying again.',
@@ -257,6 +263,12 @@
           $challengeEmail = is_string(value: $enteredEmail) ? $enteredEmail : '';
 
           if (!validateEmail(email: $enteredEmail)) {
+            registerDatabaseRateLimitFailure(
+              db: $db2,
+              actionKey: $passwordResetRequestRateLimitKey,
+              identityHash: $passwordResetRequestRateLimitIdentity,
+              maxAttempts: 4
+            );
             $emailValidationStatus = 'is-invalid';
             $emailHelpText = '<span class="text-danger d-flex my-3">
                                   <span class="material-symbols-outlined me-2">error</span>
@@ -265,6 +277,12 @@
             setToast(message: 'Please enter a valid registered email address.', type: 'danger');
           }
           elseif ($roleMap === null) {
+            registerDatabaseRateLimitFailure(
+              db: $db2,
+              actionKey: $passwordResetRequestRateLimitKey,
+              identityHash: $passwordResetRequestRateLimitIdentity,
+              maxAttempts: 4
+            );
             setToast(message: 'Please choose the account type for password reset.', type: 'danger');
           }
           else {
@@ -324,7 +342,7 @@
                     )
                   );
                   $_SESSION['changePasswordFormStatus'] = 'OTP_VERIFICATION_PENDING';
-                  clearRateLimit(key: $passwordResetRequestRateLimitKey);
+                  clearDatabaseRateLimit(db: $db2, actionKey: $passwordResetRequestRateLimitKey, identityHash: $passwordResetRequestRateLimitIdentity);
 
                   $message = checkLoginStatus(db: $db1)
                     ? 'OTP has been sent to your registered email address.'
@@ -361,7 +379,7 @@
             )
           );
           $_SESSION['changePasswordFormStatus'] = 'OTP_VERIFICATION_PENDING';
-          clearRateLimit(key: $passwordResetRequestRateLimitKey);
+          clearDatabaseRateLimit(db: $db2, actionKey: $passwordResetRequestRateLimitKey, identityHash: $passwordResetRequestRateLimitIdentity);
           setToast(message: 'If the account details match our records, an OTP has been sent to the registered email address.',
             type: 'success');
           redirectTo(url: './?stage=verifyOTP');
@@ -380,7 +398,18 @@
       unsetCsrfToken();
 
       $passwordResetChallenge = getPasswordResetChallenge();
-      $verifyRateLimit = getRateLimitStatus(key: $passwordResetVerifyRateLimitKey, windowSeconds: 600, blockSeconds: 120);
+      $passwordResetVerifyScope = getRateLimitRecordKey(
+        actionKey: $passwordResetVerifyRateLimitKey,
+        identityHash: strtolower(string: (string) ($passwordResetChallenge['role'] ?? '') . '|' . (string) ($passwordResetChallenge['usercode'] ?? '') . '|' . (string) ($passwordResetChallenge['email'] ?? ''))
+      );
+      $passwordResetVerifyRateLimitIdentity = buildRequestRateLimitIdentity(extra: $passwordResetVerifyScope);
+      $verifyRateLimit = getDatabaseRateLimitStatus(
+        db: $db2,
+        actionKey: $passwordResetVerifyRateLimitKey,
+        identityHash: $passwordResetVerifyRateLimitIdentity,
+        windowSeconds: 600,
+        blockSeconds: 120
+      );
 
       if (($verifyRateLimit['limited'] ?? false) === true) {
         setToast(
@@ -407,7 +436,13 @@
               !password_verify(password: (string) $enteredOTP, hash: (string) ($passwordResetChallenge['otp_hash'] ?? ''))) {
         $passwordResetChallenge['attempts'] = (int) ($passwordResetChallenge['attempts'] ?? 0) + 1;
         storePasswordResetChallenge(challenge: $passwordResetChallenge);
-        $retryAfter = registerRateLimitFailure(key: $passwordResetVerifyRateLimitKey, windowSeconds: 600, blockSeconds: 120);
+        $retryAfter = registerDatabaseRateLimitFailure(
+          db: $db2,
+          actionKey: $passwordResetVerifyRateLimitKey,
+          identityHash: $passwordResetVerifyRateLimitIdentity,
+          windowSeconds: 600,
+          blockSeconds: 120
+        );
 
         if ($passwordResetChallenge['attempts'] >= (int) ($passwordResetChallenge['max_attempts'] ?? 5)) {
           clearPasswordResetChallenge();
@@ -429,7 +464,7 @@
                             Incorrect OTP entered. Remaining attempts: ' . $remainingAttempts . '.
                           </span>';
       } else {
-        clearRateLimit(key: $passwordResetVerifyRateLimitKey);
+        clearDatabaseRateLimit(db: $db2, actionKey: $passwordResetVerifyRateLimitKey, identityHash: $passwordResetVerifyRateLimitIdentity);
 
         if (($passwordResetChallenge['known_identity'] ?? false) !== true || empty($passwordResetChallenge['usercode'])) {
           clearPasswordResetChallenge();
@@ -523,7 +558,15 @@
             $db1->commit();
 
             clearPasswordResetChallenge();
-            clearRateLimit(key: $passwordResetVerifyRateLimitKey);
+            $passwordResetVerifyScope = getRateLimitRecordKey(
+              actionKey: $passwordResetVerifyRateLimitKey,
+              identityHash: strtolower(string: (string) ($passwordResetChallenge['role'] ?? '') . '|' . (string) ($passwordResetChallenge['usercode'] ?? '') . '|' . (string) ($passwordResetChallenge['email'] ?? ''))
+            );
+            clearDatabaseRateLimit(
+              db: $db2,
+              actionKey: $passwordResetVerifyRateLimitKey,
+              identityHash: buildRequestRateLimitIdentity(extra: $passwordResetVerifyScope)
+            );
 
             queuePasswordResetSuccessNotification(db2: $db2, role: $resetIdentity['role'], userRecord: $resetIdentity['record']);
 

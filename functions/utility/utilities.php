@@ -1,13 +1,7 @@
 <?php /** @noinspection BadExpressionStatementJS */
-/** @noinspection PhpNoReturnAttributeCanBeAddedInspection */
-function isHttpsRequest(): bool {
-    return (
-      (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-      ||
-      (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
-      ||
-      (($_SERVER['REQUEST_SCHEME'] ?? '') === 'https')
-    );
+  /** @noinspection PhpNoReturnAttributeCanBeAddedInspection */
+  function isHttpsRequest(): bool {
+    return ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') || (($_SERVER['REQUEST_SCHEME'] ?? '') === 'https'));
   }
 
   function issueSecurityHeaders(): void {
@@ -28,8 +22,8 @@ function isHttpsRequest(): bool {
 
   function getCurrentURL(): string {
     $scheme = isHttpsRequest() ? 'https' : 'http';
-    $host = preg_replace(pattern: '/[^A-Za-z0-9.\-:]/', replacement: '', subject: (string) ($_SERVER['HTTP_HOST'] ?? 'localhost'));
-    $requestUri = preg_replace(pattern: '/[\r\n]+/', replacement: '', subject: (string) ($_SERVER['REQUEST_URI'] ?? '/'));
+    $host = preg_replace(pattern: '/[^A-Za-z0-9.\-:]/', replacement: '', subject: (string)($_SERVER['HTTP_HOST'] ?? 'localhost'));
+    $requestUri = preg_replace(pattern: '/[\r\n]+/', replacement: '', subject: (string)($_SERVER['REQUEST_URI'] ?? '/'));
 
     return $scheme . '://' . $host . $requestUri;
   }
@@ -38,7 +32,7 @@ function isHttpsRequest(): bool {
     return match ($equalityType) {
       'normal' => $value1 == $value2,
       'strict' => $value1 === $value2,
-      default => false,
+      default  => false,
     };
   }
 
@@ -56,9 +50,7 @@ function isHttpsRequest(): bool {
       return null;
     }
 
-    $parsed = DateTimeImmutable::createFromFormat(
-      format: 'Y-m-d H:i:s', datetime: trim(string: $inputTimestamp), timezone: new DateTimeZone(timezone: 'Asia/Kolkata')
-    );
+    $parsed = DateTimeImmutable::createFromFormat(format: 'Y-m-d H:i:s', datetime: trim(string: $inputTimestamp), timezone: new DateTimeZone(timezone: 'Asia/Kolkata'));
 
     return $parsed ?: null;
   }
@@ -92,7 +84,8 @@ function isHttpsRequest(): bool {
   }
 
   function parseDeactivationTimestamp(?string $timestamp): ?string {
-    if (!$timestamp) return null;
+    if (!$timestamp)
+      return null;
 
     try {
       $dt = new DateTime(datetime: $timestamp);
@@ -108,13 +101,13 @@ function isHttpsRequest(): bool {
 
   function generateUserCode(string $userType, int $lastEnteredID): ?string {
     $currentYear = date(format: "Y");
-    $paddedID = str_pad(string: (string) $lastEnteredID, length: 4, pad_string: '0', pad_type: STR_PAD_LEFT);
+    $paddedID = str_pad(string: (string)$lastEnteredID, length: 4, pad_string: '0', pad_type: STR_PAD_LEFT);
 
     return match ($userType) {
       'student' => 'CI-ST' . $currentYear . $paddedID,
       'faculty' => 'CI-FC' . $currentYear . $paddedID,
-      'admin' => 'CI-AD' . $currentYear . $paddedID,
-      default => null,
+      'admin'   => 'CI-AD' . $currentYear . $paddedID,
+      default   => null,
     };
   }
 
@@ -182,7 +175,7 @@ function isHttpsRequest(): bool {
 
     $updateOTPRequestTimestamp->bindValue(param: ':last_OTP_request_timestamp', value: $timestamp);
     $updateOTPRequestTimestamp->bindValue(param: ':usercode', value: $usercode);
-    
+
     $currentAttemptForUpdatingOTPRequestTimestamp = 0;
     $maxRetriesForUpdatingOTPRequestTimestamp = 3;
     while ($currentAttemptForUpdatingOTPRequestTimestamp < $maxRetriesForUpdatingOTPRequestTimestamp) {
@@ -204,7 +197,7 @@ function isHttpsRequest(): bool {
     return false;
   }
 
-  function getSecondsPassed(string $inputTimestamp): int{
+  function getSecondsPassed(string $inputTimestamp): int {
     $parsed = parseStoredTimestamp(inputTimestamp: $inputTimestamp);
 
     if ($parsed === null) {
@@ -221,8 +214,8 @@ function isHttpsRequest(): bool {
       return false;
     }
 
-    $year  = (int) $lastUpdate->format(format: 'Y');
-    $month = (int) $lastUpdate->format(format: 'm');
+    $year = (int)$lastUpdate->format(format: 'Y');
+    $month = (int)$lastUpdate->format(format: 'm');
 
     $unlockYear = ($month >= 4) ? ($year + 1) : $year;
     try {
@@ -248,47 +241,24 @@ function isHttpsRequest(): bool {
 
   function getRateLimitStatus(string $key, int $maxAttempts = 5, int $windowSeconds = 900, int $blockSeconds = 300): array {
     if (session_status() !== PHP_SESSION_ACTIVE) {
-      return [
-        'limited' => false,
-        'retry_after' => 0,
-        'attempts' => 0,
-      ];
+      return ['limited' => false, 'retry_after' => 0, 'attempts' => 0,];
     }
 
     ensureRateLimitStore();
 
     $now = time();
-    $bucket = $_SESSION['rate_limits'][$key] ?? [
-      'window_started_at' => $now,
-      'attempts' => 0,
-      'blocked_until' => 0,
-    ];
+    $bucket = $_SESSION['rate_limits'][$key] ?? ['window_started_at' => $now, 'attempts' => 0, 'blocked_until' => 0,];
 
     if (($bucket['blocked_until'] ?? 0) > $now) {
-      return [
-        'limited' => true,
-        'retry_after' => (int) $bucket['blocked_until'] - $now,
-        'attempts' => (int) ($bucket['attempts'] ?? 0),
-      ];
+      return ['limited' => true, 'retry_after' => (int)$bucket['blocked_until'] - $now, 'attempts' => (int)($bucket['attempts'] ?? 0),];
     }
 
     if (($bucket['window_started_at'] ?? $now) + $windowSeconds <= $now) {
-      $bucket = [
-        'window_started_at' => $now,
-        'attempts' => 0,
-        'blocked_until' => 0,
-      ];
+      $bucket = ['window_started_at' => $now, 'attempts' => 0, 'blocked_until' => 0,];
       $_SESSION['rate_limits'][$key] = $bucket;
     }
 
-    return [
-      'limited' => false,
-      'retry_after' => 0,
-      'attempts' => (int) ($bucket['attempts'] ?? 0),
-      'max_attempts' => $maxAttempts,
-      'block_seconds' => $blockSeconds,
-      'window_seconds' => $windowSeconds,
-    ];
+    return ['limited' => false, 'retry_after' => 0, 'attempts' => (int)($bucket['attempts'] ?? 0), 'max_attempts' => $maxAttempts, 'block_seconds' => $blockSeconds, 'window_seconds' => $windowSeconds,];
   }
 
   function registerRateLimitFailure(string $key, int $maxAttempts = 5, int $windowSeconds = 900, int $blockSeconds = 300): int {
@@ -299,21 +269,13 @@ function isHttpsRequest(): bool {
     ensureRateLimitStore();
 
     $now = time();
-    $bucket = $_SESSION['rate_limits'][$key] ?? [
-      'window_started_at' => $now,
-      'attempts' => 0,
-      'blocked_until' => 0,
-    ];
+    $bucket = $_SESSION['rate_limits'][$key] ?? ['window_started_at' => $now, 'attempts' => 0, 'blocked_until' => 0,];
 
     if (($bucket['window_started_at'] ?? $now) + $windowSeconds <= $now) {
-      $bucket = [
-        'window_started_at' => $now,
-        'attempts' => 0,
-        'blocked_until' => 0,
-      ];
+      $bucket = ['window_started_at' => $now, 'attempts' => 0, 'blocked_until' => 0,];
     }
 
-    $bucket['attempts'] = (int) ($bucket['attempts'] ?? 0) + 1;
+    $bucket['attempts'] = (int)($bucket['attempts'] ?? 0) + 1;
 
     if ($bucket['attempts'] >= $maxAttempts) {
       $bucket['blocked_until'] = $now + $blockSeconds;
@@ -323,7 +285,7 @@ function isHttpsRequest(): bool {
 
     $_SESSION['rate_limits'][$key] = $bucket;
 
-    return max(0, (int) ($bucket['blocked_until'] ?? 0) - $now);
+    return max(0, (int)($bucket['blocked_until'] ?? 0) - $now);
   }
 
   function clearRateLimit(string $key): void {
@@ -340,14 +302,12 @@ function isHttpsRequest(): bool {
       return '';
     }
 
-    $input = htmlspecialchars_decode(string: (string) ($value ?? ''), flags: ENT_QUOTES);
+    $input = htmlspecialchars_decode(string: (string)($value ?? ''), flags: ENT_QUOTES);
     $input = trim(string: $input);
     $input = preg_replace(pattern: '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', replacement: '', subject: $input) ?? $input;
 
     if ($maxLength > 0 && strlen(string: $input) > $maxLength) {
-      $input = function_exists(function: 'mb_substr')
-        ? mb_substr(string: $input, start: 0, length: $maxLength, encoding: 'UTF-8')
-        : substr(string: $input, offset: 0, length: $maxLength);
+      $input = function_exists(function: 'mb_substr') ? mb_substr(string: $input, start: 0, length: $maxLength, encoding: 'UTF-8') : substr(string: $input, offset: 0, length: $maxLength);
     }
 
     return $input;
@@ -358,7 +318,7 @@ function isHttpsRequest(): bool {
       return '';
     }
 
-    $input = (string) ($value ?? '');
+    $input = (string)($value ?? '');
     $input = str_replace(search: "\0", replace: '', subject: $input);
 
     if ($maxLength > 0 && strlen(string: $input) > $maxLength) {
@@ -370,9 +330,9 @@ function isHttpsRequest(): bool {
 
   function buildRequestRateLimitIdentity(string $extra = ''): string {
     $environment = getUserLoginEnvironment();
-    $ipAddress = (string) ($environment['ip_address'] ?? 'Unknown');
-    $userAgent = (string) ($environment['user_agent'] ?? 'Unknown');
-    $acceptLanguage = (string) ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
+    $ipAddress = (string)($environment['ip_address'] ?? 'Unknown');
+    $userAgent = (string)($environment['user_agent'] ?? 'Unknown');
+    $acceptLanguage = (string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
 
     return hash(algo: 'sha256', data: strtolower(string: $ipAddress) . '|' . $userAgent . '|' . $acceptLanguage . '|' . $extra);
   }
@@ -395,12 +355,7 @@ function isHttpsRequest(): bool {
 
       $blockedUntil = parseStoredTimestamp(inputTimestamp: $record['blocked_until'] ?? null);
       if ($blockedUntil !== null && $blockedUntil->getTimestamp() > time()) {
-        return [
-          'limited' => true,
-          'retry_after' => max(1, $blockedUntil->getTimestamp() - time()),
-          'attempts' => (int) ($record['attempts'] ?? 0),
-          'max_attempts' => $maxAttempts,
-        ];
+        return ['limited' => true, 'retry_after' => max(1, $blockedUntil->getTimestamp() - time()), 'attempts' => (int)($record['attempts'] ?? 0), 'max_attempts' => $maxAttempts,];
       }
 
       $windowStartedAt = parseStoredTimestamp(inputTimestamp: $record['window_started_at'] ?? null);
@@ -408,14 +363,7 @@ function isHttpsRequest(): bool {
         return ['limited' => false, 'retry_after' => 0, 'attempts' => 0, 'max_attempts' => $maxAttempts];
       }
 
-      return [
-        'limited' => false,
-        'retry_after' => 0,
-        'attempts' => (int) ($record['attempts'] ?? 0),
-        'max_attempts' => $maxAttempts,
-        'block_seconds' => $blockSeconds,
-        'window_seconds' => $windowSeconds,
-      ];
+      return ['limited' => false, 'retry_after' => 0, 'attempts' => (int)($record['attempts'] ?? 0), 'max_attempts' => $maxAttempts, 'block_seconds' => $blockSeconds, 'window_seconds' => $windowSeconds,];
     }
     catch (PDOException) {
       return ['limited' => false, 'retry_after' => 0, 'attempts' => 0, 'max_attempts' => $maxAttempts];
@@ -445,7 +393,7 @@ function isHttpsRequest(): bool {
         $windowStartedAt = parseStoredTimestamp(inputTimestamp: $record['window_started_at'] ?? null);
         if ($windowStartedAt !== null && ($windowStartedAt->getTimestamp() + $windowSeconds) > $now) {
           $windowStartedAtStored = $windowStartedAt->format(format: 'Y-m-d H:i:s');
-          $attempts = (int) ($record['attempts'] ?? 0) + 1;
+          $attempts = (int)($record['attempts'] ?? 0) + 1;
         }
       }
 
@@ -455,8 +403,7 @@ function isHttpsRequest(): bool {
         $windowStartedAtStored = $nowStored;
       }
 
-      $upsert = $db->prepare(
-        query: 'INSERT INTO app_rate_limits
+      $upsert = $db->prepare(query: 'INSERT INTO app_rate_limits
           (limiter_key, action_key, identity_hash, attempts, window_started_at, blocked_until, last_attempt_at, updated_at)
          VALUES
           (:limiter_key, :action_key, :identity_hash, :attempts, :window_started_at, :blocked_until, :last_attempt_at, :updated_at)
@@ -465,8 +412,7 @@ function isHttpsRequest(): bool {
           window_started_at = VALUES(window_started_at),
           blocked_until = VALUES(blocked_until),
           last_attempt_at = VALUES(last_attempt_at),
-          updated_at = VALUES(updated_at)'
-      );
+          updated_at = VALUES(updated_at)');
       $upsert->bindValue(param: ':limiter_key', value: $limiterKey);
       $upsert->bindValue(param: ':action_key', value: $actionKey);
       $upsert->bindValue(param: ':identity_hash', value: $identityHash);
@@ -490,7 +436,8 @@ function isHttpsRequest(): bool {
       $stmt->bindValue(param: ':limiter_key', value: getRateLimitRecordKey(actionKey: $actionKey, identityHash: $identityHash));
       $stmt->execute();
     }
-    catch (PDOException) {}
+    catch (PDOException) {
+    }
   }
 
   function databaseColumnExists(PDO $db, string $table, string $column): bool {
@@ -526,12 +473,10 @@ function isHttpsRequest(): bool {
     }
 
     try {
-      $stmt = $db->prepare(
-        query: 'SELECT `' . $column . '` AS rate_limit_timestamp
+      $stmt = $db->prepare(query: 'SELECT `' . $column . '` AS rate_limit_timestamp
          FROM `' . $roleMap['timestamps_table'] . '`
          WHERE `' . $roleMap['usercode_column'] . '` = :usercode
-         LIMIT 1'
-      );
+         LIMIT 1');
       $stmt->bindValue(param: ':usercode', value: $userCode);
       $stmt->execute();
       $timestamp = $stmt->fetchColumn();
@@ -542,10 +487,7 @@ function isHttpsRequest(): bool {
       }
 
       $retryAfter = ($parsed->getTimestamp() + $cooldownSeconds) - time();
-      return [
-        'limited' => $retryAfter > 0,
-        'retry_after' => max(0, $retryAfter),
-      ];
+      return ['limited' => $retryAfter > 0, 'retry_after' => max(0, $retryAfter),];
     }
     catch (PDOException) {
       return ['limited' => false, 'retry_after' => 0];
@@ -560,12 +502,10 @@ function isHttpsRequest(): bool {
     }
 
     try {
-      $stmt = $db->prepare(
-        query: 'UPDATE `' . $roleMap['timestamps_table'] . '`
+      $stmt = $db->prepare(query: 'UPDATE `' . $roleMap['timestamps_table'] . '`
          SET `' . $column . '` = :timestamp
          WHERE `' . $roleMap['usercode_column'] . '` = :usercode
-         LIMIT 1'
-      );
+         LIMIT 1');
       $stmt->bindValue(param: ':timestamp', value: getCurrentTimestamp());
       $stmt->bindValue(param: ':usercode', value: $userCode);
       return $stmt->execute();
@@ -576,11 +516,7 @@ function isHttpsRequest(): bool {
   }
 
   function setToast(string $message, string $type = 'info', int $duration = 7000): void {
-    $_SESSION['toasts'][] = [
-        'message'  => $message,
-        'type'     => $type,
-        'duration' => $duration,
-    ];
+    $_SESSION['toasts'][] = ['message' => $message, 'type' => $type, 'duration' => $duration,];
   }
 
   function isRetryableSmtpFailure($mail): bool {
@@ -591,7 +527,7 @@ function isHttpsRequest(): bool {
     }
 
     if (preg_match(pattern: '/\b([45]\d{2})\b/', subject: $error, matches: $matches)) {
-      $code = (int) $matches[1];
+      $code = (int)$matches[1];
 
       if ($code >= 400 && $code < 500) {
         return true;
@@ -600,19 +536,7 @@ function isHttpsRequest(): bool {
       return false;
     }
 
-    $retryablePatterns = [
-      'Connection timed out',
-      'Connection refused',
-      'Connection reset',
-      'Could not connect to SMTP host',
-      'SMTP connect() failed',
-      'Temporary failure in name resolution',
-      'TLS handshake failed',
-      'timeout',
-      'try again later',
-      'server busy',
-      'resources temporarily unavailable',
-    ];
+    $retryablePatterns = ['Connection timed out', 'Connection refused', 'Connection reset', 'Could not connect to SMTP host', 'SMTP connect() failed', 'Temporary failure in name resolution', 'TLS handshake failed', 'timeout', 'try again later', 'server busy', 'resources temporarily unavailable',];
 
     foreach ($retryablePatterns as $pattern) {
       if (stripos(haystack: $error, needle: $pattern) !== false) {
@@ -620,16 +544,7 @@ function isHttpsRequest(): bool {
       }
     }
 
-    $nonRetryablePatterns = [
-      'authentication failed',
-      'invalid login',
-      'username and password not accepted',
-      'relay access denied',
-      'sender address rejected',
-      'recipient address rejected',
-      'mailbox unavailable',
-      'syntax error',
-    ];
+    $nonRetryablePatterns = ['authentication failed', 'invalid login', 'username and password not accepted', 'relay access denied', 'sender address rejected', 'recipient address rejected', 'mailbox unavailable', 'syntax error',];
 
     foreach ($nonRetryablePatterns as $pattern) {
       if (stripos(haystack: $error, needle: $pattern) !== false) {
@@ -641,9 +556,13 @@ function isHttpsRequest(): bool {
   }
 
   function decodeOutput(mixed $value): string {
-    return htmlspecialchars_decode(string: (string) ($value ?? ''), flags: ENT_QUOTES);
+    return htmlspecialchars_decode(string: (string)($value ?? ''), flags: ENT_QUOTES);
   }
 
   function escapeOutput(mixed $value): string {
     return htmlspecialchars(string: decodeOutput(value: $value), flags: ENT_QUOTES, encoding: 'UTF-8');
+  }
+
+  function buildFieldError(string $message): string {
+    return '<span class="text-danger d-flex my-3"><span class="material-symbols-outlined me-2">error</span>' . htmlspecialchars(string: $message, flags: ENT_QUOTES, encoding: 'UTF-8') . '</span>';
   }
