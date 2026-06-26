@@ -4,6 +4,8 @@
   $bootstrapData = bootstrapAccounts(options: ['require_login' => true, 'required_roles' => ['faculty', 'admin']]);
 
   extract(array: $bootstrapData);
+
+  require __DIR__ . '/../functions/workers/dailyClassRecords.php';
 ?>
 
 <?php
@@ -182,23 +184,11 @@
   $chartQuality = ['<10' => 0, '10-29' => 0, '30-59' => 0, '60-99' => 0, '100+' => 0];
 
   if ($isAdmin) {
-    try {
-      $fetchFacultyNames = $db1->query(query: 'SELECT faculty_usercode, faculty_name FROM faculty_details');
-      foreach ($fetchFacultyNames->fetchAll(mode: PDO::FETCH_ASSOC) as $row) {
-        $facultyNameMap[$row['faculty_usercode']] = $row['faculty_name'];
-      }
-    }
-    catch (PDOException $ex) {
-      logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error fetching Faculty User Details: ' . $ex->getMessage());
-    }
+    // Fetches faculty usercodes mapped to faculty names for admin displays.
+    $facultyNameMap = fetchFacultyNameMap(db1: $db1, db2: $db2, currentUsercode: $currentUsercode);
 
-    try {
-      $fetchAll = $db2->query(query: 'SELECT * FROM class_records ORDER BY record_timestamp DESC LIMIT 2000');
-      $allRecords = $fetchAll->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
-    }
-    catch (PDOException $ex) {
-      logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error fetching Class Records: ' . $ex->getMessage());
-    }
+    // Fetches all class records for admin review (last 2000, DESC).
+    $allRecords = fetchAllClassRecords(db2: $db2, currentUsercode: $currentUsercode);
 
     // Timeline Skeleton for 30 days
     $now = new DateTime();
@@ -259,29 +249,17 @@
       $paymentPreviewFacultyName = $facultyNameMap[$paymentPreviewFaculty] ?? $paymentPreviewFaculty;
 
       if ($paymentPreviewFaculty && preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $paymentPreviewFrom) && preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $paymentPreviewTo) && $paymentPreviewFrom <= $paymentPreviewTo) {
-        try {
-          $fetchPaymentPreview = $db2->prepare(query: "SELECT record_id, batch_code, subject, chapter, topic, word_count, payment_ref, DATE_FORMAT(record_timestamp, '%d %b %Y, %h:%i %p') AS ts_display
-                    FROM class_records
-                    WHERE faculty_usercode = :uc
-                    AND DATE(record_timestamp) BETWEEN :from AND :to
-                    ORDER BY record_timestamp");
-          $fetchPaymentPreview->bindValue(param: ':uc', value: $paymentPreviewFaculty);
-          $fetchPaymentPreview->bindValue(param: ':from', value: $paymentPreviewFrom);
-          $fetchPaymentPreview->bindValue(param: ':to', value: $paymentPreviewTo);
-          $fetchPaymentPreview->execute();
-          $paymentPreview = $fetchPaymentPreview->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+        // Fetches payment preview records for the selected faculty and date range.
+        $paymentPreview = fetchPaymentPreviewRecords(db2: $db2, paymentPreviewFaculty: $paymentPreviewFaculty, paymentPreviewFrom: $paymentPreviewFrom, paymentPreviewTo: $paymentPreviewTo, currentUsercode: $currentUsercode);
 
-          foreach ($paymentPreview as $rec) {
-            $paymentPreviewStats['total']++;
-            if ($rec['payment_ref']) {
-              $paymentPreviewStats['paid']++;
-            }
-            else $paymentPreviewStats['unpaid']++;
+        foreach ($paymentPreview as $rec) {
+          $paymentPreviewStats['total']++;
+          if ($rec['payment_ref']) {
+            $paymentPreviewStats['paid']++;
           }
-        }
-        catch (PDOException $ex) {
-          logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error fetching Payment Preview: ' . $ex->getMessage());
-          setToast(message: 'Error fetching Payment Preview.', type: 'error');
+          else {
+            $paymentPreviewStats['unpaid']++;
+          }
         }
       }
     }

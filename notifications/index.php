@@ -7,24 +7,11 @@
   ]);
 
   extract(array: $bootstrapData);
+
+  require __DIR__ . '/../functions/workers/notifications.php';
 ?>
 
 <?php // Backend for Notification Manager
-  function fetchNotificationRecords(PDO $db): array {
-    try {
-      $stmt = $db->query(query: 'SELECT id,
-                                  notification_heading,
-                                  notification_subheading,
-                                  notification_expire_timestamp,
-                                  notification_user_role,
-                                  notification_batch_value
-                          FROM notification_records
-                          ORDER BY id DESC');
-      return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
-    }
-    catch (PDOException) { return []; }
-  }
-
   function formatBatchLabel(string $code): string {
     [$grade, $board, $stream] = array_pad(array: explode(separator: '-', string: $code, limit: 3), length: 3, value: 'NULL');
     $roman = ['5'=>'V','6'=>'VI','7'=>'VII','8'=>'VIII','9'=>'IX','10'=>'X','11'=>'XI','12'=>'XII'];
@@ -75,37 +62,8 @@
       }
 
       if ($isValidNotification) {
-        $currentAttemptForInsertingNotificationRecord = 0;
-        $maxRetriesForInsertingNotificationRecord     = 3;
-
-        while ($currentAttemptForInsertingNotificationRecord < $maxRetriesForInsertingNotificationRecord) {
-          try {
-            $STMT_insertNotificationRecord = $db2->prepare(query: 'INSERT INTO notification_records
-                                                          (notification_heading, notification_subheading, notification_expire_timestamp, notification_user_role, notification_batch_value)
-                                                          VALUES (:heading, :subheading, :expiry, :role, :batches)');
-            $STMT_insertNotificationRecord->bindValue(param: ':heading', value: $notificationHeading);
-            $STMT_insertNotificationRecord->bindValue(param: ':subheading', value: $notificationSubheading);
-            $STMT_insertNotificationRecord->bindValue(param: ':expiry', value: $notificationExpiry);
-            $STMT_insertNotificationRecord->bindValue(param: ':role', value: $notificationRole);
-            $STMT_insertNotificationRecord->bindValue(param: ':batches', value: $batchValue);
-            $STMT_insertNotificationRecord->execute();
-
-            setToast(message: 'Notification created successfully.', type: 'success', duration: 5000);
-            break;
-          }
-          catch (PDOException $ex) {
-            if (!isRetryablePdoException(ex: $ex)) {
-              setToast(message: 'Failed to create notification. Please contact the system administrator.', type: 'danger');
-              logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error creating notification: ' . $ex->getMessage());
-              break;
-            }
-            $currentAttemptForInsertingNotificationRecord++;
-            sleep(seconds: 3);
-          }
-        }
-        if ($currentAttemptForInsertingNotificationRecord >= $maxRetriesForInsertingNotificationRecord) {
-          setToast(message: 'Failed to create notification after multiple attempts. Please try again later.', type: 'danger');
-        }
+        // Creates a notification record for the selected audience.
+        createNotificationRecord(db2: $db2, notificationHeading: $notificationHeading, notificationSubheading: $notificationSubheading, notificationExpiry: $notificationExpiry, notificationRole: $notificationRole, batchValue: $batchValue);
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
@@ -155,43 +113,8 @@
       }
 
       if ($isValidNotification) {
-        $currentAttemptForUpdatingNotificationRecord = 0;
-        $maxRetriesForUpdatingNotificationRecord = 3;
-
-        while ($currentAttemptForUpdatingNotificationRecord < $maxRetriesForUpdatingNotificationRecord) {
-          try {
-            $STMT_updateNotificationRecord = $db2->prepare(query: 'UPDATE notification_records
-                                    SET notification_heading             = :heading,
-                                        notification_subheading          = :subheading,
-                                        notification_expire_timestamp    = :expiry,
-                                        notification_user_role           = :role,
-                                        notification_batch_value         = :batches
-                                    WHERE id = :id
-                                    LIMIT 1');
-            $STMT_updateNotificationRecord->bindValue(param: ':heading', value: $notificationHeading);
-            $STMT_updateNotificationRecord->bindValue(param: ':subheading', value: $notificationSubheading);
-            $STMT_updateNotificationRecord->bindValue(param: ':expiry', value: $notificationExpiry);
-            $STMT_updateNotificationRecord->bindValue(param: ':role', value: $notificationRole);
-            $STMT_updateNotificationRecord->bindValue(param: ':batches', value: $batchValue);
-            $STMT_updateNotificationRecord->bindValue(param: ':id', value: $notificationEditID, type: PDO::PARAM_INT);
-            $STMT_updateNotificationRecord->execute();
-
-            setToast(message: 'Notification updated successfully.', type: 'success', duration: 5000);
-            break;
-          }
-          catch (PDOException $ex) {
-            if (!isRetryablePdoException(ex: $ex)) {
-              setToast(message: 'Failed to update notification. Please contact the system administrator.', type: 'danger');
-              logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error updating notification: ' . $ex->getMessage());
-              break;
-            }
-            $currentAttemptForUpdatingNotificationRecord++;
-            sleep(seconds: 3);
-          }
-        }
-        if ($currentAttemptForUpdatingNotificationRecord >= $maxRetriesForUpdatingNotificationRecord) {
-          setToast(message: 'Failed to update notification after multiple attempts. Please try again later.', type: 'danger');
-        }
+        // Updates the selected notification record.
+        updateNotificationRecord(db2: $db2, notificationEditID: $notificationEditID, notificationHeading: $notificationHeading, notificationSubheading: $notificationSubheading, notificationExpiry: $notificationExpiry, notificationRole: $notificationRole, batchValue: $batchValue);
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
@@ -206,38 +129,16 @@
       unsetCsrfToken();
 
       if ($notificationDeleteID > 0) {
-        $currentAttemptForDeletingNotificationRecord = 0;
-        $maxRetriesForDeletingNotificationRecord = 3;
-
-        while ($currentAttemptForDeletingNotificationRecord < $maxRetriesForDeletingNotificationRecord) {
-          try {
-            $STMT_deleteNotificationRecord = $db2->prepare(query: 'DELETE FROM notification_records WHERE id = :id LIMIT 1');
-            $STMT_deleteNotificationRecord->bindValue(param: ':id', value: $notificationDeleteID, type: PDO::PARAM_INT);
-            $STMT_deleteNotificationRecord->execute();
-
-            setToast(message: 'Notification deleted successfully.', type: 'success', duration: 5000);
-            break;
-          }
-          catch (PDOException $ex) {
-            if (!isRetryablePdoException(ex: $ex)) {
-              setToast(message: 'Failed to delete notification. Please contact the system administrator.', type: 'danger');
-              logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error deleting notification: ' . $ex->getMessage());
-              break;
-            }
-            $currentAttemptForDeletingNotificationRecord++;
-            sleep(seconds: 3);
-          }
-        }
-        if ($currentAttemptForDeletingNotificationRecord >= $maxRetriesForDeletingNotificationRecord) {
-          setToast(message: 'Failed to delete notification after multiple attempts. Please try again later.', type: 'danger');
-        }
+        // Deletes the selected notification record.
+        deleteNotificationRecord(db2: $db2, notificationDeleteID: $notificationDeleteID);
       }
       else setToast(message: 'Invalid notification record.', type: 'danger', duration: 6000);
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
-  $notificationRecords = fetchNotificationRecords(db: $db2);
+  // Fetches notification records for admin display.
+  $notificationRecords = fetchNotificationRecords(db2: $db2, currentUsercode: $_SESSION['usercode'] ?? null);
   $csrfTokenValue      = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 ?>
 

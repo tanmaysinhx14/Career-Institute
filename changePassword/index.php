@@ -67,7 +67,7 @@
       else {
         $challengeRole = null;
         $challengeEmail = null;
-        $knownIdentity = $resetIdentity !== null;
+        $knownIdentity = !is_null(value: $resetIdentity);
 
         if (!checkLoginStatus(db: $db1)) {
           $enteredEmail = escapeOutput(value: $_POST['email']) ?? null;
@@ -84,7 +84,7 @@
             $emailHelpText = buildFieldError(message: 'Enter a valid registered email address.');
             setToast(message: 'Please enter a valid registered email address.', type: 'danger');
           }
-          elseif ($roleMap === null) {
+          elseif (is_null(value: $roleMap)) {
             registerDatabaseRateLimitFailure(
               db: $db2, actionKey: $passwordResetRequestRateLimitKey, identityHash: $passwordResetRequestRateLimitIdentity, maxAttempts: 4);
             setToast(message: 'Please choose the account type for password reset.', type: 'danger');
@@ -93,7 +93,7 @@
             $resetRecord = fetchUserRecordByRoleAndLookup(
               db: $db1, role: $requestedRole, lookupColumn: $roleMap['email_column'], lookupValue: $enteredEmail);
 
-            if ($resetRecord !== null) {
+            if (!is_null(value: $resetRecord)) {
               $resetIdentity = ['role' => $requestedRole, 'usercode' => $resetRecord[$roleMap['usercode_column']], 'email' => $enteredEmail, 'record' => $resetRecord,];
               $knownIdentity = true;
             }
@@ -104,11 +104,11 @@
           $challengeEmail = $resetIdentity['email'] ?? null;
         }
 
-        if ($challengeRole === null && $resetIdentity !== null) {
+        if (is_null(value: $challengeRole) && is_null(value: $resetIdentity)) {
           $challengeRole = $resetIdentity['role'];
         }
 
-        if ($challengeEmail === null && $resetIdentity !== null) {
+        if (is_null(value: $challengeEmail) && is_null(value: $resetIdentity)) {
           $challengeEmail = $resetIdentity['email'];
         }
 
@@ -120,7 +120,7 @@
           setToast(message: 'Error occurred while generating Password Change OTP.', type: 'danger');
         }
 
-        if ($resetIdentity !== null) {
+        if (!is_null(value: $resetIdentity)) {
           $userrole = $resetIdentity['role'];
           $currentTimestamp = getCurrentTimestamp();
           $lastOtpTimestamp = $resetIdentity['record'][$userrole . '_last_OTP_request_timestamp'] ?? '01/01/2000 00:00:00';
@@ -167,7 +167,7 @@
         setToast(
           message: 'Too many OTP attempts. Please wait ' . max(1, (int)($verifyRateLimit['retry_after'] ?? 0)) . ' seconds before trying again.', type: 'danger');
       }
-      elseif ($passwordResetChallenge === null) {
+      elseif (is_null(value: $passwordResetChallenge)) {
         clearPasswordResetChallenge();
         setToast(message: 'Your reset session expired. Please request a new OTP.', type: 'warning');
         redirectTo(url: './?stage=requestOTP');
@@ -249,12 +249,12 @@
         $confirmPasswordValidationStatus = 'is-invalid';
         $confirmPasswordHelpText = buildFieldError(message: 'Passwords do not match. Please re-enter the same password.');
       }
-      elseif ($passwordResetChallenge === null || ($passwordResetChallenge['verified'] ?? false) !== true || ($passwordResetChallenge['known_identity'] ?? false) !== true || isPasswordResetChallengeExpired(challenge: $passwordResetChallenge)) {
+      elseif (is_null(value: $passwordResetChallenge) || ($passwordResetChallenge['verified'] ?? false) !== true || ($passwordResetChallenge['known_identity'] ?? false) !== true || isPasswordResetChallengeExpired(challenge: $passwordResetChallenge)) {
         clearPasswordResetChallenge();
         setToast(message: 'Your reset session expired. Please request a new OTP.', type: 'warning');
         redirectTo(url: './?stage=requestOTP');
       }
-      elseif ($resetIdentity === null) {
+      elseif (is_null(value: $resetIdentity)) {
         clearPasswordResetChallenge();
         setToast(message: 'Your reset session expired. Please request a new OTP.', type: 'warning');
         redirectTo(url: './?stage=requestOTP');

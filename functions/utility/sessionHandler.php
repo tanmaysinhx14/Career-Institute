@@ -152,7 +152,7 @@
 
   function touchSessionActivity(PDO $db, string $role, string $userCode, string $sessionID, bool $isRememberMe): void {
     $roleMap = getRoleDatabaseMap(role: $role);
-    if ($roleMap === null) return;
+    if (is_null(value: $roleMap)) return;
 
     if ($isRememberMe) {
       $stmt = $db->prepare(
@@ -295,7 +295,7 @@
       default => null,
     };
 
-    $roleMap = $role !== null ? getRoleDatabaseMap(role: $role) : null;
+    $roleMap = !is_null(value: $role) ? getRoleDatabaseMap(role: $role) : null;
     if (is_null(value: $roleMap) || count(value: $userData) < 3) {
       return false;
     }
@@ -369,7 +369,7 @@
         $saveDeviceDetails->bindValue(param: ':rememberMe', value: $opted_for_remember_me, type: PDO::PARAM_INT);
         $saveDeviceDetails->execute();
 
-        if ($roleMap['timestamps_table'] !== null && $roleMap['last_login_column'] !== null) {
+        if (!is_null(value: $roleMap['timestamps_table']) && !is_null(value: $roleMap['last_login_column'])) {
           $updateTimestamp = $db->prepare(
             query: 'UPDATE ' . $roleMap['timestamps_table'] . '
              SET ' . $roleMap['last_login_column'] . ' = :last_login_timestamp
@@ -403,7 +403,7 @@
 
   function fetchActiveSessions(PDO $db, string $role, string $usercode): array {
     $roleMap = getRoleDatabaseMap(role: $role);
-    if ($roleMap === null) return [];
+    if (is_null(value: $roleMap)) return [];
 
     $stmt = $db->prepare(
       query: 'SELECT ' . $roleMap['device_session_column'] . ' AS session_id,

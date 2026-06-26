@@ -1,0 +1,97 @@
+<?php
+  /**
+   * Queue a deactivation attempt notification for the current user.
+   *
+   * @param PDO $db2
+   * @param string $role
+   * @param array $userRecord
+   * @return void
+   */
+  function queueDeactivationAttemptNotification(PDO $db2, string $role, array $userRecord): void {
+    $roleMap = getRoleDatabaseMap(role: $role);
+
+    if (is_null(value: $roleMap)) {
+      return;
+    }
+
+    $userCode = $userRecord[$roleMap['usercode_column']] ?? null;
+    $email = $userRecord[$roleMap['email_column']] ?? null;
+
+    if (!is_string(value: $userCode) || $userCode === '' || !is_string(value: $email) || $email === '') {
+      return;
+    }
+
+    try {
+      if (!queueNewDeactivationAttemptEmail(db: $db2, userCode: $userCode, email: $email)) {
+        logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL_QUEUE', desc: 'Unable to queue new deactivation attempt email.');
+      }
+    }
+    catch (Throwable $ex) {
+      logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL_QUEUE', desc: 'Error occurred while queueing new deactivation attempt email: ' . substr(string: $ex->getMessage(), offset: 0, length: 170));
+    }
+  }
+
+  /**
+   * Deactivate the current student account.
+   *
+   * @param PDO $db1
+   * @param PDO $db2
+   * @param string $currentUsercode
+   * @param string|null $activeSessionID
+   * @param array $userRecord
+   * @return void
+   */
+  function deactivateStudentAccount(PDO $db1, PDO $db2, string $currentUsercode, ?string $activeSessionID, array $userRecord): void {
+    $maxAttemptsForDeactivatingUser = 3;
+
+    for ($currentAttemptForDeactivatingUser = 1; $currentAttemptForDeactivatingUser <= $maxAttemptsForDeactivatingUser; $currentAttemptForDeactivatingUser++) {
+      try {
+        $db1->beginTransaction();
+
+        $STMT_setActivationStatus = 'UPDATE student_configurations
+                                    SET student_account_activation_status = :student_account_activation_status
+                                    WHERE student_usercode = :student_usercode
+                                    LIMIT 1';
+        $setActivationStatus = $db1->prepare(query: $STMT_setActivationStatus);
+        $setActivationStatus->bindValue(param: ':student_account_activation_status', value: 0, type: PDO::PARAM_INT);
+        $setActivationStatus->bindValue(param: ':student_usercode', value: $currentUsercode);
+        $setActivationStatus->execute();
+
+        $STMT_updateDeactivationTimestamp = 'UPDATE student_timestamps
+                                            SET student_account_deactivation_timestamp = :student_account_deactivation_timestamp
+                                            WHERE student_usercode = :student_usercode
+                                            LIMIT 1';
+        $updateDeactivationTimestamp = $db1->prepare(query: $STMT_updateDeactivationTimestamp);
+        $updateDeactivationTimestamp->bindValue(param: ':student_account_deactivation_timestamp', value: getCurrentTimestamp());
+        $updateDeactivationTimestamp->bindValue(param: ':student_usercode', value: $currentUsercode);
+        $updateDeactivationTimestamp->execute();
+
+        $db1->commit();
+
+        $currentUserRole = getUserRoleUsingUsercode(usercode: $currentUsercode);
+        queueDeactivationAttemptNotification(db2: $db2, role: $currentUserRole, userRecord: $userRecord);
+        deleteRememberMeData(db1: $db1, db2: $db2, role: $currentUserRole, userCode: $currentUsercode, sessionID: $activeSessionID);
+        clearAuthenticationSession(destroySession: true);
+        redirectTo(url: '../login/', timeout: 3);
+        // Redirect To Function is equivalent of using return; statement
+      }
+      catch (PDOException $ex) {
+        if ($db1->inTransaction()) {
+          $db1->rollBack();
+        }
+
+        if (!isRetryablePdoException(ex: $ex)) {
+          setToast(message: 'Error occurred while Deactivating User. Contact Admin.', type: 'danger');
+          logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error occurred while Deactivating User: ' . $ex->getMessage());
+          return;
+        }
+      }
+
+      if ($currentAttemptForDeactivatingUser === $maxAttemptsForDeactivatingUser) {
+        setToast(message: 'Error occurred while Deactivating User. Contact Admin.', type: 'danger');
+        return;
+      }
+
+      sleep(seconds: 2 ** $currentAttemptForDeactivatingUser);
+    }
+  }

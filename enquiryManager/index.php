@@ -7,6 +7,8 @@
   ]);
 
   extract(array: $bootstrapData);
+
+  require __DIR__ . '/../functions/workers/enquiryManager.php';
 ?>
 
 <?php
@@ -19,26 +21,9 @@
       $data = $_POST;
       unset($data['csrf_token'], $data['submitEnquiryBtn']);
       $meta    = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-      $attempt = 0;
 
-      while ($attempt < 3) {
-        try {
-          $stmt = $db1->prepare(query: "INSERT INTO enquiry_details (enquiry_type, enquiry_category, enquiry_metadata, enquiry_timestamp) VALUES (:t,:c,:m,:ts)");
-          $stmt->bindValue(param: ':t', value: $type);
-          $stmt->bindValue(param: ':c', value: $category);
-          $stmt->bindValue(param: ':m', value: $meta);
-          $stmt->bindValue(param: ':ts', value: getCurrentTimestamp());
-          if ($stmt->execute()) { setToast(message: 'Enquiry submitted successfully!', type: 'success', duration: 5000); break; }
-        } catch (PDOException $ex) {
-          if (!isRetryablePdoException(ex: $ex)) {
-            setToast(message: 'Error submitting enquiry. Contact Admin.', type: 'danger', duration: 6000);
-            logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: $ex->getMessage());
-            break;
-          }
-          $attempt++; sleep(seconds: 3);
-        }
-      }
-      if ($attempt >= 3) setToast(message: 'Failed after multiple retries. Contact Admin.', type: 'danger', duration: 6000);
+      // Submits a new enquiry record.
+      submitEnquiryRecord(db1: $db1, db2: $db2, type: $type, category: $category, meta: $meta, currentUsercode: $_SESSION['usercode']);
     } else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
   }
 
@@ -53,26 +38,9 @@
       $data = $_POST;
       unset($data['csrf_token'], $data['editEnquiryBtn'], $data['edit_enquiry_id'], $data['edit_enquiry_type'], $data['edit_enquiry_category']);
       $meta    = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-      $attempt = 0;
 
-      while ($attempt < 3) {
-        try {
-          $stmt = $db1->prepare(query: "UPDATE enquiry_details SET enquiry_type=:t, enquiry_category=:c, enquiry_metadata=:m WHERE enquiry_id=:id LIMIT 1");
-          $stmt->bindValue(param: ':t', value: $editType);
-          $stmt->bindValue(param: ':c', value: $editCat);
-          $stmt->bindValue(param: ':m', value: $meta);
-          $stmt->bindValue(param: ':id', value: $editId, type: PDO::PARAM_INT);
-          if ($stmt->execute()) { setToast(message: 'Enquiry updated successfully.', type: 'success', duration: 5000); break; }
-        } catch (PDOException $ex) {
-          if (!isRetryablePdoException(ex: $ex)) {
-            setToast(message: 'Error updating enquiry. Contact Admin.', type: 'danger', duration: 6000);
-            logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: $ex->getMessage());
-            break;
-          }
-          $attempt++; sleep(seconds: 3);
-        }
-      }
-      if ($attempt >= 3) setToast(message: 'Failed after multiple retries. Contact Admin.', type: 'danger', duration: 6000);
+      // Updates the selected enquiry record.
+      updateEnquiryRecord(db1: $db1, db2: $db2, editId: $editId, editType: $editType, editCat: $editCat, meta: $meta, currentUsercode: $_SESSION['usercode']);
     } else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
   }
 
@@ -82,23 +50,9 @@
 
     if (validateCsrfToken(token: $csrfToken)) {
       unsetCsrfToken();
-      $attempt = 0;
 
-      while ($attempt < 3) {
-        try {
-          $stmt = $db1->prepare(query: "DELETE FROM enquiry_details WHERE enquiry_id=:id LIMIT 1");
-          $stmt->bindValue(param: ':id', value: $deleteId, type: PDO::PARAM_INT);
-          if ($stmt->execute()) { setToast(message: 'Enquiry deleted successfully.', type: 'success', duration: 5000); break; }
-        } catch (PDOException $ex) {
-          if (!isRetryablePdoException(ex: $ex)) {
-            setToast(message: 'Error deleting enquiry. Contact Admin.', type: 'danger', duration: 6000);
-            logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: $ex->getMessage());
-            break;
-          }
-          $attempt++; sleep(seconds: 3);
-        }
-      }
-      if ($attempt >= 3) setToast(message: 'Failed after multiple retries. Contact Admin.', type: 'danger', duration: 6000);
+      // Deletes the selected enquiry record.
+      deleteEnquiryRecord(db1: $db1, db2: $db2, deleteId: $deleteId, currentUsercode: $_SESSION['usercode']);
     } else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
   }
 
@@ -108,27 +62,13 @@
     $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? '');
 
     if (validateCsrfToken(token: $csrfToken)) {
-      try {
-        $stmt = $db1->prepare(query: "UPDATE enquiry_details SET enquiry_has_been_previewed=:s WHERE enquiry_id=:id LIMIT 1");
-        $stmt->bindValue(param: ':s', value: $newStatus, type: PDO::PARAM_INT);
-        $stmt->bindValue(param: ':id', value: $toggleId, type: PDO::PARAM_INT);
-        $stmt->execute();
-        setToast(message: 'Status updated.', type: 'success', duration: 4000);
-      } catch (PDOException $ex) {
-        setToast(message: 'Error updating status. Contact Admin.', type: 'danger', duration: 6000);
-        logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: $ex->getMessage());
-      }
+      // Toggles the reviewed status for the selected enquiry.
+      toggleEnquiryReviewedStatus(db1: $db1, db2: $db2, toggleId: $toggleId, newStatus: $newStatus, currentUsercode: $_SESSION['usercode']);
     } else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
   }
 
-  function fetchEnquiryRecords(PDO $db): array {
-    try {
-      return $db->query(query: "SELECT * FROM enquiry_details ORDER BY enquiry_timestamp DESC")
-                ->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
-    } catch (PDOException) { return []; }
-  }
-
-  $enquiryRecords = fetchEnquiryRecords(db: $db1);
+  // Fetches all enquiry records for admin review.
+  $enquiryRecords = fetchEnquiryRecords(db1: $db1, db2: $db2, currentUsercode: $_SESSION['usercode']);
   $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 ?>
 

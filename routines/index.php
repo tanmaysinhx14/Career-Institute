@@ -49,7 +49,7 @@
       '12-BSEB-Arts' => "https://1drv.ms/x/c/2f9715c06a8aac21/UQQhrIpqwBWXIIAvEx8AAAAAAE3Rt97k_rpt5BU?em=2&wdAllowInteractivity=False&ActiveCell='Bihar%20Board'!BL1&Item='Bihar%20Board'!BL1%3ABQ34&wdInConfigurator=True&wdInConfigurator=True",
     ];
 
-    return $batchCode !== null ? ($routineMap[$batchCode] ?? null) : null;
+    return !is_null(value: $batchCode) ? ($routineMap[$batchCode] ?? null) : null;
   }
 
   if(checkForEquality(value1: checkLoginStatus(db: $db1), value2: true, equalityType: 'strict')) { // User Logged In
@@ -136,7 +136,7 @@
                       <label class="form-label fw-semibold">Select Batch</label>
                       <label>
                         <select class="form-select form-select-lg" name="batch" required>
-                          <option value="" disabled <?php echo $selectedBatch === null ? 'selected' : ''; ?>>
+                          <option value="" disabled <?php echo $is_null(value: $selectedBatch) ? 'selected' : ''; ?>>
                             Choose Batch for Routine Viewing
                           </option>
                           <?php foreach ($activeBatchList as $batch): ?>
@@ -205,7 +205,7 @@
                     <div class="col">
                       <label>
                         <select class="form-select form-select-lg" name="batch" required>
-                          <option value="" disabled <?php echo $selectedBatch === null ? 'selected' : ''; ?>>
+                          <option value="" disabled <?php echo is_null(value: $selectedBatch) ? 'selected' : ''; ?>>
                             Choose Batch for Routine Viewing
                           </option>
                           <?php foreach ($activeBatchList as $batch): ?>
@@ -322,7 +322,7 @@
                     <label class="form-label fw-semibold">Select Batch</label>
                     <label>
                       <select class="form-select form-select-lg" name="batch" required>
-                        <option value="" disabled <?php echo $selectedBatch === null ? 'selected' : ''; ?>>
+                        <option value="" disabled <?php echo is_null(value: $selectedBatch) ? 'selected' : ''; ?>>
                           Choose Batch for Routine Viewing
                         </option>
                         <?php foreach ($activeBatchList as $batch): ?>

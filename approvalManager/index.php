@@ -9,7 +9,7 @@
 
   extract(array: $bootstrapData);
 
-  require __DIR__ . '/../functions/workers/approvalMananger.php';
+  require __DIR__ . '/../functions/workers/approvalManager.php';
 ?>
 
 <?php // Backend for Approvals

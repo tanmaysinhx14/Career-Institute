@@ -76,7 +76,7 @@
   function isStoredTimestampExpired(?string $inputTimestamp): bool {
     $parsed = parseStoredTimestamp(inputTimestamp: $inputTimestamp);
 
-    if ($parsed === null) {
+    if (is_null(value: $parsed)) {
       return true;
     }
 
@@ -155,7 +155,7 @@
     $board = $parts[1];
     $stream = $parts[2] ?? null;
 
-    if ($stream === null || strtoupper(string: $stream) === 'NULL' || $stream === '') {
+    if (is_null(value: $stream) || strtoupper(string: $stream) === 'NULL' || $stream === '') {
       return "$class $board";
     }
 
@@ -200,7 +200,7 @@
   function getSecondsPassed(string $inputTimestamp): int {
     $parsed = parseStoredTimestamp(inputTimestamp: $inputTimestamp);
 
-    if ($parsed === null) {
+    if (is_null(value: $parsed)) {
       return PHP_INT_MAX;
     }
 
@@ -210,7 +210,7 @@
   function isEligibleForBatchChange(string $lastUpdatedAt): bool {
     $lastUpdate = parseStoredTimestamp(inputTimestamp: $lastUpdatedAt);
 
-    if ($lastUpdate === null) {
+    if (is_null(value: $lastUpdate)) {
       return false;
     }
 
@@ -349,17 +349,17 @@
       $stmt->execute();
       $record = $stmt->fetch(mode: PDO::FETCH_ASSOC) ?: null;
 
-      if ($record === null) {
+      if (is_null(value: $record)) {
         return ['limited' => false, 'retry_after' => 0, 'attempts' => 0, 'max_attempts' => $maxAttempts];
       }
 
       $blockedUntil = parseStoredTimestamp(inputTimestamp: $record['blocked_until'] ?? null);
-      if ($blockedUntil !== null && $blockedUntil->getTimestamp() > time()) {
+      if (!is_null(value: $blockedUntil) && $blockedUntil->getTimestamp() > time()) {
         return ['limited' => true, 'retry_after' => max(1, $blockedUntil->getTimestamp() - time()), 'attempts' => (int)($record['attempts'] ?? 0), 'max_attempts' => $maxAttempts,];
       }
 
       $windowStartedAt = parseStoredTimestamp(inputTimestamp: $record['window_started_at'] ?? null);
-      if ($windowStartedAt === null || ($windowStartedAt->getTimestamp() + $windowSeconds) <= time()) {
+      if (is_null(value: $windowStartedAt) || ($windowStartedAt->getTimestamp() + $windowSeconds) <= time()) {
         return ['limited' => false, 'retry_after' => 0, 'attempts' => 0, 'max_attempts' => $maxAttempts];
       }
 
@@ -384,14 +384,14 @@
       $stmt->execute();
       $record = $stmt->fetch(mode: PDO::FETCH_ASSOC) ?: null;
 
-      if ($record !== null) {
+      if (!is_null(value: $record)) {
         $blockedUntil = parseStoredTimestamp(inputTimestamp: $record['blocked_until'] ?? null);
-        if ($blockedUntil !== null && $blockedUntil->getTimestamp() > $now) {
+        if (!is_null(value: $blockedUntil) && $blockedUntil->getTimestamp() > $now) {
           return max(1, $blockedUntil->getTimestamp() - $now);
         }
 
         $windowStartedAt = parseStoredTimestamp(inputTimestamp: $record['window_started_at'] ?? null);
-        if ($windowStartedAt !== null && ($windowStartedAt->getTimestamp() + $windowSeconds) > $now) {
+        if (!is_null(value: $windowStartedAt) && ($windowStartedAt->getTimestamp() + $windowSeconds) > $now) {
           $windowStartedAtStored = $windowStartedAt->format(format: 'Y-m-d H:i:s');
           $attempts = (int)($record['attempts'] ?? 0) + 1;
         }
@@ -418,12 +418,12 @@
       $upsert->bindValue(param: ':identity_hash', value: $identityHash);
       $upsert->bindValue(param: ':attempts', value: $attempts, type: PDO::PARAM_INT);
       $upsert->bindValue(param: ':window_started_at', value: $windowStartedAtStored);
-      $upsert->bindValue(param: ':blocked_until', value: $blockedUntilStored, type: $blockedUntilStored === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+      $upsert->bindValue(param: ':blocked_until', value: $blockedUntilStored, type: is_null(value: $blockedUntilStored) ? PDO::PARAM_NULL : PDO::PARAM_STR);
       $upsert->bindValue(param: ':last_attempt_at', value: $nowStored);
       $upsert->bindValue(param: ':updated_at', value: $nowStored);
       $upsert->execute();
 
-      return $blockedUntilStored === null ? 0 : $blockSeconds;
+      return is_null(value: $blockedUntilStored) ? 0 : $blockSeconds;
     }
     catch (PDOException) {
       return 0;
@@ -468,7 +468,7 @@
   function getUserTimestampRateLimitStatus(PDO $db, string $role, string $userCode, string $column, int $cooldownSeconds): array {
     $roleMap = getRoleDatabaseMap(role: $role);
 
-    if ($roleMap === null || !isValidSqlIdentifier(identifier: $column) || !databaseColumnExists(db: $db, table: $roleMap['timestamps_table'], column: $column)) {
+    if (is_null(value: $roleMap) || !isValidSqlIdentifier(identifier: $column) || !databaseColumnExists(db: $db, table: $roleMap['timestamps_table'], column: $column)) {
       return ['limited' => false, 'retry_after' => 0];
     }
 
@@ -482,7 +482,7 @@
       $timestamp = $stmt->fetchColumn();
       $parsed = is_string(value: $timestamp) ? parseStoredTimestamp(inputTimestamp: $timestamp) : null;
 
-      if ($parsed === null) {
+      if (is_null(value: $parsed)) {
         return ['limited' => false, 'retry_after' => 0];
       }
 
@@ -497,7 +497,7 @@
   function touchUserRateLimitTimestamp(PDO $db, string $role, string $userCode, string $column): bool {
     $roleMap = getRoleDatabaseMap(role: $role);
 
-    if ($roleMap === null || !isValidSqlIdentifier(identifier: $column) || !databaseColumnExists(db: $db, table: $roleMap['timestamps_table'], column: $column)) {
+    if (is_null(value: $roleMap) || !isValidSqlIdentifier(identifier: $column) || !databaseColumnExists(db: $db, table: $roleMap['timestamps_table'], column: $column)) {
       return true;
     }
 

@@ -352,3 +352,136 @@
 
     return $facultyDCRStats;
   }
+
+  /**
+   * Fetch faculty usercodes mapped to faculty names.
+   *
+   * @param PDO $db1
+   * @param PDO $db2
+   * @param string $currentUsercode
+   * @return array
+   */
+  function fetchFacultyNameMap(PDO $db1, PDO $db2, string $currentUsercode): array {
+    $maxAttemptsForFetchingFacultyNameMap = 3;
+
+    for ($currentAttemptForFetchingFacultyNameMap = 1;
+      $currentAttemptForFetchingFacultyNameMap <= $maxAttemptsForFetchingFacultyNameMap;
+      $currentAttemptForFetchingFacultyNameMap++) {
+      try {
+        $STMT_fetchFacultyNameMap = 'SELECT faculty_usercode, faculty_name
+                                   FROM faculty_details';
+
+        $fetchFacultyNameMap = $db1->query(query: $STMT_fetchFacultyNameMap);
+
+        $facultyNameMap = [];
+        foreach ($fetchFacultyNameMap->fetchAll(mode: PDO::FETCH_ASSOC) as $row) {
+          $facultyNameMap[$row['faculty_usercode']] = $row['faculty_name'];
+        }
+
+        return $facultyNameMap;
+      }
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error fetching Faculty User Details: ' . $ex->getMessage());
+          return [];
+        }
+      }
+
+      if ($currentAttemptForFetchingFacultyNameMap === $maxAttemptsForFetchingFacultyNameMap) {
+        return [];
+      }
+
+      sleep(seconds: 2 ** $currentAttemptForFetchingFacultyNameMap);
+    }
+
+    return [];
+  }
+
+  /**
+   * Fetch all class records for admin review.
+   *
+   * @param PDO $db2
+   * @param string $currentUsercode
+   * @return array
+   */
+  function fetchAllClassRecords(PDO $db2, string $currentUsercode): array {
+    $maxAttemptsForFetchingAllClassRecords = 3;
+
+    for ($currentAttemptForFetchingAllClassRecords = 1;
+      $currentAttemptForFetchingAllClassRecords <= $maxAttemptsForFetchingAllClassRecords;
+      $currentAttemptForFetchingAllClassRecords++) {
+      try {
+        $STMT_fetchAllClassRecords = 'SELECT *
+                                    FROM class_records
+                                    ORDER BY record_timestamp DESC
+                                    LIMIT 2000';
+
+        $fetchAllClassRecords = $db2->query(query: $STMT_fetchAllClassRecords);
+
+        return $fetchAllClassRecords->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+      }
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error fetching Class Records: ' . $ex->getMessage());
+          return [];
+        }
+      }
+
+      if ($currentAttemptForFetchingAllClassRecords === $maxAttemptsForFetchingAllClassRecords) {
+        return [];
+      }
+
+      sleep(seconds: 2 ** $currentAttemptForFetchingAllClassRecords);
+    }
+
+    return [];
+  }
+
+  /**
+   * Fetch payment preview records for a faculty date range.
+   *
+   * @param PDO $db2
+   * @param string $paymentPreviewFaculty
+   * @param string $paymentPreviewFrom
+   * @param string $paymentPreviewTo
+   * @param string $currentUsercode
+   * @return array
+   */
+  function fetchPaymentPreviewRecords(PDO $db2, string $paymentPreviewFaculty, string $paymentPreviewFrom, string $paymentPreviewTo, string $currentUsercode): array {
+    $maxAttemptsForFetchingPaymentPreviewRecords = 3;
+
+    for ($currentAttemptForFetchingPaymentPreviewRecords = 1;
+      $currentAttemptForFetchingPaymentPreviewRecords <= $maxAttemptsForFetchingPaymentPreviewRecords;
+      $currentAttemptForFetchingPaymentPreviewRecords++) {
+      try {
+        $STMT_fetchPaymentPreviewRecords = "SELECT record_id, batch_code, subject, chapter, topic, word_count, payment_ref, DATE_FORMAT(record_timestamp, '%d %b %Y, %h:%i %p') AS ts_display
+                    FROM class_records
+                    WHERE faculty_usercode = :uc
+                    AND DATE(record_timestamp) BETWEEN :from AND :to
+                    ORDER BY record_timestamp";
+
+        $fetchPaymentPreviewRecords = $db2->prepare(query: $STMT_fetchPaymentPreviewRecords);
+        $fetchPaymentPreviewRecords->bindValue(param: ':uc', value: $paymentPreviewFaculty);
+        $fetchPaymentPreviewRecords->bindValue(param: ':from', value: $paymentPreviewFrom);
+        $fetchPaymentPreviewRecords->bindValue(param: ':to', value: $paymentPreviewTo);
+        $fetchPaymentPreviewRecords->execute();
+
+        return $fetchPaymentPreviewRecords->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+      }
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error fetching Payment Preview: ' . $ex->getMessage());
+          setToast(message: 'Error fetching Payment Preview.', type: 'error');
+          return [];
+        }
+      }
+
+      if ($currentAttemptForFetchingPaymentPreviewRecords === $maxAttemptsForFetchingPaymentPreviewRecords) {
+        return [];
+      }
+
+      sleep(seconds: 2 ** $currentAttemptForFetchingPaymentPreviewRecords);
+    }
+
+    return [];
+  }

@@ -28,7 +28,7 @@
         return false;
       }
 
-      $queryParts[] = $value === null ? "`$column` IS NULL" : "`$column` = :$column";
+      $queryParts[] = is_null(value: $value) ? "`$column` IS NULL" : "`$column` = :$column";
     }
 
     $STMT_fetchUserRecord = "SELECT 1 FROM `$table` WHERE " . implode(separator: ' AND ', array: $queryParts) . " LIMIT 1";
@@ -112,14 +112,14 @@
               return null;
             }
 
-            $whereParts[] = $value === null ? "`$column` IS NULL" : "`$column` = :$column";
+            $whereParts[] = is_null(value: $value) ? "`$column` IS NULL" : "`$column` = :$column";
           }
 
           $STMT_fetchUserRecord = "SELECT * FROM `$table` WHERE " . implode(separator: ' AND ', array: $whereParts) . " LIMIT 1";
           $fetchUserRecord = $db->prepare(query: $STMT_fetchUserRecord);
 
           foreach ($criteria as $column => $value) {
-            if ($value === null) {
+            if (is_null(value: $value)) {
               continue;
             }
 

@@ -4,6 +4,8 @@
   $bootstrapData = bootstrapAccounts(options: ['guest_only' => true]);
 
   extract(array: $bootstrapData);
+
+  require __DIR__ . '/../functions/workers/register.php';
 ?>
 
 <?php // Backend for Student Registration
@@ -74,61 +76,15 @@
               $approvalTimestamp = getCurrentTimestamp();
               $generatedCode = generateReferenceCode();
 
-              $currentAttemptForLoggingApprovalUser = 0;
-              $maxRetriesForLoggingApprovalUser = 3;
-              while ($currentAttemptForLoggingApprovalUser < $maxRetriesForLoggingApprovalUser) {
-                try {
-                  $STMT_logApprovalUser = 'INSERT INTO approval_users
-                                            (approval_email, approval_password, approval_code, approval_name, approval_father_name, approval_batch_details, approval_IP_address, approval_timestamp)
-                                          VALUES
-                                            (:approval_email, :approval_password, :approval_code, :approval_name, :approval_father_name, :approval_batch_details, :approval_IP_address, :approval_timestamp)';
-                  $logApprovalUser = $db1->prepare(query: $STMT_logApprovalUser);
-                  $logApprovalUser->bindValue(param: ':approval_email', value: $enteredEmail);
-                  $logApprovalUser->bindValue(param: ':approval_password', value: $hashedPassword);
-                  $logApprovalUser->bindValue(param: ':approval_code', value: $generatedCode);
-                  $logApprovalUser->bindValue(param: ':approval_name', value: $enteredName);
-                  $logApprovalUser->bindValue(param: ':approval_father_name', value: $enteredFatherName);
-                  $logApprovalUser->bindValue(param: ':approval_batch_details', value: $enteredBatch);
-                  $logApprovalUser->bindValue(param: ':approval_IP_address', value: $registrationIpAddress);
-                  $logApprovalUser->bindValue(param: ':approval_timestamp', value: $approvalTimestamp);
-                  $logApprovalUser->execute();
-
-                  break; // Success
-                }
-                catch (PDOException $ex) {
-                  if (!isRetryablePdoException(ex: $ex)) {
-                    setToast(message: 'Error occurred while Registering User. Contact Admin.', type: 'danger');
-                    logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error occurred while Registering Student: ' . $ex->getMessage());
-
-                    exit; // Stop registration execution. Registration mail should not be generated.
-                  }
-
-                  $currentAttemptForLoggingApprovalUser++;
-                  sleep(seconds: 2 ** $currentAttemptForLoggingApprovalUser);
-                }
-              }
-              if ($currentAttemptForLoggingApprovalUser >= $maxRetriesForLoggingApprovalUser) {
-                setToast(message: 'Error occurred while Registering User. Contact Admin.', type: 'danger');
-
+              // Logs the student registration request for admin approval.
+              if (!logApprovalUser(db1: $db1, db2: $db2, enteredEmail: $enteredEmail, hashedPassword: $hashedPassword, generatedCode: $generatedCode, enteredName: $enteredName, enteredFatherName: $enteredFatherName, enteredBatch: $enteredBatch, registrationIpAddress: $registrationIpAddress, approvalTimestamp: $approvalTimestamp)) {
                 exit; // Stop registration execution. Registration mail should not be generated.
               }
 
               $displayEmail = escapeOutput(value: $enteredEmail);
               $displayGeneratedCode = escapeOutput(value: $generatedCode);
 
-              $mail = createConfiguredMailer(db: $db2, usercode: null);
-              try {
-                $mail->addAddress(address: $enteredEmail);
-              }
-              catch (Exception $ex) {
-                logAppError($db2, usercode: null, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while Registering Student: ' . $ex->getMessage());
-                setToast(message: 'Error occurred while parsing email details.', type: 'danger');
-
-                exit; // Stop registration execution. Registration mail should not be generated.
-              }
-              $mail->isHTML();
-              $mail->Subject = 'Account Creation Successful | Career Institute';
-              $mail->Body = '
+              $registrationMailBody = '
                 <!DOCTYPE html>
                 <html lang="en">
                   <head>
@@ -228,25 +184,10 @@
                   </body>
                 </html>
               ';
-              $mail->AltBody = "Welcome to Career Institute!\n\nYour account creation request was submitted successfully.\nReference code: " . $generatedCode . "\n\nPlease keep this code for the approval process.";
+              $registrationMailAltBody = "Welcome to Career Institute!\n\nYour account creation request was submitted successfully.\nReference code: " . $generatedCode . "\n\nPlease keep this code for the approval process.";
 
-              $currentAttemptForSendingRegistrationMail = 0;
-              $maxRetriesForSendingRegistrationMail = 3;
-
-              while ($currentAttemptForSendingRegistrationMail < $maxRetriesForSendingRegistrationMail) {
-                try {
-                  if ($mail->send()) break; // Success
-                }
-                catch (Exception $ex) {
-                  if (!isRetryableSmtpFailure(mail: $mail)) {
-                    logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while Sending Activation Mail: ' . $mail->ErrorInfo);
-
-                    break; // Stop further execution. Mail could not be sent.
-                  }
-                }
-                $currentAttemptForSendingRegistrationMail++;
-                sleep(seconds: 2 ** $currentAttemptForSendingRegistrationMail);
-              }
+              // Sends the registration confirmation email.
+              $activationEmailSent = sendRegistrationActivationMail(db2: $db2, enteredEmail: $enteredEmail, mailBody: $registrationMailBody, mailAltBody: $registrationMailAltBody);
 
               // Registration Confirmation Data
               $registrationSuccessData = [

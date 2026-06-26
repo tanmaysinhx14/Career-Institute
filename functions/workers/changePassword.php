@@ -43,7 +43,7 @@
     if (checkLoginStatus(db: $db1)) {
       $role = getUserRoleUsingUsercode(usercode: $_SESSION['usercode'] ?? null);
 
-      if ($role === null) {
+      if (is_null(value: $role)) {
         return null;
       }
 
@@ -52,14 +52,14 @@
 
     $challenge = getPasswordResetChallenge();
 
-    if ($challenge === null || ($challenge['known_identity'] ?? false) !== true || empty($challenge['usercode'])) {
+    if (is_null(value: $challenge) || ($challenge['known_identity'] ?? false) !== true || empty($challenge['usercode'])) {
       return null;
     }
 
     $role = $challenge['role'];
     $roleMap = getRoleDatabaseMap(role: (string)$role);
 
-    if ($roleMap === null) {
+    if (is_null(value: $roleMap)) {
       clearPasswordResetChallenge();
       return null;
     }
@@ -67,7 +67,7 @@
     $record = fetchUserRecordByRoleAndLookup(
       db: $db1, role: $role, lookupColumn: $roleMap['usercode_column'], lookupValue: $challenge['usercode']);
 
-    if ($record === null) {
+    if (is_null(value: $record)) {
       clearPasswordResetChallenge();
       return null;
     }
@@ -105,7 +105,7 @@
   function queuePasswordResetSuccessNotification(PDO $db2, string $role, array $userRecord): void {
     $roleMap = getRoleDatabaseMap(role: $role);
 
-    if ($roleMap === null) {
+    if (is_null(value: $roleMap)l) {
       return;
     }
 

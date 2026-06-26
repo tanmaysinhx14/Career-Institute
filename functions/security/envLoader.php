@@ -19,7 +19,7 @@
       [$key, $value] = array_pad(array: explode(separator: '=', string: $line, limit: 2), length: 2, value: null);
 
       $key = trim(string: (string) $key);
-      if ($key === '' || $value === null) {
+      if ($key === '' || is_null(value: $value)) {
         continue;
       }
 

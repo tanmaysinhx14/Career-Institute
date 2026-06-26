@@ -6,7 +6,7 @@
     $dbpassword = $_ENV["{$dbPrefix}_PASSWORD"] ?? null;
     $dbname     = $_ENV["{$dbPrefix}_NAME"] ?? null;
 
-    if ($dbhost === null || $dbusername === null || $dbpassword === null || $dbname === null) {
+    if (is_null(value: $dbhost) || is_null(value: $dbusername) || is_null(value: $dbpassword) || is_null(value: $dbname)) {
       return null;
     }
 

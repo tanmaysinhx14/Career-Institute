@@ -11,7 +11,7 @@
   require_once __DIR__ . '/functions/security/csrf.php';
   require_once __DIR__ . '/functions/security/encryption.php';
   require_once __DIR__ . '/functions/security/envLoader.php';
-  loadEnv(__DIR__ . '/functions/security/credentials.env');
+  loadEnv(filePath: __DIR__ . '/functions/security/credentials.env');
   require_once __DIR__ . '/functions/security/keys.php';
 
   require_once __DIR__ . '/functions/utility/cookies.php';
@@ -38,7 +38,7 @@
     $db2 = connectDatabase(dbPrefix: 'DB2', connectionMode: $dbErrorMode);
 
     if (checkForEquality(value1: $db1, value2: null, equalityType: 'strict') || checkForEquality(value1: $db2, value2: null, equalityType: 'strict')) {
-      throw new RuntimeException('Unable to connect to the application database.');
+      throw new RuntimeException(message: 'Unable to connect to the application database.');
     }
 
     $appStatus = null;
@@ -51,17 +51,17 @@
     $staleUsercode = $_SESSION['usercode'] ?? null;
     $staleSessionID = $_SESSION['sessionID'] ?? null;
 
-    $isLoggedIn = checkLoginStatus($db1);
+    $isLoggedIn = checkLoginStatus(db: $db1);
 
     if (!$isLoggedIn && $hasAuthenticationState) {
-      if ($staleUsercode !== null && $staleSessionID !== null) {
-        $staleRole = getUserRoleUsingUsercode($staleUsercode);
-        if ($staleRole !== null) {
+      if (!is_null($staleUsercode) && !is_null($staleSessionID)) {
+        $staleRole = getUserRoleUsingUsercode(usercode: $staleUsercode);
+        if (!is_null($staleRole)) {
           $staleDeviceRecord = fetchDeviceSessionRecord(db: $db1, role: $staleRole, userCode: $staleUsercode, sessionID: $staleSessionID);
-          if ($staleDeviceRecord === null) {
-            destroyCookie('rememberMe');
+          if (is_null($staleDeviceRecord)) {
+            destroyCookie(cookieName: 'rememberMe');
           } else {
-            $staleRoleMap = getRoleDatabaseMap($staleRole);
+            $staleRoleMap = getRoleDatabaseMap(role: $staleRole);
             if ((int) ($staleDeviceRecord[$staleRoleMap['remember_me_column']] ?? 0) === 1) {
               deleteRememberMeData(db1: $db1, db2: $db2, role: $staleRole, userCode: $staleUsercode, sessionID: $staleSessionID);
             }
@@ -72,7 +72,7 @@
     }
 
     $currentUserRole = $isLoggedIn && !empty($_SESSION['usercode'])
-      ? getUserRoleUsingUsercode($_SESSION['usercode'])
+      ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode'])
       : null;
 
     if (checkForEquality(value1: $appStatus, value2: 'MAINTENANCE_MODE', equalityType: 'strict')
@@ -83,10 +83,10 @@
 
     $userRecord = null;
 
-    if ($isLoggedIn && $currentUserRole !== null && ($options['hydrate_user'] ?? true)) {
-      $userRecord = getAuthenticatedUserRecord($db1);
+    if (!is_null(value: $isLoggedIn && $currentUserRole) && ($options['hydrate_user'] ?? true)) {
+      $userRecord = getAuthenticatedUserRecord(db: $db1);
 
-      if ($userRecord === null) {
+      if (is_null($userRecord)) {
         clearAuthenticationSession();
         $isLoggedIn = false;
         $currentUserRole = null;
@@ -97,7 +97,7 @@
 
     $isMalpracticeLocked = $isLoggedIn
       && checkForEquality(value1: $currentUserRole, value2: 'student', equalityType: 'strict')
-      && $userRecord !== null
+      && !is_null(value: $userRecord)
       && (int) ($userRecord['student_malpractice_counter'] ?? 0) >= $malpracticeThreshold;
 
     if ($isMalpracticeLocked && empty($options['skip_malpractice_check'])) {
@@ -106,7 +106,7 @@
     }
 
     $requiredRoles = $options['required_roles'] ?? [];
-    if (is_string($requiredRoles)) {
+    if (is_string(value: $requiredRoles)) {
       $requiredRoles = [$requiredRoles];
     }
 

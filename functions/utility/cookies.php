@@ -71,7 +71,7 @@
   function rotateRememberMeSession(PDO $db1, string $role, string $userCode, string $oldSessionID, string $newSessionID): bool {
     $roleMap = getRoleDatabaseMap($role);
 
-    if ($roleMap === null) {
+    if (is_null(value: $roleMap)) {
       return false;
     }
 
@@ -104,7 +104,7 @@
         return false;
       }
 
-      if ($roleMap['timestamps_table'] !== null && $roleMap['last_login_column'] !== null) {
+      if (!is_null(value: $roleMap['timestamps_table']) && !is_null(value: $roleMap['last_login_column'])) {
         $updateLastLogin = $db1->prepare(
           'UPDATE ' . $roleMap['timestamps_table'] . '
            SET ' . $roleMap['last_login_column'] . ' = :lastLogin
@@ -133,7 +133,7 @@
     global $rememberMeEncryptionKey;
 
     $roleMap = getRoleDatabaseMap($role);
-    if ($roleMap === null) {
+    if (is_null(value: $roleMap)) {
       throw new InvalidArgumentException('Invalid role');
     }
 
@@ -172,7 +172,7 @@
   function deleteRememberMeData(PDO $db1, PDO $db2, string $role, string $userCode, string $sessionID, int $maxRetries = 3): bool {
     $roleMap = getRoleDatabaseMap($role);
 
-    if ($roleMap === null) {
+    if (is_null(value: $roleMap)) {
       throw new InvalidArgumentException('Invalid role');
     }
 
@@ -217,7 +217,7 @@
   function removeRememberMeDevice(PDO $db1, PDO $db2, string $role, string $userCode, string $sessionID, int $maxRetries = 3): bool {
     $roleMap = getRoleDatabaseMap($role);
 
-    if ($roleMap === null) {
+    if (is_null(value: $roleMap)) {
       return false;
     }
 

@@ -6,7 +6,7 @@
     $username = $_ENV['ML1_USERNAME'] ?? getenv(name: 'ML1_USERNAME') ?: null;
     $password = $_ENV['ML1_PASSWORD'] ?? getenv(name: 'ML1_PASSWORD') ?: null;
 
-    if ($username === null || $password === null) {
+    if (is_null(value: $username) || is_null(value: $password)) {
       throw new RuntimeException(message: 'Mail credentials are missing.');
     }
 

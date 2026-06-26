@@ -42,7 +42,7 @@
 
   $db2 = connectDatabase(dbPrefix: 'DB2');
 
-  if ($db2 === null) {
+  if (is_null($db2)) {
     fwrite(stream: STDERR, data: "Unable to connect to the metadata database.\n");
     exit(1);
   }
