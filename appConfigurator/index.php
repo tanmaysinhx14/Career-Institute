@@ -1,18 +1,22 @@
-<?php
+<?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts(options: [
-    'require_login' => true,
-    'required_roles' => ['admin'],
-  ]);
+  $bootstrapData = bootstrapAccounts(options: ['require_login' => true, 'required_roles' => ['admin'],]);
 
   extract(array: $bootstrapData);
+
+  require __DIR__ . '/../functions/workers/appConfigurator.php';
 ?>
 
-<?php // Backend for Active Batchlist 
+<?php // Backend for App Configurator
+  $currentActiveBatches = retrieveActiveBatchlist(db: $db2);
+  $currentAppStatus = retrieveAppStatus(db: $db2);
+  $currentActiveSubjects = retrieveActiveSubjectlist(db: $db2);
+
   if (isset($_POST['submitActiveBatchlist'])) {
-    $csrf_token = escapeOutput(value: $_POST['csrf_token']) ?? null;
-    if(validateCsrfToken(token: $csrf_token)) {
+    $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
+
+    if (validateCsrfToken(token: $csrfToken)) { // CSRF Validation
       unsetCsrfToken();
 
       $activeBatchlist = [];
@@ -34,85 +38,29 @@
           $activeBatchlist[] = $icseOption;
         }
       }
-
-      $currentAttemptForUpdatingBatchlist = 0;
-      $maxAttemptsForUpdatingBatchlist = 3;
-
-      while($currentAttemptForUpdatingBatchlist < $maxAttemptsForUpdatingBatchlist) {
-        try {
-          $STMT_updateActiveBatchlist = "UPDATE app_configurations
-                                        SET value = :value
-                                        WHERE parameter = :parameter";
-
-          $updateActiveBatchlist = $db2->prepare(query: $STMT_updateActiveBatchlist);
-
-          $updateActiveBatchlist->bindValue(param: ':value', value: json_encode(value: $activeBatchlist));
-          $updateActiveBatchlist->bindValue(param: ':parameter', value: 'active_batchlist');
-
-          if ($updateActiveBatchlist->execute()) {
-            setToast(message: 'Batchlist Updated Successfully.', type: 'success');
-            break;
-          }
-        }
-        catch (PDOException $ex) {
-          if(!isRetryablePdoException(ex: $ex)) {
-            setToast(message: 'Error occurred while Updating Batchlist. Contact Admin.', type: 'danger');
-
-            logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE',
-              desc: 'Error occurred while Updating Batchlist: ' . $ex->getMessage());
-
-            break;
-          }
-        }
-        $currentAttemptForUpdatingBatchlist++;
-        sleep(seconds: 5);
-      }
-      if ($currentAttemptForUpdatingBatchlist >= $maxAttemptsForUpdatingBatchlist) {
-        setToast(message: 'Error occurred while Updating Batchlist. Contact Admin.', type: 'danger');
-      }
+      // Updates Active Batchlist
+      updateActiveBatchlist($db2, $activeBatchlist);
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
   if (isset($_POST['submitAppStatus'])) {
-  $csrf_token = escapeOutput(value: $_POST['csrf_token']) ?? null;
-  if (validateCsrfToken(token: $csrf_token)) {
-    unsetCsrfToken();
+    $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    $newStatus = isset($_POST['appStatusToggle']) ? 'MAINTENANCE_MODE' : 'DEPLOYED_MODE';
+    if (validateCsrfToken(token: $csrfToken)) { // CSRF Validation
+      unsetCsrfToken();
 
-    $currentAttempt = 0;
-    $maxAttempts = 3;
-    while ($currentAttempt < $maxAttempts) {
-      try {
-        $STMT = "UPDATE app_configurations SET value = :value WHERE parameter = :parameter";
-        $stmt = $db2->prepare(query: $STMT);
-        $stmt->bindValue(param: ':value', value: $newStatus);
-        $stmt->bindValue(param: ':parameter', value: 'app_status');
-        if ($stmt->execute()) {
-          setToast(message: 'App Status Updated Successfully.', type: 'success');
-          break;
-        }
-      } catch (PDOException $ex) {
-        if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: 'Error occurred while Updating App Status. Contact Admin.', type: 'danger');
-          logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE',
-            desc: 'Error occurred while Updating App Status: ' . $ex->getMessage());
-          break;
-        }
-      }
-      $currentAttempt++;
-      sleep(seconds: 5);
+      $newStatus = isset($_POST['appStatusToggle']) ? 'MAINTENANCE_MODE' : 'DEPLOYED_MODE';
+
+      updateAppStatus(db: $db2, newStatus: $newStatus);
     }
-    if ($currentAttempt >= $maxAttempts) {
-      setToast(message: 'Error occurred while Updating App Status. Contact Admin.', type: 'danger');
-    }
-  } else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
   if (isset($_POST['submitActiveSubjectlist'])) {
-    $csrf_token = escapeOutput(value: $_POST['csrf_token']) ?? null;
-    if (validateCsrfToken(token: $csrf_token)) {
+    $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
+
+    if (validateCsrfToken(token: $csrfToken)) { // CSRF Validation
       unsetCsrfToken();
 
       $activeSubjectlist = [];
@@ -121,62 +69,24 @@
           $activeSubjectlist[] = $subjectOption;
         }
       }
-
-      $currentAttempt = 0;
-      $maxAttempts = 3;
-      while ($currentAttempt < $maxAttempts) {
-        try {
-          $STMT = "UPDATE app_configurations SET value = :value WHERE parameter = :parameter";
-          $stmt = $db2->prepare(query: $STMT);
-          $stmt->bindValue(param: ':value', value: json_encode(value: $activeSubjectlist));
-          $stmt->bindValue(param: ':parameter', value: 'active_subjectlist');
-          if ($stmt->execute()) {
-            setToast(message: 'Subject list Updated Successfully.', type: 'success');
-            break;
-          }
-        } catch (PDOException $ex) {
-          if (!isRetryablePdoException(ex: $ex)) {
-            setToast(message: 'Error occurred while Updating Subject list. Contact Admin.', type: 'danger');
-            logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE',
-              desc: 'Error occurred while Updating Subject list: ' . $ex->getMessage());
-            break;
-          }
-        }
-        $currentAttempt++;
-        sleep(seconds: 5);
-      }
-      if ($currentAttempt >= $maxAttempts) {
-        setToast(message: 'Error occurred while Updating Subject list. Contact Admin.', type: 'danger');
-      }
+      // Updates Active Subject List
+      updateActiveSubjectList(db: $db2, activeSubjectlist: $activeSubjectlist);
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
-
-    function checkForActiveBatches(array $currentActiveBatches, string $batchToCheck): ?bool {
-      foreach ($currentActiveBatches as $activeBatch) {
-        if (checkForEquality(value1: $activeBatch, value2: $batchToCheck, equalityType: 'strict')) {
-          return true;
-        }
-      }
-      return false;
-    }
-
-  $currentActiveBatches  = retrieveActiveBatchlist(db: $db2);
-  $currentAppStatus      = retrieveAppStatus(db: $db2);
-  $currentActiveSubjects = retrieveActiveSubjectlist(db: $db2);
 ?>
 
 <?php // Headers 
   $page_title = "App Configurator | Career Institute";
-  
-  require_once '../components/accounts/header.php'; 
-  
+
+  require_once '../components/accounts/header.php';
+
   $breadcrumb_url_1 = '../dashboard/';
   $breadcrumb_title_1 = 'Dashboard';
 
   $breadcrumb_url_active = './';
   $breadcrumb_title_active = 'App Configurator';
-  
+
   require_once '../components/breadcrumb.php';
 ?>
 
@@ -189,17 +99,20 @@
           <p class="text-body-secondary mb-0">Select the active batches for your institute.</p>
         </div>
         <div class="d-flex gap-2 flex-wrap">
-          <button type="button" class="btn btn-outline-secondary rounded-pill px-4"
-                  onclick="openDialog('appStatusDialog')">
-            <span class="material-symbols-outlined align-middle fs-sm"
-                  style="font-size:1.1rem;">
+          <button
+            type="button" class="btn btn-outline-secondary rounded-pill px-4"
+            onclick="openDialog('appStatusDialog')">
+            <span
+              class="material-symbols-outlined align-middle fs-sm"
+              style="font-size:1.1rem;">
               <?php echo $currentAppStatus['value'] === 'MAINTENANCE_MODE' ? 'build' : 'check_circle'; ?>
             </span>
             App Status:
             <?php echo $currentAppStatus['value'] === 'MAINTENANCE_MODE' ? 'Maintenance' : 'Deployed'; ?>
           </button>
-          <button type="button" class="btn btn-outline-secondary rounded-pill px-4"
-                  onclick="openDialog('subjectListDialog')">
+          <button
+            type="button" class="btn btn-outline-secondary rounded-pill px-4"
+            onclick="openDialog('subjectListDialog')">
             <span class="material-symbols-outlined align-middle fs-sm" style="font-size:1.1rem;">book</span>
             Manage Subjects
           </button>
@@ -218,56 +131,56 @@
             <div class="form-group row">
               <div class="form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="CBSEOptions[]"
-                          value="5-CBSE-NULL"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '5-CBSE-NULL') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="CBSEOptions[]"
+                    value="5-CBSE-NULL"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '5-CBSE-NULL') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="CBSEOptions[]">V CBSE</label>
               </div>
               <div class="form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="CBSEOptions[]"
-                          value="6-CBSE-NULL"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '6-CBSE-NULL') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="CBSEOptions[]"
+                    value="6-CBSE-NULL"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '6-CBSE-NULL') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="CBSEOptions[]">VI CBSE</label>
               </div>
               <div class="form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="CBSEOptions[]"
-                          value="7-CBSE-NULL"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '7-CBSE-NULL') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="CBSEOptions[]"
+                    value="7-CBSE-NULL"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '7-CBSE-NULL') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="CBSEOptions[]">VII CBSE</label>
               </div>
               <div class="form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="CBSEOptions[]"
-                          value="8-CBSE-NULL"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '8-CBSE-NULL') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="CBSEOptions[]"
+                    value="8-CBSE-NULL"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '8-CBSE-NULL') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="CBSEOptions[]">VIII CBSE</label>
               </div>
               <div class="form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="CBSEOptions[]"
-                          value="9-CBSE-NULL"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '9-CBSE-NULL') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="CBSEOptions[]"
+                    value="9-CBSE-NULL"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '9-CBSE-NULL') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="CBSEOptions[]">IX CBSE</label>
               </div>
@@ -280,47 +193,47 @@
             <div class="form-group row row-cols-2 justify-content-center">
               <div class="col form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="CBSEOptions[]"
-                          value="10-CBSE-NULL"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '10-CBSE-NULL') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="CBSEOptions[]"
+                    value="10-CBSE-NULL"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '10-CBSE-NULL') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="CBSEOptions[]">X CBSE</label>
               </div>
               <div class="col form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="CBSEOptions[]"
-                          value="10-CBSE-D"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '10-CBSE-D') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="CBSEOptions[]"
+                    value="10-CBSE-D"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '10-CBSE-D') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label">X CBSE (D)</label>
               </div>
 
               <div class="col form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="CBSEOptions[]"
-                          value="10-CBSE-E"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '10-CBSE-E') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="CBSEOptions[]"
+                    value="10-CBSE-E"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '10-CBSE-E') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label">X CBSE (E)</label>
               </div>
 
               <div class="col form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="CBSEOptions[]"
-                          value="10-CBSE-P"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '10-CBSE-P') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="CBSEOptions[]"
+                    value="10-CBSE-P"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '10-CBSE-P') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label">X CBSE (P)</label>
               </div>
@@ -332,23 +245,23 @@
             <div class="form-group row">
               <div class="col-auto form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="CBSEOptions[]"
-                          value="11-CBSE-Science"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '11-CBSE-Science') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="CBSEOptions[]"
+                    value="11-CBSE-Science"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '11-CBSE-Science') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="CBSEOptions[]">XI CBSE (Science)</label>
               </div>
               <div class="col-auto form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="CBSEOptions[]"
-                          value="11-CBSE-Arts"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '11-CBSE-Arts') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="CBSEOptions[]"
+                    value="11-CBSE-Arts"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '11-CBSE-Arts') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="CBSEOptions[]">XI CBSE (Arts)</label>
               </div>
@@ -359,23 +272,23 @@
             <div class="form-group row">
               <div class="col-auto form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="CBSEOptions[]"
-                          value="12-CBSE-Science"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '12-CBSE-Science') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="CBSEOptions[]"
+                    value="12-CBSE-Science"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '12-CBSE-Science') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="CBSEOptions[]">XII CBSE (Science)</label>
               </div>
               <div class="col-auto form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="CBSEOptions[]"
-                          value="12-CBSE-Arts"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '12-CBSE-Arts') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="CBSEOptions[]"
+                    value="12-CBSE-Arts"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '12-CBSE-Arts') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="CBSEOptions[]">XII CBSE (Arts)</label>
               </div>
@@ -392,45 +305,45 @@
             <div class="form-group row">
               <div class="form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="BSEBOptions[]"
-                          value="7-BSEB-NULL"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '7-BSEB-NULL') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="BSEBOptions[]"
+                    value="7-BSEB-NULL"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '7-BSEB-NULL') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="BSEBOptions[]">VII BSEB</label>
               </div>
               <div class="form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="BSEBOptions[]"
-                          value="8-BSEB-NULL"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '8-BSEB-NULL') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="BSEBOptions[]"
+                    value="8-BSEB-NULL"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '8-BSEB-NULL') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="BSEBOptions[]">VIII BSEB</label>
               </div>
               <div class="form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="BSEBOptions[]"
-                          value="9-BSEB-NULL"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '9-BSEB-NULL') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="BSEBOptions[]"
+                    value="9-BSEB-NULL"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '9-BSEB-NULL') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="BSEBOptions[]">IX BSEB</label>
               </div>
               <div class="form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="BSEBOptions[]"
-                          value="10-BSEB-NULL"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '10-BSEB-NULL') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="BSEBOptions[]"
+                    value="10-BSEB-NULL"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '10-BSEB-NULL') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="BSEBOptions[]">X BSEB</label>
               </div>
@@ -442,23 +355,23 @@
             <div class="form-group row">
               <div class="col-auto form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="BSEBOptions[]"
-                          value="11-BSEB-Science"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '11-BSEB-Science') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="BSEBOptions[]"
+                    value="11-BSEB-Science"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '11-BSEB-Science') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="BSEBOptions[]">XI BSEB (Science)</label>
               </div>
               <div class="col-auto form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="BSEBOptions[]"
-                          value="11-BSEB-Arts"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '11-BSEB-Arts') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="BSEBOptions[]"
+                    value="11-BSEB-Arts"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '11-BSEB-Arts') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="BSEBOptions[]">XI BSEB (Arts)</label>
               </div>
@@ -470,23 +383,23 @@
             <div class="form-group row">
               <div class="col-auto form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="BSEBOptions[]"
-                          value="12-BSEB-Science"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '12-BSEB-Science') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="BSEBOptions[]"
+                    value="12-BSEB-Science"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '12-BSEB-Science') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="BSEBOptions[]">XII BSEB (Science)</label>
               </div>
               <div class="col-auto form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="BSEBOptions[]"
-                          value="12-BSEB-Arts"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '12-BSEB-Arts') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="BSEBOptions[]"
+                    value="12-BSEB-Arts"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '12-BSEB-Arts') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="BSEBOptions[]">XI BSEB (Arts)</label>
               </div>
@@ -503,67 +416,67 @@
             <div class="form-group row">
               <div class="form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="ICSEOptions[]"
-                          value="5-ICSE-NULL"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '5-ICSE-NULL') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="ICSEOptions[]"
+                    value="5-ICSE-NULL"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '5-ICSE-NULL') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="ICSEOptions[]">V ICSE</label>
               </div>
               <div class="form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="ICSEOptions[]"
-                          value="6-ICSE-NULL"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '6-ICSE-NULL') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="ICSEOptions[]"
+                    value="6-ICSE-NULL"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '6-ICSE-NULL') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="ICSEOptions[]">VI ICSE</label>
               </div>
               <div class="form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="ICSEOptions[]"
-                          value="7-ICSE-NULL"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '7-ICSE-NULL') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="ICSEOptions[]"
+                    value="7-ICSE-NULL"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '7-ICSE-NULL') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="ICSEOptions[]">VII ICSE</label>
               </div>
               <div class="form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="ICSEOptions[]"
-                          value="8-ICSE-NULL"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '8-ICSE-NULL') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="ICSEOptions[]"
+                    value="8-ICSE-NULL"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '8-ICSE-NULL') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="ICSEOptions[]">VIII ICSE</label>
               </div>
               <div class="form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="ICSEOptions[]"
-                          value="9-ICSE-NULL"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '9-ICSE-NULL') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="ICSEOptions[]"
+                    value="9-ICSE-NULL"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '9-ICSE-NULL') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="ICSEOptions[]">IX ICSE</label>
               </div>
               <div class="form-check form-switch mt-3">
                 <label>
-                  <input class="form-check-input"
-                          type="checkbox"
-                          name="ICSEOptions[]"
-                          value="10-ICSE-NULL"
-                          <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']),
-                            batchToCheck: '10-ICSE-NULL') ? 'checked' : ''; ?> />
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    name="ICSEOptions[]"
+                    value="10-ICSE-NULL"
+                    <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveBatches['value']), batchToCheck: '10-ICSE-NULL') ? 'checked' : ''; ?> />
                 </label>
                 <label class="form-check-label" for="ICSEOptions[]">X ICSE</label>
               </div>
@@ -575,7 +488,7 @@
             Update Active Batchlist
           </button>
         </div>
-        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>" />
+        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>"/>
       </form>
 
     </div>
@@ -594,14 +507,15 @@
         Enabling maintenance mode blocks access for all non-admin users.
       </p>
       <div class="border rounded-3 px-3 py-3">
-        <input class="form-check-input me-2" type="checkbox" id="appStatusToggle" name="appStatusToggle"
-               <?php echo $currentAppStatus['value'] === 'MAINTENANCE_MODE' ? 'checked' : ''; ?> />
+        <input
+          class="form-check-input me-2" type="checkbox" id="appStatusToggle" name="appStatusToggle"
+          <?php echo $currentAppStatus['value'] === 'MAINTENANCE_MODE' ? 'checked' : ''; ?> />
         <label class="form-check-label fw-semibold" for="appStatusToggle">Maintenance Mode</label>
       </div>
     </div>
     <div class="ci-dialog__footer">
       <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('appStatusDialog')">Cancel</button>
-      <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>" />
+      <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>"/>
       <button type="submit" name="submitAppStatus" class="btn btn-primary rounded-pill px-4">Save</button>
     </div>
   </form>
@@ -616,16 +530,13 @@
     </div>
     <div class="ci-dialog__body">
       <div class="row row-cols-2 row-cols-md-3 g-2">
-        <?php foreach ([
-          "Science","Physics","Chemistry","Biology","Social Science","History","Civics",
-          "Geography","Economics","English","Mathematics","Hindi","Sanskrit",
-          "Political Science","Psychology","Sociology","Home Sciences"
-        ] as $subject): ?>
+        <?php foreach (["Science", "Physics", "Chemistry", "Biology", "Social Science", "History", "Civics", "Geography", "Economics", "English", "Mathematics", "Hindi", "Sanskrit", "Political Science", "Psychology", "Sociology", "Home Sciences"] as $subject): ?>
           <div class="col form-check">
-            <input class="form-check-input" type="checkbox" name="SubjectOptions[]"
-                   id="subject_<?php echo str_replace(search: ' ', replace: '_', subject: $subject); ?>"
-                   value="<?php echo $subject; ?>"
-                   <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveSubjects['value']), batchToCheck: $subject) ? 'checked' : ''; ?> />
+            <input
+              class="form-check-input" type="checkbox" name="SubjectOptions[]"
+              id="subject_<?php echo str_replace(search: ' ', replace: '_', subject: $subject); ?>"
+              value="<?php echo $subject; ?>"
+              <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveSubjects['value']), batchToCheck: $subject) ? 'checked' : ''; ?> />
             <label class="form-check-label fs-sm" for="subject_<?php echo str_replace(search: ' ', replace: '_', subject: $subject); ?>">
               <?php echo $subject; ?>
             </label>
@@ -635,7 +546,7 @@
     </div>
     <div class="ci-dialog__footer">
       <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('subjectListDialog')">Cancel</button>
-      <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>" />
+      <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>"/>
       <button type="submit" name="submitActiveSubjectlist" class="btn btn-primary rounded-pill px-4">Save</button>
     </div>
   </form>

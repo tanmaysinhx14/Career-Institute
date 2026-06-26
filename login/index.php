@@ -7,13 +7,6 @@
 ?>
 
 <?php
-  require __DIR__ . '/../bootstrap.php';
-
-  $bootstrapData = bootstrapAccounts(options: ['guest_only' => true]);
-  extract(array: $bootstrapData);
-?>
-
-<?php
   function checkRememberMeCookiePresence(): bool {
     return !empty($_COOKIE['rememberMe']);
   }
@@ -28,14 +21,16 @@
 
   function completeLogin(PDO $db1, string $role, array $userRecord, string $rememberMe): bool {
     $roleMap = getRoleDatabaseMap(role: $role);
-    if (is_null(value: $roleMap))
+    if (is_null(value: $roleMap)) {
       return false;
+    }
 
     $generatedSessionID = generateSessionID();
     $success = setupUserSession(userRole: $role, userRecord: $userRecord, generatedSessionID: $generatedSessionID) && saveDeviceDetails(db: $db1, userType: $roleMap['prefix'], userData: [$userRecord[$roleMap['id_column']], $userRecord[$roleMap['usercode_column']], $userRecord[$roleMap['email_column']],], rememberMePreference: $rememberMe, generatedSessionID: $generatedSessionID);
 
-    if (!$success)
+    if (!$success) {
       return false;
+    }
 
     if (checkForEquality(value1: $rememberMe, value2: 'on', equalityType: 'strict')) {
       rememberAuthenticatedSession(userCode: $userRecord[$roleMap['usercode_column']], sessionID: $generatedSessionID);
@@ -51,16 +46,14 @@
       try {
         $db1->beginTransaction();
 
-        $updateStudentActivationStatus = $db1->prepare(
-          query: 'UPDATE student_configurations 
+        $updateStudentActivationStatus = $db1->prepare(query: 'UPDATE student_configurations 
                   SET student_account_activation_status = :status 
                   WHERE student_usercode = :usercode LIMIT 1');
         $updateStudentActivationStatus->bindValue(param: ':status', value: 1, type: PDO::PARAM_INT);
         $updateStudentActivationStatus->bindValue(param: ':usercode', value: $userRecord['student_usercode']);
         $updateStudentActivationStatus->execute();
 
-        $updateStudentDeactivationTimestamp = $db1->prepare(
-          query: 'UPDATE student_timestamps 
+        $updateStudentDeactivationTimestamp = $db1->prepare(query: 'UPDATE student_timestamps 
                   SET student_account_deactivation_timestamp = :ts 
                   WHERE student_usercode = :usercode LIMIT 1');
         $updateStudentDeactivationTimestamp->bindValue(param: ':ts', value: '2000-01-01 00:00:00');
@@ -71,7 +64,9 @@
         return true;
       }
       catch (PDOException $ex) {
-        if ($db1->inTransaction()) $db1->rollBack();
+        if ($db1->inTransaction()) {
+          $db1->rollBack();
+        }
 
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(db: $db2, usercode: $userRecord['student_usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Error activating account: ' . $ex->getMessage());
@@ -87,13 +82,15 @@
 
   function queueLoginAttemptNotification(PDO $db2, string $role, array $userRecord): void {
     $roleMap = getRoleDatabaseMap(role: $role);
-    if (is_null(value: $roleMap))
+    if (is_null(value: $roleMap)) {
       return;
+    }
 
     $userCode = $userRecord[$roleMap['usercode_column']] ?? null;
     $email = $userRecord[$roleMap['email_column']] ?? null;
-    if (!is_string(value: $userCode) || $userCode === '' || !is_string(value: $email) || $email === '')
+    if (!is_string(value: $userCode) || $userCode === '' || !is_string(value: $email) || $email === '') {
       return;
+    }
 
     try {
       if (!queueNewLoginAttemptEmail(db: $db2, userCode: $userCode, email: $email, deviceDetails: getUserLoginEnvironment())) {
@@ -107,13 +104,15 @@
 
   function queueReactivationAttemptNotification(PDO $db2, string $role, array $userRecord): void {
     $roleMap = getRoleDatabaseMap(role: $role);
-    if (is_null(value: $roleMap))
+    if (is_null(value: $roleMap)) {
       return;
+    }
 
     $userCode = $userRecord[$roleMap['usercode_column']] ?? null;
     $email = $userRecord[$roleMap['email_column']] ?? null;
-    if (!is_string(value: $userCode) || $userCode === '' || !is_string(value: $email) || $email === '')
+    if (!is_string(value: $userCode) || $userCode === '' || !is_string(value: $email) || $email === '') {
       return;
+    }
 
     try {
       if (!queueNewReactivationAttemptEmail(db: $db2, userCode: $userCode, email: $email, deviceDetails: getUserLoginEnvironment())) {
@@ -212,7 +211,7 @@
       }
 
       // Student Account Reactivation Logic
-      if (checkForEquality(value1: $userRole, value2:'student', equalityType: 'strict') && (int)($userRecord['student_account_activation_status'] ?? 0) === 0) {
+      if (checkForEquality(value1: $userRole, value2: 'student', equalityType: 'strict') && (int)($userRecord['student_account_activation_status'] ?? 0) === 0) {
         if (getSecondsPassed(inputTimestamp: $userRecord['student_account_deactivation_timestamp'] ?? '') > 2592000) {
           setToast(message: 'This account is scheduled for permanent deletion.', type: 'danger');
           break;

@@ -1,4 +1,5 @@
 <?php
+
   use PHPMailer\PHPMailer\PHPMailer;
 
   function createConfiguredMailer(PDO $db, string $usercode, bool $throwExceptions = true): PHPMailer {
@@ -17,13 +18,12 @@
     $mail->Username = $username;
     $mail->Password = $password;
     $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-    $mail->Port = (int) ($_ENV['ML1_PORT'] ?? getenv(name: 'ML1_PORT') ?: 587);
+    $mail->Port = (int)($_ENV['ML1_PORT'] ?? getenv(name: 'ML1_PORT') ?: 587);
     try {
       $mail->setFrom(
-        address: $_ENV['ML1_FROM_ADDRESS'] ?? getenv(name: 'ML1_FROM_ADDRESS') ?: 'mail@careerinstitute.co.in', name: $_ENV['ML1_FROM_NAME'] ?? getenv(name: 'ML1_FROM_NAME') ?: 'Career Institute'
-      );
+        address: $_ENV['ML1_FROM_ADDRESS'] ?? getenv(name: 'ML1_FROM_ADDRESS') ?: 'mail@careerinstitute.co.in', name: $_ENV['ML1_FROM_NAME'] ?? getenv(name: 'ML1_FROM_NAME') ?: 'Career Institute');
     }
-    catch(Exception $ex){
+    catch (Exception $ex) {
       logAppError(db: $db, usercode: $usercode, url: getCurrentURL(), type: 'MAIL', desc: 'Mailer Function Error: ' . $ex->getMessage());
     }
 
@@ -58,7 +58,7 @@
       catch (PDOException $ex) {
         $currentAttemptForInsertingEmailRecords++;
 
-        if (!isRetryablePdoException(ex: $ex) || ($currentAttemptForInsertingEmailRecords === $maxAttemptsForInsertingEmailRecords - 1) ) {
+        if (!isRetryablePdoException(ex: $ex) || ($currentAttemptForInsertingEmailRecords === $maxAttemptsForInsertingEmailRecords - 1)) {
           return false;
         }
 
@@ -72,7 +72,7 @@
   # Email Body Constructor for Password Reset OTP
   function buildPasswordResetOtpEmailBody(string $email, int $otp): string {
     $safeEmail = htmlspecialchars(string: $email, flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeOtp = htmlspecialchars(string: (string) $otp, flags: ENT_QUOTES, encoding: 'UTF-8');
+    $safeOtp = htmlspecialchars(string: (string)$otp, flags: ENT_QUOTES, encoding: 'UTF-8');
 
     return '<!DOCTYPE html>
         <html lang="en">
@@ -124,22 +124,15 @@
   # Email Body Constructor for Password Reset Success
   function buildPasswordResetSuccessEmailBody(string $email, array $deviceDetails): string {
     $safeEmail = htmlspecialchars(string: $email, flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeIpAddress = htmlspecialchars(string: (string) ($deviceDetails['ip_address'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeBrowser = htmlspecialchars(string: (string) ($deviceDetails['browser'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeBrowserVersion = htmlspecialchars(string: (string) ($deviceDetails['browser_version'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safePlatform = htmlspecialchars(string: (string) ($deviceDetails['platform'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeDeviceType = htmlspecialchars(string: (string) ($deviceDetails['device_type'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
+    $safeIpAddress = htmlspecialchars(string: (string)($deviceDetails['ip_address'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
+    $safeBrowser = htmlspecialchars(string: (string)($deviceDetails['browser'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
+    $safeBrowserVersion = htmlspecialchars(string: (string)($deviceDetails['browser_version'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
+    $safePlatform = htmlspecialchars(string: (string)($deviceDetails['platform'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
+    $safeDeviceType = htmlspecialchars(string: (string)($deviceDetails['device_type'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
     $safeTimestamp = htmlspecialchars(
-      string: function_exists(function: 'getCurrentTimestamp') ? getCurrentTimestamp() : date(format: 'd/m/Y H:i:s'), flags: ENT_QUOTES, encoding: 'UTF-8'
-    );
+      string: function_exists(function: 'getCurrentTimestamp') ? getCurrentTimestamp() : date(format: 'd/m/Y H:i:s'), flags: ENT_QUOTES, encoding: 'UTF-8');
 
-    $rows = [
-      ['Time',        $safeTimestamp],
-      ['IP Address',  $safeIpAddress],
-      ['Browser',     $safeBrowser . ' ' . $safeBrowserVersion],
-      ['Platform',    $safePlatform],
-      ['Device Type', $safeDeviceType],
-    ];
+    $rows = [['Time', $safeTimestamp], ['IP Address', $safeIpAddress], ['Browser', $safeBrowser . ' ' . $safeBrowserVersion], ['Platform', $safePlatform], ['Device Type', $safeDeviceType],];
 
     $tableRows = '';
     foreach ($rows as $i => [$label, $value]) {
@@ -227,29 +220,21 @@
 
   function queuePasswordResetSuccessEmail(PDO $db, string $userCode, string $email, array $deviceDetails): bool {
     return queueEmailRecord(
-      db: $db, userCode: $userCode, recipient: $email, subject: 'Password Change Notification | Career Institute', body: buildPasswordResetSuccessEmailBody(email: $email, deviceDetails: $deviceDetails)
-    );
+      db: $db, userCode: $userCode, recipient: $email, subject: 'Password Change Notification | Career Institute', body: buildPasswordResetSuccessEmailBody(email: $email, deviceDetails: $deviceDetails));
   }
 
   # Email Body Constructor for Login Attempts
   function buildNewLoginAttemptEmailBody(string $email, array $deviceDetails): string {
     $safeEmail = htmlspecialchars(string: $email, flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeIpAddress = htmlspecialchars(string: (string) ($deviceDetails['ip_address'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeBrowser = htmlspecialchars(string: (string) ($deviceDetails['browser'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeBrowserVersion = htmlspecialchars(string: (string) ($deviceDetails['browser_version'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safePlatform = htmlspecialchars(string: (string) ($deviceDetails['platform'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeDeviceType = htmlspecialchars(string: (string) ($deviceDetails['device_type'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
+    $safeIpAddress = htmlspecialchars(string: (string)($deviceDetails['ip_address'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
+    $safeBrowser = htmlspecialchars(string: (string)($deviceDetails['browser'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
+    $safeBrowserVersion = htmlspecialchars(string: (string)($deviceDetails['browser_version'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
+    $safePlatform = htmlspecialchars(string: (string)($deviceDetails['platform'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
+    $safeDeviceType = htmlspecialchars(string: (string)($deviceDetails['device_type'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
     $safeTimestamp = htmlspecialchars(
-      string: function_exists(function: 'getCurrentTimestamp') ? getCurrentTimestamp() : date(format: 'd/m/Y H:i:s'), flags: ENT_QUOTES, encoding: 'UTF-8'
-    );
+      string: function_exists(function: 'getCurrentTimestamp') ? getCurrentTimestamp() : date(format: 'd/m/Y H:i:s'), flags: ENT_QUOTES, encoding: 'UTF-8');
 
-    $rows = [
-      ['Time',        $safeTimestamp],
-      ['IP Address',  $safeIpAddress],
-      ['Browser',     $safeBrowser . ' ' . $safeBrowserVersion],
-      ['Platform',    $safePlatform],
-      ['Device Type', $safeDeviceType],
-    ];
+    $rows = [['Time', $safeTimestamp], ['IP Address', $safeIpAddress], ['Browser', $safeBrowser . ' ' . $safeBrowserVersion], ['Platform', $safePlatform], ['Device Type', $safeDeviceType],];
 
     $tableRows = '';
     foreach ($rows as $i => [$label, $value]) {
@@ -337,8 +322,7 @@
 
   function queueNewLoginAttemptEmail(PDO $db, string $userCode, string $email, array $deviceDetails): bool {
     return queueEmailRecord(
-      db: $db, userCode: $userCode, recipient: $email, subject: 'Login Attempt Notification | Career Institute', body: buildNewLoginAttemptEmailBody(email: $email, deviceDetails: $deviceDetails)
-    );
+      db: $db, userCode: $userCode, recipient: $email, subject: 'Login Attempt Notification | Career Institute', body: buildNewLoginAttemptEmailBody(email: $email, deviceDetails: $deviceDetails));
   }
 
   # Email Body Constructor for Deactivation Attempts
@@ -425,29 +409,21 @@
 
   function queueNewDeactivationAttemptEmail(PDO $db, string $userCode, string $email): bool {
     return queueEmailRecord(
-      db: $db, userCode: $userCode, recipient: $email, subject: 'Deactivation Attempt Notification | Career Institute', body: buildNewDeactivationAttemptEmailBody(email: $email)
-    );
+      db: $db, userCode: $userCode, recipient: $email, subject: 'Deactivation Attempt Notification | Career Institute', body: buildNewDeactivationAttemptEmailBody(email: $email));
   }
 
   # Email Body Constructor for Reactivation Attempts
   function buildNewReactivationAttemptEmailBody(string $email, array $deviceDetails): string {
     $safeEmail = htmlspecialchars(string: $email, flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeIpAddress = htmlspecialchars(string: (string) ($deviceDetails['ip_address'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeBrowser = htmlspecialchars(string: (string) ($deviceDetails['browser'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeBrowserVersion = htmlspecialchars(string: (string) ($deviceDetails['browser_version'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safePlatform = htmlspecialchars(string: (string) ($deviceDetails['platform'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeDeviceType = htmlspecialchars(string: (string) ($deviceDetails['device_type'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
+    $safeIpAddress = htmlspecialchars(string: (string)($deviceDetails['ip_address'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
+    $safeBrowser = htmlspecialchars(string: (string)($deviceDetails['browser'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
+    $safeBrowserVersion = htmlspecialchars(string: (string)($deviceDetails['browser_version'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
+    $safePlatform = htmlspecialchars(string: (string)($deviceDetails['platform'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
+    $safeDeviceType = htmlspecialchars(string: (string)($deviceDetails['device_type'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
     $safeTimestamp = htmlspecialchars(
-      string: function_exists(function: 'getCurrentTimestamp') ? getCurrentTimestamp() : date(format: 'd/m/Y H:i:s'), flags: ENT_QUOTES, encoding: 'UTF-8'
-    );
+      string: function_exists(function: 'getCurrentTimestamp') ? getCurrentTimestamp() : date(format: 'd/m/Y H:i:s'), flags: ENT_QUOTES, encoding: 'UTF-8');
 
-    $rows = [
-      ['Time',        $safeTimestamp],
-      ['IP Address',  $safeIpAddress],
-      ['Browser',     $safeBrowser . ' ' . $safeBrowserVersion],
-      ['Platform',    $safePlatform],
-      ['Device Type', $safeDeviceType],
-    ];
+    $rows = [['Time', $safeTimestamp], ['IP Address', $safeIpAddress], ['Browser', $safeBrowser . ' ' . $safeBrowserVersion], ['Platform', $safePlatform], ['Device Type', $safeDeviceType],];
 
     $tableRows = '';
     foreach ($rows as $i => [$label, $value]) {
@@ -535,24 +511,23 @@
 
   function queueNewReactivationAttemptEmail(PDO $db, string $userCode, string $email, array $deviceDetails): bool {
     return queueEmailRecord(
-      db: $db, userCode: $userCode, recipient: $email, subject: 'Account Reactivation Notification | Career Institute', body: buildNewReactivationAttemptEmailBody(email: $email, deviceDetails: $deviceDetails)
-    );
+      db: $db, userCode: $userCode, recipient: $email, subject: 'Account Reactivation Notification | Career Institute', body: buildNewReactivationAttemptEmailBody(email: $email, deviceDetails: $deviceDetails));
   }
 
   # Builds the alternative text body for a queued email
   function buildQueuedEmailAltBody(string $htmlBody): string {
     $bodyWithBreaks = preg_replace(pattern: '/<br\s*\/?>/i', replacement: "\n", subject: $htmlBody);
-    $plainText = html_entity_decode(string: strip_tags(string: (string) $bodyWithBreaks), flags: ENT_QUOTES, encoding: 'UTF-8');
+    $plainText = html_entity_decode(string: strip_tags(string: (string)$bodyWithBreaks), flags: ENT_QUOTES, encoding: 'UTF-8');
     $plainText = preg_replace(pattern: "/[ \t]+/", replacement: ' ', subject: $plainText);
     $plainText = preg_replace(pattern: "/\n{3,}/", replacement: "\n\n", subject: $plainText);
 
-    return trim(string: (string) $plainText);
+    return trim(string: (string)$plainText);
   }
 
   function sendQueuedEmailRecord(PDO $db, array $record, string $usercode): bool {
-    $recipient = trim(string: (string) ($record['email_recipient'] ?? ''));
-    $subject = trim(string: (string) ($record['email_subject'] ?? ''));
-    $body = trim(string: (string) ($record['email_body'] ?? ''));
+    $recipient = trim(string: (string)($record['email_recipient'] ?? ''));
+    $subject = trim(string: (string)($record['email_subject'] ?? ''));
+    $body = trim(string: (string)($record['email_body'] ?? ''));
 
     if (!filter_var(value: $recipient, filter: FILTER_VALIDATE_EMAIL) || $subject === '' || $body === '') {
       return false;
@@ -573,7 +548,7 @@
     try {
       return $mail->send();
     }
-    catch(Exception $ex) {
+    catch (Exception $ex) {
       logAppError(db: $db, usercode: $usercode, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while sending email: ' . $ex->getMessage());
       return false;
     }

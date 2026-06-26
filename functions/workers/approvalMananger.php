@@ -1,0 +1,176 @@
+<?php
+  /**
+   * @param PDO $db1
+   * @param PDO $db2
+   * @param string $usercode
+   * @return array
+   */
+  function fetchApprovalRecords(PDO $db1, PDO $db2, string $usercode): array {
+    $maxRetriesForRetrieveApprovalRecords = 3;
+    for ($currentAttemptForRetrievingApprovalRecords = 1; $currentAttemptForRetrievingApprovalRecords <= $maxRetriesForRetrieveApprovalRecords; $currentAttemptForRetrievingApprovalRecords++) {
+      try {
+        $retrieveApprovalsList = $db1->prepare(
+          query: 'SELECT * FROM approval_users ORDER BY approval_rate_limiting_timestamp DESC');
+        $retrieveApprovalsList->execute();
+
+        return $retrieveApprovalsList->fetchAll(mode: PDO::FETCH_ASSOC);
+      }
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(db: $db2, usercode: $usercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error fetching Approval Records: ' . $ex->getMessage());
+          setToast(message: 'Error fetching Approval Records.', type: 'error');
+          return [];
+        }
+      }
+      if ($currentAttemptForRetrievingApprovalRecords === $maxRetriesForRetrieveApprovalRecords) {
+        return [];
+      }
+      sleep(seconds: 2 ** $currentAttemptForRetrievingApprovalRecords);
+    }
+    return [];
+  }
+
+  /**
+   * @param PDO $db1
+   * @param mixed $approvedEmail
+   * @param mixed $approvedName
+   * @param mixed $approvedPassword
+   * @param mixed $approvedFatherName
+   * @param mixed $approvedBatchDetails
+   * @param PDO $db2
+   * @return void
+   */
+  function approveStudentRecord(PDO $db1, mixed $approvedEmail, mixed $approvedName, mixed $approvedPassword, mixed $approvedFatherName, mixed $approvedBatchDetails, PDO $db2): void {
+    $maxAttemptsForApprovingUser = 3;
+
+    for ($currentAttemptForApprovingUser = 1; $currentAttemptForApprovingUser <= $maxAttemptsForApprovingUser; $currentAttemptForApprovingUser++) {
+      try {
+        $db1->beginTransaction();
+
+        $STMT_insertStudentDetails = 'INSERT INTO student_details (student_email, student_name, student_password, student_father_name, student_batch_details)
+                                    VALUES (:student_email, :student_name, :student_password, :student_father_name, :student_batch_details)';
+        $insertStudentDetails = $db1->prepare(query: $STMT_insertStudentDetails);
+        $insertStudentDetails->bindValue(param: ':student_email', value: $approvedEmail);
+        $insertStudentDetails->bindValue(param: ':student_name', value: $approvedName);
+        $insertStudentDetails->bindValue(param: ':student_password', value: $approvedPassword);
+        $insertStudentDetails->bindValue(param: ':student_father_name', value: $approvedFatherName);
+        $insertStudentDetails->bindValue(param: ':student_batch_details', value: $approvedBatchDetails);
+        $insertStudentDetails->execute();
+
+        $studentID = (int)$db1->lastInsertId();
+        $generatedUserCode = generateUserCode(userType: 'student', lastEnteredID: $studentID);
+
+        $STMT_updateStudentDetails = 'UPDATE student_details
+                                    SET student_usercode = :student_usercode
+                                    WHERE student_id = :student_id
+                                    LIMIT 1';
+        $updateStudentDetails = $db1->prepare(query: $STMT_updateStudentDetails);
+        $updateStudentDetails->bindValue(param: ':student_usercode', value: $generatedUserCode);
+        $updateStudentDetails->bindValue(param: ':student_id', value: $studentID, type: PDO::PARAM_INT);
+        $updateStudentDetails->execute();
+
+        $STMT_insertStudentConfigurations = 'INSERT INTO student_configurations (student_id, student_usercode, student_email, student_account_activation_status)
+                                           VALUES (:student_id, :student_usercode, :student_email, 1)';
+        $insertStudentConfigurations = $db1->prepare(query: $STMT_insertStudentConfigurations);
+        $insertStudentConfigurations->bindValue(param: ':student_id', value: $studentID, type: PDO::PARAM_INT);
+        $insertStudentConfigurations->bindValue(param: ':student_usercode', value: $generatedUserCode);
+        $insertStudentConfigurations->bindValue(param: ':student_email', value: $approvedEmail);
+        $insertStudentConfigurations->execute();
+
+        $generatedCurrentTimestamp = getCurrentTimestamp();
+
+        $STMT_insertStudentTimestamps = 'INSERT INTO student_timestamps (student_id, student_usercode, student_email, student_account_creation_timestamp, student_batch_updating_timestamp)
+                                       VALUES (:student_id, :student_usercode, :student_email, :student_account_creation_timestamp, :student_batch_updating_timestamp)';
+        $insertStudentTimestamps = $db1->prepare(query: $STMT_insertStudentTimestamps);
+        $insertStudentTimestamps->bindValue(param: ':student_id', value: $studentID, type: PDO::PARAM_INT);
+        $insertStudentTimestamps->bindValue(param: ':student_usercode', value: $generatedUserCode);
+        $insertStudentTimestamps->bindValue(param: ':student_email', value: $approvedEmail);
+        $insertStudentTimestamps->bindValue(param: ':student_account_creation_timestamp', value: $generatedCurrentTimestamp);
+        $insertStudentTimestamps->bindValue(param: ':student_batch_updating_timestamp', value: $generatedCurrentTimestamp);
+        $insertStudentTimestamps->execute();
+
+        $STMT_deleteApprovalRecord = 'DELETE FROM approval_users
+                                   WHERE approval_email = :approval_email
+                                   LIMIT 1';
+        $deleteApprovalRecord = $db1->prepare(query: $STMT_deleteApprovalRecord);
+        $deleteApprovalRecord->bindValue(param: ':approval_email', value: $approvedEmail);
+        $deleteApprovalRecord->execute();
+
+        $db1->commit();
+
+        setToast(
+          message: 'Student approved successfully.', type: 'success', duration: 5000);
+
+        return;
+      }
+      catch (PDOException $ex) {
+        if ($db1->inTransaction()) {
+          $db1->rollBack();
+        }
+
+        if (!isRetryablePdoException(ex: $ex)) {
+          setToast(
+            message: 'An error occurred while approving the student. Please contact the administrator.', type: 'danger');
+
+          logAppError(
+            db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error approving student: ' . $ex->getMessage());
+
+          return;
+        }
+      }
+
+      if ($currentAttemptForApprovingUser === $maxAttemptsForApprovingUser) {
+        setToast(
+          message: 'Failed to approve student after multiple attempts. Please try again later.', type: 'danger');
+
+        logAppError(
+          db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error approving student: Maximum retry attempts exhausted.');
+
+        return;
+      }
+
+      sleep(seconds: 2 ** $currentAttemptForApprovingUser);
+    }
+  }
+
+  /**
+   * @param PDO $db1
+   * @param string $deleteEmail
+   * @param PDO $db2
+   * @return void
+   */
+  function deleteApprovalUser(PDO $db1, string $deleteEmail, PDO $db2): void {
+    $maxAttemptsForDeletingApprovalUser = 3;
+    for ($currentAttemptForDeletingApprovalUser = 1; $currentAttemptForDeletingApprovalUser <= $maxAttemptsForDeletingApprovalUser; $currentAttemptForDeletingApprovalUser++) {
+      try {
+        $STMT_deleteApprovalUser = 'DELETE FROM approval_users
+                                 WHERE approval_email = :email
+                                 LIMIT 1';
+        $deleteApprovalUser = $db1->prepare(query: $STMT_deleteApprovalUser);
+        $deleteApprovalUser->bindValue(param: ':email', value: $deleteEmail);
+        $deleteApprovalUser->execute();
+
+        if ($deleteApprovalUser->rowCount() > 0) {
+          setToast(message: 'Approval request deleted successfully.', type: 'success', duration: 5000);
+        }
+        else {
+          setToast(message: 'Record not found or already deleted.', type: 'warning', duration: 5000);
+        }
+
+        return;
+      }
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          setToast(message: 'An error occurred while deleting the record. Please contact the administrator.', type: 'danger');
+          logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error deleting approval record: ' . $ex->getMessage());
+          return;
+        }
+      }
+
+      if ($currentAttemptForDeletingApprovalUser === $maxAttemptsForDeletingApprovalUser) {
+        return;
+      }
+
+      sleep(seconds: 2 ** $currentAttemptForDeletingApprovalUser);
+    }
+  }

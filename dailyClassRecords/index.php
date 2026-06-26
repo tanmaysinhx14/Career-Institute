@@ -4,7 +4,9 @@
   $bootstrapData = bootstrapAccounts(options: ['require_login' => true, 'required_roles' => ['faculty', 'admin']]);
 
   extract(array: $bootstrapData);
+?>
 
+<?php
   switch (getUserRoleUsingUsercode($_SESSION['usercode'])) {
     case 'faculty':
       $isFaculty = true;
@@ -15,75 +17,20 @@
       $isAdmin = true;
       break;
   }
-  $currentUsercode = $_SESSION['usercode'];
-  $isFaculty = str_starts_with(haystack: $currentUsercode, needle: 'CI-FC');
-  $isAdmin = str_starts_with(haystack: $currentUsercode, needle: 'CI-AD');
-?>
 
-<?php // Daily Class Records: Shared Helpers
-  function dcrFormatBatchLabel(string $code): string {
-    [$grade, $board, $stream] = array_pad(array: explode(separator: '-', string: $code, limit: 3), length: 3, value: 'NULL');
-    $roman = ['5' => 'V', '6' => 'VI', '7' => 'VII', '8' => 'VIII', '9' => 'IX', '10' => 'X', '11' => 'XI', '12' => 'XII'];
-    $g = $roman[$grade] ?? $grade;
-    $s = ($stream && $stream !== 'NULL') ? ' (' . ucfirst(string: strtolower(string: $stream)) . ')' : '';
-    return "$g $board$s";
-  }
-
-  function dcrBuildValidPairs(array $raw, array $activeBatches, array $activeSubjects): array {
-    $valid = [];
-    $seen = [];
-    foreach ($raw as $pair) {
-      $b = htmlspecialchars(string: $pair['batch'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
-      $s = htmlspecialchars(string: $pair['subject'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
-      $k = "$b|$s";
-      if (in_array(needle: $b, haystack: $activeBatches, strict: true) && in_array(needle: $s, haystack: $activeSubjects, strict: true) && !isset($seen[$k])) {
-        $seen[$k] = true;
-        $valid[] = ['batch' => $b, 'subject' => $s];
-      }
-    }
-    return $valid;
-  }
-
-  function dcrGenuinenessScore(int $wordCount): array {
-    if ($wordCount >= 60) {
-      return ['label' => 'Detailed', 'class' => 'bg-success-subtle text-success'];
-    }
-    if ($wordCount >= 25) {
-      return ['label' => 'Good', 'class' => 'bg-primary-subtle text-primary'];
-    }
-    if ($wordCount >= 10) {
-      return ['label' => 'Brief', 'class' => 'bg-secondary-subtle text-dark'];
-    }
-    return ['label' => 'Very Low', 'class' => 'bg-danger-subtle text-danger'];
-  }
-
-?>
-
-<?php // Faculty Valid Pairs Builder: Batch + Subject
   $activeBatchesRaw = retrieveActiveBatchlist(db: $db2);
   $activeBatches = json_decode(json: $activeBatchesRaw['value'] ?? '[]', associative: true) ?: [];
 
   $activeSubjectsRaw = retrieveActiveSubjectlist(db: $db2);
   $activeSubjects = json_decode(json: $activeSubjectsRaw['value'] ?? '[]', associative: true) ?: [];
+?>
 
+<?php // Faculty Valid Pairs Builder: Batch + Subject
   // Faculty Assigned Pairs (For Form Rendering + Submission Validation)
   $assignedPairs = [];
+
   if ($isFaculty) {
-    try {
-      $STMT_fetchPairs = 'SELECT faculty_batch_subject_map
-                          FROM faculty_configurations
-                          WHERE faculty_usercode = :uc
-                          LIMIT 1';
-      $fetchPairs = $db1->prepare(query: $STMT_fetchPairs);
-      $fetchPairs->bindValue(param: ':uc', value: $currentUsercode);
-      $fetchPairs->execute();
-      $pairsRow = $fetchPairs->fetch(mode: PDO::FETCH_ASSOC);
-      $rawPairs = json_decode(json: $pairsRow['faculty_batch_subject_map'] ?? '[]', associative: true) ?: [];
-      $assignedPairs = dcrBuildValidPairs(raw: $rawPairs, activeBatches: $activeBatches, activeSubjects: $activeSubjects);
-    }
-    catch (PDOException) {
-      $assignedPairs = [];
-    }
+    $assignedPairs = getAssignedPairs($db1, $currentUsercode, $activeBatches, $activeSubjects);
   }
 ?>
 
@@ -121,39 +68,8 @@
         $wordCount = $description ? str_word_count(string: trim(string: $description)) : 0;
         $descValue = trim(string: $description) ?: null;
 
-        $currentAttemptForInsertingClassRecord = 0;
-        $maxAttemptsForInsertingClassRecord = 3;
-        while ($currentAttemptForInsertingClassRecord < $maxAttemptsForInsertingClassRecord) {
-          try {
-            $STMT_insertClassRecord = 'INSERT INTO class_records (faculty_usercode, batch_code, subject, chapter, topic, description, word_count)
-                                       VALUES (:uc, :batch, :subj, :chap, :topic, :desc, :wc)';
-            $insertClassRecord = $db2->prepare(query: $STMT_insertClassRecord);
-            $insertClassRecord->bindValue(param: ':uc', value: $currentUsercode);
-            $insertClassRecord->bindValue(param: ':batch', value: $submittedBatch);
-            $insertClassRecord->bindValue(param: ':subj', value: $submittedSubject);
-            $insertClassRecord->bindValue(param: ':chap', value: $chapter);
-            $insertClassRecord->bindValue(param: ':topic', value: $topic);
-            $insertClassRecord->bindValue(param: ':desc', value: $descValue, type: $descValue ? PDO::PARAM_STR : PDO::PARAM_NULL);
-            $insertClassRecord->bindValue(param: ':wc', value: $wordCount, type: PDO::PARAM_INT);
-
-            if ($insertClassRecord->execute()) {
-              setToast(message: 'Class record submitted successfully.', type: 'success');
-              break;
-            }
-          }
-          catch (PDOException $ex) {
-            if (!isRetryablePdoException(ex: $ex)) {
-              setToast(message: 'Error saving record. Contact Admin.', type: 'danger');
-              logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error inserting class_record: ' . $ex->getMessage());
-              break;
-            }
-          }
-          $currentAttemptForInsertingClassRecord++;
-          sleep(seconds: 3);
-        }
-        if ($currentAttemptForInsertingClassRecord >= $maxAttemptsForInsertingClassRecord) {
-          setToast(message: 'Failed to save record after multiple attempts. Try again later.', type: 'danger');
-        }
+        // Inserts Daily Class Records
+        insertDailyClassRecord($db2, $currentUsercode, $submittedBatch, $submittedSubject, $chapter, $topic, $descValue, $wordCount);
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
@@ -173,42 +89,8 @@
         setToast(message: 'Invalid record ID.', type: 'danger');
       }
       else {
-        # Faculty Members are scoped to delete their own records.
-        # Admin Members have unrestricted access.
-        $STMT_deleteClassRecords = $isAdmin ? 'DELETE FROM class_records WHERE record_id = :id LIMIT 1' : 'DELETE FROM class_records WHERE record_id = :id AND faculty_usercode = :uc LIMIT 1';
-
-        $currentAttemptForDeletingClassRecord = 0;
-        $maxAttemptsForDeletingClassRecord = 3;
-        while ($currentAttemptForDeletingClassRecord < $maxAttemptsForDeletingClassRecord) {
-          try {
-            $deleteClassRecord = $db2->prepare(query: $STMT_deleteClassRecords);
-            $deleteClassRecord->bindValue(param: ':id', value: $deleteId, type: PDO::PARAM_INT);
-            if ($isFaculty) {
-              $deleteClassRecord->bindValue(param: ':uc', value: $currentUsercode);
-            }
-            $deleteClassRecord->execute();
-
-            if ($deleteClassRecord->rowCount() > 0) {
-              setToast(message: 'Record deleted successfully.', type: 'success');
-            }
-            else {
-              setToast(message: 'Record not found or permission denied.', type: 'danger');
-            }
-            break;
-          }
-          catch (PDOException $ex) {
-            if (!isRetryablePdoException(ex: $ex)) {
-              setToast(message: 'Error deleting record. Contact Admin.', type: 'danger');
-              logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error deleting class_record: ' . $ex->getMessage());
-              break;
-            }
-          }
-          $currentAttemptForDeletingClassRecord++;
-          sleep(seconds: 3);
-        }
-        if ($currentAttemptForDeletingClassRecord >= $maxAttemptsForDeletingClassRecord) {
-          setToast(message: 'Failed to delete record after multiple attempts.', type: 'danger');
-        }
+        // Deletes Class Records based on Admin and Faculty permissions.
+        deleteDailyClassRecord(db: $db2, isAdmin: $isadmin, isFaculty: $isFaculty, deleteId: $deleteId, currentUsercode: $currentUsercode);
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
@@ -233,65 +115,7 @@
         setToast(message: 'Invalid faculty or date range.', type: 'danger');
       }
       else {
-        $currentAttemptForFetchingClassRecords = 0;
-        $maxAttemptsForFetchingClass = 3;
-        while ($currentAttemptForFetchingClassRecords < $maxAttemptsForFetchingClass) {
-          try {
-            $fetchClassRecords = $db2->prepare(query: 'SELECT record_id FROM class_records
-                      WHERE faculty_usercode = :uc
-                      AND DATE(record_timestamp) 
-                      BETWEEN :from AND :to
-                      AND payment_ref IS NULL');
-            $fetchClassRecords->bindValue(param: ':uc', value: $payFacUc);
-            $fetchClassRecords->bindValue(param: ':from', value: $payFrom);
-            $fetchClassRecords->bindValue(param: ':to', value: $payTo);
-            $fetchClassRecords->execute();
-            $fetchedClassRecords = $fetchClassRecords->fetchAll(mode: PDO::FETCH_COLUMN) ?: [];
-
-            if (empty($fetchedClassRecords)) {
-              setToast(message: 'No unpaid records found for this period.', type: 'warning');
-              break;
-            }
-
-            try {
-              $payReference = 'PAY' . date(format: 'ymd') . strtoupper(string: substr(string: bin2hex(string: random_bytes(length: 4)), offset: 0, length: 7));
-
-              $placeholders = implode(separator: ',', array: array_fill(start_index: 0, count: count(value: $fetchedClassRecords), value: '?'));
-
-              $db2->beginTransaction();
-
-              $updateClassRecordsPaymentHistory = $db2->prepare(query: "UPDATE class_records 
-                        SET payment_ref = ?
-                        WHERE record_id IN ($placeholders) 
-                        AND payment_ref IS NULL");
-              $updateClassRecordsPaymentHistory->execute([$payReference, ...$fetchedClassRecords]);
-
-              $insertClassRecordsPaymentHistory = $db2->prepare(query: 'INSERT INTO class_record_payments (payment_ref, faculty_usercode, paid_by_usercode, period_from, period_to, record_count, notes)
-                        VALUES (?, ?, ?, ?, ?, ?, ?)');
-              $insertClassRecordsPaymentHistory->execute([$payReference, $payFacUc, $currentUsercode, $payFrom, $payTo, count(value: $fetchedClassRecords), $payNotes ?: null,]);
-
-              $db2->commit();
-
-              setToast(message: count(value: $fetchedClassRecords) . ' record(s) marked as paid. Ref: ' . $payReference, type: 'success');
-              break;
-            }
-            catch (Exception $ex) {
-              logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'SERVER', desc: 'Error generating Payment Reference Code: ' . $ex->getMessage());
-            }
-          }
-          catch (PDOException $ex) {
-            if ($db2->inTransaction()) {
-              $db2->rollBack();
-            }
-            if (!isRetryablePdoException(ex: $ex)) {
-              setToast(message: 'Error processing payment. Contact Admin.', type: 'danger');
-              logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error marking paid: ' . $ex->getMessage());
-              break;
-            }
-          }
-          $currentAttemptForFetchingClassRecords++;
-          sleep(seconds: 2);
-        }
+        markClassRecordsAsPaid(db2: $db2, payFacUc: $payFacUc, payFrom: $payFrom, payTo: $payTo, payNotes: $payNotes, currentUsercode: $currentUsercode);
       }
 
       header(header: 'Location: ./?pay_uc=' . urlencode(string: $payFacUc) . '&pay_from=' . urlencode(string: $payFrom) . '&pay_to=' . urlencode(string: $payTo) . '#paymentSection');
@@ -306,35 +130,9 @@
   $facultyDCRStats = ['total_classes' => 0, 'active_batches' => 0, 'total_chapters' => 0, 'teaching_days' => 0];
 
   if ($isFaculty) {
-    try {
-      $STMT_fetchFacultyClassRecords = 'SELECT * FROM class_records
-                         WHERE faculty_usercode = :uc
-                         ORDER BY record_timestamp DESC
-                         LIMIT 500';
-      $fetchFacultyClassRecords = $db2->prepare(query: $STMT_fetchFacultyClassRecords);
-      $fetchFacultyClassRecords->bindValue(param: ':uc', value: $currentUsercode);
-      $fetchFacultyClassRecords->execute();
-      $facultyDailyClassRecords = $fetchFacultyClassRecords->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
-    }
-    catch (PDOException $ex) {
-      logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error fetching Faculty Class Records: ' . $ex->getMessage());
-    }
+    $facultyDailyClassRecords = fetchFacultyClassRecords(db2: $db2, currentUsercode: $currentUsercode);
 
-    try {
-      $STMT_sortFacultyClassRecords = 'SELECT COUNT(*)                        AS total_classes,
-                                       COUNT(DISTINCT batch_code)             AS active_batches,
-                                       COUNT(DISTINCT chapter)                AS total_chapters,
-                                       COUNT(DISTINCT DATE(record_timestamp)) AS teaching_days
-                                       FROM class_records
-                                       WHERE faculty_usercode = :uc';
-      $sortFacultyClassRecords = $db2->prepare(query: $STMT_sortFacultyClassRecords);
-      $sortFacultyClassRecords->bindValue(param: ':uc', value: $currentUsercode);
-      $sortFacultyClassRecords->execute();
-      $facultyDCRStats = $sortFacultyClassRecords->fetch(mode: PDO::FETCH_ASSOC) ?: $facultyDCRStats;
-    }
-    catch (PDOException $ex) {
-      logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error sorting Faculty Class Records: ' . $ex->getMessage());
-    }
+    $facultyDCRStats = fetchFacultyDCRStats(db2: $db2, currentUsercode: $currentUsercode, facultyDCRStats: $facultyDCRStats);
 
     // Daily Class Records: Faculty Chart Data
     $fChartSubject = [];

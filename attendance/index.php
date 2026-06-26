@@ -1,59 +1,36 @@
-<?php
+<?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts(options: [
-    'require_login' => true,
-    'required_roles' => ['admin', 'student'],
-  ]);
+  $bootstrapData = bootstrapAccounts(
+    options: ['require_login' => true,
+              'required_roles' => ['admin', 'student']
+    ]
+  );
 
   extract(array: $bootstrapData);
+
+  require __DIR__ . '/../functions/workers/attendance.php';
 ?>
 
 <?php // Backend for Attendances
   if (checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'admin', equalityType: 'strict')) {
-    $csrfToken       = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $batchListConfig = retrieveActiveBatchlist(db: $db2);
-    $activeBatchList = json_decode(json: (string)($batchListConfig['value'] ?? '[]'), associative: true);
-    if (!is_array(value: $activeBatchList)) $activeBatchList = [];
+    $csrfToken = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 
-    $selectedBatch   = isset($_GET['batch']) ? escapeOutput(value: $_GET['batch']) : null;
+    $activeBatchListRaw = retrieveActiveBatchlist(db: $db2);
+    $activeBatchList = json_decode(json: (string)($activeBatchListRaw['value'] ?? '[]'), associative: true);
+
+    if (!is_array(value: $activeBatchList)) {
+      $activeBatchList = [];
+    }
+
+    $selectedBatch = isset($_GET['batch']) ? escapeOutput(value: $_GET['batch']) : null;
     $studentsInBatch = [];
     $batchAttendance = [];
 
     if (!checkForEquality(value1: $selectedBatch, value2: null, equalityType: 'strict')) {
-      try { // Get List of Enrolled Students in a Batch
-        $STMT_fetchStudentListUsingBatchCode = $db1->prepare(
-          query: 'SELECT student_usercode, student_name 
-                  FROM student_details 
-                  WHERE student_batch_details = :b 
-                  ORDER BY student_name'
-        );
-        $STMT_fetchStudentListUsingBatchCode->bindValue(param: ':b', value: $selectedBatch);
-        $STMT_fetchStudentListUsingBatchCode->execute();
+      $studentsInBatch = fetchStudentsUsingBatchcode(db1: $db1, db2: $db2, selectedBatch: $selectedBatch);
 
-        $studentsInBatch = $STMT_fetchStudentListUsingBatchCode->fetchAll(mode: PDO::FETCH_ASSOC);
-      } catch (PDOException) {
-      }
-
-      try { // Fetch Attendance Records of a Batch
-        $STMT_fetchBatchAttendance = $db2->prepare(
-          query: 'SELECT attendance_id, attendance_timestamp, attendance_value 
-                  FROM attendance_records 
-                  WHERE attendance_batch_code = :b'
-        );
-        $STMT_fetchBatchAttendance->bindValue(param: ':b', value: $selectedBatch);
-        $STMT_fetchBatchAttendance->execute();
-
-        foreach ($STMT_fetchBatchAttendance->fetchAll(mode: PDO::FETCH_ASSOC) as $row) {
-          $dt  = parseStoredTimestamp(inputTimestamp: $row['attendance_timestamp']);
-          $key = $dt ? $dt->format(format: 'Y-m-d') : date(format: 'Y-m-d', timestamp: strtotime(datetime: $row['attendance_timestamp']));
-          $batchAttendance[$key] = [
-            'id'        => (int)$row['attendance_id'],
-            'usercodes' => is_array($decoded = json_decode($row['attendance_value'], true)) ? $decoded : [],
-          ];
-        }
-      } catch (PDOException) {
-      }
+      $batchAttendance = getBatchAttendance($db2, $selectedBatch, $batchAttendance);
     }
 
     if (isset($_POST['createAttendance'])) {
@@ -62,53 +39,31 @@
       if (validateCsrfToken(token: $csrfToken)) {
         unsetCsrfToken();
 
-        $postBatch    = escapeOutput(value: $_POST['attendance_batch'] ?? '');
-        $postDate     = escapeOutput(value: $_POST['attendance_date']  ?? '');
+        $postBatch = escapeOutput(value: $_POST['attendance_batch'] ?? '');
+        $postDate = escapeOutput(value: $_POST['attendance_date'] ?? '');
         $presentCodes = array_values(array: array_map(callback: 'strval', array: (array)($_POST['present_students'] ?? [])));
-        $timestamp    = strtotime(datetime: $postDate . ' 00:00:00');
+        $timestamp = strtotime(datetime: $postDate . ' 00:00:00');
 
         if (!$timestamp || !$postBatch) {
           setToast(message: 'Invalid batch or date.', type: 'danger', duration: 5000);
-        } else {
-          $isAttendanceRecordPresent = false;
-          try {
-            $checkAttendanceRecord = $db2->prepare(query: "SELECT attendance_id FROM attendance_records WHERE attendance_batch_code = :b AND DATE(attendance_timestamp) = :d LIMIT 1");
-            $checkAttendanceRecord->execute(params: [':b' => $postBatch, ':d' => date(format: 'Y-m-d', timestamp: $timestamp)]);
-            $isAttendanceRecordPresent = $checkAttendanceRecord->fetchColumn();
-          } catch (PDOException) {
-          }
+        }
+        else {
+          // Checks presence of existing attendance record
+          $isAttendanceRecordPresent = getAttendanceRecordPresent($db2, $postBatch, $timestamp);
 
           if ($isAttendanceRecordPresent !== false) {
             setToast(message: 'Attendance for this date already exists. Use Edit instead.', type: 'warning', duration: 6000);
-          } else {
+          }
+          else {
             $formattedTimestamp = formatTimestampForStorage(timestamp: $timestamp);
-            $attendanceValue    = json_encode(value: $presentCodes);
+            $attendanceValue = json_encode(value: $presentCodes);
 
-            $currentAttemptForInsertingAttendanceRecords = 0;
-            while ($currentAttemptForInsertingAttendanceRecords < 3) {
-              try {
-                $STMT_insertAttendanceRecord = $db2->prepare(query: 'INSERT INTO attendance_records (attendance_batch_code, attendance_timestamp, attendance_value) VALUES (:b, :t, :v)');
-                $STMT_insertAttendanceRecord->execute(params: [':b' => $postBatch, ':t' => $formattedTimestamp, ':v' => $attendanceValue]);
-
-                setToast(message: 'Attendance created successfully.', type: 'success', duration: 5000);
-
-                redirectTo(url: './?batch=' . rawurlencode(string: $postBatch));
-                // Redirect To Function is equivalent of using break; statement
-              } catch (PDOException $ex) {
-                if (!isRetryablePdoException(ex: $ex)) {
-                  setToast(message: 'Error creating attendance. Contact administrator.', type: 'danger');
-                  logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Create attendance: ' . $ex->getMessage());
-                  break;
-                }
-                $currentAttemptForInsertingAttendanceRecords++;
-                sleep(seconds: 3);
-              }
-            }
-            if ($currentAttemptForInsertingAttendanceRecords >= 3) setToast(message: 'Failed after multiple attempts. Try again later.',
-              type: 'danger');
+            // Creates attendance record
+            createAttendanceRecord($db2, $postBatch, $formattedTimestamp, $attendanceValue);
           }
         }
-      } else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+      }
+      else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
 
     if (isset($_POST['updateAttendance'])) {
@@ -117,33 +72,15 @@
       if (validateCsrfToken(token: $csrfToken)) {
         unsetCsrfToken();
 
-        $postBatch    = escapeOutput(value: $_POST['attendance_batch'] ?? '');
-        $postId = isset($_POST['attendance_id']) ? (int) $_POST['attendance_id'] : 0;
+        $postBatch = escapeOutput(value: $_POST['attendance_batch'] ?? '');
+        $postId = isset($_POST['attendance_id']) ? (int)$_POST['attendance_id'] : 0;
         $presentCodes = array_values(array: array_map(callback: 'strval', array: (array)($_POST['present_students'] ?? [])));
         $attendanceValue = json_encode(value: $presentCodes);
 
-        $currentAttemptForUpdatingAttendanceRecords = 0;
-        while ($currentAttemptForUpdatingAttendanceRecords < 3) {
-          try {
-            $STMT_updateAttendanceRecord = $db2->prepare(query: 'UPDATE attendance_records SET attendance_value = :v WHERE attendance_id = :id LIMIT 1');
-            $STMT_updateAttendanceRecord->execute(params: [':v' => $attendanceValue, ':id' => $postId]);
-
-            setToast(message: 'Attendance updated successfully.', type: 'success', duration: 5000);
-            redirectTo(url: './?batch=' . rawurlencode(string: $postBatch));
-            // Redirect To Function is equivalent of using break; statement
-          } catch (PDOException $ex) {
-            if (!isRetryablePdoException(ex: $ex)) {
-              setToast(message: 'Error updating attendance. Contact administrator.', type: 'danger');
-              logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Update attendance: ' . $ex->getMessage());
-              break;
-            }
-            $currentAttemptForUpdatingAttendanceRecords++;
-            sleep(seconds: 3);
-          }
-        }
-        if ($currentAttemptForUpdatingAttendanceRecords >= 3) setToast(message: 'Failed after multiple attempts. Try again later.',
-          type: 'danger');
-      } else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+        // Updates attendance record
+        updateAttendanceRecord($db2, $attendanceValue, $postId, $postBatch);
+      }
+      else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
 
     if (isset($_POST['deleteAttendance'])) {
@@ -153,71 +90,21 @@
         unsetCsrfToken();
 
         $postBatch = escapeOutput(value: $_POST['attendance_batch'] ?? '');
-        $postId    = (int)($_POST['attendance_id'] ?? 0);
+        $postId = (int)($_POST['attendance_id'] ?? 0);
 
-        $currentAttemptForDeletingAttendanceRecords = 0;
-        while ($currentAttemptForDeletingAttendanceRecords < 3) {
-          try {
-            $STMT_deleteAttendanceRecord = $db2->prepare(query: 'DELETE FROM attendance_records WHERE attendance_id = :id LIMIT 1');
-            $STMT_deleteAttendanceRecord->execute(params: [':id' => $postId]);
-
-            setToast(message: 'Attendance record deleted successfully.', type: 'success', duration: 5000);
-            redirectTo(url: './?batch=' . rawurlencode(string: $postBatch));
-            // Redirect To Function is equivalent of using break; statement
-          } catch (PDOException $ex) {
-            if (!isRetryablePdoException(ex: $ex)) {
-              setToast(message: 'Error deleting attendance. Contact administrator.', type: 'danger');
-              logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Delete attendance: ' . $ex->getMessage());
-              break;
-            }
-            $currentAttemptForDeletingAttendanceRecords++;
-            sleep(seconds: 3);
-          }
-        }
-        if ($currentAttemptForDeletingAttendanceRecords >= 3) setToast(message: 'Failed after multiple attempts. Try again later.',
-          type: 'danger');
-      } else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+        deleteAttendanceRecord($db2, $postId, $postBatch);
+      }
+      else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
   }
   elseif (checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'student', equalityType: 'strict')) {
     $attendanceByDate = [];
-    $attendanceStats  = [];
+    $attendanceStats = [];
     $month = (int)date(format: 'n');
-    $year  = (int)date(format: 'Y');
+    $year = (int)date(format: 'Y');
     $academicYearStart = ($month >= 4) ? $year : $year - 1;
 
-    try {
-      $s = $db1->prepare(query: 'SELECT student_batch_details FROM student_details WHERE student_usercode = :uc LIMIT 1');
-      $s->bindValue(param: ':uc', value: $_SESSION['usercode']);
-      $s->execute();
-      $studentBatch = $s->fetchColumn();
-
-      if ($studentBatch) {
-        $s = $db2->prepare(query: 'SELECT attendance_timestamp, attendance_value FROM attendance_records WHERE attendance_batch_code = :b');
-        $s->bindValue(param: ':b', value: $studentBatch);
-        $s->execute();
-
-        foreach ($s->fetchAll(mode: PDO::FETCH_ASSOC) as $row) {
-          $dt  = parseStoredTimestamp(inputTimestamp: $row['attendance_timestamp']);
-          $key = $dt ? $dt->format(format: 'Y-m-d') : date(format: 'Y-m-d', timestamp: strtotime(datetime: $row['attendance_timestamp']));
-          $ucs = json_decode(json: (string)$row['attendance_value'], associative: true) ?? [];
-
-          if (in_array(needle: $_SESSION['usercode'], haystack: $ucs, strict: true)) {
-            if (isset($attendanceByDate[$key])) continue;
-            $attendanceByDate[$key] = true;
-            $recYear  = (int)substr(string: $key, offset: 0, length: 4);
-            $recMonth = (int)substr(string: $key, offset: 5, length: 2);
-
-            if (!isset($attendanceStats[$recYear])) {
-              $attendanceStats[$recYear] = ['yearTotal' => 0, 'months' => array_fill(start_index: 1, count: 12, value: 0)];
-            }
-            $attendanceStats[$recYear]['yearTotal']++;
-            $attendanceStats[$recYear]['months'][$recMonth]++;
-          }
-        }
-      }
-    } catch (PDOException) {
-    }
+    list($attendanceByDate, $attendanceStats) = getStudentAttendanceRecords($db1, $db2, $attendanceByDate, $attendanceStats);
   }
 ?>
 
@@ -226,16 +113,16 @@
 
   require_once '../components/accounts/header.php';
 
-  $breadcrumb_url_1        = '../dashboard/';
-  $breadcrumb_title_1      = 'Dashboard';
+  $breadcrumb_url_1 = '../dashboard/';
+  $breadcrumb_title_1 = 'Dashboard';
 
-  $breadcrumb_url_active   = './';
+  $breadcrumb_url_active = './';
   $breadcrumb_title_active = 'Attendance';
 
   require_once '../components/breadcrumb.php';
 ?>
 
-<link rel="stylesheet" href="./attendance-styler.css" />
+<link rel="stylesheet" href="./attendance-styler.css"/>
 
 <?php if (checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'admin', equalityType: 'strict')): ?>
   <section class="flex-grow-1 justify-content-start">
@@ -277,9 +164,8 @@
               <div class="col">
                 <h2 class="fw-bold mb-1">
                   Attendance &mdash;
-                  <span class="text-primary"><?= htmlspecialchars(string: prettyPrintClassCode(code: $selectedBatch),
-                      flags: ENT_QUOTES,
-                      encoding: 'UTF-8'); ?></span>
+                  <span class="text-primary"><?= htmlspecialchars(
+                      string: prettyPrintClassCode(code: $selectedBatch), flags: ENT_QUOTES, encoding: 'UTF-8'); ?></span>
                 </h2>
                 <p class="text-body-secondary mb-0">
                   <?= count(value: $studentsInBatch); ?> student(s) &middot;
@@ -295,14 +181,16 @@
 
               <!-- Mode Toggle -->
               <div class="d-flex gap-2 mb-10">
-                <button type="button"
+                <button
+                  type="button"
                   id="btnManageMode"
                   class="btn btn-primary rounded-pill px-4"
                   onclick="setMode('manage')">
                   <span class="material-symbols-outlined align-middle me-1" style="font-size:1rem;">edit_calendar</span>
                   Manage Records
                 </button>
-                <button type="button"
+                <button
+                  type="button"
                   id="btnViewMode"
                   class="btn btn-outline-secondary rounded-pill px-4"
                   onclick="setMode('view')">
@@ -315,19 +203,21 @@
               <div id="managePane">
                 <div class="mx-auto p-6 rounded-3 bg-secondary-subtle" style="max-width: 500px;">
                   <div class="d-flex align-items-center justify-content-between mb-3">
-                    <button type="button"
+                    <button
+                      type="button"
                       class="btn btn-sm btn-secondary px-3"
                       id="prevMonth">
                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                        <path d="M6 12H18M6 12L11 7M6 12L11 17" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M6 12H18M6 12L11 7M6 12L11 17" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                       </svg>
                     </button>
                     <p id="calTitle" class="fs-lg fw-bold text-center mb-0 flex-grow-1"></p>
-                    <button type="button"
+                    <button
+                      type="button"
                       class="btn btn-sm btn-secondary px-3"
                       id="nextMonth">
                       <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                        <path d="M6 12H18M18 12L13 7M18 12L13 17" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M6 12H18M18 12L13 7M18 12L13 17" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                       </svg>
                     </button>
                   </div>
@@ -351,9 +241,9 @@
                       <button type="button" class="ci-dialog__close" onclick="closeDialog('attendanceDialog')" aria-label="Close"></button>
                     </div>
                     <div class="ci-dialog__body">
-                      <input type="hidden" name="attendance_batch" value="<?= htmlspecialchars(string: $selectedBatch,
-                        flags: ENT_QUOTES,
-                        encoding: 'UTF-8'); ?>">
+                      <input
+                        type="hidden" name="attendance_batch" value="<?= htmlspecialchars(
+                        string: $selectedBatch, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
                       <input type="hidden" name="attendance_date" id="dialogDate">
                       <input type="hidden" name="attendance_id" id="dialogRecordId">
                       <input type="hidden" name="csrf_token" value="<?= $csrfToken; ?>">
@@ -385,9 +275,9 @@
                         <span class="material-symbols-outlined mt-1" style="font-size:1rem;">warning</span>
                         This permanently removes attendance data for all students on this date.
                       </p>
-                      <input type="hidden" name="attendance_batch" value="<?= htmlspecialchars(string: $selectedBatch,
-                        flags: ENT_QUOTES,
-                        encoding: 'UTF-8'); ?>">
+                      <input
+                        type="hidden" name="attendance_batch" value="<?= htmlspecialchars(
+                        string: $selectedBatch, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
                       <input type="hidden" name="attendance_id" id="deleteConfirmId">
                       <input type="hidden" name="csrf_token" value="<?= $csrfToken; ?>">
                     </div>
@@ -404,13 +294,13 @@
                 <div class="d-flex align-items-center justify-content-center mb-4" style="width: fit-content; min-width: 300px;">
                   <button type="button" class="col-auto btn btn-sm btn-secondary px-3" id="prevViewMonth">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                      <path d="M6 12H18M6 12L11 7M6 12L11 17" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                      <path d="M6 12H18M6 12L11 7M6 12L11 17" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                   </button>
                   <p id="tableTitle" class="col fs-lg fw-bold text-center mb-3"></p>
                   <button type="button" class="col-auto btn btn-sm btn-secondary px-3" id="nextViewMonth">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                      <path d="M6 12H18M18 12L13 7M18 12L13 17" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                      <path d="M6 12H18M18 12L13 7M18 12L13 17" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                   </button>
                 </div>
@@ -429,9 +319,18 @@
                 </div>
 
                 <div class="mt-3 d-flex gap-4 fs-sm text-body-secondary flex-wrap">
-                  <span><span class="badge me-1" style="background:#d1e7dd;color:#0f5132;">P</span> Present</span>
-                  <span><span class="badge me-1" style="background:#f8d7da;color:#842029;">A</span> Absent</span>
-                  <span><span class="badge me-1 bg-secondary-subtle text-secondary">—</span> No session</span>
+                  <span>
+                    <span class="badge me-1" style="background:#d1e7dd;color:#0f5132;">P</span>
+                    Present
+                  </span>
+                  <span>
+                    <span class="badge me-1" style="background:#f8d7da;color:#842029;">A</span>
+                    Absent
+                  </span>
+                  <span>
+                    <span class="badge me-1 bg-secondary-subtle text-secondary">—</span>
+                    No session
+                  </span>
                 </div>
               </div>
 
@@ -516,7 +415,7 @@
       }
 
       for (let day = 1; day <= totalDays; day++) {
-        const dateKey = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        const dateKey = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const hasRec = !!BATCH_ATTENDANCE[dateKey];
         const cell = document.createElement('div');
 
@@ -620,12 +519,12 @@
       document.getElementById('tableTitle').textContent = `${MONTH_NAMES[month - 1]} ${year}`;
       const totalDays = new Date(year, month, 0).getDate();
       const today = new Date();
-      const todayStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+      const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
       // Collect dates that have records in this month
       const monthDates = [];
       for (let d = 1; d <= totalDays; d++) {
-        monthDates.push(`${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`);
+        monthDates.push(`${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
       }
 
       const hasAnyRecord = monthDates.some(k => !!BATCH_ATTENDANCE[k]);
@@ -703,21 +602,23 @@
         <!-- CALENDAR -->
         <div class="col-12 col-xl-5 px-8 py-8">
           <div class="d-flex row align-items-center mb-3 text-center mb-5">
-            <button type="button" 
-                    class="col-auto btn btn-xs btn-secondary" 
-                    id="prevMonth"
-                    style="position: relative; left: 20px;">
+            <button
+              type="button"
+              class="col-auto btn btn-xs btn-secondary"
+              id="prevMonth"
+              style="position: relative; left: 20px;">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <path fill-rule="evenodd" clip-rule="evenodd" d="M10.5303 5.46967C10.8232 5.76256 10.8232 6.23744 10.5303 6.53033L5.81066 11.25H20C20.4142 11.25 20.75 11.5858 20.75 12C20.75 12.4142 20.4142 12.75 20 12.75H5.81066L10.5303 17.4697C10.8232 17.7626 10.8232 18.2374 10.5303 18.5303C10.2374 18.8232 9.76256 18.8232 9.46967 18.5303L3.46967 12.5303C3.17678 12.2374 3.17678 11.7626 3.46967 11.4697L9.46967 5.46967C9.76256 5.17678 10.2374 5.17678 10.5303 5.46967Z" fill="#fff" />
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M10.5303 5.46967C10.8232 5.76256 10.8232 6.23744 10.5303 6.53033L5.81066 11.25H20C20.4142 11.25 20.75 11.5858 20.75 12C20.75 12.4142 20.4142 12.75 20 12.75H5.81066L10.5303 17.4697C10.8232 17.7626 10.8232 18.2374 10.5303 18.5303C10.2374 18.8232 9.76256 18.8232 9.46967 18.5303L3.46967 12.5303C3.17678 12.2374 3.17678 11.7626 3.46967 11.4697L9.46967 5.46967C9.76256 5.17678 10.2374 5.17678 10.5303 5.46967Z" fill="#fff"/>
               </svg>
             </button>
             <strong class="col" id="calendarTitle"></strong>
-            <button type="button" 
-                    class="col-auto btn btn-xs btn-secondary" 
-                    id="nextMonth"
-                    style="position: relative; right: 20px;">
+            <button
+              type="button"
+              class="col-auto btn btn-xs btn-secondary"
+              id="nextMonth"
+              style="position: relative; right: 20px;">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <path fill-rule="evenodd" clip-rule="evenodd" d="M13.4697 5.46967C13.7626 5.17678 14.2374 5.17678 14.5303 5.46967L20.5303 11.4697C20.8232 11.7626 20.8232 12.2374 20.5303 12.5303L14.5303 18.5303C14.2374 18.8232 13.7626 18.8232 13.4697 18.5303C13.1768 18.2374 13.1768 17.7626 13.4697 17.4697L18.1893 12.75H4C3.58579 12.75 3.25 12.4142 3.25 12C3.25 11.5858 3.58579 11.25 4 11.25H18.1893L13.4697 6.53033C13.1768 6.23744 13.1768 5.76256 13.4697 5.46967Z" fill="#fff" />
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M13.4697 5.46967C13.7626 5.17678 14.2374 5.17678 14.5303 5.46967L20.5303 11.4697C20.8232 11.7626 20.8232 12.2374 20.5303 12.5303L14.5303 18.5303C14.2374 18.8232 13.7626 18.8232 13.4697 18.5303C13.1768 18.2374 13.1768 17.7626 13.4697 17.4697L18.1893 12.75H4C3.58579 12.75 3.25 12.4142 3.25 12C3.25 11.5858 3.58579 11.25 4 11.25H18.1893L13.4697 6.53033C13.1768 6.23744 13.1768 5.76256 13.4697 5.46967Z" fill="#fff"/>
               </svg>
             </button>
           </div>
@@ -741,13 +642,13 @@
             <div class="col-auto d-flex align-items-center gap-2">
               <button type="button" class="btn btn-sm btn-secondary px-3" id="prevAcadYear">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                  <path d="M6 12H18M6 12L11 7M6 12L11 17" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M6 12H18M6 12L11 7M6 12L11 17" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </button>
               <span id="acadYearLabel" class="fw-semibold fs-sm"></span>
               <button type="button" class="btn btn-sm btn-secondary px-3" id="nextAcadYear">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                  <path d="M6 12H18M18 12L13 7M18 12L13 17" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M6 12H18M18 12L13 7M18 12L13 17" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </button>
             </div>
