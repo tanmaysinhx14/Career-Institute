@@ -3,8 +3,8 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Jun 24, 2026 at 06:53 PM
--- Server version: 11.8.6-MariaDB-log
+-- Generation Time: Jun 27, 2026 at 12:57 PM
+-- Server version: 11.8.8-MariaDB-log
 -- PHP Version: 7.2.34
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
@@ -121,7 +121,8 @@ INSERT INTO `app_rate_limits` (`id`, `limiter_key`, `action_key`, `identity_hash
 (122, '667f49be1a320dd84221cc0e7827957aa0aa80fb495a4094b542c7762b7f1441', 'accounts_login', '872457d979a5f109b339d85aa26dfedbb4c266976d2e0558f1fca3884163f4ef', 1, '2026-06-20 09:06:55', NULL, '2026-06-20 09:06:55', '2026-06-20 03:36:55', '2026-06-20 09:06:55'),
 (123, '32890aaa57bbc5632446f28838508d2b182aeeb324b8504390784291b8b68ff2', 'accounts_student_registration', '74888def8f718736eb27d28f2d1d75bad54603174e02e2e6f97f7302aaaca286', 1, '2026-06-20 09:08:53', NULL, '2026-06-20 09:08:53', '2026-06-20 03:38:53', '2026-06-20 09:08:53'),
 (124, '08b772d6aea535d04092afd6108889c38e35b93793f1ae3c2387e5df2b7cf967', 'accounts_login', 'b93e4ab709cc768b51e816911b35739afbf65b779d4a392853c7bc7b80ceecd6', 1, '2026-06-20 14:13:15', NULL, '2026-06-20 14:13:15', '2026-06-20 08:43:15', '2026-06-20 14:13:15'),
-(126, '2dc0eb1f577d91fef5c6d4510dccf70bffbe019e17dc1680100bc931d5b2fede', 'accounts_login', '43e8acb8bb6f601a0ab72bbfab9c57557e96003b09db9e0455b94b0d5bdf2b68', 2, '2026-06-22 20:51:08', NULL, '2026-06-22 20:51:11', '2026-06-22 15:21:08', '2026-06-22 20:51:11');
+(126, '2dc0eb1f577d91fef5c6d4510dccf70bffbe019e17dc1680100bc931d5b2fede', 'accounts_login', '43e8acb8bb6f601a0ab72bbfab9c57557e96003b09db9e0455b94b0d5bdf2b68', 2, '2026-06-22 20:51:08', NULL, '2026-06-22 20:51:11', '2026-06-22 15:21:08', '2026-06-22 20:51:11'),
+(134, 'c9e48eec855f42c8166850e14fd2583fed6a3512ced3c1279a09f5d643dd7a22', 'accounts_login', '429bef91c3a03b1d95f32223f2b163ac35a7562fd3c4b77bc376cc463ce01ee7', 1, '2026-06-27 13:08:22', NULL, '2026-06-27 13:08:22', '2026-06-27 07:38:22', '2026-06-27 13:08:22');
 
 -- --------------------------------------------------------
 
@@ -172,8 +173,8 @@ CREATE TABLE `attendance_records` (
 --
 
 INSERT INTO `attendance_records` (`attendance_id`, `attendance_batch_code`, `attendance_timestamp`, `attendance_value`) VALUES
-(1, '12-CBSE-Science', '2026-06-08 00:00:00', '[\"CI-ST20260001\"]'),
-(2, '12-CBSE-Science', '2026-06-07 00:00:00', '[\"CI-ST20260001\"]');
+(2, '12-CBSE-Science', '2026-06-07 00:00:00', '[\"CI-ST20260001\"]'),
+(7, '12-CBSE-Science', '2026-06-08 03:30:00', '[\"CI-ST20260001\"]');
 
 -- --------------------------------------------------------
 
@@ -238,10 +239,10 @@ CREATE TABLE `cron_run_log` (
 --
 
 INSERT INTO `cron_run_log` (`cron_name`, `last_run_timestamp`, `last_status`, `last_summary`) VALUES
-('clearDeviceDetails', '2026-06-24 12:54:04', 'OK', 'Sessions deleted: 0'),
-('clearExpiredNotifications', '2026-06-24 02:07:04', 'OK', 'Notifications deleted: 0'),
-('deleteDeactivatedUsers', '2026-06-24 12:58:05', 'OK', 'Students deleted: 0'),
-('sendQueuedEmails', '2026-06-25 00:23:05', 'OK', 'Sent: 0, Failed: 0');
+('clearDeviceDetails', '2026-06-27 12:54:06', 'OK', 'Sessions deleted: 1'),
+('clearExpiredNotifications', '2026-06-27 02:09:04', 'OK', 'Notifications deleted: 0'),
+('deleteDeactivatedUsers', '2026-06-27 12:59:04', 'OK', 'Students deleted: 0'),
+('sendQueuedEmails', '2026-06-27 18:27:04', 'OK', 'Sent: 0, Failed: 0');
 
 -- --------------------------------------------------------
 
@@ -359,13 +360,13 @@ ALTER TABLE `notification_records`
 -- AUTO_INCREMENT for table `app_rate_limits`
 --
 ALTER TABLE `app_rate_limits`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=133;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=135;
 
 --
 -- AUTO_INCREMENT for table `attendance_records`
 --
 ALTER TABLE `attendance_records`
-  MODIFY `attendance_id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `attendance_id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `class_records`
