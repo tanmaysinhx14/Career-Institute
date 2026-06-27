@@ -38,14 +38,21 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: 'Error occurred while Registering User. Contact Admin.', type: 'danger');
-          logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error occurred while Registering Student: ' . $ex->getMessage());
+          setToast(message: ERR_REG_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_REG_DB_W_001['code']);
+          logAppError(
+            db: $db2,
+            errorCode: ERR_REG_DB_W_001,
+            usercode: null,
+            userRole: null,
+            url: getCurrentURL(),
+            detail: 'Error occurred while Registering Student: ' . $ex->getMessage()
+          );
           return false;
         }
       }
 
       if ($currentAttemptForLoggingApprovalUser === $maxAttemptsForLoggingApprovalUser) {
-        setToast(message: 'Error occurred while Registering User. Contact Admin.', type: 'danger');
+        setToast(message: ERR_REG_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_REG_DB_W_001['code']);
         return false;
       }
 
@@ -71,8 +78,15 @@
       $mail->addAddress(address: $enteredEmail);
     }
     catch (Exception $ex) {
-      logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while Registering Student: ' . $ex->getMessage());
-      setToast(message: 'Error occurred while parsing email details.', type: 'danger');
+      logAppError(
+        db: $db2,
+        errorCode: ERR_REG_ML_P_001,
+        usercode: null,
+        userRole: null,
+        url: getCurrentURL(),
+        detail: 'Error occurred while Registering Student: ' . $ex->getMessage()
+      );
+      setToast(message: ERR_REG_ML_P_001['public_msg'], type: 'danger', errorCode: ERR_REG_ML_P_001['code']);
       return false;
     }
 
@@ -91,7 +105,14 @@
       }
       catch (Exception $ex) {
         if (!isRetryableSmtpFailure(mail: $mail)) {
-          logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while Sending Activation Mail: ' . $ex->getMessage());
+          logAppError(
+            db: $db2,
+            errorCode: ERR_REG_ML_S_001,
+            usercode: null,
+            userRole: null,
+            url: getCurrentURL(),
+            detail: 'Error occurred while Sending Activation Mail: ' . $ex->getMessage()
+          );
           return false;
         }
       }

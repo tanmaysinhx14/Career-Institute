@@ -162,6 +162,7 @@
     return "$class $board ($stream)";
   }
 
+  /** Update the last OTP request timestamp for a user. */
   function updateOTPRequestTimestamp(PDO $db1, PDO $db2, string $usertype, string $usercode, string $timestamp): bool {
     if (!isValidSqlIdentifier(identifier: $usertype)) {
       return false;
@@ -186,7 +187,14 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(db: $db2, usercode: $usercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error updating OTP request timestamp: ' . $ex->getMessage());
+          logAppError(
+            db: $db2,
+            errorCode: ERR_ROUT_DB_W_001,
+            usercode: $usercode,
+            userRole: getUserRoleUsingUsercode(usercode: $usercode),
+            url: getCurrentURL(),
+            detail: 'Error updating OTP request timestamp: ' . $ex->getMessage()
+          );
           return false;
         }
 
@@ -455,8 +463,16 @@
     }
   }
 
-  function setToast(string $message, string $type = 'info', int $duration = 7000): void {
-    $_SESSION['toasts'][] = ['message' => $message, 'type' => $type, 'duration' => $duration,];
+  /** Store a public-facing toast message for the current session. */
+  function setToast(string $message, string $type = 'info', int $duration = 7000, ?string $errorCode = null): void {
+    $currentRole = !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null;
+    $toastMessage = $message;
+
+    if (!is_null(value: $errorCode) && $currentRole === 'admin') {
+      $toastMessage .= ' [' . $errorCode . ']';
+    }
+
+    $_SESSION['toasts'][] = ['message' => $toastMessage, 'type' => $type, 'duration' => $duration,];
   }
 
   function isRetryableSmtpFailure($mail): bool {

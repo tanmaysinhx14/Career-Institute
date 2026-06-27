@@ -107,13 +107,20 @@
                     }
 
                     if (!isRetryablePdoException(ex: $ex)) {
-                      setToast(message: 'Error occurred while Creating Profile. Contact Admin.', type: 'danger');
-                      logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Error occurred while Creating Student Profile: ' . $ex->getMessage());
+                      setToast(message: ERR_PROF_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_W_001['code']);
+                      logAppError(
+                        db: $db2,
+                        errorCode: ERR_PROF_DB_W_001,
+                        usercode: $_SESSION['usercode'],
+                        userRole: 'student',
+                        url: getCurrentURL(),
+                        detail: 'Error occurred while Creating Student Profile: ' . $ex->getMessage()
+                      );
                       break;
                     }
 
                     if ($currentAttemptForProfileCreation === $maxRetriesForProfileCreation) {
-                      setToast(message: 'Error occurred while Creating Profile. Contact Admin.', type: 'danger');
+                      setToast(message: ERR_PROF_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_W_001['code']);
                       break;
                     }
 
@@ -180,14 +187,20 @@
                     }
 
                     if (!isRetryablePdoException(ex: $ex)) {
-                      setToast(message: 'Error occurred while Updating Additional Details. Contact Admin.', type: 'danger');
+                      setToast(message: ERR_PROF_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_W_002['code']);
                       logAppError(
-                        db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Error occurred while Updating Additional Details: ' . $ex->getMessage());
+                        db: $db2,
+                        errorCode: ERR_PROF_DB_W_002,
+                        usercode: $_SESSION['usercode'],
+                        userRole: 'student',
+                        url: getCurrentURL(),
+                        detail: 'Error occurred while Updating Additional Details: ' . $ex->getMessage()
+                      );
                       break;
                     }
 
                     if ($currentAttemptForUpdatingProfileDetails === $maxRetriesForUpdatingProfileDetails) {
-                      setToast(message: 'Error occurred while Updating Additional Details. Contact Admin.', type: 'danger');
+                      setToast(message: ERR_PROF_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_W_002['code']);
                       break;
                     }
 
@@ -235,13 +248,20 @@
               }
               catch (PDOException $ex) {
                 if (!isRetryablePdoException(ex: $ex)) {
-                  setToast(message: 'Error occurred while Updating Email Preference. Contact Admin.', type: 'danger');
-                  logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Error occurred while updating Email Preference: ' . $ex->getMessage());
+                  setToast(message: ERR_PROF_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_W_003['code']);
+                  logAppError(
+                    db: $db2,
+                    errorCode: ERR_PROF_DB_W_003,
+                    usercode: $_SESSION['usercode'],
+                    userRole: 'student',
+                    url: getCurrentURL(),
+                    detail: 'Error occurred while updating Email Preference: ' . $ex->getMessage()
+                  );
                   break;
                 }
 
                 if ($currentAttemptForUpdatingEmailPreference === $maxAttemptsForUpdatingEmailPreference) {
-                  setToast(message: 'Error occurred while updating Email Preference. Contact Admin.', type: 'danger');
+                  setToast(message: ERR_PROF_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_W_003['code']);
                   break;
                 }
 
@@ -330,13 +350,20 @@
                     }
 
                     if (!isRetryablePdoException(ex: $ex)) {
-                      setToast(message: 'Error saving profile. Contact Admin.', type: 'danger');
-                      logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Faculty first-time profile save error: ' . $ex->getMessage());
+                      setToast(message: ERR_PROF_DB_W_004['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_W_004['code']);
+                      logAppError(
+                        db: $db2,
+                        errorCode: ERR_PROF_DB_W_004,
+                        usercode: $_SESSION['usercode'],
+                        userRole: 'faculty',
+                        url: getCurrentURL(),
+                        detail: 'Faculty first-time profile save error: ' . $ex->getMessage()
+                      );
                       break;
                     }
 
                     if ($currentAttemptForUpdatingProfileDetails === $maxRetriesForUpdatingProfileDetails) {
-                      setToast(message: 'Error saving profile. Contact Admin.', type: 'danger');
+                      setToast(message: ERR_PROF_DB_W_004['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_W_004['code']);
                       break;
                     }
 
@@ -387,13 +414,20 @@
                     }
 
                     if (!isRetryablePdoException(ex: $ex)) {
-                      setToast(message: 'Error updating profile. Contact Admin.', type: 'danger');
-                      logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Faculty profile update error: ' . $ex->getMessage());
+                      setToast(message: ERR_PROF_DB_W_005['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_W_005['code']);
+                      logAppError(
+                        db: $db2,
+                        errorCode: ERR_PROF_DB_W_005,
+                        usercode: $_SESSION['usercode'],
+                        userRole: 'faculty',
+                        url: getCurrentURL(),
+                        detail: 'Faculty profile update error: ' . $ex->getMessage()
+                      );
                       break;
                     }
 
                     if ($currentAttemptForUpdatingProfileDetails === $maxRetriesForUpdatingProfileDetails) {
-                      setToast(message: 'Error updating profile. Contact Admin.', type: 'danger');
+                      setToast(message: ERR_PROF_DB_W_005['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_W_005['code']);
                       break;
                     }
 
@@ -431,13 +465,20 @@
               }
               catch (PDOException $ex) {
                 if (!isRetryablePdoException(ex: $ex)) {
-                  setToast(message: 'Error updating Email Preference. Contact Admin.', type: 'danger');
-                  logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Faculty email preference error: ' . $ex->getMessage());
+                  setToast(message: ERR_PROF_DB_W_006['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_W_006['code']);
+                  logAppError(
+                    db: $db2,
+                    errorCode: ERR_PROF_DB_W_006,
+                    usercode: $_SESSION['usercode'],
+                    userRole: 'faculty',
+                    url: getCurrentURL(),
+                    detail: 'Faculty email preference error: ' . $ex->getMessage()
+                  );
                   break;
                 }
 
                 if ($currentAttemptForUpdatingEmailPreference === $maxRetriesForUpdatingEmailPreference) {
-                  setToast(message: 'Error updating Email Preference. Contact Admin.', type: 'danger');
+                  setToast(message: ERR_PROF_DB_W_006['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_W_006['code']);
                   break;
                 }
 
@@ -489,13 +530,20 @@
               }
               catch (PDOException $ex) {
                 if (!isRetryablePdoException(ex: $ex)) {
-                  setToast(message: 'Error updating Email Preference. Contact Super-Admin.', type: 'danger');
-                  logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Admin email preference error: ' . $ex->getMessage());
+                  setToast(message: ERR_PROF_DB_W_007['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_W_007['code']);
+                  logAppError(
+                    db: $db2,
+                    errorCode: ERR_PROF_DB_W_007,
+                    usercode: $_SESSION['usercode'],
+                    userRole: 'admin',
+                    url: getCurrentURL(),
+                    detail: 'Admin email preference error: ' . $ex->getMessage()
+                  );
                   break;
                 }
 
                 if ($currentAttemptForUpdatingEmailPreference === $maxRetriesForUpdatingEmailPreference) {
-                  setToast(message: 'Error updating Email Preference. Contact Super-Admin.', type: 'danger');
+                  setToast(message: ERR_PROF_DB_W_007['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_W_007['code']);
                   break;
                 }
 

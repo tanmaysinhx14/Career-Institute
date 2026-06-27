@@ -24,7 +24,14 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error fetching notification records: ' . $ex->getMessage());
+          logAppError(
+            db: $db2,
+            errorCode: ERR_NOTIF_DB_R_001,
+            usercode: $currentUsercode,
+            userRole: !is_null(value: $currentUsercode) ? getUserRoleUsingUsercode(usercode: $currentUsercode) : null,
+            url: getCurrentURL(),
+            detail: 'Error fetching notification records: ' . $ex->getMessage()
+          );
           return [];
         }
       }
@@ -71,14 +78,21 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: 'Failed to create notification. Please contact the system administrator.', type: 'danger');
-          logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error creating notification: ' . $ex->getMessage());
+          setToast(message: ERR_NOTIF_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_NOTIF_DB_W_001['code']);
+          logAppError(
+            db: $db2,
+            errorCode: ERR_NOTIF_DB_W_001,
+            usercode: null,
+            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            url: getCurrentURL(),
+            detail: 'Error creating notification: ' . $ex->getMessage()
+          );
           return;
         }
       }
 
       if ($currentAttemptForInsertingNotificationRecord === $maxAttemptsForInsertingNotificationRecord) {
-        setToast(message: 'Failed to create notification after multiple attempts. Please try again later.', type: 'danger');
+        setToast(message: ERR_NOTIF_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_NOTIF_DB_W_001['code']);
         return;
       }
 
@@ -125,14 +139,21 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: 'Failed to update notification. Please contact the system administrator.', type: 'danger');
-          logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error updating notification: ' . $ex->getMessage());
+          setToast(message: ERR_NOTIF_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_NOTIF_DB_W_002['code']);
+          logAppError(
+            db: $db2,
+            errorCode: ERR_NOTIF_DB_W_002,
+            usercode: null,
+            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            url: getCurrentURL(),
+            detail: 'Error updating notification: ' . $ex->getMessage()
+          );
           return;
         }
       }
 
       if ($currentAttemptForUpdatingNotificationRecord === $maxAttemptsForUpdatingNotificationRecord) {
-        setToast(message: 'Failed to update notification after multiple attempts. Please try again later.', type: 'danger');
+        setToast(message: ERR_NOTIF_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_NOTIF_DB_W_002['code']);
         return;
       }
 
@@ -162,14 +183,21 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: 'Failed to delete notification. Please contact the system administrator.', type: 'danger');
-          logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error deleting notification: ' . $ex->getMessage());
+          setToast(message: ERR_NOTIF_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_NOTIF_DB_W_003['code']);
+          logAppError(
+            db: $db2,
+            errorCode: ERR_NOTIF_DB_W_003,
+            usercode: null,
+            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            url: getCurrentURL(),
+            detail: 'Error deleting notification: ' . $ex->getMessage()
+          );
           return;
         }
       }
 
       if ($currentAttemptForDeletingNotificationRecord === $maxAttemptsForDeletingNotificationRecord) {
-        setToast(message: 'Failed to delete notification after multiple attempts. Please try again later.', type: 'danger');
+        setToast(message: ERR_NOTIF_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_NOTIF_DB_W_003['code']);
         return;
       }
 

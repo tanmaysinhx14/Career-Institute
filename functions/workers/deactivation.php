@@ -23,11 +23,25 @@
 
     try {
       if (!queueNewDeactivationAttemptEmail(db: $db2, userCode: $currentUsercode, email: $currentUserEmail)) {
-        logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'MAIL', desc: 'Unable to queue new deactivation attempt email.');
+        logAppError(
+          db: $db2,
+          errorCode: ERR_DACT_ML_S_001,
+          usercode: $currentUsercode,
+          userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
+          url: getCurrentURL(),
+          detail: 'Unable to queue new deactivation attempt email.'
+        );
       }
     }
     catch (Throwable $ex) {
-      logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while queueing new deactivation attempt email: ' . substr(string: $ex->getMessage(), offset: 0, length: 170));
+      logAppError(
+        db: $db2,
+        errorCode: ERR_DACT_ML_S_002,
+        usercode: $currentUsercode,
+        userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
+        url: getCurrentURL(),
+        detail: 'Error occurred while queueing new deactivation attempt email: ' . substr(string: $ex->getMessage(), offset: 0, length: 170)
+      );
     }
   }
 
@@ -80,14 +94,21 @@
         }
 
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: 'Error occurred while Deactivating User. Contact Admin.', type: 'danger');
-          logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error occurred while Deactivating User: ' . $ex->getMessage());
+          setToast(message: ERR_DACT_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_DACT_DB_W_001['code']);
+          logAppError(
+            db: $db2,
+            errorCode: ERR_DACT_DB_W_001,
+            usercode: $currentUsercode,
+            userRole: $currentUserRole,
+            url: getCurrentURL(),
+            detail: 'Error occurred while Deactivating User: ' . $ex->getMessage()
+          );
           return;
         }
       }
 
       if ($currentAttemptForDeactivatingUser === $maxAttemptsForDeactivatingUser) {
-        setToast(message: 'Error occurred while Deactivating User. Contact Admin.', type: 'danger');
+        setToast(message: ERR_DACT_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_DACT_DB_W_001['code']);
         return;
       }
 

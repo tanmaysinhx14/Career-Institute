@@ -17,7 +17,14 @@
       }
       catch (PDOException $ex) {
         if(!isRetryablePdoException(ex: $ex)) {
-          logAppError(db: $db, usercode: $currentUserCode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error updating page count: ' . $ex->getMessage());
+          logAppError(
+            db: $db,
+            errorCode: ERR_DASH_DB_W_001,
+            usercode: $currentUserCode,
+            userRole: getUserRoleUsingUsercode(usercode: $currentUserCode),
+            url: getCurrentURL(),
+            detail: 'Error updating page count: ' . $ex->getMessage()
+          );
           return;
         }
       }

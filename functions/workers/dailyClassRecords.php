@@ -111,8 +111,15 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: 'Error saving record. Contact Admin.', type: 'danger');
-          logAppError(db: $db, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error inserting class_record: ' . $ex->getMessage());
+          setToast(message: ERR_DCR_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_DCR_DB_W_001['code']);
+          logAppError(
+            db: $db,
+            errorCode: ERR_DCR_DB_W_001,
+            usercode: $currentUsercode,
+            userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
+            url: getCurrentURL(),
+            detail: 'Error inserting class_record: ' . $ex->getMessage()
+          );
           return;
         }
       }
@@ -165,8 +172,15 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: 'Error deleting record. Contact Admin.', type: 'danger');
-          logAppError(db: $db, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error deleting class_record: ' . $ex->getMessage());
+          setToast(message: ERR_DCR_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_DCR_DB_W_002['code']);
+          logAppError(
+            db: $db,
+            errorCode: ERR_DCR_DB_W_002,
+            usercode: $currentUsercode,
+            userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
+            url: getCurrentURL(),
+            detail: 'Error deleting class_record: ' . $ex->getMessage()
+          );
           return;
         }
       }
@@ -247,7 +261,14 @@
         }
         catch (Exception $ex) {
           if ($db2->inTransaction()) $db2->rollBack();
-          logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'SERVER', desc: 'Error generating Payment Reference Code: ' . $ex->getMessage());
+          logAppError(
+            db: $db2,
+            errorCode: ERR_DCR_SV_001,
+            usercode: $currentUsercode,
+            userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
+            url: getCurrentURL(),
+            detail: 'Error generating Payment Reference Code: ' . $ex->getMessage()
+          );
           return;
         }
       }
@@ -255,8 +276,15 @@
         if ($db2->inTransaction()) $db2->rollBack();
 
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: 'Error processing payment. Contact Admin.', type: 'danger');
-          logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error marking paid: ' . $ex->getMessage());
+          setToast(message: ERR_DCR_DB_T_001['public_msg'], type: 'danger', errorCode: ERR_DCR_DB_T_001['code']);
+          logAppError(
+            db: $db2,
+            errorCode: ERR_DCR_DB_T_001,
+            usercode: $currentUsercode,
+            userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
+            url: getCurrentURL(),
+            detail: 'Error marking paid: ' . $ex->getMessage()
+          );
           return;
         }
       }
@@ -295,7 +323,14 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error fetching Faculty Class Records: ' . $ex->getMessage());
+          logAppError(
+            db: $db2,
+            errorCode: ERR_DCR_DB_R_001,
+            usercode: $currentUsercode,
+            userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
+            url: getCurrentURL(),
+            detail: 'Error fetching Faculty Class Records: ' . $ex->getMessage()
+          );
           return [];
         }
       }
@@ -338,7 +373,14 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error fetching Faculty DCR Stats: ' . $ex->getMessage());
+          logAppError(
+            db: $db2,
+            errorCode: ERR_DCR_DB_R_002,
+            usercode: $currentUsercode,
+            userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
+            url: getCurrentURL(),
+            detail: 'Error fetching Faculty DCR Stats: ' . $ex->getMessage()
+          );
           return $facultyDCRStats;
         }
       }
@@ -382,7 +424,14 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error fetching Faculty User Details: ' . $ex->getMessage());
+          logAppError(
+            db: $db2,
+            errorCode: ERR_DCR_DB_R_003,
+            usercode: $currentUsercode,
+            userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
+            url: getCurrentURL(),
+            detail: 'Error fetching Faculty User Details: ' . $ex->getMessage()
+          );
           return [];
         }
       }
@@ -422,7 +471,14 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error fetching Class Records: ' . $ex->getMessage());
+          logAppError(
+            db: $db2,
+            errorCode: ERR_DCR_DB_R_004,
+            usercode: $currentUsercode,
+            userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
+            url: getCurrentURL(),
+            detail: 'Error fetching Class Records: ' . $ex->getMessage()
+          );
           return [];
         }
       }
@@ -470,8 +526,15 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error fetching Payment Preview: ' . $ex->getMessage());
-          setToast(message: 'Error fetching Payment Preview.', type: 'error');
+          logAppError(
+            db: $db2,
+            errorCode: ERR_DCR_DB_R_005,
+            usercode: $currentUsercode,
+            userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
+            url: getCurrentURL(),
+            detail: 'Error fetching Payment Preview: ' . $ex->getMessage()
+          );
+          setToast(message: ERR_DCR_DB_R_005['public_msg'], type: 'error', errorCode: ERR_DCR_DB_R_005['code']);
           return [];
         }
       }

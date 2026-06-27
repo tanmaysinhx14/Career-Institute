@@ -101,8 +101,15 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: 'Error creating attendance. Contact administrator.', type: 'danger');
-          logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Create attendance: ' . $ex->getMessage());
+          setToast(message: ERR_ATT_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_ATT_DB_W_001['code']);
+          logAppError(
+            db: $db2,
+            errorCode: ERR_ATT_DB_W_001,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            url: getCurrentURL(),
+            detail: 'Create attendance: ' . $ex->getMessage()
+          );
           return;
         }
       }
@@ -138,10 +145,16 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(
-            message: 'Error updating attendance. Contact administrator.', type: 'danger');
+          setToast(message: ERR_ATT_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_ATT_DB_W_002['code']);
 
-          logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Update attendance: ' . $ex->getMessage());
+          logAppError(
+            db: $db2,
+            errorCode: ERR_ATT_DB_W_002,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            url: getCurrentURL(),
+            detail: 'Update attendance: ' . $ex->getMessage()
+          );
 
           return;
         }
@@ -178,8 +191,15 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: 'Error deleting attendance. Contact administrator.', type: 'danger');
-          logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Delete attendance: ' . $ex->getMessage());
+          setToast(message: ERR_ATT_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_ATT_DB_W_003['code']);
+          logAppError(
+            db: $db2,
+            errorCode: ERR_ATT_DB_W_003,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            url: getCurrentURL(),
+            detail: 'Delete attendance: ' . $ex->getMessage()
+          );
           return;
         }
       }

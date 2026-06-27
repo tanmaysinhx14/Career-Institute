@@ -202,7 +202,14 @@
         }
 
         if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'DATABASE', desc: ucfirst(string: $role) . ' remember-me deletion failed: ' . $ex->getMessage());
+          logAppError(
+            db: $db2,
+            errorCode: ERR_ROUT_DB_W_002,
+            usercode: $userCode,
+            userRole: $role,
+            url: getCurrentURL(),
+            detail: ucfirst(string: $role) . ' remember-me deletion failed: ' . $ex->getMessage()
+          );
           return false;
         }
 
@@ -254,7 +261,14 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'DATABASE', desc: ucfirst(string: $role) . ' remember-me device deletion failed: ' . $ex->getMessage());
+          logAppError(
+            db: $db2,
+            errorCode: ERR_ROUT_DB_W_003,
+            usercode: $userCode,
+            userRole: $role,
+            url: getCurrentURL(),
+            detail: ucfirst(string: $role) . ' remember-me device deletion failed: ' . $ex->getMessage()
+          );
           return false;
         }
 

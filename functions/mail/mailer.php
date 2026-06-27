@@ -24,7 +24,14 @@
         address: $_ENV['ML1_FROM_ADDRESS'] ?? getenv(name: 'ML1_FROM_ADDRESS') ?: 'mail@careerinstitute.co.in', name: $_ENV['ML1_FROM_NAME'] ?? getenv(name: 'ML1_FROM_NAME') ?: 'Career Institute');
     }
     catch (Exception $ex) {
-      logAppError(db: $db, usercode: $usercode, url: getCurrentURL(), type: 'MAIL', desc: 'Mailer Function Error: ' . $ex->getMessage());
+      logAppError(
+        db: $db,
+        errorCode: ERR_ROUT_SV_001,
+        usercode: $usercode,
+        userRole: !is_null(value: $usercode) ? getUserRoleUsingUsercode(usercode: $usercode) : null,
+        url: getCurrentURL(),
+        detail: 'Mailer Function Error: ' . $ex->getMessage()
+      );
     }
 
     return $mail;
@@ -538,7 +545,14 @@
       $mail->addAddress(address: $recipient);
     }
     catch (Exception $ex) {
-      logAppError(db: $db, usercode: $usercode, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while parsing email: ' . $ex->getMessage());
+      logAppError(
+        db: $db,
+        errorCode: ERR_ROUT_ML_P_001,
+        usercode: $usercode,
+        userRole: !is_null(value: $usercode) ? getUserRoleUsingUsercode(usercode: $usercode) : null,
+        url: getCurrentURL(),
+        detail: 'Error occurred while parsing email: ' . $ex->getMessage()
+      );
     }
     $mail->isHTML();
     $mail->Subject = $subject;
@@ -549,7 +563,14 @@
       return $mail->send();
     }
     catch (Exception $ex) {
-      logAppError(db: $db, usercode: $usercode, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while sending email: ' . $ex->getMessage());
+      logAppError(
+        db: $db,
+        errorCode: ERR_ROUT_ML_S_001,
+        usercode: $usercode,
+        userRole: !is_null(value: $usercode) ? getUserRoleUsingUsercode(usercode: $usercode) : null,
+        url: getCurrentURL(),
+        detail: 'Error occurred while sending email: ' . $ex->getMessage()
+      );
       return false;
     }
   }

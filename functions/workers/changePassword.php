@@ -81,8 +81,15 @@
       $mail->addAddress(address: $email);
     }
     catch (Exception $ex) {
-      logAppError(db: $db, usercode: null, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while Changing Password: ' . $ex->getMessage());
-      setToast(message: 'Error occurred while parsing email details.', type: 'danger');
+      logAppError(
+        db: $db,
+        errorCode: ERR_CPWD_ML_P_001,
+        usercode: null,
+        userRole: null,
+        url: getCurrentURL(),
+        detail: 'Error occurred while Changing Password: ' . $ex->getMessage()
+      );
+      setToast(message: ERR_CPWD_ML_P_001['public_msg'], type: 'danger', errorCode: ERR_CPWD_ML_P_001['code']);
       return false;
     }
 
@@ -96,8 +103,15 @@
       return true;
     }
     catch (Exception $ex) {
-      logAppError(db: $db, usercode: null, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while Changing Password: ' . $ex->getMessage());
-      setToast(message: 'Error occurred while sending Password Reset OTP to your registered email.', type: 'danger');
+      logAppError(
+        db: $db,
+        errorCode: ERR_CPWD_ML_S_001,
+        usercode: null,
+        userRole: null,
+        url: getCurrentURL(),
+        detail: 'Error occurred while Changing Password: ' . $ex->getMessage()
+      );
+      setToast(message: ERR_CPWD_ML_S_001['public_msg'], type: 'danger', errorCode: ERR_CPWD_ML_S_001['code']);
       return false;
     }
   }
@@ -118,11 +132,25 @@
 
     try {
       if (!queuePasswordResetSuccessEmail(db: $db2, userCode: $userCode, email: $email, deviceDetails: getUserLoginEnvironment())) {
-        logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL', desc: 'Unable to queue new password reset attempt email.');
+        logAppError(
+          db: $db2,
+          errorCode: ERR_CPWD_ML_S_002,
+          usercode: $userCode,
+          userRole: getUserRoleUsingUsercode(usercode: $userCode),
+          url: getCurrentURL(),
+          detail: 'Unable to queue new password reset attempt email.'
+        );
       }
     }
     catch (Throwable $ex) {
-      logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while queueing new password reset attempt email: ' . substr(string: $ex->getMessage(), offset: 0, length: 170));
+      logAppError(
+        db: $db2,
+        errorCode: ERR_CPWD_ML_S_003,
+        usercode: $userCode,
+        userRole: getUserRoleUsingUsercode(usercode: $userCode),
+        url: getCurrentURL(),
+        detail: 'Error occurred while queueing new password reset attempt email: ' . substr(string: $ex->getMessage(), offset: 0, length: 170)
+      );
     }
   }
 
@@ -161,10 +189,17 @@
         }
       }
       catch (Exception $ex) {
-        logAppError(db: $db2, usercode: $resetIdentity['usercode'], url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while sending OTP Email: ' . $ex->getMessage());
+        logAppError(
+          db: $db2,
+          errorCode: ERR_CPWD_ML_S_004,
+          usercode: $resetIdentity['usercode'],
+          userRole: $resetIdentity['role'],
+          url: getCurrentURL(),
+          detail: 'Error occurred while sending OTP Email: ' . $ex->getMessage()
+        );
 
         if ($currentAttemptForSendingPasswordChangeEmail === $maxAttemptsForSendingPasswordChangeEmail) {
-          setToast(message: 'Problem occurred while sending OTP Email. Contact Admin.', type: 'danger');
+          setToast(message: ERR_CPWD_ML_S_004['public_msg'], type: 'danger', errorCode: ERR_CPWD_ML_S_004['code']);
           return;
         }
       }
@@ -239,8 +274,15 @@
         }
 
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: 'Error occurred while updating your password. Contact Admin.', type: 'danger');
-          logAppError(db: $db2, usercode: $resetIdentity['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Error occurred while updating user password: ' . $ex->getMessage());
+          setToast(message: ERR_CPWD_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_CPWD_DB_W_001['code']);
+          logAppError(
+            db: $db2,
+            errorCode: ERR_CPWD_DB_W_001,
+            usercode: $resetIdentity['usercode'],
+            userRole: $resetIdentity['role'],
+            url: getCurrentURL(),
+            detail: 'Error occurred while updating user password: ' . $ex->getMessage()
+          );
           return;
         }
       }

@@ -1,25 +1,49 @@
 <?php
-  function logAppError(PDO $db, string|null $usercode, string $url, string $type, string $desc) : bool {
+  /*
+   * ALTER TABLE app_errorLog
+   *   ADD COLUMN error_code VARCHAR(32) NULL AFTER error_id,
+   *   ADD COLUMN error_user_role VARCHAR(16) NULL AFTER error_usercode,
+   *   ADD COLUMN error_severity VARCHAR(16) NULL AFTER error_desc;
+   */
+
+  /** Return a legacy fallback error definition for deprecated logger calls. */
+  function getLegacyErrorDefinition(string $type): array {
+    return match (strtoupper(string: trim(string: $type))) {
+      'DATABASE' => ERR_ROUT_DB_W_004,
+      'MAIL' => ERR_ROUT_ML_S_002,
+      'SERVER', 'ERROR' => ERR_ROUT_SV_002,
+      default => ERR_ROUT_SV_002,
+    };
+  }
+
+  /** Insert a structured application error log row with retry support. */
+  function logStructuredAppError(PDO $db, array $errorCode, ?string $usercode, ?string $userRole, string $url, string $detail): bool {
     $maxRetriesForErrorInsertion = 3;
+    $description = $errorCode['admin_msg'] . ': ' . $detail;
 
     for ($currentAttemptForErrorInsertion = 1;
          $currentAttemptForErrorInsertion <= $maxRetriesForErrorInsertion;
          $currentAttemptForErrorInsertion++) {
       try {
-
         $insertAppError = $db->prepare(
-          query: 'INSERT INTO app_errorLog (error_usercode, error_url, error_type, error_desc)
-                                    VALUES (:error_usercode, :error_url, :error_type, :error_desc)');
+          query: 'INSERT INTO app_errorLog
+                  (error_code, error_usercode, error_user_role, error_url, error_type, error_desc, error_severity)
+                  VALUES
+                  (:error_code, :error_usercode, :error_user_role, :error_url, :error_type, :error_desc, :error_severity)'
+        );
 
+        $insertAppError->bindValue(param: ':error_code', value: $errorCode['code']);
         $insertAppError->bindValue(param: ':error_usercode', value: $usercode);
+        $insertAppError->bindValue(param: ':error_user_role', value: $userRole);
         $insertAppError->bindValue(param: ':error_url', value: $url);
-        $insertAppError->bindValue(param: ':error_type', value: $type);
-        $insertAppError->bindValue(param: ':error_desc', value: $desc);
+        $insertAppError->bindValue(param: ':error_type', value: $errorCode['type']);
+        $insertAppError->bindValue(param: ':error_desc', value: $description);
+        $insertAppError->bindValue(param: ':error_severity', value: $errorCode['severity']);
 
         return $insertAppError->execute();
       }
-      catch(PDOException $ex) {
-        if(!isRetryablePdoException(ex: $ex)) {
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
           return false;
         }
 
@@ -32,4 +56,26 @@
     }
 
     return false;
+  }
+
+  /** Log an application error using the structured registry, with deprecated legacy support. */
+  function logAppError(PDO $db, array|string|null $errorCode, ?string $usercode = null, ?string $userRole = null, string $url = '', string $detail = ''): bool {
+    if (is_array(value: $errorCode)) {
+      return logStructuredAppError(db: $db, errorCode: $errorCode, usercode: $usercode, userRole: $userRole, url: $url, detail: $detail);
+    }
+
+    $legacyUsercode = is_string(value: $errorCode) ? $errorCode : null;
+    $legacyUrl = $usercode ?? '';
+    $legacyType = $userRole ?? 'SERVER';
+    $legacyDesc = $url;
+    $legacyRole = !is_null(value: $legacyUsercode) ? getUserRoleUsingUsercode(usercode: $legacyUsercode) : null;
+
+    return logStructuredAppError(
+      db: $db,
+      errorCode: getLegacyErrorDefinition(type: $legacyType),
+      usercode: $legacyUsercode,
+      userRole: $legacyRole,
+      url: $legacyUrl,
+      detail: '[DEPRECATED] ' . $legacyDesc
+    );
   }

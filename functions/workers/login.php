@@ -95,7 +95,14 @@
         }
 
         if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(db: $db2, usercode: $userRecord['student_usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Error activating account: ' . $ex->getMessage());
+          logAppError(
+            db: $db2,
+            errorCode: ERR_AUTH_DB_W_001,
+            usercode: $userRecord['student_usercode'],
+            userRole: 'student',
+            url: getCurrentURL(),
+            detail: 'Error activating account: ' . $ex->getMessage()
+          );
           return false;
         }
       }
@@ -132,11 +139,25 @@
 
     try {
       if (!queueNewLoginAttemptEmail(db: $db2, userCode: $userCode, email: $email, deviceDetails: getUserLoginEnvironment())) {
-        logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL', desc: 'Unable to queue login attempt email.');
+        logAppError(
+          db: $db2,
+          errorCode: ERR_AUTH_ML_S_001,
+          usercode: $userCode,
+          userRole: $role,
+          url: getCurrentURL(),
+          detail: 'Unable to queue login attempt email.'
+        );
       }
     }
     catch (Throwable $ex) {
-      logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL', desc: 'Error queueing login email: ' . substr(string: $ex->getMessage(), offset: 0, length: 170));
+      logAppError(
+        db: $db2,
+        errorCode: ERR_AUTH_ML_S_002,
+        usercode: $userCode,
+        userRole: $role,
+        url: getCurrentURL(),
+        detail: 'Error queueing login email: ' . substr(string: $ex->getMessage(), offset: 0, length: 170)
+      );
     }
   }
 
@@ -162,10 +183,24 @@
 
     try {
       if (!queueNewReactivationAttemptEmail(db: $db2, userCode: $userCode, email: $email, deviceDetails: getUserLoginEnvironment())) {
-        logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL', desc: 'Unable to queue reactivation email.');
+        logAppError(
+          db: $db2,
+          errorCode: ERR_AUTH_ML_S_003,
+          usercode: $userCode,
+          userRole: $role,
+          url: getCurrentURL(),
+          detail: 'Unable to queue reactivation email.'
+        );
       }
     }
     catch (Throwable $ex) {
-      logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL', desc: 'Error queueing reactivation email: ' . substr(string: $ex->getMessage(), offset: 0, length: 170));
+      logAppError(
+        db: $db2,
+        errorCode: ERR_AUTH_ML_S_004,
+        usercode: $userCode,
+        userRole: $role,
+        url: getCurrentURL(),
+        detail: 'Error queueing reactivation email: ' . substr(string: $ex->getMessage(), offset: 0, length: 170)
+      );
     }
   }

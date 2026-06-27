@@ -26,8 +26,15 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: 'Error occurred while Updating Batchlist. Contact Admin.', type: 'danger');
-          logAppError(db: $db, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Error occurred while Updating Batchlist: ' . $ex->getMessage());
+          setToast(message: ERR_CFGR_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_CFGR_DB_W_001['code']);
+          logAppError(
+            db: $db,
+            errorCode: ERR_CFGR_DB_W_001,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            url: getCurrentURL(),
+            detail: 'Error occurred while Updating Batchlist: ' . $ex->getMessage()
+          );
           return;
         }
       }
@@ -66,8 +73,15 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: 'Error occurred while Updating App Status. Contact Admin.', type: 'danger');
-          logAppError(db: $db, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Error occurred while Updating App Status: ' . $ex->getMessage());
+          setToast(message: ERR_CFGR_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_CFGR_DB_W_002['code']);
+          logAppError(
+            db: $db,
+            errorCode: ERR_CFGR_DB_W_002,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            url: getCurrentURL(),
+            detail: 'Error occurred while Updating App Status: ' . $ex->getMessage()
+          );
           return;
         }
       }
@@ -107,8 +121,15 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: 'Error occurred while Updating Subject list. Contact Admin.', type: 'danger');
-          logAppError(db: $db, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Error occurred while Updating Subject list: ' . $ex->getMessage());
+          setToast(message: ERR_CFGR_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_CFGR_DB_W_003['code']);
+          logAppError(
+            db: $db,
+            errorCode: ERR_CFGR_DB_W_003,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            url: getCurrentURL(),
+            detail: 'Error occurred while Updating Subject list: ' . $ex->getMessage()
+          );
           return;
         }
       }

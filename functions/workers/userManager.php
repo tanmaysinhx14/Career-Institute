@@ -336,13 +336,20 @@
               }
 
               if (!isRetryablePdoException(ex: $ex)) {
-                setToast(message: 'An error occurred while updating the student record.', type: 'danger');
-                logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error updating student record: ' . $ex->getMessage());
+                setToast(message: ERR_USRM_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_001['code']);
+                logAppError(
+                  db: $db2,
+                  errorCode: ERR_USRM_DB_W_001,
+                  usercode: null,
+                  userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+                  url: getCurrentURL(),
+                  detail: 'Error updating student record: ' . $ex->getMessage()
+                );
                 break;
               }
 
               if ($currentAttemptForUpdatingStudentRecord === $maxRetriesForUpdatingStudentRecord) {
-                setToast(message: 'Failed to update the student record after multiple attempts.', type: 'danger');
+                setToast(message: ERR_USRM_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_001['code']);
                 break;
               }
 
@@ -487,13 +494,20 @@
               }
 
               if (!isRetryablePdoException(ex: $ex)) {
-                setToast(message: 'An error occurred while updating the faculty record.', type: 'danger');
-                logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error updating faculty record: ' . $ex->getMessage());
+                setToast(message: ERR_USRM_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_002['code']);
+                logAppError(
+                  db: $db2,
+                  errorCode: ERR_USRM_DB_W_002,
+                  usercode: null,
+                  userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+                  url: getCurrentURL(),
+                  detail: 'Error updating faculty record: ' . $ex->getMessage()
+                );
                 break;
               }
 
               if ($currentAttemptForUpdatingFacultyRecord === $maxRetriesForUpdatingFacultyRecord) {
-                setToast(message: 'Failed to update the faculty record after multiple attempts.', type: 'danger');
+                setToast(message: ERR_USRM_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_002['code']);
                 break;
               }
 
@@ -571,13 +585,20 @@
               }
 
               if (!isRetryablePdoException(ex: $ex)) {
-                setToast(message: 'An error occurred while deleting the student record.', type: 'danger');
-                logAppError(db: $db2, usercode: $studentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error deleting student record: ' . $ex->getMessage());
+                setToast(message: ERR_USRM_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_003['code']);
+                logAppError(
+                  db: $db2,
+                  errorCode: ERR_USRM_DB_W_003,
+                  usercode: $studentUsercode,
+                  userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+                  url: getCurrentURL(),
+                  detail: 'Error deleting student record: ' . $ex->getMessage()
+                );
                 break;
               }
 
               if ($currentAttemptForDeletingStudentRecord === $maxRetriesForDeletingStudentRecord) {
-                setToast(message: 'Failed to delete the student record after multiple attempts.', type: 'danger');
+                setToast(message: ERR_USRM_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_003['code']);
                 break;
               }
 
@@ -649,13 +670,20 @@
               }
 
               if (!isRetryablePdoException(ex: $ex)) {
-                setToast(message: 'An error occurred while deleting the faculty record.', type: 'danger');
-                logAppError(db: $db2, usercode: $facultyUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error deleting faculty record: ' . $ex->getMessage());
+                setToast(message: ERR_USRM_DB_W_004['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_004['code']);
+                logAppError(
+                  db: $db2,
+                  errorCode: ERR_USRM_DB_W_004,
+                  usercode: $facultyUsercode,
+                  userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+                  url: getCurrentURL(),
+                  detail: 'Error deleting faculty record: ' . $ex->getMessage()
+                );
                 break;
               }
 
               if ($currentAttemptForDeletingFacultyRecord === $maxRetriesForDeletingFacultyRecord) {
-                setToast(message: 'Failed to delete the faculty record after multiple attempts.', type: 'danger');
+                setToast(message: ERR_USRM_DB_W_004['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_004['code']);
                 break;
               }
 

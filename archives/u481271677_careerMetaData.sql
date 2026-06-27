@@ -49,9 +49,12 @@ INSERT INTO `app_configurations` (`parameter`, `value`) VALUES
 
 CREATE TABLE `app_errorLog` (
   `error_usercode` varchar(255) DEFAULT NULL,
+  `error_code` varchar(32) DEFAULT NULL,
+  `error_user_role` varchar(16) DEFAULT NULL,
   `error_url` varchar(255) DEFAULT NULL,
   `error_type` varchar(255) DEFAULT NULL,
-  `error_desc` varchar(255) DEFAULT NULL
+  `error_desc` varchar(255) DEFAULT NULL,
+  `error_severity` varchar(16) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------

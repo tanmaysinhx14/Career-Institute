@@ -56,7 +56,14 @@
         }
         catch (Throwable $ex) {
           if ($db2 instanceof PDO) {
-            logAppError(db: $db2, usercode: 'SYSTEM', url: 'cron://clearDeviceDetails', type: 'DATABASE', desc: ucfirst(string: $role) . ' session cleanup failed: ' . $ex->getMessage());
+            logAppError(
+              db: $db2,
+              errorCode: ERR_CRON_DB_W_001,
+              usercode: 'SYSTEM',
+              userRole: 'SYSTEM',
+              url: 'cron://clearDeviceDetails',
+              detail: ucfirst(string: $role) . ' session cleanup failed: ' . $ex->getMessage()
+            );
           }
         }
       }

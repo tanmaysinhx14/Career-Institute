@@ -29,14 +29,21 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: 'Error submitting enquiry. Contact Admin.', type: 'danger', duration: 6000);
-          logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: $ex->getMessage());
+          setToast(message: ERR_ENQR_DB_W_001['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_001['code']);
+          logAppError(
+            db: $db2,
+            errorCode: ERR_ENQR_DB_W_001,
+            usercode: $currentUsercode,
+            userRole: !is_null(value: $currentUsercode) ? getUserRoleUsingUsercode(usercode: $currentUsercode) : null,
+            url: getCurrentURL(),
+            detail: $ex->getMessage()
+          );
           return;
         }
       }
 
       if ($currentAttemptForSubmittingEnquiry === $maxAttemptsForSubmittingEnquiry) {
-        setToast(message: 'Failed after multiple retries. Contact Admin.', type: 'danger', duration: 6000);
+        setToast(message: ERR_ENQR_DB_W_001['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_001['code']);
         return;
       }
 
@@ -77,14 +84,21 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: 'Error updating enquiry. Contact Admin.', type: 'danger', duration: 6000);
-          logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: $ex->getMessage());
+          setToast(message: ERR_ENQR_DB_W_002['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_002['code']);
+          logAppError(
+            db: $db2,
+            errorCode: ERR_ENQR_DB_W_002,
+            usercode: $currentUsercode,
+            userRole: !is_null(value: $currentUsercode) ? getUserRoleUsingUsercode(usercode: $currentUsercode) : null,
+            url: getCurrentURL(),
+            detail: $ex->getMessage()
+          );
           return;
         }
       }
 
       if ($currentAttemptForUpdatingEnquiry === $maxAttemptsForUpdatingEnquiry) {
-        setToast(message: 'Failed after multiple retries. Contact Admin.', type: 'danger', duration: 6000);
+        setToast(message: ERR_ENQR_DB_W_002['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_002['code']);
         return;
       }
 
@@ -118,14 +132,21 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: 'Error deleting enquiry. Contact Admin.', type: 'danger', duration: 6000);
-          logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: $ex->getMessage());
+          setToast(message: ERR_ENQR_DB_W_003['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_003['code']);
+          logAppError(
+            db: $db2,
+            errorCode: ERR_ENQR_DB_W_003,
+            usercode: $currentUsercode,
+            userRole: !is_null(value: $currentUsercode) ? getUserRoleUsingUsercode(usercode: $currentUsercode) : null,
+            url: getCurrentURL(),
+            detail: $ex->getMessage()
+          );
           return;
         }
       }
 
       if ($currentAttemptForDeletingEnquiry === $maxAttemptsForDeletingEnquiry) {
-        setToast(message: 'Failed after multiple retries. Contact Admin.', type: 'danger', duration: 6000);
+        setToast(message: ERR_ENQR_DB_W_003['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_003['code']);
         return;
       }
 
@@ -162,8 +183,15 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: 'Error updating status. Contact Admin.', type: 'danger', duration: 6000);
-          logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: $ex->getMessage());
+          setToast(message: ERR_ENQR_DB_W_004['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_004['code']);
+          logAppError(
+            db: $db2,
+            errorCode: ERR_ENQR_DB_W_004,
+            usercode: $currentUsercode,
+            userRole: !is_null(value: $currentUsercode) ? getUserRoleUsingUsercode(usercode: $currentUsercode) : null,
+            url: getCurrentURL(),
+            detail: $ex->getMessage()
+          );
           return;
         }
       }
@@ -198,7 +226,14 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error fetching Enquiry Records: ' . $ex->getMessage());
+          logAppError(
+            db: $db2,
+            errorCode: ERR_ENQR_DB_R_001,
+            usercode: $currentUsercode,
+            userRole: !is_null(value: $currentUsercode) ? getUserRoleUsingUsercode(usercode: $currentUsercode) : null,
+            url: getCurrentURL(),
+            detail: 'Error fetching Enquiry Records: ' . $ex->getMessage()
+          );
           return [];
         }
       }

@@ -158,8 +158,15 @@
                 if ($db1->inTransaction()) {
                   $db1->rollback();
                 }
-                logAppError(db: $db2, usercode: $facultyUsercode, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while parsing email address. ' . $ex->getMessage());
-                setToast(message: 'Error occurred while parsing email address.', type: 'danger');
+                logAppError(
+                  db: $db2,
+                  errorCode: ERR_FACM_ML_P_001,
+                  usercode: $facultyUsercode,
+                  userRole: 'faculty',
+                  url: getCurrentURL(),
+                  detail: 'Error occurred while parsing email address. ' . $ex->getMessage()
+                );
+                setToast(message: ERR_FACM_ML_P_001['public_msg'], type: 'danger', errorCode: ERR_FACM_ML_P_001['code']);
               }
 
               $mail->isHTML();
@@ -276,7 +283,14 @@
                 }
                 catch (Exception $ex) {
                   if (!isRetryableSmtpFailure(mail: $mail)) {
-                    logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while Sending Activation Mail: ' . $mail->ErrorInfo);
+                    logAppError(
+                      db: $db2,
+                      errorCode: ERR_FACM_ML_S_001,
+                      usercode: $facultyUsercode,
+                      userRole: 'faculty',
+                      url: getCurrentURL(),
+                      detail: 'Error occurred while Sending Activation Mail: ' . $mail->ErrorInfo
+                    );
                     break; // Breaks the email sending loop
                   }
                 }
@@ -296,14 +310,21 @@
               }
 
               if (!isRetryablePdoException(ex: $ex)) {
-                setToast(message: 'An error occurred while creating the faculty account. Please contact the system administrator.' . $ex->getMessage(), type: 'danger');
-                logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error creating faculty record: ' . $ex->getMessage());
+                setToast(message: ERR_FACM_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_W_001['code']);
+                logAppError(
+                  db: $db2,
+                  errorCode: ERR_FACM_DB_W_001,
+                  usercode: null,
+                  userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+                  url: getCurrentURL(),
+                  detail: 'Error creating faculty record: ' . $ex->getMessage()
+                );
                 break;
               }
 
               // Handles the max attempt failure toast directly within the catch block
               if ($currentAttemptForInsertingFacultyData === $maxRetriesForInsertingFacultyData) {
-                setToast(message: 'Failed to create faculty account after multiple attempts. Please try again later.', type: 'danger');
+                setToast(message: ERR_FACM_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_W_001['code']);
                 break;
               }
 
@@ -406,13 +427,20 @@
                   }
 
                   if (!isRetryablePdoException(ex: $ex)) {
-                    setToast(message: 'An error occurred while updating the record. Please contact the system administrator.', type: 'danger');
-                    logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error updating faculty record: ' . $ex->getMessage());
+                    setToast(message: ERR_FACM_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_W_002['code']);
+                    logAppError(
+                      db: $db2,
+                      errorCode: ERR_FACM_DB_W_002,
+                      usercode: null,
+                      userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+                      url: getCurrentURL(),
+                      detail: 'Error updating faculty record: ' . $ex->getMessage()
+                    );
                     break;
                   }
 
                   if ($currentAttemptForUpdatingFacultyRecord === $maxRetriesForUpdatingFacultyRecord) {
-                    setToast(message: 'Failed to update the record after multiple attempts. Please try again later.', type: 'danger');
+                    setToast(message: ERR_FACM_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_W_002['code']);
                     break;
                   }
 
@@ -472,13 +500,20 @@
               }
 
               if (!isRetryablePdoException(ex: $ex)) {
-                setToast(message: 'An error occurred while deleting the record. Please contact the system administrator.', type: 'danger');
-                logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error deleting faculty record: ' . $ex->getMessage());
+                setToast(message: ERR_FACM_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_W_003['code']);
+                logAppError(
+                  db: $db2,
+                  errorCode: ERR_FACM_DB_W_003,
+                  usercode: null,
+                  userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+                  url: getCurrentURL(),
+                  detail: 'Error deleting faculty record: ' . $ex->getMessage()
+                );
                 break;
               }
 
               if ($currentAttemptForDeletingFacultyRecord === $maxRetriesForDeletingFacultyRecord) {
-                setToast(message: 'Failed to delete the record after multiple attempts. Please try again later.', type: 'danger');
+                setToast(message: ERR_FACM_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_W_003['code']);
                 break;
               }
 

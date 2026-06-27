@@ -94,7 +94,14 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(db: $db, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'App status check failed: ' . $ex->getMessage());
+          logAppError(
+            db: $db,
+            errorCode: ERR_CFGR_DB_R_001,
+            usercode: null,
+            userRole: null,
+            url: getCurrentURL(),
+            detail: 'App status check failed: ' . $ex->getMessage()
+          );
           return null;
         }
 

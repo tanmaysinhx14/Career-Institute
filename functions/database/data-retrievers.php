@@ -187,7 +187,14 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(db: $db, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Failed to retrieve active batchlist: ' . $ex->getMessage());
+          logAppError(
+            db: $db,
+            errorCode: ERR_CFGR_DB_R_002,
+            usercode: null,
+            userRole: null,
+            url: getCurrentURL(),
+            detail: 'Failed to retrieve active batchlist: ' . $ex->getMessage()
+          );
           return null;
         }
 
@@ -222,7 +229,14 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(db: $db, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Failed to retrieve app status: ' . $ex->getMessage());
+          logAppError(
+            db: $db,
+            errorCode: ERR_CFGR_DB_R_003,
+            usercode: null,
+            userRole: null,
+            url: getCurrentURL(),
+            detail: 'Failed to retrieve app status: ' . $ex->getMessage()
+          );
           return null;
         }
 
@@ -257,7 +271,14 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(db: $db, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Failed to retrieve active subjectlist: ' . $ex->getMessage());
+          logAppError(
+            db: $db,
+            errorCode: ERR_CFGR_DB_R_004,
+            usercode: null,
+            userRole: null,
+            url: getCurrentURL(),
+            detail: 'Failed to retrieve active subjectlist: ' . $ex->getMessage()
+          );
           return null;
         }
 
@@ -298,8 +319,15 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error fetching Student Records: ' . $ex->getMessage());
-          setToast(message: 'Error fetching Student Records.', type: 'error');
+          logAppError(
+            db: $db2,
+            errorCode: ERR_USRM_DB_R_001,
+            usercode: null,
+            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            url: getCurrentURL(),
+            detail: 'Error fetching Student Records: ' . $ex->getMessage()
+          );
+          setToast(message: ERR_USRM_DB_R_001['public_msg'], type: 'error', errorCode: ERR_USRM_DB_R_001['code']);
           return [];
         }
 

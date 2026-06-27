@@ -32,7 +32,13 @@
 
   function logQueuedEmailCronError(PDO $db, ?string $userCode, string $description): void {
     try {
-      logAppError(db: $db, usercode: 'SYSTEM', url: 'cron://sendQueuedEmails', type: 'MAIL', desc: substr(string: $description, offset: 0, length: 240)
+      logAppError(
+        db: $db,
+        errorCode: ERR_CRON_ML_S_001,
+        usercode: 'SYSTEM',
+        userRole: 'SYSTEM',
+        url: 'cron://sendQueuedEmails',
+        detail: substr(string: $description, offset: 0, length: 240)
       );
     }
     catch (Throwable) {

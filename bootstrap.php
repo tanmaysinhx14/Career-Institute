@@ -16,6 +16,7 @@
 
   require_once __DIR__ . '/functions/utility/cookies.php';
   require_once __DIR__ . '/functions/utility/deviceLocationRetriever.php';
+  require_once __DIR__ . '/functions/utility/errorCodes.php';
   require_once __DIR__ . '/functions/utility/errorLogger.php';
   require_once __DIR__ . '/functions/utility/sessionHandler.php';
   require_once __DIR__ . '/functions/utility/utilities.php';

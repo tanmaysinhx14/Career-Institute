@@ -17,8 +17,15 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(db: $db2, usercode: $usercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error fetching Approval Records: ' . $ex->getMessage());
-          setToast(message: 'Error fetching Approval Records.', type: 'error');
+          logAppError(
+            db: $db2,
+            errorCode: ERR_APPR_DB_R_001,
+            usercode: $usercode,
+            userRole: getUserRoleUsingUsercode(usercode: $usercode),
+            url: getCurrentURL(),
+            detail: 'Error fetching Approval Records: ' . $ex->getMessage()
+          );
+          setToast(message: ERR_APPR_DB_R_001['public_msg'], type: 'error', errorCode: ERR_APPR_DB_R_001['code']);
           return [];
         }
       }
@@ -109,20 +116,32 @@
         }
 
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(
-            message: 'An error occurred while approving the student. Please contact the administrator.', type: 'danger');
+          setToast(message: ERR_APPR_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_APPR_DB_W_001['code']);
 
-          logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error approving student: ' . $ex->getMessage());
+          logAppError(
+            db: $db2,
+            errorCode: ERR_APPR_DB_W_001,
+            usercode: null,
+            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            url: getCurrentURL(),
+            detail: 'Error approving student: ' . $ex->getMessage()
+          );
 
           return;
         }
       }
 
       if ($currentAttemptForApprovingUser === $maxAttemptsForApprovingUser) {
-        setToast(
-          message: 'Failed to approve student after multiple attempts. Please try again later.', type: 'danger');
+        setToast(message: ERR_APPR_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_APPR_DB_W_002['code']);
 
-        logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error approving student: Maximum retry attempts exhausted.');
+        logAppError(
+          db: $db2,
+          errorCode: ERR_APPR_DB_W_002,
+          usercode: null,
+          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+          url: getCurrentURL(),
+          detail: 'Error approving student: Maximum retry attempts exhausted.'
+        );
 
         return;
       }
@@ -159,8 +178,15 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: 'An error occurred while deleting the record. Please contact the administrator.', type: 'danger');
-          logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error deleting approval record: ' . $ex->getMessage());
+          setToast(message: ERR_APPR_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_APPR_DB_W_003['code']);
+          logAppError(
+            db: $db2,
+            errorCode: ERR_APPR_DB_W_003,
+            usercode: null,
+            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            url: getCurrentURL(),
+            detail: 'Error deleting approval record: ' . $ex->getMessage()
+          );
           return;
         }
       }
