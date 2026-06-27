@@ -10,26 +10,14 @@
       return null;
     }
 
-    $options = [
-      PDO::ATTR_ERRMODE => $connectionMode,
-      PDO::ATTR_TIMEOUT => 15,
-      PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-      PDO::ATTR_PERSISTENT => false,
-      PDO::ATTR_EMULATE_PREPARES => false,
-    ];
+    $options = [PDO::ATTR_ERRMODE => $connectionMode, PDO::ATTR_TIMEOUT => 15, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_PERSISTENT => false, PDO::ATTR_EMULATE_PREPARES => false,];
 
     $maxRetriesForDatabaseConnection = 3;
 
-    for ($currentAttemptForDatabaseConnection = 1;
-      $currentAttemptForDatabaseConnection <= $maxRetriesForDatabaseConnection;
-      $currentAttemptForDatabaseConnection++) {
+    for ($currentAttemptForDatabaseConnection = 1; $currentAttemptForDatabaseConnection <= $maxRetriesForDatabaseConnection; $currentAttemptForDatabaseConnection++) {
       try {
         return new PDO(
-          dsn: "mysql:host=$dbhost;dbname=$dbname;charset=utf8mb4",
-          username: $dbusername,
-          password: $dbpassword,
-          options: $options
-        );
+          dsn: "mysql:host=$dbhost;dbname=$dbname;charset=utf8mb4", username: $dbusername, password: $dbpassword, options: $options);
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
@@ -93,9 +81,7 @@
   function checkAppStatus(PDO $db): ?array {
     $maxRetriesForCheckingAppStatus = 3;
 
-    for ($currentAttemptForCheckingAppStatus = 1;
-      $currentAttemptForCheckingAppStatus <= $maxRetriesForCheckingAppStatus;
-      $currentAttemptForCheckingAppStatus++) {
+    for ($currentAttemptForCheckingAppStatus = 1; $currentAttemptForCheckingAppStatus <= $maxRetriesForCheckingAppStatus; $currentAttemptForCheckingAppStatus++) {
       try {
         $checkAppStatus = $db->prepare(
           query: "SELECT * FROM app_configurations 

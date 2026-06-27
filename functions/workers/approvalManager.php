@@ -69,8 +69,8 @@
         $updateStudentDetails->bindValue(param: ':student_id', value: $studentID, type: PDO::PARAM_INT);
         $updateStudentDetails->execute();
 
-        $STMT_insertStudentConfigurations = 'INSERT INTO student_configurations (student_id, student_usercode, student_email, student_account_activation_status)
-                                           VALUES (:student_id, :student_usercode, :student_email, 1)';
+        $STMT_insertStudentConfigurations = 'INSERT INTO student_configurations (student_id, student_usercode, student_email, student_account_activation_status, student_has_updated_username, student_has_updated_account_profile, student_has_updated_password, student_has_opted_email_communication, student_malpractice_counter)
+                                           VALUES (:student_id, :student_usercode, :student_email, 1, 0, 0, 1, 1, 0)';
         $insertStudentConfigurations = $db1->prepare(query: $STMT_insertStudentConfigurations);
         $insertStudentConfigurations->bindValue(param: ':student_id', value: $studentID, type: PDO::PARAM_INT);
         $insertStudentConfigurations->bindValue(param: ':student_usercode', value: $generatedUserCode);
