@@ -40,14 +40,15 @@
       return false;
     }
 
-    $STMT_insertEmailRecords = 'INSERT INTO email_records (email_usercode, email_subject, email_body, email_recipient)
-                                VALUES (:usercode, :subject, :body, :recipient)';
-    $currentAttemptForInsertingEmailRecords = 0;
     $maxAttemptsForInsertingEmailRecords = 3;
-
-    while ($currentAttemptForInsertingEmailRecords < $maxAttemptsForInsertingEmailRecords) {
+    for ($currentAttemptForInsertingEmailRecords = 1;
+         $currentAttemptForInsertingEmailRecords <= $maxAttemptsForInsertingEmailRecords;
+         $currentAttemptForInsertingEmailRecords++) {
       try {
-        $insertEmailRecord = $db->prepare(query: $STMT_insertEmailRecords);
+        $insertEmailRecord = $db->prepare(
+          query: 'INSERT INTO email_records (email_usercode, email_subject, email_body, email_recipient)
+                                     VALUES (:usercode, :subject, :body, :recipient)'
+        );
         $insertEmailRecord->bindValue(param: ':usercode', value: $userCode);
         $insertEmailRecord->bindValue(param: ':subject', value: $subject);
         $insertEmailRecord->bindValue(param: ':body', value: $body);
@@ -56,16 +57,15 @@
         return $insertEmailRecord->execute();
       }
       catch (PDOException $ex) {
-        $currentAttemptForInsertingEmailRecords++;
-
-        if (!isRetryablePdoException(ex: $ex) || ($currentAttemptForInsertingEmailRecords === $maxAttemptsForInsertingEmailRecords - 1)) {
+        if (!isRetryablePdoException(ex: $ex)) {
           return false;
         }
-
-        sleep(seconds: 5);
       }
+      if ($currentAttemptForInsertingEmailRecords === $maxAttemptsForInsertingEmailRecords) {
+        return false;
+      }
+      sleep(seconds: 2 ** $currentAttemptForInsertingEmailRecords);
     }
-
     return false;
   }
 

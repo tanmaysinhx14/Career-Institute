@@ -1,4 +1,4 @@
-<?php
+<?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
   $bootstrapData = bootstrapAccounts(options: ['require_login' => false,]);
@@ -55,7 +55,7 @@
   if (isset($_POST['generateOTPButton'])) {
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCsrfToken(token: $csrfToken)) {
+    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
       unsetCsrfToken();
 
       $requestRateLimit = getDatabaseRateLimitStatus(
@@ -153,7 +153,7 @@
     $enteredOTP = escapeOutput(value: $_POST['OTP'] ?? null);
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCsrfToken(token: $csrfToken)) {
+    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
       unsetCsrfToken();
 
       $passwordResetChallenge = getPasswordResetChallenge();
@@ -233,7 +233,7 @@
     $updatedConfirmPassword = escapeOutput(value: $_POST['confirm_password']) ?? null;
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCsrfToken(token: $csrfToken)) {
+    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
       unsetCsrfToken();
 
       $passwordResetChallenge = getPasswordResetChallenge();

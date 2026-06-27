@@ -141,8 +141,7 @@
           setToast(
             message: 'Error updating attendance. Contact administrator.', type: 'danger');
 
-          logAppError(
-            db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Update attendance: ' . $ex->getMessage());
+          logAppError(db: $db2, usercode: $_SESSION['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Update attendance: ' . $ex->getMessage());
 
           return;
         }

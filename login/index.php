@@ -1,4 +1,4 @@
-<?php
+<?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
   $bootstrapData = bootstrapAccounts(options: ['guest_only' => true]);
@@ -19,7 +19,7 @@
     $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
 
     do {
-      if (!validateCsrfToken(token: $csrfToken)) { // CSRF Validation
+      if (!validateCSRFToken(token: $csrfToken)) { // CSRF Validation Failed
         setToast(message: 'Page reload detected. Please avoid reloading the page.', type: 'danger');
         break;
       }
@@ -188,7 +188,7 @@
           else {
             if (isset($_POST['loginUsingSavedUserCookie']) || isset($_POST['deleteUserCookie'])) {
               $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
-              if (!validateCsrfToken(token: $csrfToken)) {
+              if (!validateCSRFToken(token: $csrfToken)) { // CSRF Validation Failed
                 setToast(message: 'Page reload detected. Please avoid reloading the page.', type: 'danger');
                 redirectTo(url: './');
               }

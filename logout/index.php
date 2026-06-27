@@ -24,7 +24,7 @@
   if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if(validateCsrfToken(token: $csrfToken)) {
+    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
       unsetCsrfToken();
       
       if (isset($_POST['logoutUser'])) { // Logout the User (Save the REMEMBER ME data)

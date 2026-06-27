@@ -30,7 +30,7 @@
   require_once '../components/breadcrumb.php';
 ?>
 
-<?php if(checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'student', equalityType: 'strict')): ?>
+<?php if($currentUserRole === 'student'): ?>
   <section class="flex-grow-1 justify-content-center">
     <!-- STUDENT: TOP HEADER FOR SMALL SCREENS -->
     <header class="bg-dark pt-9 pb-11 d-md-none">
@@ -488,7 +488,7 @@
     
   <?php endif; ?>
 
-<?php elseif(checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'faculty', equalityType: 'strict')): ?>
+<?php elseif($currentUserRole === 'faculty'): ?>
   <section class="flex-grow-1 justify-content-center">
     <!-- FACULTY: TOP HEADER FOR SMALL SCREENS -->
     <header class="bg-dark pt-9 pb-11 d-md-none">
@@ -875,7 +875,7 @@
 
   <?php endif; ?>
 
-<?php elseif(checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'admin', equalityType: 'strict')): ?>
+<?php elseif($currentUserRole === 'admin'): ?>
   <section class="flex-grow-1 justify-content-center">
     <!-- FOR SMALL SCREENS -->
     <header class="bg-dark pt-9 pb-11 d-md-none">

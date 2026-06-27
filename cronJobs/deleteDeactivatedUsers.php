@@ -79,7 +79,7 @@
         }
 
         if ($db2 instanceof PDO) {
-          logAppError(db: $db2, usercode: $usercode, url: 'cron://deleteExpiredStudents', type: 'DATABASE', desc: 'Student deletion failed: ' . $ex->getMessage());
+          logAppError(db: $db2, usercode: 'SYSTEM', url: 'cron://deleteExpiredStudents', type: 'DATABASE', desc: 'Student deletion failed: ' . $ex->getMessage());
         }
       }
     }

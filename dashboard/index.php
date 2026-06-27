@@ -1,76 +1,23 @@
-<?php
-require __DIR__ . '/../bootstrap.php';
+<?php // Bootstrapper + Page Worker Integration
+  require __DIR__ . '/../bootstrap.php';
 
-$bootstrapData = bootstrapAccounts(options: [
-  'require_login' => true,
-  'required_roles' => ['student', 'faculty', 'admin']
-]);
+  $bootstrapData = bootstrapAccounts(options: ['require_login' => true, 'required_roles' => ['student', 'faculty', 'admin']]);
 
-extract(array: $bootstrapData);
+  extract(array: $bootstrapData);
+
+  require_once __DIR__ . '/../functions/workers/dashboard.php';
 ?>
 
 <?php // Backend for Dashboard
-function fetchDashboardNotifications(PDO $db, string $role, array $userRecord): array
-{
-  try {
-    if (checkForEquality(value1: $role, value2: 'student', equalityType: 'strict')) {
-      $batchDetails = $userRecord['student_batch_details'] ?? null;
-
-      $STMT_fetchStudentNotifications = $db->prepare(
-        query: 'SELECT notification_heading,
-                  notification_subheading,
-                  notification_expire_timestamp,
-                  notification_batch_value
-          FROM   notification_records
-          WHERE  notification_user_role        = :role
-            AND  notification_expire_timestamp > NOW()
-          ORDER  BY notification_expire_timestamp ASC'
-      );
-      $STMT_fetchStudentNotifications->bindValue(param: ':role', value: 'student');
-      $STMT_fetchStudentNotifications->execute();
-      $notificationRows = $STMT_fetchStudentNotifications->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
-
-      return array_values(array: array_filter(array: $notificationRows, callback: function (array $row) use ($batchDetails): bool {
-        $batches = json_decode(json: $row['notification_batch_value'] ?? '[]', associative: true) ?: [];
-        return in_array(needle: $batchDetails, haystack: $batches, strict: true);
-      }));
-    }
-
-    // Faculty → all non-expired faculty notifications (no batch check needed)
-    // Admin   → all non-expired notifications of any role
-    $whereRole = (checkForEquality(value1: $role, value2: 'faculty', equalityType: 'strict'))
-      ? 'WHERE notification_user_role = :role AND notification_expire_timestamp > NOW()'
-      : 'WHERE notification_expire_timestamp > NOW()'; // admin sees all
-
-    $stmt = $db->prepare(
-      query: "SELECT notification_heading,
-                notification_subheading,
-                notification_expire_timestamp,
-                notification_user_role,
-                notification_batch_value
-        FROM   notification_records
-        $whereRole
-        ORDER  BY notification_expire_timestamp ASC"
-    );
-    if (checkForEquality(value1: $role, value2: 'faculty', equalityType: 'strict')) {
-      $stmt->bindValue(param: ':role', value: 'faculty');
-    }
-    $stmt->execute();
-    return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
-  } catch (PDOException) {
-    return [];
-  }
-}
-
-$dashboardNotifications = fetchDashboardNotifications(db: $db2, role: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), userRecord: $userRecord);
+  $dashboardNotifications = fetchDashboardNotifications(db: $db2, role: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), userRecord: $userRecord);
 ?>
 
 <?php // Headers
-$page_title = "Dashboard | Career Institute";
+  $page_title = "Dashboard | Career Institute";
 
-require_once '../components/accounts/header.php';
+  require_once '../components/accounts/header.php';
 ?>
-<?php if (checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'student', equalityType: 'strict')): ?>
+<?php if ($currentUserRole === 'student'): ?>
   <!-- Student Dashboard Here -->
   <?php if (checkForEquality(value1: (int)$userRecord['student_has_updated_account_profile'], value2: 0, equalityType: 'strict')): ?>
     <section class="flex-grow-1 justify-content-start">
@@ -126,27 +73,28 @@ require_once '../components/accounts/header.php';
                 Student Dashboard
               </span>
               <style>
-                .notif-arrow {
-                  animation: moveArrow 1.2s ease-in-out infinite;
-                }
-
-                @keyframes moveArrow {
-                  0% {
-                    transform: translate(0, 0);
-                    opacity: 1;
+                  .notif-arrow {
+                      animation: moveArrow 1.2s ease-in-out infinite;
                   }
 
-                  50% {
-                    transform: translate(5px, -5px);
-                  }
+                  @keyframes moveArrow {
+                      0% {
+                          transform: translate(0, 0);
+                          opacity: 1;
+                      }
 
-                  100% {
-                    transform: translate(0, 0);
-                    opacity: 1;
+                      50% {
+                          transform: translate(5px, -5px);
+                      }
+
+                      100% {
+                          transform: translate(0, 0);
+                          opacity: 1;
+                      }
                   }
-                }
               </style>
-              <button class="badge bg-success rounded-pill border-0 px-4 mb-5 fs-sm fw-bold"
+              <button
+                class="badge bg-success rounded-pill border-0 px-4 mb-5 fs-sm fw-bold"
                 onclick="openDialog('notifDialog')">
                 Notifications
                 <svg class="notif-arrow" width="24px" height="24px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -226,9 +174,11 @@ require_once '../components/accounts/header.php';
                         </g>
                       </svg>
                     </div>
-                    <a class="text-decoration-none text-dark lead"
+                    <a
+                      class="text-decoration-none text-dark lead"
                       href="/attendance/"
-                      target="_blank">Attendance</a>
+                      target="_blank">Attendance
+                    </a>
                   </div>
                   <div class="d-flex my-5">
                     <div class="badge badge-rounded-circle text-bg-success-subtle mt-1 me-4">
@@ -316,7 +266,7 @@ require_once '../components/accounts/header.php';
 
   <?php endif ?>
 
-<?php elseif (checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'faculty', equalityType: 'strict')): ?>
+<?php elseif ($currentUserRole === 'faculty'): ?>
   <!-- Faculty Dashboard Here -->
   <section class="flex-grow-1 justify-content-start">
     <main class="pt-8 pb-7 pb-md-14 bg-primary">
@@ -339,27 +289,28 @@ require_once '../components/accounts/header.php';
               Faculty Dashboard
             </span>
             <style>
-              .notif-arrow {
-                animation: moveArrow 1.2s ease-in-out infinite;
-              }
-
-              @keyframes moveArrow {
-                0% {
-                  transform: translate(0, 0);
-                  opacity: 1;
+                .notif-arrow {
+                    animation: moveArrow 1.2s ease-in-out infinite;
                 }
 
-                50% {
-                  transform: translate(5px, -5px);
-                }
+                @keyframes moveArrow {
+                    0% {
+                        transform: translate(0, 0);
+                        opacity: 1;
+                    }
 
-                100% {
-                  transform: translate(0, 0);
-                  opacity: 1;
+                    50% {
+                        transform: translate(5px, -5px);
+                    }
+
+                    100% {
+                        transform: translate(0, 0);
+                        opacity: 1;
+                    }
                 }
-              }
             </style>
-            <button class="badge bg-success rounded-pill border-0 px-4 mb-5 fs-sm fw-bold"
+            <button
+              class="badge bg-success rounded-pill border-0 px-4 mb-5 fs-sm fw-bold"
               onclick="openDialog('notifDialog')">
               Notifications
               <svg class="notif-arrow" width="24px" height="24px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -503,17 +454,13 @@ require_once '../components/accounts/header.php';
                 <p class="text-gray-700 mb-5">
                   Profile Setup:
                   <span class="fw-semibold">
-                    <?php echo checkForEquality(value1: (int) ($userRecord['faculty_has_updated_account_profile'] ?? 0), value2: 1, equalityType: 'strict')
-                      ? '<span class="text-success">Completed</span>'
-                      : '<span class="text-danger">Incomplete</span>'; ?>
+                    <?php echo checkForEquality(value1: (int)($userRecord['faculty_has_updated_account_profile'] ?? 0), value2: 1, equalityType: 'strict') ? '<span class="text-success">Completed</span>' : '<span class="text-danger">Incomplete</span>'; ?>
                   </span>
                 </p>
                 <p class="text-gray-700 mb-5">
                   Password status:
                   <span class="fw-semibold">
-                    <?php echo checkForEquality(value1: (int) ($userRecord['faculty_has_updated_password'] ?? 0), value2: 1, equalityType: 'strict')
-                      ? '<span class="text-success">Already Updated</span>'
-                      : '<span class="text-danger text-nowrap">Update required</span>'; ?>
+                    <?php echo checkForEquality(value1: (int)($userRecord['faculty_has_updated_password'] ?? 0), value2: 1, equalityType: 'strict') ? '<span class="text-success">Already Updated</span>' : '<span class="text-danger text-nowrap">Update required</span>'; ?>
                   </span>
                 </p>
               </div>
@@ -525,7 +472,7 @@ require_once '../components/accounts/header.php';
     </main>
   </section>
 
-<?php elseif (checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'admin', equalityType: 'strict')): ?>
+<?php elseif ($currentUserRole === 'admin'): ?>
   <!-- Admin Dashboard Here -->
   <section class="flex-grow-1 justify-content-start">
     <main class="pt-8 pb-7 pb-md-14 bg-primary">
@@ -795,81 +742,82 @@ require_once '../components/accounts/header.php';
 
 <?php endif ?>
 
-<!-- NOTIFICATION DIALOG -->
-<dialog class="ci-dialog" id="notifDialog">
-  <div class="ci-dialog__header">
-    <h5 class="fw-semibold mb-0">Notifications</h5>
-    <button class="ci-dialog__close" onclick="closeDialog('notifDialog')"></button>
-  </div>
+  <!-- NOTIFICATION DIALOG -->
+  <dialog class="ci-dialog" id="notifDialog">
+    <div class="ci-dialog__header">
+      <h5 class="fw-semibold mb-0">Notifications</h5>
+      <button class="ci-dialog__close" onclick="closeDialog('notifDialog')"></button>
+    </div>
 
-  <div class="ci-dialog__body">
+    <div class="ci-dialog__body">
 
-    <?php if (!empty($dashboardNotifications)): ?>
-      <div class="d-flex flex-column gap-3">
+      <?php if (!empty($dashboardNotifications)): ?>
+        <div class="d-flex flex-column gap-3">
 
-        <?php foreach ($dashboardNotifications as $notif):
-          $notificationHeading   = escapeOutput(value: decodeOutput(value: $notif['notification_heading'] ?? ''));
-          $notificationSubject   = escapeOutput(value: decodeOutput(value: $notif['notification_subheading'] ?? ''));
-          $notificationExpiry    = $notif['notification_expire_timestamp'] ?? '';
-          $notificationExpiresIn = $nExpiry ? ceil(num: (strtotime(datetime: $nExpiry) - time()) / 86400) : null;
-        ?>
+          <?php foreach ($dashboardNotifications as $notif):
+            $notificationHeading = escapeOutput(value: decodeOutput(value: $notif['notification_heading'] ?? ''));
+            $notificationSubject = escapeOutput(value: decodeOutput(value: $notif['notification_subheading'] ?? ''));
+            $notificationExpiry = $notif['notification_expire_timestamp'] ?? '';
+            $notificationExpiresIn = $nExpiry ? ceil(num: (strtotime(datetime: $nExpiry) - time()) / 86400) : null;
+            ?>
 
-          <div class="border rounded-3 p-3">
-            <div class="fw-semibold"><?php echo $notificationHeadingHeading; ?></div>
-            <div class="text-body-secondary fs-sm mt-1"><?php echo $notificationSubject; ?></div>
-          </div>
+            <div class="border rounded-3 p-3">
+              <div class="fw-semibold"><?php echo $notificationHeadingHeading; ?></div>
+              <div class="text-body-secondary fs-sm mt-1"><?php echo $notificationSubject; ?></div>
+            </div>
 
-        <?php endforeach; ?>
+          <?php endforeach; ?>
 
-      </div>
-    <?php else: ?>
-      <div class="text-center py-5 text-body-secondary">
-        No notifications available
-      </div>
-    <?php endif; ?>
+        </div>
+      <?php else: ?>
+        <div class="text-center py-5 text-body-secondary">
+          No notifications available
+        </div>
+      <?php endif; ?>
 
-  </div>
+    </div>
 
-  <div class="ci-dialog__footer">
-    <button class="btn btn-outline-secondary rounded-pill px-4"
-      onclick="closeDialog('notifDialog')">
-      Close
-    </button>
-  </div>
-</dialog>
+    <div class="ci-dialog__footer">
+      <button
+        class="btn btn-outline-secondary rounded-pill px-4"
+        onclick="closeDialog('notifDialog')">
+        Close
+      </button>
+    </div>
+  </dialog>
 
-<script type="text/javascript">
-  function openDialog(id) {
-    const dialog = document.getElementById(id);
-    if(dialog instanceof HTMLDialogElement) {
-      dialog.showModal();
+  <script type="text/javascript">
+    function openDialog(id) {
+      const dialog = document.getElementById(id);
+      if (dialog instanceof HTMLDialogElement) {
+        dialog.showModal();
+      }
     }
-  }
 
-  function closeDialog(id) {
-    const dialog = document.getElementById(id);
-    if(dialog instanceof HTMLDialogElement) {
-      dialog.close();
+    function closeDialog(id) {
+      const dialog = document.getElementById(id);
+      if (dialog instanceof HTMLDialogElement) {
+        dialog.close();
+      }
     }
-  }
-</script>
+  </script>
 
-<script type="text/javascript">
-  function dismissNotif(index) {
-    const el = document.getElementById('notif-' + index);
-    if (el instanceof HTMLElement) {
-      el.style.transition = 'opacity .2s ease, transform .2s ease';
-      el.style.opacity = '0';
-      el.style.transform = 'translateY(-6px)';
-      setTimeout(function() {
-        el.remove();
-        const list = document.getElementById('notifList');
-        if (list && !list.querySelector('.card')) {
-          list.closest('.container').remove();
-        }
-      }, 200);
+  <script type="text/javascript">
+    function dismissNotif(index) {
+      const el = document.getElementById('notif-' + index);
+      if (el instanceof HTMLElement) {
+        el.style.transition = 'opacity .2s ease, transform .2s ease';
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(function () {
+          el.remove();
+          const list = document.getElementById('notifList');
+          if (list && !list.querySelector('.card')) {
+            list.closest('.container').remove();
+          }
+        }, 200);
+      }
     }
-  }
-</script>
+  </script>
 
 <?php require_once __DIR__ . '/../components/accounts/footer.php'; ?>

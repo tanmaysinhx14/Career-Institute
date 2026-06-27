@@ -2,10 +2,7 @@
   require __DIR__ . '/../bootstrap.php';
 
   $bootstrapData = bootstrapAccounts(
-    options: ['require_login' => true,
-              'required_roles' => ['admin', 'student']
-    ]
-  );
+    options: ['require_login' => true, 'required_roles' => ['admin', 'student']]);
 
   extract(array: $bootstrapData);
 
@@ -13,7 +10,7 @@
 ?>
 
 <?php // Backend for Attendances
-  if (checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'admin', equalityType: 'strict')) {
+  if ($currentUserRole === 'admin') {
     $csrfToken = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 
     $activeBatchListRaw = retrieveActiveBatchlist(db: $db2);
@@ -36,7 +33,7 @@
     if (isset($_POST['createAttendance'])) {
       $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
-      if (validateCsrfToken(token: $csrfToken)) {
+      if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
         unsetCsrfToken();
 
         $postBatch = escapeOutput(value: $_POST['attendance_batch'] ?? '');
@@ -69,7 +66,7 @@
     if (isset($_POST['updateAttendance'])) {
       $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
-      if (validateCsrfToken(token: $csrfToken)) {
+      if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
         unsetCsrfToken();
 
         $postBatch = escapeOutput(value: $_POST['attendance_batch'] ?? '');
@@ -86,7 +83,7 @@
     if (isset($_POST['deleteAttendance'])) {
       $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
-      if (validateCsrfToken(token: $csrfToken)) {
+      if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
         unsetCsrfToken();
 
         $postBatch = escapeOutput(value: $_POST['attendance_batch'] ?? '');
@@ -97,7 +94,7 @@
       else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
   }
-  elseif (checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'student', equalityType: 'strict')) {
+  elseif ($currentUserRole === 'student') {
     $attendanceByDate = [];
     $attendanceStats = [];
     $month = (int)date(format: 'n');
@@ -122,9 +119,9 @@
   require_once '../components/breadcrumb.php';
 ?>
 
-<link rel="stylesheet" href="./attendance-styler.css"/>
+  <link rel="stylesheet" href="./attendance-styler.css"/>
 
-<?php if (checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'admin', equalityType: 'strict')): ?>
+<?php if ($currentUserRole === 'admin'): ?>
   <section class="flex-grow-1 justify-content-start">
     <div class="container-xxl">
       <div class="row gx-0 justify-content-center">
@@ -594,7 +591,7 @@
     });
   </script>
 
-<?php elseif (checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'student', equalityType: 'strict')): ?>
+<?php elseif ($currentUserRole === 'student'): ?>
   <section class="flex-grow-1 justify-content-start">
     <div class="container-xxl d-flex flex-column">
       <div class="row gx-0 align-items-center justify-content-center">

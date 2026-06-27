@@ -8,56 +8,41 @@
    */
   function runUserManagerBackend(PDO $db1, PDO $db2): array {
     $batchListConfig = retrieveActiveBatchlist(db: $db2);
-    $activeBatchList = json_decode(json: (string) ($batchListConfig['value'] ?? '[]'), associative: true);
+    $activeBatchList = json_decode(json: (string)($batchListConfig['value'] ?? '[]'), associative: true);
     if (!is_array(value: $activeBatchList)) {
       $activeBatchList = [];
     }
 
-    function ciEscape(mixed $value): string
-    {
-      return htmlspecialchars(string: (string) ($value ?? ''), flags: ENT_QUOTES, encoding: 'UTF-8');
+    function ciEscape(mixed $value): string {
+      return htmlspecialchars(string: (string)($value ?? ''), flags: ENT_QUOTES, encoding: 'UTF-8');
     }
 
-    function ciDecode(mixed $value): string
-    {
-      return decodeOutput(value: (string) ($value ?? ''));
+    function ciDecode(mixed $value): string {
+      return decodeOutput(value: (string)($value ?? ''));
     }
 
-    function ciDisplay(mixed $value): string
-    {
+    function ciDisplay(mixed $value): string {
       return ciEscape(value: ciDecode(value: $value));
     }
 
-    function ciNullableString(mixed $value): ?string
-    {
-      $value = trim(string: (string) ($value ?? ''));
+    function ciNullableString(mixed $value): ?string {
+      $value = trim(string: (string)($value ?? ''));
       return $value === '' ? null : $value;
     }
 
-    function ciBindNullableString(PDOStatement $stmt, string $parameter, ?string $value): void
-    {
+    function ciBindNullableString(PDOStatement $stmt, string $parameter, ?string $value): void {
       $stmt->bindValue(param: $parameter, value: $value, type: is_null(value: $value) ? PDO::PARAM_NULL : PDO::PARAM_STR);
     }
 
-    function ciJsonForDataset(array $record): string
-    {
+    function ciJsonForDataset(array $record): string {
       unset(
-        $record['student_password'],
-        $record['faculty_password'],
-        $record['faculty_reference_code'],
-        $record['admin_password'],
-        $record['student_current_active_session'],
-        $record['faculty_current_active_session'],
-        $record['admin_current_active_session']
-      );
+        $record['student_password'], $record['faculty_password'], $record['faculty_reference_code'], $record['admin_password'], $record['student_current_active_session'], $record['faculty_current_active_session'], $record['admin_current_active_session']);
 
       return htmlspecialchars(
-        string: json_encode(value: $record, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), flags: ENT_QUOTES, encoding: 'UTF-8'
-      );
+        string: json_encode(value: $record, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), flags: ENT_QUOTES, encoding: 'UTF-8');
     }
 
-    function ciFetchStudentRecords(PDO $db): array
-    {
+    function ciFetchStudentRecords(PDO $db): array {
       try {
         $stmt = $db->query(
           query: 'SELECT sd.student_id,
@@ -88,17 +73,16 @@
               ON sd.student_id = sc.student_id
             LEFT JOIN student_timestamps st
               ON sd.student_id = st.student_id
-            ORDER BY sd.student_id DESC'
-        );
+            ORDER BY sd.student_id DESC');
 
         return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
-      } catch (PDOException) {
+      }
+      catch (PDOException) {
         return [];
       }
     }
 
-    function ciFetchFacultyRecords(PDO $db): array
-    {
+    function ciFetchFacultyRecords(PDO $db): array {
       try {
         $stmt = $db->query(
           query: 'SELECT fd.faculty_id,
@@ -123,17 +107,16 @@
               ON fd.faculty_id = fc.faculty_id
             LEFT JOIN faculty_timestamps ft
               ON fd.faculty_id = ft.faculty_id
-            ORDER BY fd.faculty_id DESC'
-        );
+            ORDER BY fd.faculty_id DESC');
 
         return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
-      } catch (PDOException) {
+      }
+      catch (PDOException) {
         return [];
       }
     }
 
-    function ciFetchAdminRecords(PDO $db): array
-    {
+    function ciFetchAdminRecords(PDO $db): array {
       try {
         $stmt = $db->query(
           query: 'SELECT admin_id,
@@ -144,17 +127,16 @@
                     admin_bio,
                     admin_current_active_session
             FROM admin_details
-            ORDER BY admin_id DESC'
-        );
+            ORDER BY admin_id DESC');
 
         return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
-      } catch (PDOException) {
+      }
+      catch (PDOException) {
         return [];
       }
     }
 
-    function ciStudentEmailExists(PDO $db, string $email, int $studentId): bool
-    {
+    function ciStudentEmailExists(PDO $db, string $email, int $studentId): bool {
       $stmt = $db->prepare(query: 'SELECT student_id FROM student_details WHERE student_email = :email AND student_id != :id LIMIT 1');
       $stmt->bindValue(param: ':email', value: $email);
       $stmt->bindValue(param: ':id', value: $studentId, type: PDO::PARAM_INT);
@@ -163,8 +145,7 @@
       return $stmt->fetchColumn() !== false;
     }
 
-    function ciStudentUsernameExists(PDO $db, string $username, int $studentId): bool
-    {
+    function ciStudentUsernameExists(PDO $db, string $username, int $studentId): bool {
       $stmt = $db->prepare(query: 'SELECT student_id FROM student_details WHERE student_username = :username AND student_id != :id LIMIT 1');
       $stmt->bindValue(param: ':username', value: $username);
       $stmt->bindValue(param: ':id', value: $studentId, type: PDO::PARAM_INT);
@@ -173,8 +154,7 @@
       return $stmt->fetchColumn() !== false;
     }
 
-    function ciFacultyEmailExists(PDO $db, string $email, int $facultyId): bool
-    {
+    function ciFacultyEmailExists(PDO $db, string $email, int $facultyId): bool {
       $stmt = $db->prepare(query: 'SELECT faculty_id FROM faculty_details WHERE faculty_email = :email AND faculty_id != :id LIMIT 1');
       $stmt->bindValue(param: ':email', value: $email);
       $stmt->bindValue(param: ':id', value: $facultyId, type: PDO::PARAM_INT);
@@ -183,8 +163,7 @@
       return $stmt->fetchColumn() !== false;
     }
 
-    function ciFacultyUsernameExists(PDO $db, string $username, int $facultyId): bool
-    {
+    function ciFacultyUsernameExists(PDO $db, string $username, int $facultyId): bool {
       $stmt = $db->prepare(query: 'SELECT faculty_id FROM faculty_details WHERE faculty_username = :username AND faculty_id != :id LIMIT 1');
       $stmt->bindValue(param: ':username', value: $username);
       $stmt->bindValue(param: ':id', value: $facultyId, type: PDO::PARAM_INT);
@@ -193,8 +172,7 @@
       return $stmt->fetchColumn() !== false;
     }
 
-    function ciFetchUsercodeById(PDO $db, string $table, string $idColumn, string $usercodeColumn, int $id): ?string
-    {
+    function ciFetchUsercodeById(PDO $db, string $table, string $idColumn, string $usercodeColumn, int $id): ?string {
       $stmt = $db->prepare(query: "SELECT $usercodeColumn FROM $table WHERE $idColumn = :id LIMIT 1");
       $stmt->bindValue(param: ':id', value: $id, type: PDO::PARAM_INT);
       $stmt->execute();
@@ -217,28 +195,28 @@
       switch ($selectedUserRole) {
         case 'student':
           redirectTo(url: './?view=student');
-          // Redirect To Function is equivalent of using break; statement
+        // Redirect To Function is equivalent of using break; statement
         case 'faculty':
           redirectTo(url: './?view=faculty');
-          // Redirect To Function is equivalent of using break; statement
+        // Redirect To Function is equivalent of using break; statement
         case 'admin':
           redirectTo(url: './?view=admin');
-          // Redirect To Function is equivalent of using break; statement
+        // Redirect To Function is equivalent of using break; statement
         default:
           redirectTo(url: './');
-          // Redirect To Function is equivalent of using break; statement
+        // Redirect To Function is equivalent of using break; statement
       }
     }
 
     if (isset($_POST['editStudentRecord'])) {
       $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
-      if (validateCsrfToken(token: $csrfToken)) {
+      if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
         unsetCsrfToken();
 
-        $studentId = (int) ($_POST['edit_student_id'] ?? 0);
-        $studentName = trim(string: (string) ($_POST['edit_student_name'] ?? ''));
-        $studentEmail = trim(string: (string) ($_POST['edit_student_email'] ?? ''));
+        $studentId = (int)($_POST['edit_student_id'] ?? 0);
+        $studentName = trim(string: (string)($_POST['edit_student_name'] ?? ''));
+        $studentEmail = trim(string: (string)($_POST['edit_student_email'] ?? ''));
         $studentUsername = ciNullableString(value: $_POST['edit_student_username'] ?? null);
         $studentFatherName = ciNullableString(value: $_POST['edit_student_father_name'] ?? null);
         $studentGuardianName = ciNullableString(value: $_POST['edit_student_guardian_name'] ?? null);
@@ -247,7 +225,7 @@
         $studentBio = ciNullableString(value: $_POST['edit_student_bio'] ?? null);
         $activationStatus = isset($_POST['edit_student_account_activation_status']) ? 1 : 0;
         $emailPreference = isset($_POST['edit_student_has_opted_email_communication']) ? 1 : 0;
-        $malpracticeCounter = max(0, min(9, (int) ($_POST['edit_student_malpractice_counter'] ?? 0)));
+        $malpracticeCounter = max(0, min(9, (int)($_POST['edit_student_malpractice_counter'] ?? 0)));
 
         $isValid = true;
 
@@ -271,37 +249,37 @@
             if (ciStudentEmailExists(db: $db1, email: $studentEmail, studentId: $studentId)) {
               setToast(message: 'This email address is already used by another student.', type: 'danger', duration: 6000);
               $isValid = false;
-            } elseif (!is_null(value: $studentUsername) && ciStudentUsernameExists(db: $db1, username: $studentUsername, studentId: $studentId)) {
+            }
+            elseif (!is_null(value: $studentUsername) && ciStudentUsernameExists(db: $db1, username: $studentUsername, studentId: $studentId)) {
               setToast(message: 'This username is already used by another student.', type: 'danger', duration: 6000);
               $isValid = false;
             }
-          } catch (PDOException) {
+          }
+          catch (PDOException) {
             setToast(message: 'Unable to validate the student record. Please try again.', type: 'danger', duration: 6000);
             $isValid = false;
           }
         }
 
         if ($isValid) {
-          $attempt = 0;
-          $maxRetries = 3;
+          $maxRetriesForUpdatingStudentRecord = 3;
 
-          while ($attempt < $maxRetries) {
+          for ($currentAttemptForUpdatingStudentRecord = 1; $currentAttemptForUpdatingStudentRecord <= $maxRetriesForUpdatingStudentRecord; $currentAttemptForUpdatingStudentRecord++) {
             try {
               $db1->beginTransaction();
 
               $updateDetails = $db1->prepare(
                 query: 'UPDATE student_details
-                  SET student_email = :email,
-                      student_username = :username,
-                      student_name = :name,
-                      student_father_name = :fatherName,
-                      student_guardian_name = :guardianName,
-                      student_batch_details = :batchDetails,
-                      student_school_name = :schoolName,
-                      student_bio = :bio
-                  WHERE student_id = :id
-                  LIMIT 1'
-              );
+        SET student_email = :email,
+            student_username = :username,
+            student_name = :name,
+            student_father_name = :fatherName,
+            student_guardian_name = :guardianName,
+            student_batch_details = :batchDetails,
+            student_school_name = :schoolName,
+            student_bio = :bio
+        WHERE student_id = :id
+        LIMIT 1');
               $updateDetails->bindValue(param: ':email', value: $studentEmail);
               ciBindNullableString(stmt: $updateDetails, parameter: ':username', value: $studentUsername);
               $updateDetails->bindValue(param: ':name', value: $studentName);
@@ -315,13 +293,12 @@
 
               $updateConfig = $db1->prepare(
                 query: 'UPDATE student_configurations
-                  SET student_email = :email,
-                      student_account_activation_status = :activationStatus,
-                      student_has_opted_email_communication = :emailPreference,
-                      student_malpractice_counter = :malpracticeCounter
-                  WHERE student_id = :id
-                  LIMIT 1'
-              );
+        SET student_email = :email,
+            student_account_activation_status = :activationStatus,
+            student_has_opted_email_communication = :emailPreference,
+            student_malpractice_counter = :malpracticeCounter
+        WHERE student_id = :id
+        LIMIT 1');
               $updateConfig->bindValue(param: ':email', value: $studentEmail);
               $updateConfig->bindValue(param: ':activationStatus', value: $activationStatus, type: PDO::PARAM_INT);
               $updateConfig->bindValue(param: ':emailPreference', value: $emailPreference, type: PDO::PARAM_INT);
@@ -331,11 +308,10 @@
 
               $updateTimestamps = $db1->prepare(
                 query: 'UPDATE student_timestamps
-                  SET student_email = :email,
-                      student_profile_updating_timestamp = :profileUpdatedAt
-                  WHERE student_id = :id
-                  LIMIT 1'
-              );
+        SET student_email = :email,
+            student_profile_updating_timestamp = :profileUpdatedAt
+        WHERE student_id = :id
+        LIMIT 1');
               $updateTimestamps->bindValue(param: ':email', value: $studentEmail);
               $updateTimestamps->bindValue(param: ':profileUpdatedAt', value: getCurrentTimestamp());
               $updateTimestamps->bindValue(param: ':id', value: $studentId, type: PDO::PARAM_INT);
@@ -343,9 +319,8 @@
 
               $updateDeviceDetails = $db1->prepare(
                 query: 'UPDATE student_devicedetails
-                  SET student_email = :email
-                  WHERE student_id = :id'
-              );
+        SET student_email = :email
+        WHERE student_id = :id');
               $updateDeviceDetails->bindValue(param: ':email', value: $studentEmail);
               $updateDeviceDetails->bindValue(param: ':id', value: $studentId, type: PDO::PARAM_INT);
               $updateDeviceDetails->execute();
@@ -354,7 +329,8 @@
               setToast(message: 'Student record updated successfully.', type: 'success', duration: 5000);
               redirectTo(url: './?view=students');
               // Redirect To Function is equivalent of using break; statement
-            } catch (PDOException $ex) {
+            }
+            catch (PDOException $ex) {
               if ($db1->inTransaction()) {
                 $db1->rollBack();
               }
@@ -365,27 +341,28 @@
                 break;
               }
 
-              $attempt++;
-              sleep(seconds: 3);
+              if ($currentAttemptForUpdatingStudentRecord === $maxRetriesForUpdatingStudentRecord) {
+                setToast(message: 'Failed to update the student record after multiple attempts.', type: 'danger');
+                break;
+              }
+
+              sleep(seconds: 2 ** $currentAttemptForUpdatingStudentRecord);
             }
           }
-
-          if ($attempt >= $maxRetries) {
-            setToast(message: 'Failed to update the student record after multiple attempts.', type: 'danger');
-          }
         }
-      } else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+      }
+      else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
 
     if (isset($_POST['editFacultyRecord'])) {
       $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
-      if (validateCsrfToken(token: $csrfToken)) {
+      if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
         unsetCsrfToken();
 
-        $facultyId = (int) ($_POST['edit_faculty_id'] ?? 0);
-        $facultyName = trim(string: (string) ($_POST['edit_faculty_name'] ?? ''));
-        $facultyEmail = trim(string: (string) ($_POST['edit_faculty_email'] ?? ''));
+        $facultyId = (int)($_POST['edit_faculty_id'] ?? 0);
+        $facultyName = trim(string: (string)($_POST['edit_faculty_name'] ?? ''));
+        $facultyEmail = trim(string: (string)($_POST['edit_faculty_email'] ?? ''));
         $facultyUsername = ciNullableString(value: $_POST['edit_faculty_username'] ?? null);
         $facultyBio = ciNullableString(value: $_POST['edit_faculty_bio'] ?? null);
         $activationStatus = isset($_POST['edit_faculty_account_activation_status']) ? 1 : 0;
@@ -434,33 +411,32 @@
             if (ciFacultyEmailExists(db: $db1, email: $facultyEmail, facultyId: $facultyId)) {
               setToast(message: 'This email address is already used by another faculty member.', type: 'danger', duration: 6000);
               $isValid = false;
-            } elseif (!is_null(value: $facultyUsername) && ciFacultyUsernameExists(db: $db1, username: $facultyUsername, facultyId: $facultyId)) {
+            }
+            elseif (!is_null(value: $facultyUsername) && ciFacultyUsernameExists(db: $db1, username: $facultyUsername, facultyId: $facultyId)) {
               setToast(message: 'This username is already used by another faculty member.', type: 'danger', duration: 6000);
               $isValid = false;
             }
-          } catch (PDOException) {
+          }
+          catch (PDOException) {
             setToast(message: 'Unable to validate the faculty record. Please try again.', type: 'danger', duration: 6000);
             $isValid = false;
           }
         }
 
         if ($isValid) {
-          $attempt = 0;
-          $maxRetries = 3;
-
-          while ($attempt < $maxRetries) {
+          $maxRetriesForUpdatingFacultyRecord = 3;
+          for ($currentAttemptForUpdatingFacultyRecord = 1; $currentAttemptForUpdatingFacultyRecord <= $maxRetriesForUpdatingFacultyRecord; $currentAttemptForUpdatingFacultyRecord++) {
             try {
               $db1->beginTransaction();
 
               $updateDetails = $db1->prepare(
                 query: 'UPDATE faculty_details
-                  SET faculty_email = :email,
-                      faculty_username = :username,
-                      faculty_name = :name,
-                      faculty_bio = :bio
-                  WHERE faculty_id = :id
-                  LIMIT 1'
-              );
+        SET faculty_email = :email,
+            faculty_username = :username,
+            faculty_name = :name,
+            faculty_bio = :bio
+        WHERE faculty_id = :id
+        LIMIT 1');
               $updateDetails->bindValue(param: ':email', value: $facultyEmail);
               ciBindNullableString(stmt: $updateDetails, parameter: ':username', value: $facultyUsername);
               $updateDetails->bindValue(param: ':name', value: $facultyName);
@@ -470,13 +446,12 @@
 
               $updateConfig = $db1->prepare(
                 query: 'UPDATE faculty_configurations
-                  SET faculty_email = :email,
-                      faculty_account_activation_status = :activationStatus,
-                      faculty_has_opted_email_communication = :emailPreference,
-                      faculty_batch_subject_map = :batchSubjectMap
-                  WHERE faculty_id = :id
-                  LIMIT 1'
-              );
+        SET faculty_email = :email,
+            faculty_account_activation_status = :activationStatus,
+            faculty_has_opted_email_communication = :emailPreference,
+            faculty_batch_subject_map = :batchSubjectMap
+        WHERE faculty_id = :id
+        LIMIT 1');
               $updateConfig->bindValue(param: ':email', value: $facultyEmail);
               $updateConfig->bindValue(param: ':activationStatus', value: $activationStatus, type: PDO::PARAM_INT);
               $updateConfig->bindValue(param: ':emailPreference', value: $emailPreference, type: PDO::PARAM_INT);
@@ -486,19 +461,17 @@
 
               $updateTimestamps = $db1->prepare(
                 query: 'UPDATE faculty_timestamps
-                  SET faculty_email = :email
-                  WHERE faculty_id = :id
-                  LIMIT 1'
-              );
+        SET faculty_email = :email
+        WHERE faculty_id = :id
+        LIMIT 1');
               $updateTimestamps->bindValue(param: ':email', value: $facultyEmail);
               $updateTimestamps->bindValue(param: ':id', value: $facultyId, type: PDO::PARAM_INT);
               $updateTimestamps->execute();
 
               $updateDeviceDetails = $db1->prepare(
                 query: 'UPDATE faculty_devicedetails
-                  SET faculty_email = :email
-                  WHERE faculty_id = :id'
-              );
+        SET faculty_email = :email
+        WHERE faculty_id = :id');
               $updateDeviceDetails->bindValue(param: ':email', value: $facultyEmail);
               $updateDeviceDetails->bindValue(param: ':id', value: $facultyId, type: PDO::PARAM_INT);
               $updateDeviceDetails->execute();
@@ -507,7 +480,8 @@
               setToast(message: 'Faculty record updated successfully.', type: 'success', duration: 5000);
               redirectTo(url: './?view=faculty');
               // Redirect To Function is equivalent of using break; statement
-            } catch (PDOException $ex) {
+            }
+            catch (PDOException $ex) {
               if ($db1->inTransaction()) {
                 $db1->rollBack();
               }
@@ -518,36 +492,35 @@
                 break;
               }
 
-              $attempt++;
-              sleep(seconds: 3);
+              if ($currentAttemptForUpdatingFacultyRecord === $maxRetriesForUpdatingFacultyRecord) {
+                setToast(message: 'Failed to update the faculty record after multiple attempts.', type: 'danger');
+                break;
+              }
+
+              sleep(seconds: 2 ** $currentAttemptForUpdatingFacultyRecord);
             }
           }
-
-          if ($attempt >= $maxRetries) {
-            setToast(message: 'Failed to update the faculty record after multiple attempts.', type: 'danger');
-          }
         }
-      } else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+      }
+      else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
 
     if (isset($_POST['deleteStudentRecord'])) {
       $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
-      if (validateCsrfToken(token: $csrfToken)) {
+      if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
         unsetCsrfToken();
 
-        $studentId = (int) ($_POST['delete_student_id'] ?? 0);
-        $studentUsercode = $studentId > 0
-          ? ciFetchUsercodeById(db: $db1, table: 'student_details', idColumn: 'student_id', usercodeColumn: 'student_usercode', id: $studentId)
-          : null;
+        $studentId = (int)($_POST['delete_student_id'] ?? 0);
+        $studentUsercode = $studentId > 0 ? ciFetchUsercodeById(db: $db1, table: 'student_details', idColumn: 'student_id', usercodeColumn: 'student_usercode', id: $studentId) : null;
 
         if (is_null(value: $studentUsercode)) {
           setToast(message: 'Invalid student record. Please try again.', type: 'danger', duration: 6000);
-        } else {
-          $attempt = 0;
-          $maxRetries = 3;
+        }
+        else {
+          $maxRetriesForDeletingStudentRecord = 3;
 
-          while ($attempt < $maxRetries) {
+          for ($currentAttemptForDeletingStudentRecord = 1; $currentAttemptForDeletingStudentRecord <= $maxRetriesForDeletingStudentRecord; $currentAttemptForDeletingStudentRecord++) {
             $db2TransactionStarted = false;
 
             try {
@@ -557,8 +530,7 @@
                 $db2->beginTransaction();
                 $db2TransactionStarted = true;
 
-                foreach (['DELETE FROM email_records WHERE email_usercode = :usercode',
-                    'DELETE FROM app_errorLog WHERE error_usercode = :usercode'] as $sql) {
+                foreach (['DELETE FROM email_records WHERE email_usercode = :usercode', 'DELETE FROM app_errorLog WHERE error_usercode = :usercode'] as $sql) {
                   $stmt = $db2->prepare(query: $sql);
                   $stmt->bindValue(param: ':usercode', value: $studentUsercode);
                   $stmt->execute();
@@ -568,17 +540,15 @@
               foreach (['student_devicedetails', 'student_configurations', 'student_timestamps'] as $table) {
                 $stmt = $db1->prepare(
                   query: "DELETE FROM $table
-                          WHERE student_usercode = :usercode"
-                );
+                WHERE student_usercode = :usercode");
                 $stmt->bindValue(param: ':usercode', value: $studentUsercode);
                 $stmt->execute();
               }
 
               $deleteDetails = $db1->prepare(
                 query: 'DELETE FROM student_details 
-                        WHERE student_usercode = :usercode 
-                        LIMIT 1'
-              );
+              WHERE student_usercode = :usercode 
+              LIMIT 1');
               $deleteDetails->bindValue(param: ':usercode', value: $studentUsercode);
               $deleteDetails->execute();
 
@@ -589,8 +559,10 @@
               $db1->commit();
               setToast(message: 'Student record deleted successfully.', type: 'success', duration: 5000);
               redirectTo(url: './?view=students');
+
               // Redirect To Function is equivalent of using break; statement
-            } catch (PDOException $ex) {
+            }
+            catch (PDOException $ex) {
               if ($db1->inTransaction()) {
                 $db1->rollBack();
               }
@@ -604,36 +576,35 @@
                 break;
               }
 
-              $attempt++;
-              sleep(seconds: 3);
+              if ($currentAttemptForDeletingStudentRecord === $maxRetriesForDeletingStudentRecord) {
+                setToast(message: 'Failed to delete the student record after multiple attempts.', type: 'danger');
+                break;
+              }
+
+              sleep(seconds: 2 ** $currentAttemptForDeletingStudentRecord);
             }
           }
-
-          if ($attempt >= $maxRetries) {
-            setToast(message: 'Failed to delete the student record after multiple attempts.', type: 'danger');
-          }
         }
-      } else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+      }
+      else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
 
     if (isset($_POST['deleteFacultyRecord'])) {
       $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
-      if (validateCsrfToken(token: $csrfToken)) {
+      if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
         unsetCsrfToken();
 
-        $facultyId = (int) ($_POST['delete_faculty_id'] ?? 0);
-        $facultyUsercode = $facultyId > 0
-          ? ciFetchUsercodeById(db: $db1, table: 'faculty_details', idColumn: 'faculty_id', usercodeColumn: 'faculty_usercode', id: $facultyId)
-          : null;
+        $facultyId = (int)($_POST['delete_faculty_id'] ?? 0);
+        $facultyUsercode = $facultyId > 0 ? ciFetchUsercodeById(db: $db1, table: 'faculty_details', idColumn: 'faculty_id', usercodeColumn: 'faculty_usercode', id: $facultyId) : null;
 
         if (is_null(value: $facultyUsercode)) {
           setToast(message: 'Invalid faculty record. Please try again.', type: 'danger', duration: 6000);
-        } else {
-          $attempt = 0;
-          $maxRetries = 3;
+        }
+        else {
+          $maxRetriesForDeletingFacultyRecord = 3;
 
-          while ($attempt < $maxRetries) {
+          for ($currentAttemptForDeletingFacultyRecord = 1; $currentAttemptForDeletingFacultyRecord <= $maxRetriesForDeletingFacultyRecord; $currentAttemptForDeletingFacultyRecord++) {
             $db2TransactionStarted = false;
 
             try {
@@ -643,12 +614,7 @@
                 $db2->beginTransaction();
                 $db2TransactionStarted = true;
 
-                foreach (
-                  [
-                    'DELETE FROM email_records WHERE email_usercode = :usercode',
-                    'DELETE FROM app_errorLog WHERE error_usercode = :usercode',
-                  ] as $sql
-                ) {
+                foreach (['DELETE FROM email_records WHERE email_usercode = :usercode', 'DELETE FROM app_errorLog WHERE error_usercode = :usercode'] as $sql) {
                   $stmt = $db2->prepare(query: $sql);
                   $stmt->bindValue(param: ':usercode', value: $facultyUsercode);
                   $stmt->execute();
@@ -673,7 +639,8 @@
               setToast(message: 'Faculty record deleted successfully.', type: 'success', duration: 5000);
               redirectTo(url: './?view=faculty');
               // Redirect To Function is equivalent of using break; statement
-            } catch (PDOException $ex) {
+            }
+            catch (PDOException $ex) {
               if ($db1->inTransaction()) {
                 $db1->rollBack();
               }
@@ -687,16 +654,17 @@
                 break;
               }
 
-              $attempt++;
-              sleep(seconds: 3);
+              if ($currentAttemptForDeletingFacultyRecord === $maxRetriesForDeletingFacultyRecord) {
+                setToast(message: 'Failed to delete the faculty record after multiple attempts.', type: 'danger');
+                break;
+              }
+
+              sleep(seconds: 2 ** $currentAttemptForDeletingFacultyRecord);
             }
           }
-
-          if ($attempt >= $maxRetries) {
-            setToast(message: 'Failed to delete the faculty record after multiple attempts.', type: 'danger');
-          }
         }
-      } else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+      }
+      else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
 
     $fetchedRecords = [];
@@ -709,12 +677,14 @@
       $activeRecordRole = 'student';
       $pageHeading = 'Student Records';
       $pageSubheading = 'View, edit, or delete registered student accounts.';
-    } elseif (checkForEquality(value1: $viewParameter, value2: 'faculty', equalityType: 'strict')) {
+    }
+    elseif (checkForEquality(value1: $viewParameter, value2: 'faculty', equalityType: 'strict')) {
       $fetchedRecords = ciFetchFacultyRecords(db: $db1);
       $activeRecordRole = 'faculty';
       $pageHeading = 'Faculty Records';
       $pageSubheading = 'View, edit, or delete registered faculty accounts.';
-    } elseif (checkForEquality(value1: $viewParameter, value2: 'admin', equalityType: 'strict')) {
+    }
+    elseif (checkForEquality(value1: $viewParameter, value2: 'admin', equalityType: 'strict')) {
       $fetchedRecords = ciFetchAdminRecords(db: $db1);
       $activeRecordRole = 'admin';
       $pageHeading = 'Admin Records';

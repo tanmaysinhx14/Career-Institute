@@ -1,4 +1,4 @@
-<?php
+<?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
   $bootstrapData = bootstrapAccounts(options: [
@@ -35,7 +35,7 @@
     $batchValue = ($notificationRole === 'student') ? json_encode(value: $batches) : json_encode(value: []);
     $csrfToken  = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCsrfToken(token: $csrfToken)) {
+    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
       unsetCsrfToken();
 
       $isValidNotification = true;
@@ -82,7 +82,7 @@
     $batchValue  = ($notificationRole === 'student') ? json_encode(value: $notificationBatches) : json_encode(value: []);
     $csrfToken   = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCsrfToken(token: $csrfToken)) {
+    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
       unsetCsrfToken();
 
       $isValidNotification = true;
@@ -125,7 +125,7 @@
     $notificationDeleteID  = (int) (escapeOutput(value: $_POST['delete_notification_id']) ?? 0);
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCsrfToken(token: $csrfToken)) {
+    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
       unsetCsrfToken();
 
       if ($notificationDeleteID > 0) {

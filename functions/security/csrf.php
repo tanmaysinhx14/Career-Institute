@@ -11,7 +11,7 @@
     return $_SESSION['csrf_token'];
   }
 
-  function validateCsrfToken(string $token): ?bool {
+  function validateCSRFToken(string $token): ?bool {
     return isset($_SESSION['csrf_token']) && hash_equals(known_string: $_SESSION['csrf_token'], user_string: $token);
   }
 

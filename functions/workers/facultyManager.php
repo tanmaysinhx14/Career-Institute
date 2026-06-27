@@ -8,7 +8,7 @@
    */
   function runFacultyManagerBackend(PDO $db1, PDO $db2): array {
     $activeBatchesRaw = retrieveActiveBatchlist(db: $db2);
-    $activeBatchList  = json_decode(json: $activeBatchesRaw['value'] ?? '[]', associative: true) ?: [];
+    $activeBatchList = json_decode(json: $activeBatchesRaw['value'] ?? '[]', associative: true) ?: [];
 
     $activeSubjectsRaw = retrieveActiveSubjectlist(db: $db2);
     $activeSubjects = json_decode(json: $activeSubjectsRaw['value'] ?? '[]', associative: true) ?: [];
@@ -33,7 +33,7 @@
                                 ORDER BY fd.faculty_id DESC';
         $fetchFaculty = $db->query(query: $STMT_fetchFaculty);
         return $fetchFaculty->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
-      } 
+      }
       catch (PDOException) {
         return [];
       }
@@ -56,11 +56,7 @@
         $s = htmlspecialchars(string: $pair['subject'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
         $key = $b . '|' . $s;
 
-        if (in_array(needle: $b, haystack: $activeBatchlist, strict: true)
-              &&
-            in_array(needle: $s, haystack: $activeSubjects, strict: true)
-              &&
-            !isset($seenPairs[$key])) {
+        if (in_array(needle: $b, haystack: $activeBatchlist, strict: true) && in_array(needle: $s, haystack: $activeSubjects, strict: true) && !isset($seenPairs[$key])) {
           $seenPairs[$key] = true;
           $validPairs[] = ['batch' => $b, 'subject' => $s];
         }
@@ -70,16 +66,16 @@
 
     // Backend for Faculty Account Creation
     if (isset($_POST['createFacultyBtn'])) {
-      $enteredName     = escapeOutput(value: $_POST['faculty_name'])     ?? null;
-      $enteredEmail    = escapeOutput(value: $_POST['faculty_email'])    ?? null;
-      $csrfToken       = escapeOutput(value: $_POST['csrf_token'])       ?? null;
+      $enteredName = escapeOutput(value: $_POST['faculty_name']) ?? null;
+      $enteredEmail = escapeOutput(value: $_POST['faculty_email']) ?? null;
+      $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
       $rawPairsJson = $_POST['faculty_batch_subject_map'] ?? '[]';
       $rawPairs = json_decode(json: $rawPairsJson, associative: true) ?: [];
 
       $validPairs = buildValidPairs(rawPairs: $rawPairs, activeBatchlist: $activeBatchList, activeSubjects: $activeSubjects);
       $batchValue = json_encode(value: $validPairs);
 
-      if (validateCsrfToken(token: $csrfToken)) {
+      if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
         unsetCsrfToken();
 
         if (empty($validPairs)) {
@@ -87,32 +83,31 @@
         }
         elseif (!validateEmail(email: $enteredEmail)) {
           $facultyEmailValidationStatus = 'is-invalid';
-          $facultyEmailHelpText         = '<span class="text-danger d-flex align-items-center gap-1 mt-1">
+          $facultyEmailHelpText = '<span class="text-danger d-flex align-items-center gap-1 mt-1">
                                               <span class="material-symbols-outlined" style="font-size:1rem;">info</span>
                                               Please enter a valid email address.
                                             </span>';
-        } 
+        }
         elseif (checkUserRecord(db: $db1, table: 'faculty_details', conditions: ['faculty_email' => $enteredEmail])) {
           $facultyEmailValidationStatus = 'is-invalid';
-          $facultyEmailHelpText         = '<span class="text-danger d-flex align-items-center gap-1 mt-1">
+          $facultyEmailHelpText = '<span class="text-danger d-flex align-items-center gap-1 mt-1">
                                               <span class="material-symbols-outlined" style="font-size:1rem;">info</span>
                                               This email address is already associated with another faculty member.
                                             </span>';
-        } 
+        }
         else {
-          $generatedCode        = generateReferenceCode();
-          $hashedPassword       = password_hash(password: $generatedCode, algo: PASSWORD_DEFAULT);
-          $creationTimestamp    = getCurrentTimestamp();
+          $generatedCode = generateReferenceCode();
+          $hashedPassword = password_hash(password: $generatedCode, algo: PASSWORD_DEFAULT);
+          $creationTimestamp = getCurrentTimestamp();
 
-          $currentAttemptForInsertingFacultyData = 0;
-          $maxRetriesForInsertingFacultyData     = 3;
+          $maxRetriesForInsertingFacultyData = 3;
 
-          while ($currentAttemptForInsertingFacultyData < $maxRetriesForInsertingFacultyData) {
+          for ($currentAttemptForInsertingFacultyData = 1; $currentAttemptForInsertingFacultyData <= $maxRetriesForInsertingFacultyData; $currentAttemptForInsertingFacultyData++) {
             try {
               $db1->beginTransaction();
 
               $STMT_insertFacultyDetails = 'INSERT INTO faculty_details (faculty_email, faculty_name, faculty_password, faculty_reference_code)
-                                                                  VALUES (:faculty_email, :faculty_name, :faculty_password, :faculty_reference_code)';
+                                                        VALUES (:faculty_email, :faculty_name, :faculty_password, :faculty_reference_code)';
               $insertFacultyDetails = $db1->prepare(query: $STMT_insertFacultyDetails);
               $insertFacultyDetails->bindValue(param: ':faculty_email', value: $enteredEmail);
               $insertFacultyDetails->bindValue(param: ':faculty_name', value: $enteredName);
@@ -120,20 +115,20 @@
               $insertFacultyDetails->bindValue(param: ':faculty_reference_code', value: $generatedCode);
               $insertFacultyDetails->execute();
 
-              $facultyId       = (int) $db1->lastInsertId();
+              $facultyId = (int)$db1->lastInsertId();
               $facultyUsercode = generateUserCode(userType: 'faculty', lastEnteredID: $facultyId);
 
               $STMT_updateFacultyUsercode = 'UPDATE faculty_details 
-                                              SET faculty_usercode = :faculty_usercode 
-                                              WHERE faculty_id = :faculty_id
-                                              LIMIT 1';
+                                    SET faculty_usercode = :faculty_usercode 
+                                    WHERE faculty_id = :faculty_id
+                                    LIMIT 1';
               $updateFacultyUsercode = $db1->prepare(query: $STMT_updateFacultyUsercode);
               $updateFacultyUsercode->bindValue(param: ':faculty_usercode', value: $facultyUsercode);
               $updateFacultyUsercode->bindValue(param: ':faculty_id', value: $facultyId, type: PDO::PARAM_INT);
               $updateFacultyUsercode->execute();
 
               $STMT_insertFacultyConfig = 'INSERT INTO faculty_configurations (faculty_id, faculty_usercode, faculty_email, faculty_account_activation_status, faculty_batch_subject_map, faculty_has_updated_username, faculty_has_updated_account_profile, faculty_has_updated_password, faculty_has_opted_email_communication)
-                          VALUES (:faculty_id, :faculty_usercode, :faculty_email, 1, :faculty_batch_subject_map, 0, 0, 0, 1)';
+                VALUES (:faculty_id, :faculty_usercode, :faculty_email, 1, :faculty_batch_subject_map, 0, 0, 0, 1)';
               $insertFacultyConfig = $db1->prepare(query: $STMT_insertFacultyConfig);
               $insertFacultyConfig->bindValue(param: ':faculty_id', value: $facultyId, type: PDO::PARAM_INT);
               $insertFacultyConfig->bindValue(param: ':faculty_usercode', value: $facultyUsercode);
@@ -142,7 +137,7 @@
               $insertFacultyConfig->execute();
 
               $STMT_insertFacultyTimestamps = 'INSERT INTO faculty_timestamps (faculty_id, faculty_usercode, faculty_email, faculty_account_creation_timestamp, faculty_profile_updating_timestamp)
-                                                                        VALUES (:faculty_id, :faculty_usercode, :faculty_email, :faculty_account_creation_timestamp, :faculty_profile_updating_timestamp)';
+                                                              VALUES (:faculty_id, :faculty_usercode, :faculty_email, :faculty_account_creation_timestamp, :faculty_profile_updating_timestamp)';
               $insertFacultyTimestamps = $db1->prepare(query: $STMT_insertFacultyTimestamps);
               $insertFacultyTimestamps->bindValue(param: ':faculty_id', value: $facultyId, type: PDO::PARAM_INT);
               $insertFacultyTimestamps->bindValue(param: ':faculty_usercode', value: $facultyUsercode);
@@ -159,139 +154,146 @@
               try {
                 $mail->addAddress(address: $enteredEmail);
               }
-              catch(Exception $ex) {
-                if($db1->inTransaction()) {
+              catch (Exception $ex) {
+                if ($db1->inTransaction()) {
                   $db1->rollback();
                 }
                 logAppError(db: $db2, usercode: $facultyUsercode, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while parsing email address. ' . $ex->getMessage());
                 setToast(message: 'Error occurred while parsing email address.', type: 'danger');
               }
+
               $mail->isHTML();
               $mail->Subject = 'Faculty Account Created | Career Institute';
-              $mail->Body    = '<!DOCTYPE html>
-                                <html lang="en">
-                                <head>
-                                  <meta charset="UTF-8">
-                                  <title>Account Activation</title>
-                                </head>
-                                <body style="margin:0; padding:0; background-color:#f4f4f4;">
-                                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
-                                        style="border-collapse:collapse; background-color:#f4f4f4;">
-                                    <tr>
-                                      <td align="center" style="padding:20px 10px;">
-                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
-                                              style="max-width:600px; border-collapse:collapse; background-color:#ffffff;">
+              $mail->Body = '<!DOCTYPE html>
+                      <html lang="en">
+                      <head>
+                        <meta charset="UTF-8">
+                        <title>Account Activation</title>
+                      </head>
+                      <body style="margin:0; padding:0; background-color:#f4f4f4;">
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
+                              style="border-collapse:collapse; background-color:#f4f4f4;">
+                          <tr>
+                            <td align="center" style="padding:20px 10px;">
+                              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
+                                    style="max-width:600px; border-collapse:collapse; background-color:#ffffff;">
 
-                                          <tr>
-                                            <td align="center" style="background-color:#007BFF; padding:20px;">
-                                              <h1 style="margin:0; font-family:Arial, sans-serif; font-size:24px; line-height:1.4; color:#ffffff;">
-                                                Career Institute
-                                              </h1>
-                                            </td>
-                                          </tr>
+                                <tr>
+                                  <td align="center" style="background-color:#007BFF; padding:20px;">
+                                    <h1 style="margin:0; font-family:Arial, sans-serif; font-size:24px; line-height:1.4; color:#ffffff;">
+                                      Career Institute
+                                    </h1>
+                                  </td>
+                                </tr>
 
-                                          <tr>
-                                            <td style="padding:25px 25px 10px 25px; font-family:Arial, sans-serif; color:#333333;">
-                                              <h2 style="margin:0 0 15px 0; font-size:20px; color:#007BFF; line-height:1.4;">
-                                                Welcome, ' . $displayEmail . '!
-                                              </h2>
-                                              <p style="margin:0 0 12px 0; font-size:14px; line-height:1.6;">
-                                                Thank you for creating an account with Career Institute.
-                                              </p>
-                                              <p style="margin:0 0 12px 0; font-size:14px; line-height:1.6;">
-                                                Use the below reference code as your password for logging into your account.
-                                              </p>
-                                            </td>
-                                          </tr>
+                                <tr>
+                                  <td style="padding:25px 25px 10px 25px; font-family:Arial, sans-serif; color:#333333;">
+                                    <h2 style="margin:0 0 15px 0; font-size:20px; color:#007BFF; line-height:1.4;">
+                                      Welcome, ' . $displayEmail . '!
+                                    </h2>
+                                    <p style="margin:0 0 12px 0; font-size:14px; line-height:1.6;">
+                                      Thank you for creating an account with Career Institute.
+                                    </p>
+                                    <p style="margin:0 0 12px 0; font-size:14px; line-height:1.6;">
+                                      Use the below reference code as your password for logging into your account.
+                                    </p>
+                                  </td>
+                                </tr>
 
-                                          <tr>
-                                            <td align="center" style="padding:10px 25px 20px 25px;">
-                                              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                                                <tr>
-                                                  <td align="center" bgcolor="#007BFF" style="border-radius:4px;">
-                                                    <span style="display:inline-block;
-                                                                padding:10px 24px;
-                                                                font-family:Arial, sans-serif;
-                                                                font-size:14px;
-                                                                font-weight:bold;
-                                                                color:#ffffff;
-                                                                border-radius:4px;">
-                                                      ' . escapeOutput(value: $generatedCode) . '
-                                                    </span>
-                                                  </td>
-                                                </tr>
-                                              </table>
-                                            </td>
-                                          </tr>
+                                <tr>
+                                  <td align="center" style="padding:10px 25px 20px 25px;">
+                                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                                      <tr>
+                                        <td align="center" bgcolor="#007BFF" style="border-radius:4px;">
+                                          <span style="display:inline-block;
+                                                      padding:10px 24px;
+                                                      font-family:Arial, sans-serif;
+                                                      font-size:14px;
+                                                      font-weight:bold;
+                                                      color:#ffffff;
+                                                      border-radius:4px;">
+                                            ' . escapeOutput(value: $generatedCode) . '
+                                          </span>
+                                        </td>
+                                      </tr>
+                                    </table>
+                                  </td>
+                                </tr>
 
-                                          <tr>
-                                            <td style="padding:0 25px 20px 25px; font-family:Arial, sans-serif; color:#333333;">
-                                              <p style="margin:0 0 12px 0; font-size:14px; line-height:1.6;">
-                                                If you did not create an account with Career Institute, you can safely ignore this email.
-                                                If you have any concerns, please contact us at
-                                                <a href="mailto:careerinstitutepatna@gmail.com" style="color:#007BFF; text-decoration:none;">
-                                                  careerinstitutepatna@gmail.com
-                                                </a>
-                                                or visit our
-                                                <a href="https://careerinstitute.co.in/contactUs/"
-                                                  style="color:#007BFF; text-decoration:none;">Contact Us</a> page.
-                                              </p>
-                                            </td>
-                                          </tr>
+                                <tr>
+                                  <td style="padding:0 25px 20px 25px; font-family:Arial, sans-serif; color:#333333;">
+                                    <p style="margin:0 0 12px 0; font-size:14px; line-height:1.6;">
+                                      If you did not create an account with Career Institute, you can safely ignore this email.
+                                      If you have any concerns, please contact us at
+                                      <a href="mailto:careerinstitutepatna@gmail.com" style="color:#007BFF; text-decoration:none;">
+                                        careerinstitutepatna@gmail.com
+                                      </a>
+                                      or visit our
+                                      <a href="https://careerinstitute.co.in/contactUs/"
+                                        style="color:#007BFF; text-decoration:none;">Contact Us</a> page.
+                                    </p>
+                                  </td>
+                                </tr>
 
-                                          <tr>
-                                            <td style="padding:0 25px 25px 25px; font-family:Arial, sans-serif; color:#333333;">
-                                              <p style="margin:0 0 4px 0; font-size:14px; line-height:1.6;">Best regards,</p>
-                                              <p style="margin:0 0 4px 0; font-size:14px; line-height:1.6;"><strong>The Career Institute Team</strong></p>
-                                              <p style="margin:0; font-size:13px; line-height:1.6;"><em>Your Future, Our Commitment.</em></p>
-                                            </td>
-                                          </tr>
+                                <tr>
+                                  <td style="padding:0 25px 25px 25px; font-family:Arial, sans-serif; color:#333333;">
+                                    <p style="margin:0 0 4px 0; font-size:14px; line-height:1.6;">Best regards,</p>
+                                    <p style="margin:0 0 4px 0; font-size:14px; line-height:1.6;"><strong>The Career Institute Team</strong></p>
+                                    <p style="margin:0; font-size:13px; line-height:1.6;"><em>Your Future, Our Commitment.</em></p>
+                                  </td>
+                                </tr>
 
-                                          <tr>
-                                            <td align="center" style="background-color:#f4f4f4; padding:15px 20px;
-                                                        font-family:Arial, sans-serif; color:#888888;">
-                                              <p style="margin:0 0 6px 0; font-size:11px; line-height:1.6;">
-                                                You are receiving this email because your email address was used to create an account at
-                                                <a href="https://careerinstitute.co.in" style="color:#007BFF; text-decoration:none;">Career Institute</a>.
-                                              </p>
-                                              <p style="margin:0; font-size:11px; line-height:1.6;">
-                                                K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020
-                                              </p>
-                                            </td>
-                                          </tr>
+                                <tr>
+                                  <td align="center" style="background-color:#f4f4f4; padding:15px 20px;
+                                              font-family:Arial, sans-serif; color:#888888;">
+                                    <p style="margin:0 0 6px 0; font-size:11px; line-height:1.6;">
+                                      You are receiving this email because your email address was used to create an account at
+                                      <a href="https://careerinstitute.co.in" style="color:#007BFF; text-decoration:none;">Career Institute</a>.
+                                    </p>
+                                    <p style="margin:0; font-size:11px; line-height:1.6;">
+                                      K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020
+                                    </p>
+                                  </td>
+                                </tr>
 
-                                        </table>
-                                      </td>
-                                    </tr>
-                                  </table>
-                                </body>
-                                </html>';
+                              </table>
+                            </td>
+                          </tr>
+                        </table>
+                      </body>
+                      </html>';
 
               $mail->AltBody = "Welcome to Career Institute!\n\nYour faculty account was created successfully.\nReference code: " . escapeOutput(value: $generatedCode) . "\n\nDon/'t share this code with anyone, as it serves as your temporary password for first-time login. Make sure to reset your password after logging in.";
 
-              $currentAttemptForSendingFacultyEmail = 0;
-              $maxRetriesForSendingFacultyEmail     = 3;
+              $maxRetriesForSendingFacultyEmail = 3;
 
-              while ($currentAttemptForSendingFacultyEmail < $maxRetriesForSendingFacultyEmail) {
+              for ($currentAttemptForSendingFacultyEmail = 1; $currentAttemptForSendingFacultyEmail <= $maxRetriesForSendingFacultyEmail; $currentAttemptForSendingFacultyEmail++) {
                 try {
                   if ($mail->send()) {
                     setToast(message: 'Faculty account for ' . escapeOutput(value: $enteredName) . ' was created successfully.', type: 'success', duration: 6000);
-                    break;
-                  }
-                } catch (Exception $ex) {
-                  if (!isRetryableSmtpFailure(mail: $mail)) {
-                    logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while Sending Activation Mail: ' . $mail->ErrorInfo);
-                    break;
+                    break; // Breaks the email sending loop
                   }
                 }
-                $currentAttemptForSendingFacultyEmail++;
-                sleep(seconds: 5);
+                catch (Exception $ex) {
+                  if (!isRetryableSmtpFailure(mail: $mail)) {
+                    logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while Sending Activation Mail: ' . $mail->ErrorInfo);
+                    break; // Breaks the email sending loop
+                  }
+                }
+
+                // Max attempts check & sleep for the email loop
+                if ($currentAttemptForSendingFacultyEmail === $maxRetriesForSendingFacultyEmail) {
+                  break;
+                }
+                sleep(seconds: 2 ** $currentAttemptForSendingFacultyEmail);
               }
 
-              break;
+              break; // Breaks the outer DB retry loop upon overall success
             }
             catch (PDOException $ex) {
-              if ($db1->inTransaction()) $db1->rollBack();
+              if ($db1->inTransaction()) {
+                $db1->rollBack();
+              }
 
               if (!isRetryablePdoException(ex: $ex)) {
                 setToast(message: 'An error occurred while creating the faculty account. Please contact the system administrator.' . $ex->getMessage(), type: 'danger');
@@ -299,12 +301,14 @@
                 break;
               }
 
-              $currentAttemptForInsertingFacultyData++;
-              sleep(seconds: 3);
+              // Handles the max attempt failure toast directly within the catch block
+              if ($currentAttemptForInsertingFacultyData === $maxRetriesForInsertingFacultyData) {
+                setToast(message: 'Failed to create faculty account after multiple attempts. Please try again later.', type: 'danger');
+                break;
+              }
+
+              sleep(seconds: 2 ** $currentAttemptForInsertingFacultyData);
             }
-          }
-          if ($currentAttemptForInsertingFacultyData >= $maxRetriesForInsertingFacultyData) {
-            setToast(message: 'Failed to create faculty account after multiple attempts. Please try again later.', type: 'danger');
           }
         }
       }
@@ -313,19 +317,19 @@
 
     // Backend for Faculty Account Editing (using Dialog Box)
     if (isset($_POST['editFacultyBtn'])) {
-      $editId         = (int) (escapeOutput(value: $_POST['edit_faculty_id'])         ?? 0);
-      $editName       = escapeOutput(value: $_POST['edit_faculty_name'])              ?? null;
-      $editEmail      = escapeOutput(value: $_POST['edit_faculty_email'])             ?? null;
-      $editUsername   = escapeOutput(value: $_POST['edit_faculty_username'])          ?? null;
-      $editBio        = escapeOutput(value: $_POST['edit_faculty_bio'])               ?? null;
-      $editActivation = (int) isset($_POST['edit_faculty_account_activation_status']);
-      $csrfToken      = escapeOutput(value: $_POST['csrf_token'])                     ?? null;
+      $editId = (int)(escapeOutput(value: $_POST['edit_faculty_id']) ?? 0);
+      $editName = escapeOutput(value: $_POST['edit_faculty_name']) ?? null;
+      $editEmail = escapeOutput(value: $_POST['edit_faculty_email']) ?? null;
+      $editUsername = escapeOutput(value: $_POST['edit_faculty_username']) ?? null;
+      $editBio = escapeOutput(value: $_POST['edit_faculty_bio']) ?? null;
+      $editActivation = (int)isset($_POST['edit_faculty_account_activation_status']);
+      $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
       $rawEditPairs = json_decode(json: $_POST['edit_faculty_batch_subject_map'] ?? '[]', associative: true) ?: [];
       $editValidPairs = buildValidPairs(rawPairs: $rawEditPairs, activeBatchlist: $activeBatchList, activeSubjects: $activeSubjects);
       $editBatchValue = json_encode(value: $editValidPairs);
 
-      if (validateCsrfToken(token: $csrfToken)) {
+      if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
         unsetCsrfToken();
 
         if ($editId <= 0) {
@@ -340,43 +344,41 @@
         elseif (empty($editValidPairs)) {
           setToast(message: 'Please select at least one batch and subject combination for this faculty member.', type: 'danger');
         }
-        elseif(!validateUsername(username: $editUsername)) {
+        elseif (!validateUsername(username: $editUsername)) {
           setToast(message: 'Please enter a valid username.', type: 'danger');
         }
         else {
-          if(!checkUserRecord(db: $db1, table: 'faculty_details', conditions: ['faculty_email' => $editEmail])) {
+          if (!checkUserRecord(db: $db1, table: 'faculty_details', conditions: ['faculty_email' => $editEmail])) {
             $finalUsername = !empty($editUsername) ? $editUsername : null;
-            $finalBio      = !empty($editBio)      ? $editBio      : null;
+            $finalBio = !empty($editBio) ? $editBio : null;
 
-            if(!checkUserRecord(db: $db1, table: 'faculty_details', conditions: ['faculty_username' => $finalUsername])) {
-              $currentAttemptForUpdatingFacultyRecord = 0;
-              $maxRetriesForUpdatingFacultyRecord     = 3;
-
-              while ($currentAttemptForUpdatingFacultyRecord < $maxRetriesForUpdatingFacultyRecord) {
+            if (!checkUserRecord(db: $db1, table: 'faculty_details', conditions: ['faculty_username' => $finalUsername])) {
+              $maxRetriesForUpdatingFacultyRecord = 3;
+              for ($currentAttemptForUpdatingFacultyRecord = 1; $currentAttemptForUpdatingFacultyRecord <= $maxRetriesForUpdatingFacultyRecord; $currentAttemptForUpdatingFacultyRecord++) {
                 try {
                   $db1->beginTransaction();
 
                   $STMT_updateFacultyDetails = 'UPDATE faculty_details
-                                              SET faculty_name     = :name,
-                                                  faculty_email    = :email,
-                                                  faculty_username = :username,
-                                                  faculty_bio      = :bio
-                                              WHERE faculty_id = :id
-                                              LIMIT 1';
+                                SET faculty_name     = :name,
+                                    faculty_email    = :email,
+                                    faculty_username = :username,
+                                    faculty_bio      = :bio
+                                WHERE faculty_id = :id
+                                LIMIT 1';
                   $updateFacultyDetails = $db1->prepare(query: $STMT_updateFacultyDetails);
                   $updateFacultyDetails->bindValue(param: ':name', value: $editName);
                   $updateFacultyDetails->bindValue(param: ':email', value: $editEmail);
                   $updateFacultyDetails->bindValue(param: ':username', value: $finalUsername, type: $finalUsername ? PDO::PARAM_STR : PDO::PARAM_NULL);
-                  $updateFacultyDetails->bindValue(param: ':bio', value: $finalBio, type: $finalBio      ? PDO::PARAM_STR : PDO::PARAM_NULL);
+                  $updateFacultyDetails->bindValue(param: ':bio', value: $finalBio, type: $finalBio ? PDO::PARAM_STR : PDO::PARAM_NULL);
                   $updateFacultyDetails->bindValue(param: ':id', value: $editId, type: PDO::PARAM_INT);
                   $updateFacultyDetails->execute();
 
                   $STMT_updateFacultyConfig = 'UPDATE faculty_configurations
-                                            SET faculty_account_activation_status = :status,
-                                                faculty_email                     = :email,
-                                                faculty_batch_subject_map        = :batch_list
-                                            WHERE faculty_id = :id
-                                            LIMIT 1';
+                              SET faculty_account_activation_status = :status,
+                                  faculty_email                     = :email,
+                                  faculty_batch_subject_map        = :batch_list
+                              WHERE faculty_id = :id
+                              LIMIT 1';
                   $updateFacultyConfig = $db1->prepare(query: $STMT_updateFacultyConfig);
                   $updateFacultyConfig->bindValue(param: ':status', value: $editActivation, type: PDO::PARAM_INT);
                   $updateFacultyConfig->bindValue(param: ':email', value: $editEmail);
@@ -385,9 +387,9 @@
                   $updateFacultyConfig->execute();
 
                   $STMT_updateFacultyTimestamps = 'UPDATE faculty_timestamps
-                                                SET faculty_email = :email
-                                                WHERE faculty_id = :id
-                                                LIMIT 1';
+                                  SET faculty_email = :email
+                                  WHERE faculty_id = :id
+                                  LIMIT 1';
                   $updateFacultyTimestamps = $db1->prepare(query: $STMT_updateFacultyTimestamps);
                   $updateFacultyTimestamps->bindValue(param: ':email', value: $editEmail);
                   $updateFacultyTimestamps->bindValue(param: ':id', value: $editId, type: PDO::PARAM_INT);
@@ -399,7 +401,9 @@
                   break;
                 }
                 catch (PDOException $ex) {
-                  if ($db1->inTransaction()) $db1->rollBack();
+                  if ($db1->inTransaction()) {
+                    $db1->rollBack();
+                  }
 
                   if (!isRetryablePdoException(ex: $ex)) {
                     setToast(message: 'An error occurred while updating the record. Please contact the system administrator.', type: 'danger');
@@ -407,12 +411,13 @@
                     break;
                   }
 
-                  $currentAttemptForUpdatingFacultyRecord++;
-                  sleep(seconds: 3);
+                  if ($currentAttemptForUpdatingFacultyRecord === $maxRetriesForUpdatingFacultyRecord) {
+                    setToast(message: 'Failed to update the record after multiple attempts. Please try again later.', type: 'danger');
+                    break;
+                  }
+
+                  sleep(seconds: 2 ** $currentAttemptForUpdatingFacultyRecord);
                 }
-              }
-              if ($currentAttemptForUpdatingFacultyRecord >= $maxRetriesForUpdatingFacultyRecord) {
-                setToast(message: 'Failed to update the record after multiple attempts. Please try again later.', type: 'danger');
               }
             }
             else {
@@ -429,17 +434,15 @@
 
     // Backend for Faculty Account Deletion (using Dialog Box)
     if (isset($_POST['deleteFacultyBtn'])) {
-      $deleteId  = (int) (escapeOutput(value: $_POST['delete_faculty_id']) ?? null);
-      $csrfToken = escapeOutput(value: $_POST['csrf_token'])               ?? null;
+      $deleteId = (int)(escapeOutput(value: $_POST['delete_faculty_id']) ?? null);
+      $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-      if (validateCsrfToken(token: $csrfToken)) {
+      if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
         unsetCsrfToken();
 
         if ($deleteId != null) {
-          $currentAttemptForDeletingFacultyRecord = 0;
-          $maxRetriesForDeletingFacultyRecord     = 3;
-
-          while ($currentAttemptForDeletingFacultyRecord < $maxRetriesForDeletingFacultyRecord) {
+          $maxRetriesForDeletingFacultyRecord = 3;
+          for ($currentAttemptForDeletingFacultyRecord = 1; $currentAttemptForDeletingFacultyRecord <= $maxRetriesForDeletingFacultyRecord; $currentAttemptForDeletingFacultyRecord++) {
             try {
               $db1->beginTransaction();
 
@@ -462,8 +465,11 @@
 
               setToast(message: 'Faculty record deleted successfully.', type: 'success', duration: 5000);
               break;
-            } catch (PDOException $ex) {
-              if ($db1->inTransaction()) $db1->rollBack();
+            }
+            catch (PDOException $ex) {
+              if ($db1->inTransaction()) {
+                $db1->rollBack();
+              }
 
               if (!isRetryablePdoException(ex: $ex)) {
                 setToast(message: 'An error occurred while deleting the record. Please contact the system administrator.', type: 'danger');
@@ -471,15 +477,18 @@
                 break;
               }
 
-              $currentAttemptForDeletingFacultyRecord++;
-              sleep(seconds: 3);
+              if ($currentAttemptForDeletingFacultyRecord === $maxRetriesForDeletingFacultyRecord) {
+                setToast(message: 'Failed to delete the record after multiple attempts. Please try again later.', type: 'danger');
+                break;
+              }
+
+              sleep(seconds: 2 ** $currentAttemptForDeletingFacultyRecord);
             }
           }
-          if ($currentAttemptForDeletingFacultyRecord >= $maxRetriesForDeletingFacultyRecord) {
-            setToast(message: 'Failed to delete the record after multiple attempts. Please try again later.', type: 'danger');
-          }
-        } else setToast(message: 'Invalid faculty record. Please try again.', type: 'danger', duration: 6000);
-      } else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+        }
+        else setToast(message: 'Invalid faculty record. Please try again.', type: 'danger', duration: 6000);
+      }
+      else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
 
     $facultyRecords = fetchFacultyRecords(db: $db1);

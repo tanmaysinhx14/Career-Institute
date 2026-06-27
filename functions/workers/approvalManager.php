@@ -112,8 +112,7 @@
           setToast(
             message: 'An error occurred while approving the student. Please contact the administrator.', type: 'danger');
 
-          logAppError(
-            db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error approving student: ' . $ex->getMessage());
+          logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error approving student: ' . $ex->getMessage());
 
           return;
         }
@@ -123,8 +122,7 @@
         setToast(
           message: 'Failed to approve student after multiple attempts. Please try again later.', type: 'danger');
 
-        logAppError(
-          db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error approving student: Maximum retry attempts exhausted.');
+        logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error approving student: Maximum retry attempts exhausted.');
 
         return;
       }

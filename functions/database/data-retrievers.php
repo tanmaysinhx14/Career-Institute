@@ -52,7 +52,7 @@
           return false;
         }
 
-        sleep(seconds: 5);
+        sleep(seconds: 2 ** $currentAttemptForCheckingUserRecord);
       }
     }
 
@@ -80,7 +80,7 @@
           return null;
         }
 
-        sleep(seconds: 5);
+        sleep(seconds: 2 ** $currentAttemptForFetchingUserRecord);
       }
     }
 
@@ -93,7 +93,7 @@
       return null;
     }
 
-    $maxRetriesForFetchingUserRecords = 3;
+
     $mergedUserRecord = [];
 
     foreach ($tables as $table) {
@@ -101,9 +101,8 @@
         continue;
       }
 
-      $currentAttemptForFetchingUserRecords = 0;
-
-      while ($currentAttemptForFetchingUserRecords < $maxRetriesForFetchingUserRecords) {
+      $maxRetriesForFetchingUserRecords = 3;
+      for ($currentAttemptForFetchingUserRecords = 1; $currentAttemptForFetchingUserRecords <= $maxRetriesForFetchingUserRecords; $currentAttemptForFetchingUserRecords++) {
         try {
           $whereParts = [];
 
@@ -115,8 +114,8 @@
             $whereParts[] = is_null(value: $value) ? "`$column` IS NULL" : "`$column` = :$column";
           }
 
-          $STMT_fetchUserRecord = "SELECT * FROM `$table` WHERE " . implode(separator: ' AND ', array: $whereParts) . " LIMIT 1";
-          $fetchUserRecord = $db->prepare(query: $STMT_fetchUserRecord);
+          $fetchUserRecord = $db->prepare(
+            query: "SELECT * FROM `$table` WHERE " . implode(separator: ' AND ', array: $whereParts) . " LIMIT 1");
 
           foreach ($criteria as $column => $value) {
             if (is_null(value: $value)) {
@@ -140,14 +139,14 @@
           break;
         }
         catch (PDOException $ex) {
-          $currentAttemptForFetchingUserRecords++;
-
-          if (!isRetryablePdoException(ex: $ex) || ($currentAttemptForFetchingUserRecords >= $maxRetriesForFetchingUserRecords)) {
+          if (!isRetryablePdoException(ex: $ex)) {
             break;
           }
-
-          sleep(seconds: 5);
         }
+        if ($currentAttemptForFetchingUserRecords === $maxRetriesForFetchingUserRecords) {
+          break;
+        }
+        sleep(seconds: 2 ** $currentAttemptForFetchingUserRecords);
       }
     }
 
@@ -172,15 +171,14 @@
 
   # Retrieves the 'ACTIVE_BATCHLIST' configuration with retry logic; returns null on failure or if not found.
   function retrieveActiveBatchlist(PDO $db): ?array {
-    $currentAttemptForRetrieveActiveBatchlist = 0;
     $maxRetriesForRetrieveActiveBatchlist = 3;
 
-    while ($currentAttemptForRetrieveActiveBatchlist < $maxRetriesForRetrieveActiveBatchlist) {
+    for ($currentAttemptForRetrieveActiveBatchlist = 1; $currentAttemptForRetrieveActiveBatchlist <= $maxRetriesForRetrieveActiveBatchlist; $currentAttemptForRetrieveActiveBatchlist++) {
       try {
         $retrieveActiveBatchlist = $db->prepare(
           query: "SELECT * FROM app_configurations 
-              WHERE parameter = :parameter 
-              LIMIT 1");
+            WHERE parameter = :parameter 
+            LIMIT 1");
         $retrieveActiveBatchlist->bindValue(param: ':parameter', value: 'active_batchlist');
         $retrieveActiveBatchlist->execute();
 
@@ -188,13 +186,17 @@
         return $result ?: null;
       }
       catch (PDOException $ex) {
-        if (!isRetryablePdoException(ex: $ex) || ($currentAttemptForRetrieveActiveBatchlist >= $maxRetriesForRetrieveActiveBatchlist)) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(db: $db, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Failed to retrieve active batchlist: ' . $ex->getMessage());
           return null;
         }
-      }
 
-      $currentAttemptForRetrieveActiveBatchlist++;
-      sleep(seconds: 5);
+        if ($currentAttemptForRetrieveActiveBatchlist === $maxRetriesForRetrieveActiveBatchlist) {
+          break;
+        }
+
+        sleep(seconds: 2 ** $currentAttemptForRetrieveActiveBatchlist);
+      }
     }
 
     return null;
@@ -202,15 +204,16 @@
 
   # Retrieves the 'APP_STATUS' configuration with retry logic; returns null on failure or if not found.
   function retrieveAppStatus(PDO $db): ?array {
-    $currentAttemptForRetrieveAppStatus = 0;
     $maxRetriesForRetrieveAppStatus = 3;
 
-    while ($currentAttemptForRetrieveAppStatus < $maxRetriesForRetrieveAppStatus) {
+    for ($currentAttemptForRetrieveAppStatus = 1;
+      $currentAttemptForRetrieveAppStatus <= $maxRetriesForRetrieveAppStatus;
+      $currentAttemptForRetrieveAppStatus++) {
       try {
         $retrieveAppStatus = $db->prepare(
           query: "SELECT * FROM app_configurations 
-              WHERE parameter = :parameter 
-              LIMIT 1");
+            WHERE parameter = :parameter 
+            LIMIT 1");
         $retrieveAppStatus->bindValue(param: ':parameter', value: 'app_status');
         $retrieveAppStatus->execute();
 
@@ -218,13 +221,17 @@
         return $result ?: null;
       }
       catch (PDOException $ex) {
-        if (!isRetryablePdoException(ex: $ex) || ($currentAttemptForRetrieveAppStatus >= $maxRetriesForRetrieveAppStatus)) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(db: $db, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Failed to retrieve app status: ' . $ex->getMessage());
           return null;
         }
-      }
 
-      $currentAttemptForRetrieveAppStatus++;
-      sleep(seconds: 5);
+        if ($currentAttemptForRetrieveAppStatus === $maxRetriesForRetrieveAppStatus) {
+          break;
+        }
+
+        sleep(seconds: 2 ** $currentAttemptForRetrieveAppStatus);
+      }
     }
 
     return null;
@@ -232,15 +239,16 @@
 
   # Retrieves the 'ACTIVE_SUBJECTLIST' configuration with retry logic; returns null on failure or if not found.
   function retrieveActiveSubjectlist(PDO $db): ?array {
-    $currentAttemptForRetrieveActiveSubjectlist = 0;
     $maxRetriesForRetrieveActiveSubjectlist = 3;
 
-    while ($currentAttemptForRetrieveActiveSubjectlist < $maxRetriesForRetrieveActiveSubjectlist) {
+    for ($currentAttemptForRetrieveActiveSubjectlist = 1;
+      $currentAttemptForRetrieveActiveSubjectlist <= $maxRetriesForRetrieveActiveSubjectlist;
+      $currentAttemptForRetrieveActiveSubjectlist++) {
       try {
         $retrieveActiveSubjectlist = $db->prepare(
           query: "SELECT * FROM app_configurations 
-              WHERE parameter = :parameter 
-              LIMIT 1");
+            WHERE parameter = :parameter 
+            LIMIT 1");
         $retrieveActiveSubjectlist->bindValue(param: ':parameter', value: 'active_subjectlist');
         $retrieveActiveSubjectlist->execute();
 
@@ -248,18 +256,21 @@
         return $result ?: null;
       }
       catch (PDOException $ex) {
-        if (!isRetryablePdoException(ex: $ex) || ($currentAttemptForRetrieveActiveSubjectlist >= $maxRetriesForRetrieveActiveSubjectlist)) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(db: $db, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Failed to retrieve active subjectlist: ' . $ex->getMessage());
           return null;
         }
-      }
 
-      $currentAttemptForRetrieveActiveSubjectlist++;
-      sleep(seconds: 5);
+        if ($currentAttemptForRetrieveActiveSubjectlist === $maxRetriesForRetrieveActiveSubjectlist) {
+          break;
+        }
+
+        sleep(seconds: 2 ** $currentAttemptForRetrieveActiveSubjectlist);
+      }
     }
 
     return null;
   }
-
 
   /**
    * @param PDO $db1
@@ -269,29 +280,36 @@
    */
   function fetchStudentsUsingBatchcode(PDO $db1, PDO $db2, string $selectedBatch): array {
     $maxAttemptsForFetchingStudentsList = 3;
-    for ($currentAttemptForFetchingStudentsList = 1; $currentAttemptForFetchingStudentsList <= $maxAttemptsForFetchingStudentsList; $currentAttemptForFetchingStudentsList++) {
-      try { // Get List of Enrolled Students in a Batch
+
+    for ($currentAttemptForFetchingStudentsList = 1;
+      $currentAttemptForFetchingStudentsList <= $maxAttemptsForFetchingStudentsList;
+      $currentAttemptForFetchingStudentsList++) {
+      try {
         $STMT_fetchStudentListUsingBatchCode = $db1->prepare(
           query: 'SELECT student_usercode, student_name 
-                  FROM student_details 
-                  WHERE student_batch_details = :b 
-                  ORDER BY student_name');
+                FROM student_details 
+                WHERE student_batch_details = :b 
+                ORDER BY student_name'
+        );
         $STMT_fetchStudentListUsingBatchCode->bindValue(param: ':b', value: $selectedBatch);
         $STMT_fetchStudentListUsingBatchCode->execute();
 
         return $STMT_fetchStudentListUsingBatchCode->fetchAll(mode: PDO::FETCH_ASSOC);
       }
-      catch (PDOException) {
+      catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(db: $db2, usercode: $usercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error fetching Student Records: ' . $ex->getMessage());
+          logAppError(db: $db2, usercode: null, url: getCurrentURL(), type: 'DATABASE', desc: 'Error fetching Student Records: ' . $ex->getMessage());
           setToast(message: 'Error fetching Student Records.', type: 'error');
           return [];
         }
+
+        if ($currentAttemptForFetchingStudentsList === $maxAttemptsForFetchingStudentsList) {
+          break;
+        }
+
+        sleep(seconds: 2 ** $currentAttemptForFetchingStudentsList);
       }
-      if ($currentAttemptForFetchingStudentsList === $maxAttemptsForFetchingStudentsList) {
-        return [];
-      }
-      sleep(seconds: 2 ** $currentAttemptForFetchingStudentsList);
     }
+
     return [];
   }

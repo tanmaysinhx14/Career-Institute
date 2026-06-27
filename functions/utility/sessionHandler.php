@@ -252,7 +252,7 @@
           return null;
         }
 
-        sleep(seconds: 5);
+        sleep(seconds: 2 ** $currentAttemptForUpdatingMalpracticeCounter);
       }
     }
     return null;
@@ -302,10 +302,11 @@
 
     [$id, $usercode, $email] = $userData;
     $deviceDetails = getUserLoginEnvironment();
-    $currentAttemptForUpdatingLoginDetails = 0;
     $maxRetriesForUpdatingLoginDetails = 3;
 
-    while ($currentAttemptForUpdatingLoginDetails < $maxRetriesForUpdatingLoginDetails) {
+    for ($currentAttemptForUpdatingLoginDetails = 1;
+      $currentAttemptForUpdatingLoginDetails <= $maxRetriesForUpdatingLoginDetails;
+      $currentAttemptForUpdatingLoginDetails++) {
       try {
         $db->beginTransaction();
 
@@ -333,7 +334,7 @@
             $role . '_last_activity_timestamp',
             $roleMap['remember_me_column'],
           ]) .
-        ') VALUES (' .
+          ') VALUES (' .
           implode(separator: ', ', array: [
             ':id',
             ':usercode',
@@ -350,7 +351,7 @@
             ':lastActivityTimestamp',
             ':rememberMe',
           ]) .
-        ')';
+          ')';
 
         $saveDeviceDetails = $db->prepare(query: $insertSql);
         $saveDeviceDetails->bindValue(param: ':id', value: $id, type: PDO::PARAM_INT);
@@ -372,9 +373,9 @@
         if (!is_null(value: $roleMap['timestamps_table']) && !is_null(value: $roleMap['last_login_column'])) {
           $updateTimestamp = $db->prepare(
             query: 'UPDATE ' . $roleMap['timestamps_table'] . '
-             SET ' . $roleMap['last_login_column'] . ' = :last_login_timestamp
-             WHERE ' . $roleMap['usercode_column'] . ' = :usercode
-             LIMIT 1'
+         SET ' . $roleMap['last_login_column'] . ' = :last_login_timestamp
+         WHERE ' . $roleMap['usercode_column'] . ' = :usercode
+         LIMIT 1'
           );
           $updateTimestamp->bindValue(param: ':last_login_timestamp', value: $currentTimestamp);
           $updateTimestamp->bindValue(param: ':usercode', value: $usercode);
@@ -393,8 +394,11 @@
           return false;
         }
 
-        $currentAttemptForUpdatingLoginDetails++;
-        sleep(seconds: 5);
+        if ($currentAttemptForUpdatingLoginDetails === $maxRetriesForUpdatingLoginDetails) {
+          break;
+        }
+
+        sleep(seconds: 2 ** $currentAttemptForUpdatingLoginDetails);
       }
     }
 

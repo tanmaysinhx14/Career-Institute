@@ -16,7 +16,7 @@
   if (isset($_POST['submitActiveBatchlist'])) {
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCsrfToken(token: $csrfToken)) { // CSRF Validation
+    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
       unsetCsrfToken();
 
       $activeBatchlist = [];
@@ -47,11 +47,12 @@
   if (isset($_POST['submitAppStatus'])) {
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCsrfToken(token: $csrfToken)) { // CSRF Validation
+    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
       unsetCsrfToken();
 
       $newStatus = isset($_POST['appStatusToggle']) ? 'MAINTENANCE_MODE' : 'DEPLOYED_MODE';
 
+      // Updates App Status
       updateAppStatus(db: $db2, newStatus: $newStatus);
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
@@ -60,7 +61,7 @@
   if (isset($_POST['submitActiveSubjectlist'])) {
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCsrfToken(token: $csrfToken)) { // CSRF Validation
+    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
       unsetCsrfToken();
 
       $activeSubjectlist = [];

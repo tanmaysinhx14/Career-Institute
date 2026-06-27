@@ -54,11 +54,11 @@
     $isLoggedIn = checkLoginStatus(db: $db1);
 
     if (!$isLoggedIn && $hasAuthenticationState) {
-      if (!is_null($staleUsercode) && !is_null($staleSessionID)) {
+      if (!is_null(value: $staleUsercode) && !is_null(value: $staleSessionID)) {
         $staleRole = getUserRoleUsingUsercode(usercode: $staleUsercode);
-        if (!is_null($staleRole)) {
+        if (!is_null(value: $staleRole)) {
           $staleDeviceRecord = fetchDeviceSessionRecord(db: $db1, role: $staleRole, userCode: $staleUsercode, sessionID: $staleSessionID);
-          if (is_null($staleDeviceRecord)) {
+          if (is_null(value: $staleDeviceRecord)) {
             destroyCookie(cookieName: 'rememberMe');
           } else {
             $staleRoleMap = getRoleDatabaseMap(role: $staleRole);

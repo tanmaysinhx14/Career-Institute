@@ -1,4 +1,4 @@
-<?php
+<?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
   $bootstrapData = bootstrapAccounts(options: ['guest_only' => true]);
@@ -49,7 +49,7 @@
     $registrationRateLimitKey = 'accounts_student_registration';
     $registrationRateLimitIdentity = buildRequestRateLimitIdentity(extra: $registrationRateLimitKey);
 
-    if (validateCsrfToken(token: $csrfToken)) {
+    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
       unsetCsrfToken();
 
       if (checkForEquality(value1: $agreeTermsAndConditions, value2: 'on', equalityType: 'strict')) {

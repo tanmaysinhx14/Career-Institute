@@ -40,7 +40,7 @@
         echo "[DELETED] Notification ID: " . $record['id'] . " | " . $record['notification_heading'] . PHP_EOL;
       }
       catch (Throwable $ex) {
-        logAppError(db: $db2, usercode: null, url: 'cron://deleteExpiredNotifications', type: 'DATABASE', desc: 'Notification deletion failed: ' . $ex->getMessage());
+        logAppError(db: $db2, usercode: 'SYSTEM', url: 'cron://deleteExpiredNotifications', type: 'DATABASE', desc: 'Notification deletion failed: ' . $ex->getMessage());
       }
     }
   }

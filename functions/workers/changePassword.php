@@ -105,7 +105,7 @@
   function queuePasswordResetSuccessNotification(PDO $db2, string $role, array $userRecord): void {
     $roleMap = getRoleDatabaseMap(role: $role);
 
-    if (is_null(value: $roleMap)l) {
+    if (is_null(value: $roleMap)) {
       return;
     }
 
@@ -118,14 +118,11 @@
 
     try {
       if (!queuePasswordResetSuccessEmail(db: $db2, userCode: $userCode, email: $email, deviceDetails: getUserLoginEnvironment())) {
-        logAppError(
-          db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL_QUEUE', desc: 'Unable to queue new password reset attempt email.');
+        logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL', desc: 'Unable to queue new password reset attempt email.');
       }
     }
     catch (Throwable $ex) {
-      logAppError(
-        db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL_QUEUE', desc: 'Error occurred while queueing new password reset attempt email: ' . substr(
-          string: $ex->getMessage(), offset: 0, length: 170));
+      logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while queueing new password reset attempt email: ' . substr(string: $ex->getMessage(), offset: 0, length: 170));
     }
   }
 
@@ -145,9 +142,8 @@
 
     for ($currentAttemptForSendingPasswordChangeEmail = 1; $currentAttemptForSendingPasswordChangeEmail <= $maxAttemptsForSendingPasswordChangeEmail; $currentAttemptForSendingPasswordChangeEmail++) {
       try {
-        if (sendPasswordResetOtp(
-            db: $db2, email: $resetIdentity['email'], usercode: $resetIdentity['usercode'], otp: $generatedOTP) && updateOTPRequestTimestamp(
-            db: $db1, usertype: $userrole, usercode: $resetIdentity['usercode'], timestamp: $currentTimestamp)) {
+        if (sendPasswordResetOtp(db: $db2, email: $resetIdentity['email'], usercode: $resetIdentity['usercode'], otp: $generatedOTP) &&
+            updateOTPRequestTimestamp(db1: $db1, db2: $db2, usertype: $userrole, usercode: $resetIdentity['usercode'], timestamp: $currentTimestamp)) {
           storePasswordResetChallenge(
             challenge: buildPasswordResetChallenge(
               role: $resetIdentity['role'], userCode: $resetIdentity['usercode'], email: $resetIdentity['email'], otp: $generatedOTP, knownIdentity: true));
@@ -165,13 +161,10 @@
         }
       }
       catch (Exception $ex) {
-        logAppError(
-          db: $db2, usercode: $resetIdentity['usercode'], url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while sending OTP Email: ' . $ex->getMessage());
+        logAppError(db: $db2, usercode: $resetIdentity['usercode'], url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while sending OTP Email: ' . $ex->getMessage());
 
         if ($currentAttemptForSendingPasswordChangeEmail === $maxAttemptsForSendingPasswordChangeEmail) {
-          setToast(
-            message: 'Problem occurred while sending OTP Email. Contact Admin.', type: 'danger');
-
+          setToast(message: 'Problem occurred while sending OTP Email. Contact Admin.', type: 'danger');
           return;
         }
       }
@@ -246,12 +239,8 @@
         }
 
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(
-            message: 'Error occurred while updating your password. Contact Admin.', type: 'danger');
-
-          logAppError(
-            db: $db2, usercode: $resetIdentity['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Error occurred while updating user password: ' . $ex->getMessage());
-
+          setToast(message: 'Error occurred while updating your password. Contact Admin.', type: 'danger');
+          logAppError(db: $db2, usercode: $resetIdentity['usercode'], url: getCurrentURL(), type: 'DATABASE', desc: 'Error occurred while updating user password: ' . $ex->getMessage());
           return;
         }
       }

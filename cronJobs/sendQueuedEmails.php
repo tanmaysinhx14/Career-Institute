@@ -32,8 +32,7 @@
 
   function logQueuedEmailCronError(PDO $db, ?string $userCode, string $description): void {
     try {
-      logAppError(
-        db: $db, usercode: $userCode ?? 'SYSTEM', url: 'email-queue-cron', type: 'MAIL_QUEUE', desc: substr(string: $description, offset: 0, length: 240)
+      logAppError(db: $db, usercode: 'SYSTEM', url: 'cron://sendQueuedEmails', type: 'MAIL', desc: substr(string: $description, offset: 0, length: 240)
       );
     }
     catch (Throwable) {
@@ -42,7 +41,7 @@
 
   $db2 = connectDatabase(dbPrefix: 'DB2');
 
-  if (is_null($db2)) {
+  if (is_null(value: $db2)) {
     fwrite(stream: STDERR, data: "Unable to connect to the metadata database.\n");
     exit(1);
   }

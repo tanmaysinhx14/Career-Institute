@@ -162,36 +162,40 @@
     return "$class $board ($stream)";
   }
 
-  function updateOTPRequestTimestamp(PDO $db, string $usertype, string $usercode, string $timestamp): bool {
+  function updateOTPRequestTimestamp(PDO $db1, PDO $db2, string $usertype, string $usercode, string $timestamp): bool {
     if (!isValidSqlIdentifier(identifier: $usertype)) {
       return false;
     }
 
-    $STMT_updateOTPRequestTimestamp = "UPDATE {$usertype}_timestamps
-                                        SET {$usertype}_last_OTP_request_timestamp = :last_OTP_request_timestamp
-                                        WHERE {$usertype}_usercode = :usercode";
-
-    $updateOTPRequestTimestamp = $db->prepare(query: $STMT_updateOTPRequestTimestamp);
-
-    $updateOTPRequestTimestamp->bindValue(param: ':last_OTP_request_timestamp', value: $timestamp);
-    $updateOTPRequestTimestamp->bindValue(param: ':usercode', value: $usercode);
-
-    $currentAttemptForUpdatingOTPRequestTimestamp = 0;
     $maxRetriesForUpdatingOTPRequestTimestamp = 3;
-    while ($currentAttemptForUpdatingOTPRequestTimestamp < $maxRetriesForUpdatingOTPRequestTimestamp) {
+
+    for ($currentAttemptForUpdatingOTPRequestTimestamp = 1;
+      $currentAttemptForUpdatingOTPRequestTimestamp <= $maxRetriesForUpdatingOTPRequestTimestamp;
+      $currentAttemptForUpdatingOTPRequestTimestamp++) {
       try {
-        if ($updateOTPRequestTimestamp->execute()) {
-          return true;
-        }
+        $STMT_updateOTPRequestTimestamp = "UPDATE {$usertype}_timestamps
+                                          SET {$usertype}_last_OTP_request_timestamp = :last_OTP_request_timestamp
+                                          WHERE {$usertype}_usercode = :usercode";
+
+        $updateOTPRequestTimestamp = $db1->prepare(query: $STMT_updateOTPRequestTimestamp);
+
+        $updateOTPRequestTimestamp->bindValue(param: ':last_OTP_request_timestamp', value: $timestamp);
+        $updateOTPRequestTimestamp->bindValue(param: ':usercode', value: $usercode);
+
+        return $updateOTPRequestTimestamp->execute();
       }
-      catch (PDOException $exception) {
-        if (!isRetryablePdoException(ex: $exception)) {
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(db: $db2, usercode: $usercode, url: getCurrentURL(), type: 'DATABASE', desc: 'Error updating OTP request timestamp: ' . $ex->getMessage());
           return false;
         }
-      }
 
-      $currentAttemptForUpdatingOTPRequestTimestamp++;
-      sleep(seconds: 5);
+        if ($currentAttemptForUpdatingOTPRequestTimestamp === $maxRetriesForUpdatingOTPRequestTimestamp) {
+          break;
+        }
+
+        sleep(seconds: 2 ** $currentAttemptForUpdatingOTPRequestTimestamp);
+      }
     }
 
     return false;
@@ -231,70 +235,6 @@
     catch (Exception) {
       return false;
     }
-  }
-
-  function ensureRateLimitStore(): void {
-    if (!isset($_SESSION['rate_limits']) || !is_array(value: $_SESSION['rate_limits'])) {
-      $_SESSION['rate_limits'] = [];
-    }
-  }
-
-  function getRateLimitStatus(string $key, int $maxAttempts = 5, int $windowSeconds = 900, int $blockSeconds = 300): array {
-    if (session_status() !== PHP_SESSION_ACTIVE) {
-      return ['limited' => false, 'retry_after' => 0, 'attempts' => 0,];
-    }
-
-    ensureRateLimitStore();
-
-    $now = time();
-    $bucket = $_SESSION['rate_limits'][$key] ?? ['window_started_at' => $now, 'attempts' => 0, 'blocked_until' => 0,];
-
-    if (($bucket['blocked_until'] ?? 0) > $now) {
-      return ['limited' => true, 'retry_after' => (int)$bucket['blocked_until'] - $now, 'attempts' => (int)($bucket['attempts'] ?? 0),];
-    }
-
-    if (($bucket['window_started_at'] ?? $now) + $windowSeconds <= $now) {
-      $bucket = ['window_started_at' => $now, 'attempts' => 0, 'blocked_until' => 0,];
-      $_SESSION['rate_limits'][$key] = $bucket;
-    }
-
-    return ['limited' => false, 'retry_after' => 0, 'attempts' => (int)($bucket['attempts'] ?? 0), 'max_attempts' => $maxAttempts, 'block_seconds' => $blockSeconds, 'window_seconds' => $windowSeconds,];
-  }
-
-  function registerRateLimitFailure(string $key, int $maxAttempts = 5, int $windowSeconds = 900, int $blockSeconds = 300): int {
-    if (session_status() !== PHP_SESSION_ACTIVE) {
-      return 0;
-    }
-
-    ensureRateLimitStore();
-
-    $now = time();
-    $bucket = $_SESSION['rate_limits'][$key] ?? ['window_started_at' => $now, 'attempts' => 0, 'blocked_until' => 0,];
-
-    if (($bucket['window_started_at'] ?? $now) + $windowSeconds <= $now) {
-      $bucket = ['window_started_at' => $now, 'attempts' => 0, 'blocked_until' => 0,];
-    }
-
-    $bucket['attempts'] = (int)($bucket['attempts'] ?? 0) + 1;
-
-    if ($bucket['attempts'] >= $maxAttempts) {
-      $bucket['blocked_until'] = $now + $blockSeconds;
-      $bucket['attempts'] = 0;
-      $bucket['window_started_at'] = $now;
-    }
-
-    $_SESSION['rate_limits'][$key] = $bucket;
-
-    return max(0, (int)($bucket['blocked_until'] ?? 0) - $now);
-  }
-
-  function clearRateLimit(string $key): void {
-    if (session_status() !== PHP_SESSION_ACTIVE) {
-      return;
-    }
-
-    ensureRateLimitStore();
-    unset($_SESSION['rate_limits'][$key]);
   }
 
   function normalizeInput(mixed $value, int $maxLength = 255): string {

@@ -132,11 +132,11 @@
 
     try {
       if (!queueNewLoginAttemptEmail(db: $db2, userCode: $userCode, email: $email, deviceDetails: getUserLoginEnvironment())) {
-        logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL_QUEUE', desc: 'Unable to queue login attempt email.');
+        logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL', desc: 'Unable to queue login attempt email.');
       }
     }
     catch (Throwable $ex) {
-      logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL_QUEUE', desc: 'Error queueing login email: ' . substr(string: $ex->getMessage(), offset: 0, length: 170));
+      logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL', desc: 'Error queueing login email: ' . substr(string: $ex->getMessage(), offset: 0, length: 170));
     }
   }
 
@@ -162,10 +162,10 @@
 
     try {
       if (!queueNewReactivationAttemptEmail(db: $db2, userCode: $userCode, email: $email, deviceDetails: getUserLoginEnvironment())) {
-        logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL_QUEUE', desc: 'Unable to queue reactivation email.');
+        logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL', desc: 'Unable to queue reactivation email.');
       }
     }
     catch (Throwable $ex) {
-      logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL_QUEUE', desc: 'Error queueing reactivation email: ' . substr(string: $ex->getMessage(), offset: 0, length: 170));
+      logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL', desc: 'Error queueing reactivation email: ' . substr(string: $ex->getMessage(), offset: 0, length: 170));
     }
   }

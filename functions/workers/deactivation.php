@@ -14,20 +14,20 @@
       return;
     }
 
-    $userCode = $userRecord[$roleMap['usercode_column']] ?? null;
-    $email = $userRecord[$roleMap['email_column']] ?? null;
+    $currentUsercode = $userRecord[$roleMap['usercode_column']] ?? null;
+    $currentUserEmail = $userRecord[$roleMap['email_column']] ?? null;
 
-    if (!is_string(value: $userCode) || $userCode === '' || !is_string(value: $email) || $email === '') {
+    if (!is_string(value: $currentUsercode) || $currentUsercode === '' || !is_string(value: $currentUserEmail) || $currentUserEmail === '') {
       return;
     }
 
     try {
-      if (!queueNewDeactivationAttemptEmail(db: $db2, userCode: $userCode, email: $email)) {
-        logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL_QUEUE', desc: 'Unable to queue new deactivation attempt email.');
+      if (!queueNewDeactivationAttemptEmail(db: $db2, userCode: $currentUsercode, email: $currentUserEmail)) {
+        logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'MAIL', desc: 'Unable to queue new deactivation attempt email.');
       }
     }
     catch (Throwable $ex) {
-      logAppError(db: $db2, usercode: $userCode, url: getCurrentURL(), type: 'MAIL_QUEUE', desc: 'Error occurred while queueing new deactivation attempt email: ' . substr(string: $ex->getMessage(), offset: 0, length: 170));
+      logAppError(db: $db2, usercode: $currentUsercode, url: getCurrentURL(), type: 'MAIL', desc: 'Error occurred while queueing new deactivation attempt email: ' . substr(string: $ex->getMessage(), offset: 0, length: 170));
     }
   }
 
@@ -43,7 +43,6 @@
    */
   function deactivateStudentAccount(PDO $db1, PDO $db2, string $currentUsercode, ?string $activeSessionID, array $userRecord): void {
     $maxAttemptsForDeactivatingUser = 3;
-
     for ($currentAttemptForDeactivatingUser = 1; $currentAttemptForDeactivatingUser <= $maxAttemptsForDeactivatingUser; $currentAttemptForDeactivatingUser++) {
       try {
         $db1->beginTransaction();

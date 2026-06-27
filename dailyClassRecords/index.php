@@ -1,4 +1,4 @@
-<?php
+<?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
   $bootstrapData = bootstrapAccounts(options: ['require_login' => true, 'required_roles' => ['faculty', 'admin']]);
@@ -40,7 +40,7 @@
   if (isset($_POST['submitClassRecord']) && $isFaculty) {
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCsrfToken(token: $csrfToken)) {
+    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
       unsetCsrfToken();
 
       $submittedBatch = escapeOutput(value: $_POST['batch_code'] ?? '') ?? '';
@@ -82,7 +82,7 @@
   if (isset($_POST['deleteClassRecord'])) {
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCsrfToken(token: $csrfToken)) {
+    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
       unsetCsrfToken();
 
       $deleteId = (int)(escapeOutput(value: $_POST['record_id']) ?? 0);
@@ -103,7 +103,7 @@
   if (isset($_POST['markRecordsPaid']) && $isAdmin) {
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCsrfToken(token: $csrfToken)) {
+    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
       unsetCsrfToken();
 
       $payFacUc = escapeOutput(value: $_POST['pay_faculty_uc'] ?? '') ?? '';

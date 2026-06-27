@@ -1,70 +1,71 @@
-<?php
+<?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts(options: [
-    'require_login'  => true,
-    'required_roles' => ['admin'],
-  ]);
+  $bootstrapData = bootstrapAccounts(options: ['require_login' => true, 'required_roles' => ['admin'],]);
 
   extract(array: $bootstrapData);
 
   require __DIR__ . '/../functions/workers/enquiryManager.php';
 ?>
 
-<?php
+<?php // Backend for Enquiry Manager
   if (isset($_POST['submitEnquiryBtn'])) {
-    $type      = escapeOutput(value: $_POST['enquiry_type']     ?? '');
-    $category  = escapeOutput(value: $_POST['enquiry_category'] ?? '');
-    $csrfToken = escapeOutput(value: $_POST['csrf_token']       ?? '');
+    $type = escapeOutput(value: $_POST['enquiry_type'] ?? '');
+    $category = escapeOutput(value: $_POST['enquiry_category'] ?? '');
+    $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? '');
 
-    if (validateCsrfToken(token: $csrfToken)) {
+    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
       $data = $_POST;
       unset($data['csrf_token'], $data['submitEnquiryBtn']);
-      $meta    = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+      $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
       // Submits a new enquiry record.
       submitEnquiryRecord(db1: $db1, db2: $db2, type: $type, category: $category, meta: $meta, currentUsercode: $_SESSION['usercode']);
-    } else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
+    }
+    else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
   }
 
   if (isset($_POST['editEnquiryBtn'])) {
-    $editId    = (int)($_POST['edit_enquiry_id']       ?? 0);
-    $editType  = escapeOutput(value: $_POST['edit_enquiry_type']     ?? '');
-    $editCat   = escapeOutput(value: $_POST['edit_enquiry_category'] ?? '');
-    $csrfToken = escapeOutput(value: $_POST['csrf_token']            ?? '');
+    $editId = (int)($_POST['edit_enquiry_id'] ?? 0);
+    $editType = escapeOutput(value: $_POST['edit_enquiry_type'] ?? '');
+    $editCat = escapeOutput(value: $_POST['edit_enquiry_category'] ?? '');
+    $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? '');
 
-    if (validateCsrfToken(token: $csrfToken)) {
+    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
       unsetCsrfToken();
       $data = $_POST;
       unset($data['csrf_token'], $data['editEnquiryBtn'], $data['edit_enquiry_id'], $data['edit_enquiry_type'], $data['edit_enquiry_category']);
-      $meta    = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+      $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
       // Updates the selected enquiry record.
       updateEnquiryRecord(db1: $db1, db2: $db2, editId: $editId, editType: $editType, editCat: $editCat, meta: $meta, currentUsercode: $_SESSION['usercode']);
-    } else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
+    }
+    else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
   }
 
   if (isset($_POST['deleteEnquiryBtn'])) {
-    $deleteId  = (int)($_POST['delete_enquiry_id'] ?? 0);
+    $deleteId = (int)($_POST['delete_enquiry_id'] ?? 0);
     $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? '');
 
-    if (validateCsrfToken(token: $csrfToken)) {
+    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
       unsetCsrfToken();
 
       // Deletes the selected enquiry record.
       deleteEnquiryRecord(db1: $db1, db2: $db2, deleteId: $deleteId, currentUsercode: $_SESSION['usercode']);
-    } else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
+    }
+    else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
   }
 
   if (isset($_POST['toggleReviewedBtn'])) {
-    $toggleId  = (int)($_POST['toggle_enquiry_id'] ?? 0);
-    $newStatus = (int)($_POST['toggle_status']     ?? 0);
+    $toggleId = (int)($_POST['toggle_enquiry_id'] ?? 0);
+    $newStatus = (int)($_POST['toggle_status'] ?? 0);
     $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? '');
 
-    if (validateCsrfToken(token: $csrfToken)) {
+    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
       // Toggles the reviewed status for the selected enquiry.
       toggleEnquiryReviewedStatus(db1: $db1, db2: $db2, toggleId: $toggleId, newStatus: $newStatus, currentUsercode: $_SESSION['usercode']);
-    } else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
+    }
+    else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
   }
 
   // Fetches all enquiry records for admin review.
@@ -74,11 +75,11 @@
 
 <?php
   $page_title = "Enquiry Manager | Career Institute";
-  require_once '../components/accounts/header.php'; 
+  require_once '../components/accounts/header.php';
 
-  $breadcrumb_url_1        = '../dashboard/';
-  $breadcrumb_title_1      = 'Dashboard';
-  $breadcrumb_url_active   = './';
+  $breadcrumb_url_1 = '../dashboard/';
+  $breadcrumb_title_1 = 'Dashboard';
+  $breadcrumb_url_active = './';
   $breadcrumb_title_active = 'Enquiry Manager';
   require_once '../components/breadcrumb.php';
 ?>
@@ -100,7 +101,7 @@
           <!-- LEFT PANEL: ENQUIRY FORM -->
           <div class="col-12 col-lg-5 col-xl-4">
             <form class="d-flex flex-column gap-4" method="POST" action="./">
-              <input type="hidden" name="enquiry_type"     id="enquiryType">
+              <input type="hidden" name="enquiry_type" id="enquiryType">
               <input type="hidden" name="enquiry_category" id="enquiryCategory">
 
               <div class="card border shadow-lg">
@@ -365,7 +366,7 @@
                     <small class="text-body-secondary">All submitted enquiry entries</small>
                   </div>
                   <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fs-sm" id="enquiryCountBadge">
-                    <?php echo count(value: $enquiryRecords); ?> <?php echo count(value: $enquiryRecords) === 1 ? 'Record' : 'Records'; ?>
+                    <?php echo count(value: $enquiryRecords); ?><?php echo count(value: $enquiryRecords) === 1 ? 'Record' : 'Records'; ?>
                   </span>
                 </div>
 
@@ -393,11 +394,12 @@
                       </select>
                     </label>
                     <label for="enquirySearchInput">
-                      <input type="search" id="enquirySearchInput"
-                             class="form-control form-control-sm"
-                             placeholder="Search by name…"
-                             autocomplete="off"
-                             style="min-width:160px;">
+                      <input
+                        type="search" id="enquirySearchInput"
+                        class="form-control form-control-sm"
+                        placeholder="Search by name…"
+                        autocomplete="off"
+                        style="min-width:160px;">
                     </label>
                   </div>
 
@@ -426,26 +428,28 @@
                       </thead>
                       <tbody id="enquiryTableBody">
                         <?php foreach ($enquiryRecords as $index => $record):
-                          $meta         = json_decode(json: $record['enquiry_metadata'], associative: true) ?? [];
-                          $displayName  = htmlspecialchars(string: $meta['student_name'] ?? $meta['faculty_name'] ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displayType  = htmlspecialchars(string: $record['enquiry_type']      ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displayCat   = htmlspecialchars(string: $record['enquiry_category']  ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displayTs    = htmlspecialchars(string: $record['enquiry_timestamp'] ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $isReviewed   = (bool)($record['enquiry_has_been_previewed'] ?? false);
-                          $enquiryId    = (int)$record['enquiry_id'];
-                          $metaJson     = htmlspecialchars(string: json_encode(value: $meta), flags: ENT_QUOTES, encoding: 'UTF-8');
-                        ?>
-                          <tr data-type="<?php echo $displayType; ?>"
-                              data-category="<?php echo $displayCat; ?>"
-                              data-status="<?php echo $isReviewed ? '1' : '0'; ?>"
-                              data-search-name="<?php echo strtolower(string: strip_tags(string: $displayName)); ?>">
+                          $meta = json_decode(json: $record['enquiry_metadata'], associative: true) ?? [];
+                          $displayName = htmlspecialchars(string: $meta['student_name'] ?? $meta['faculty_name'] ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
+                          $displayType = htmlspecialchars(string: $record['enquiry_type'] ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
+                          $displayCat = htmlspecialchars(string: $record['enquiry_category'] ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
+                          $displayTs = htmlspecialchars(string: $record['enquiry_timestamp'] ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
+                          $isReviewed = (bool)($record['enquiry_has_been_previewed'] ?? false);
+                          $enquiryId = (int)$record['enquiry_id'];
+                          $metaJson = htmlspecialchars(string: json_encode(value: $meta), flags: ENT_QUOTES, encoding: 'UTF-8');
+                          ?>
+                          <tr
+                            data-type="<?php echo $displayType; ?>"
+                            data-category="<?php echo $displayCat; ?>"
+                            data-status="<?php echo $isReviewed ? '1' : '0'; ?>"
+                            data-search-name="<?php echo strtolower(string: strip_tags(string: $displayName)); ?>">
 
                             <td class="ps-4 py-3 text-body-secondary fs-sm"><?php echo $index + 1; ?></td>
 
                             <td class="py-3">
                               <div class="d-flex align-items-center gap-3">
-                                <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
-                                     style="width:36px;height:36px;font-size:.8rem;">
+                                <div
+                                  class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
+                                  style="width:36px;height:36px;font-size:.8rem;">
                                   <?php echo strtoupper(string: substr(string: strip_tags(string: $displayName), offset: 0, length: 1)); ?>
                                 </div>
                                 <span class="fw-semibold lh-sm"><?php echo $displayName; ?></span>
@@ -470,33 +474,41 @@
                             <td class="pe-4 py-3">
                               <div class="d-flex align-items-center gap-2 flex-wrap">
 
-                                <button type="button"
-                                        class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1 px-3"
-                                        onclick="openEditModal(this)"
-                                        data-id="<?php echo $enquiryId; ?>"
-                                        data-type="<?php echo $displayType; ?>"
-                                        data-category="<?php echo $displayCat; ?>"
-                                        data-meta="<?php echo $metaJson; ?>">
-                                  <svg width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.5.5 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11z"/></svg>
+                                <button
+                                  type="button"
+                                  class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1 px-3"
+                                  onclick="openEditModal(this)"
+                                  data-id="<?php echo $enquiryId; ?>"
+                                  data-type="<?php echo $displayType; ?>"
+                                  data-category="<?php echo $displayCat; ?>"
+                                  data-meta="<?php echo $metaJson; ?>">
+                                  <svg width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.5.5 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11z"/>
+                                  </svg>
                                   Edit
                                 </button>
 
                                 <form method="POST" action="./" class="d-inline">
                                   <input type="hidden" name="toggle_enquiry_id" value="<?php echo $enquiryId; ?>">
-                                  <input type="hidden" name="toggle_status"     value="<?php echo $isReviewed ? '0' : '1'; ?>">
-                                  <input type="hidden" name="csrf_token"        value="<?php echo $csrfTokenValue; ?>">
-                                  <button type="submit" name="toggleReviewedBtn"
-                                          class="btn btn-sm <?php echo $isReviewed ? 'btn-outline-warning' : 'btn-outline-success'; ?> px-3">
+                                  <input type="hidden" name="toggle_status" value="<?php echo $isReviewed ? '0' : '1'; ?>">
+                                  <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+                                  <button
+                                    type="submit" name="toggleReviewedBtn"
+                                    class="btn btn-sm <?php echo $isReviewed ? 'btn-outline-warning' : 'btn-outline-success'; ?> px-3">
                                     <?php echo $isReviewed ? 'Unmark' : 'Review'; ?>
                                   </button>
                                 </form>
 
-                                <button type="button"
-                                        class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1 px-3"
-                                        onclick="openDeleteModal(this)"
-                                        data-id="<?php echo $enquiryId; ?>"
-                                        data-name="<?php echo $displayName; ?>">
-                                  <svg width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg>
+                                <button
+                                  type="button"
+                                  class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1 px-3"
+                                  onclick="openDeleteModal(this)"
+                                  data-id="<?php echo $enquiryId; ?>"
+                                  data-name="<?php echo $displayName; ?>">
+                                  <svg width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
+                                    <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
+                                  </svg>
                                   Delete
                                 </button>
 
@@ -531,15 +543,15 @@
       <div>
         <h5 class="fw-semibold mb-0" id="editEnquiryDialogTitle">Edit Enquiry</h5>
         <small class="text-body-secondary">
-          <span id="edit_type_badge"     class="badge bg-info-subtle text-info rounded-pill"></span>
+          <span id="edit_type_badge" class="badge bg-info-subtle text-info rounded-pill"></span>
           <span id="edit_category_badge" class="badge bg-secondary-subtle text-secondary rounded-pill ms-1"></span>
         </small>
       </div>
       <button type="button" class="ci-dialog__close" onclick="closeDialog('editEnquiryDialog')" aria-label="Close"></button>
     </div>
     <div class="ci-dialog__body">
-      <input type="hidden" name="edit_enquiry_id"       id="edit_enquiry_id">
-      <input type="hidden" name="edit_enquiry_type"     id="edit_enquiry_type">
+      <input type="hidden" name="edit_enquiry_id" id="edit_enquiry_id">
+      <input type="hidden" name="edit_enquiry_type" id="edit_enquiry_type">
       <input type="hidden" name="edit_enquiry_category" id="edit_enquiry_category">
       <div id="editFieldsContainer"></div>
     </div>
@@ -578,20 +590,20 @@
 <script type="text/javascript" src="../library/js/utils.js"></script>
 <script type="text/javascript">
   // Form visibility
-  const enquiryTypeInput     = document.getElementById('enquiryType');
+  const enquiryTypeInput = document.getElementById('enquiryType');
   const enquiryCategoryInput = document.getElementById('enquiryCategory');
-  const enquiryFieldsCard    = document.getElementById('enquiryFieldsCard');
-  const submitEnquiryBtn     = document.getElementById('submitEnquiryBtn');
-  const allSubForms          = document.querySelectorAll('#student-institute, #student-tuition, #faculty-institute, #faculty-tuition');
-  const formTitles           = {
+  const enquiryFieldsCard = document.getElementById('enquiryFieldsCard');
+  const submitEnquiryBtn = document.getElementById('submitEnquiryBtn');
+  const allSubForms = document.querySelectorAll('#student-institute, #student-tuition, #faculty-institute, #faculty-tuition');
+  const formTitles = {
     'student-institute': 'Student – Institute Enquiry',
-    'student-tuition':   'Student – Tuition Enquiry',
+    'student-tuition': 'Student – Tuition Enquiry',
     'faculty-institute': 'Faculty – Institute Enquiry',
-    'faculty-tuition':   'Faculty – Tuition Enquiry',
+    'faculty-tuition': 'Faculty – Tuition Enquiry',
   };
 
   function updateFormVisibility() {
-    const role     = enquiryTypeInput.value;
+    const role = enquiryTypeInput.value;
     const category = enquiryCategoryInput.value;
 
     enquiryFieldsCard.classList.add('d-none');
@@ -602,7 +614,7 @@
     });
 
     if (role && category) {
-      const formId     = `${role}-${category}`;
+      const formId = `${role}-${category}`;
       const targetForm = document.getElementById(formId);
       if (targetForm) {
         document.getElementById('enquiryFieldsTitle').textContent = formTitles[formId] || 'Details';
@@ -615,12 +627,12 @@
   }
 
   document.querySelectorAll('.dropdown-item').forEach(item => {
-    item.addEventListener('click', function(e) {
+    item.addEventListener('click', function (e) {
       e.preventDefault();
       const target = this.dataset.target;
-      const value  = this.dataset.value;
+      const value = this.dataset.value;
       this.closest('.dropdown').querySelector('.dropdown-toggle').textContent = this.textContent;
-      if (target === 'role')     enquiryTypeInput.value     = value;
+      if (target === 'role') enquiryTypeInput.value = value;
       if (target === 'category') enquiryCategoryInput.value = value;
       updateFormVisibility();
     });
@@ -628,26 +640,26 @@
 
   // Edit dialog
   function escapeHtml(str) {
-    return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+    return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
   }
 
   function openEditModal(btn) {
-    const { id, type, category, meta } = btn.dataset;
+    const {id, type, category, meta} = btn.dataset;
 
-    document.getElementById('edit_enquiry_id').value       = id;
-    document.getElementById('edit_enquiry_type').value     = type;
+    document.getElementById('edit_enquiry_id').value = id;
+    document.getElementById('edit_enquiry_type').value = type;
     document.getElementById('edit_enquiry_category').value = category;
-    document.getElementById('edit_type_badge').textContent     = type.charAt(0).toUpperCase() + type.slice(1);
+    document.getElementById('edit_type_badge').textContent = type.charAt(0).toUpperCase() + type.slice(1);
     document.getElementById('edit_category_badge').textContent = category.charAt(0).toUpperCase() + category.slice(1);
 
-    const metadata  = JSON.parse(meta || '{}');
+    const metadata = JSON.parse(meta || '{}');
     const container = document.getElementById('editFieldsContainer');
-    const skip      = ['enquiry_type', 'enquiry_category'];
+    const skip = ['enquiry_type', 'enquiry_category'];
 
     container.innerHTML = Object.entries(metadata)
       .filter(([key]) => !skip.includes(key))
       .map(([key, value]) => {
-        const label     = key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+        const label = key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
         const inputType = /mobile|phone/.test(key) ? 'tel' : (/experience|fee/.test(key) ? 'number' : 'text');
         return `<div class="mb-3">
           <label class="form-label fw-semibold fs-sm mb-1">${escapeHtml(label)}</label>
@@ -660,8 +672,8 @@
 
   // Delete dialog
   function openDeleteModal(btn) {
-    const { id, name } = btn.dataset;
-    document.getElementById('delete_enquiry_id').value            = id;
+    const {id, name} = btn.dataset;
+    document.getElementById('delete_enquiry_id').value = id;
     document.getElementById('delete_enquiry_name_display').textContent = name + '?';
     openDialog('deleteEnquiryDialog');
   }
@@ -680,18 +692,18 @@
     /** @type {HTMLInputElement} */
     const enquirySearchInput = document.getElementById('enquirySearchInput');
 
-    const typeVal   = filterType.value;
-    const catVal    = filterCategory.value;
+    const typeVal = filterType.value;
+    const catVal = filterCategory.value;
     const statusVal = filterStatus.value;
     const searchVal = enquirySearchInput.value.toLowerCase().trim();
-    const rows      = document.querySelectorAll('#enquiryTableBody tr');
-    let   visible   = 0;
+    const rows = document.querySelectorAll('#enquiryTableBody tr');
+    let visible = 0;
 
     rows.forEach(row => {
-      const show = (!typeVal   || row.dataset.type     === typeVal)
-                && (!catVal    || row.dataset.category === catVal)
-                && (!statusVal || row.dataset.status   === statusVal)
-                && (!searchVal || (row.dataset.searchName || '').includes(searchVal));
+      const show = (!typeVal || row.dataset.type === typeVal)
+        && (!catVal || row.dataset.category === catVal)
+        && (!statusVal || row.dataset.status === statusVal)
+        && (!searchVal || (row.dataset.searchName || '').includes(searchVal));
       row.style.display = show ? '' : 'none';
       if (show) visible++;
     });

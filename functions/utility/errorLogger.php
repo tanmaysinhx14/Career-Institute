@@ -1,13 +1,15 @@
-<?php 
-  function logAppError(PDO $db, string|null $usercode, string $url, string $type, string $desc) : bool{
+<?php
+  function logAppError(PDO $db, string|null $usercode, string $url, string $type, string $desc) : bool {
     $maxRetriesForErrorInsertion = 3;
-    for($currentAttemptForErrorInsertion = 0; 
-        $currentAttemptForErrorInsertion < $maxRetriesForErrorInsertion; 
-        $currentAttemptForErrorInsertion++) {
+
+    for ($currentAttemptForErrorInsertion = 1;
+         $currentAttemptForErrorInsertion <= $maxRetriesForErrorInsertion;
+         $currentAttemptForErrorInsertion++) {
       try {
-        $STMT_InsertAppError = 'INSERT INTO app_errorLog (error_usercode, error_url, error_type, error_desc)
-                                VALUES (:error_usercode, :error_url, :error_type, :error_desc)';
-        $insertAppError = $db->prepare(query: $STMT_InsertAppError);
+
+        $insertAppError = $db->prepare(
+          query: 'INSERT INTO app_errorLog (error_usercode, error_url, error_type, error_desc)
+                                    VALUES (:error_usercode, :error_url, :error_type, :error_desc)');
 
         $insertAppError->bindValue(param: ':error_usercode', value: $usercode);
         $insertAppError->bindValue(param: ':error_url', value: $url);
@@ -17,11 +19,17 @@
         return $insertAppError->execute();
       }
       catch(PDOException $ex) {
-        if(!isRetryablePdoException(ex: $ex) || ($currentAttemptForErrorInsertion === $maxRetriesForErrorInsertion - 1)) {
+        if(!isRetryablePdoException(ex: $ex)) {
           return false;
         }
-        sleep(seconds: 5);
+
+        if ($currentAttemptForErrorInsertion === $maxRetriesForErrorInsertion) {
+          break;
+        }
+
+        sleep(seconds: 2 ** $currentAttemptForErrorInsertion);
       }
     }
+
     return false;
   }
