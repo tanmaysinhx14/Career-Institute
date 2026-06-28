@@ -1,4 +1,8 @@
 <?php // Daily Class Records: Shared Helpers
+  /**
+   * @param string $code
+   * @return string
+   */
   function dcrFormatBatchLabel(string $code): string {
     [$grade, $board, $stream] = array_pad(array: explode(separator: '-', string: $code, limit: 3), length: 3, value: 'NULL');
     $roman = ['5' => 'V', '6' => 'VI', '7' => 'VII', '8' => 'VIII', '9' => 'IX', '10' => 'X', '11' => 'XI', '12' => 'XII'];
@@ -7,6 +11,12 @@
     return "$g $board$s";
   }
 
+  /**
+   * @param array $raw
+   * @param array $activeBatches
+   * @param array $activeSubjects
+   * @return array
+   */
   function dcrBuildValidPairs(array $raw, array $activeBatches, array $activeSubjects): array {
     $valid = [];
     $seen = [];
@@ -22,6 +32,10 @@
     return $valid;
   }
 
+  /**
+   * @param int $wordCount
+   * @return string[]
+   */
   function dcrGenuinenessScore(int $wordCount): array {
     if ($wordCount >= 60) {
       return ['label' => 'Detailed', 'class' => 'bg-success-subtle text-success'];
@@ -534,7 +548,7 @@
             url: getCurrentURL(),
             detail: 'Error fetching Payment Preview: ' . $ex->getMessage()
           );
-          setToast(message: ERR_DCRS_DB_R_005['public_msg'], type: 'error', errorCode: ERR_DCRS_DB_R_005['code']);
+          setToast(message: ERR_DCRS_DB_R_005['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_R_005['code']);
           return [];
         }
       }

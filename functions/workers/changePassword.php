@@ -1,4 +1,8 @@
 <?php
+  /**
+   * @param bool $preserveFormStatus
+   * @return void
+   */
   function clearPasswordResetChallenge(bool $preserveFormStatus = false): void {
     unset(
       $_SESSION['passwordResetChallenge'], $_SESSION['passwordResetUserRole'], $_SESSION['passwordResetUserCode'], $_SESSION['passwordResetEmail'], $_SESSION['OTP']);
@@ -8,6 +12,9 @@
     }
   }
 
+  /**
+   * @return array|null
+   */
   function getPasswordResetChallenge(): ?array {
     $challenge = $_SESSION['passwordResetChallenge'] ?? null;
 
@@ -27,18 +34,40 @@
     return $challenge;
   }
 
+  /**
+   * @param array $challenge
+   * @return void
+   */
   function storePasswordResetChallenge(array $challenge): void {
     $_SESSION['passwordResetChallenge'] = $challenge;
   }
 
+  /**
+   * @param array $challenge
+   * @return bool
+   */
   function isPasswordResetChallengeExpired(array $challenge): bool {
     return (int)($challenge['otp_expires_at'] ?? 0) <= time();
   }
 
+  /**
+   * @param string $role
+   * @param string|null $userCode
+   * @param string $email
+   * @param int $otp
+   * @param bool $knownIdentity
+   * @param int $ttlSeconds
+   * @return array
+   */
   function buildPasswordResetChallenge(string $role, ?string $userCode, string $email, int $otp, bool $knownIdentity, int $ttlSeconds = 600): array {
     return ['role' => $role, 'usercode' => $userCode, 'email' => $email, 'known_identity' => $knownIdentity, 'otp_hash' => password_hash(password: (string)$otp, algo: PASSWORD_DEFAULT), 'otp_expires_at' => time() + max(120, $ttlSeconds), 'attempts' => 0, 'max_attempts' => 5, 'verified' => false,];
   }
 
+  /**
+   * @param PDO $db1
+   * @param array|null $currentUserRecord
+   * @return array|null
+   */
   function getPasswordResetIdentity(PDO $db1, ?array $currentUserRecord = null): ?array {
     if (checkLoginStatus(db: $db1)) {
       $role = getUserRoleUsingUsercode(usercode: $_SESSION['usercode'] ?? null);
@@ -75,6 +104,9 @@
     return ['role' => $role, 'usercode' => $challenge['usercode'], 'email' => $challenge['email'], 'record' => $record,];
   }
 
+  /**
+   * @return int|null
+   */
   function generatePasswordResetOTP(): ?int {
     try {
       return random_int(min: 100000, max: 999999);
@@ -92,6 +124,14 @@
       return null;
     }
   }
+
+  /**
+   * @param PDO $db
+   * @param string $email
+   * @param string $usercode
+   * @param int $otp
+   * @return bool
+   */
   function sendPasswordResetOtp(PDO $db, string $email, string $usercode, int $otp): bool {
     $mail = createConfiguredMailer(db: $db, usercode: $usercode);
     try {
@@ -129,6 +169,12 @@
     }
   }
 
+  /**
+   * @param PDO $db2
+   * @param string $role
+   * @param array $userRecord
+   * @return void
+   */
   function queuePasswordResetSuccessNotification(PDO $db2, string $role, array $userRecord): void {
     $roleMap = getRoleDatabaseMap(role: $role);
 
@@ -208,15 +254,23 @@
           usercode: $resetIdentity['usercode'],
           userRole: $resetIdentity['role'],
           url: getCurrentURL(),
-          detail: 'Error occurred while sending OTP Email: ' . $ex->getMessage()
+          detail: 'Error sending OTP Email: ' . $ex->getMessage()
         );
-
-        if ($currentAttemptForSendingPasswordChangeEmail === $maxAttemptsForSendingPasswordChangeEmail) {
-          setToast(message: ERR_CPWD_ML_S_004['public_msg'], type: 'danger', errorCode: ERR_CPWD_ML_S_004['code']);
-          return;
-        }
+        setToast(message: ERR_CPWD_ML_S_004['public_msg'], type: 'danger', errorCode: ERR_CPWD_ML_S_004['code']);
+        return;
       }
-
+      if ($currentAttemptForSendingPasswordChangeEmail === $maxAttemptsForSendingPasswordChangeEmail) {
+        logAppError(
+          db: $db2,
+          errorCode: ERR_CPWD_ML_S_005,
+          usercode: $resetIdentity['usercode'],
+          userRole: $resetIdentity['role'],
+          url: getCurrentURL(),
+          detail: 'Error sending OTP Email: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_CPWD_ML_S_005['public_msg'], type: 'danger', errorCode: ERR_CPWD_ML_S_005['code']);
+        return;
+      }
       sleep(seconds: 2 ** $currentAttemptForSendingPasswordChangeEmail);
     }
   }
@@ -270,24 +324,17 @@
           db2: $db2, role: $resetIdentity['role'], userRecord: $resetIdentity['record']);
 
         if (!checkLoginStatus(db: $db1)) {
-          setToast(
-            message: 'Your password has been updated successfully. You can now sign in.', type: 'success');
-
+          setToast(message: 'Your password has been updated successfully. You can now sign in.', type: 'success');
           redirectTo(url: '../login/');
         }
 
-        setToast(
-          message: 'Your password has been updated successfully.', type: 'success');
-
+        setToast(message: 'Your password has been updated successfully.', type: 'success');
         redirectTo(url: './?stage=requestOTP');
       }
       catch (PDOException $ex) {
-        if ($db1->inTransaction()) {
-          $db1->rollBack();
-        }
+        if ($db1->inTransaction()) $db1->rollBack();
 
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_CPWD_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_CPWD_DB_W_001['code']);
           logAppError(
             db: $db2,
             errorCode: ERR_CPWD_DB_W_001,
@@ -296,11 +343,21 @@
             url: getCurrentURL(),
             detail: 'Error occurred while updating user password: ' . $ex->getMessage()
           );
+          setToast(message: ERR_CPWD_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_CPWD_DB_W_001['code']);
           return;
         }
       }
 
       if ($currentAttemptForUpdatingUserPassword === $maxAttemptsForUpdatingUserPassword) {
+        logAppError(
+          db: $db2,
+          errorCode: ERR_CPWD_DB_W_002,
+          usercode: $resetIdentity['usercode'],
+          userRole: $resetIdentity['role'],
+          url: getCurrentURL(),
+          detail: 'Error occurred while updating user password: ' . $ex->getMessage()
+        );
+        setToast(message: ERR_CPWD_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_CPWD_DB_W_002['code']);
         return;
       }
 

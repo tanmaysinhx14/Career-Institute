@@ -13,7 +13,7 @@
   if ($currentUserRole === 'admin') {
     $csrfToken = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 
-    $activeBatchListRaw = retrieveActiveBatchlist(db: $db2);
+    $activeBatchListRaw = retrieveActiveBatchlist(db2: $db2);
     $activeBatchList = json_decode(json: (string)($activeBatchListRaw['value'] ?? '[]'), associative: true);
 
     if (!is_array(value: $activeBatchList)) {
@@ -25,7 +25,7 @@
     $batchAttendance = [];
 
     if (!checkForEquality(value1: $selectedBatch, value2: null, equalityType: 'strict')) {
-      $studentsInBatch = fetchStudentsUsingBatchcode(db1: $db1, db2: $db2, selectedBatch: $selectedBatch);
+      $studentsInBatch = getStudentsUsingBatchcode(db1: $db1, selectedBatch: $selectedBatch, db2: $db2);
 
       $batchAttendance = getBatchAttendance($db2, $selectedBatch, $batchAttendance);
     }
@@ -137,17 +137,18 @@
             <?php else: ?>
               <form method="GET" action="./" class="row g-3 align-items-end" style="max-width: 520px;">
                 <div class="col">
-                  <label class="form-label fw-semibold">Select Batch</label>
-                  <label>
-                    <select name="batch" class="form-select form-select-lg" required>
-                      <option value="" disabled selected>Choose a batch…</option>
-                      <?php foreach ($activeBatchList as $batch): ?>
-                        <option value="<?= htmlspecialchars(string: $batch, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
-                          <?= htmlspecialchars(string: prettyPrintClassCode(code: $batch), flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
-                        </option>
-                      <?php endforeach; ?>
-                    </select>
-                  </label>
+                  <label class="form-label fw-semibold" for="batchSelector">Select Batch</label>
+                  <select name="batch"
+                          class="form-select form-select-lg"
+                          id="batchSelector"
+                          required>
+                    <option value="" disabled selected>Choose a batch…</option>
+                    <?php foreach ($activeBatchList as $batch): ?>
+                      <option value="<?= htmlspecialchars(string: $batch, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
+                        <?= htmlspecialchars(string: prettyPrintClassCode(code: $batch), flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                      </option>
+                    <?php endforeach; ?>
+                  </select>
                 </div>
                 <div class="col-auto">
                   <button type="submit" class="btn btn-primary rounded-pill px-4">Continue</button>

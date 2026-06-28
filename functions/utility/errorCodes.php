@@ -45,11 +45,13 @@
    * CI-REGS-ML_S-001   | Registration        | functions/workers/register.php            | Registration activation mail send fails.                       | error
    *
    * CI-CPWD-DB_W-001   | Change Password     | functions/workers/changePassword.php      | Password update query fails.                                   | error
+   * CI-CPWD-DB_W-002   | Change Password     | functions/workers/changePassword.php      | Password update query retries are exhausted.                   | error
    * CI-CPWD-ML_P-001   | Change Password     | functions/workers/changePassword.php      | Password reset recipient email parsing fails.                  | error
    * CI-CPWD-ML_S-001   | Change Password     | functions/workers/changePassword.php      | Password reset OTP mail send fails before queue flow.          | error
    * CI-CPWD-ML_S-002   | Change Password     | functions/workers/changePassword.php      | Password reset success email could not be queued.              | warning
    * CI-CPWD-ML_S-003   | Change Password     | functions/workers/changePassword.php      | Exception thrown while queueing password reset success email.  | warning
-   * CI-CPWD-ML_S-004   | Change Password     | functions/workers/changePassword.php      | Password reset OTP email send fails in retry loop.             | error
+   * CI-CPWD-ML_S-004   | Change Password     | functions/workers/changePassword.php      | Password reset OTP email send fails.                           | error
+   * CI-CPWD-ML_S-005   | Change Password     | functions/workers/changePassword.php      | Password reset OTP email send retries are exhausted.           | error
    * CI-CPWD-SV-001     | Change Password     | functions/workers/changePassword.php      | Password reset OTP generation fails.                           | error
    *
    * CI-PROF-DB_W-001   | Profile             | functions/workers/profile.php             | Student first-time profile creation fails.                     | error
@@ -74,9 +76,20 @@
    * CI-DCRS-DB_R-004   | Daily Class Records | functions/workers/dailyClassRecords.php   | Class record fetch fails.                                      | error
    * CI-DCRS-DB_R-005   | Daily Class Records | functions/workers/dailyClassRecords.php   | Payment preview fetch fails.                                   | error
    *
+   * CI-ATTD-DB_R-001   | Attendance          | functions/workers/attendance.php          | Student List using batch code fetch fails.                     | error
+   * CI-ATTD-DB_R-002   | Attendance          | functions/workers/attendance.php          | Student List using batch code fetch retries are exhausted.     | error
+   * CI-ATTD-DB_R-003   | Attendance          | functions/workers/attendance.php          | Attendance using batch code fetch fails.                       | error
+   * CI-ATTD-DB_R-004   | Attendance          | functions/workers/attendance.php          | Attendance using batch code fetch retries are exhausted.       | error
+   * CI-ATTD-DB_R-005   | Attendance          | functions/workers/attendance.php          | Attendance record presence check fails.                        | error
+   * CI-ATTD-DB_R-006   | Attendance          | functions/workers/attendance.php          | Attendance record presence check retries are exhausted.        | error
+   * CI-ATTD-DB_R-007   | Attendance          | functions/workers/attendance.php          | Student attendance record fetch fails.                         | error
+   * CI-ATTD-DB_R-008   | Attendance          | functions/workers/attendance.php          | Student attendance record fetch retries are exhausted.         | error
    * CI-ATTD-DB_W-001   | Attendance          | functions/workers/attendance.php          | Attendance insert fails.                                       | error
-   * CI-ATTD-DB_W-002   | Attendance          | functions/workers/attendance.php          | Attendance update fails.                                       | error
-   * CI-ATTD-DB_W-003   | Attendance          | functions/workers/attendance.php          | Attendance delete fails.                                       | error
+   * CI-ATTD-DB_W-002   | Attendance          | functions/workers/attendance.php          | Attendance insert retries are exhausted.                       | error
+   * CI-ATTD-DB_W-003   | Attendance          | functions/workers/attendance.php          | Attendance update fails.                                       | error
+   * CI-ATTD-DB_W-004   | Attendance          | functions/workers/attendance.php          | Attendance update retries are exhausted.                       | error
+   * CI-ATTD-DB_W-005   | Attendance          | functions/workers/attendance.php          | Attendance delete fails.                                       | error
+   * CI-ATTD-DB_W-006   | Attendance          | functions/workers/attendance.php          | Attendance delete retries are exhausted.                       | error
    *
    * CI-NOTF-DB_R-001   | Notifications       | functions/workers/notifications.php       | Notification record fetch fails.                               | error
    * CI-NOTF-DB_W-001   | Notifications       | functions/workers/notifications.php       | Notification create fails.                                     | error
@@ -84,10 +97,11 @@
    * CI-NOTF-DB_W-003   | Notifications       | functions/workers/notifications.php       | Notification delete fails.                                     | error
    *
    * CI-APPR-DB_R-001   | Approval Manager    | functions/workers/approvalManager.php     | Approval list fetch fails.
-   * CI-APPR-DB_R-002   | Approval Manager    | functions/workers/approvalManager.php     | Approval list fetch retries are exhausted.                                     | error
+   * CI-APPR-DB_R-002   | Approval Manager    | functions/workers/approvalManager.php     | Approval list fetch retries are exhausted.                     | error
    * CI-APPR-DB_W-001   | Approval Manager    | functions/workers/approvalManager.php     | Student approval transaction fails.                            | error
    * CI-APPR-DB_W-002   | Approval Manager    | functions/workers/approvalManager.php     | Student approval retries are exhausted.                        | error
    * CI-APPR-DB_W-003   | Approval Manager    | functions/workers/approvalManager.php     | Approval record delete fails.                                  | error
+   * CI-APPR-DB_W-004   | Approval Manager    | functions/workers/approvalManager.php     | Approval record delete retries are exhausted.                  | error
    *
    * CI-ENQR-DB_W-001   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry create fails.                                          | error
    * CI-ENQR-DB_W-002   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry update fails.                                          | error
@@ -101,7 +115,6 @@
    * CI-FACM-DB_W-002   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty record update fails.                                   | error
    * CI-FACM-DB_W-003   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty record delete fails.                                   | error
    *
-   * CI-USRM-DB_R-001   | User Manager        | functions/database/data-retrievers.php    | Student record fetch for admin listing fails.                  | error
    * CI-USRM-DB_W-001   | User Manager        | functions/workers/userManager.php         | Student record update fails.                                   | error
    * CI-USRM-DB_W-002   | User Manager        | functions/workers/userManager.php         | Faculty record update fails.                                   | error
    * CI-USRM-DB_W-003   | User Manager        | functions/workers/userManager.php         | Student record delete fails.                                   | error
@@ -114,10 +127,11 @@
    * CI-CFGR-DB_W-005   | App Configurator    | functions/workers/appConfigurator.php     | Subject list update fails.                                     | error
    * CI-CFGR-DB_W-006   | App Configurator    | functions/workers/appConfigurator.php     | Subject list update retries are exhausted.                     | error
    * CI-CFGR-DB_R-001   | App Configurator    | functions/database/database.php           | App status availability check fails.                           | error
-   * CI-CFGR-DB_R-002   | App Configurator    | functions/database/data-retrievers.php    | Active batch list fetch fails.                                 | error
-   * CI-CFGR-DB_R-003   | App Configurator    | functions/database/data-retrievers.php    | App status fetch fails.                                        | error
-   * CI-CFGR-DB_R-004   | App Configurator    | functions/database/data-retrievers.php    | Active subject list fetch fails.                               | error
-   *
+   * CI-CFGR-DB_R-002   | App Configurator    | functions/database/database.php           | App status availability check retries are exhausted.           | error
+   * CI-CFGR-DB_R-003   | App Configurator    | functions/database/data-retrievers.php    | Active batch list fetch fails.                                 | error
+   * CI-CFGR-DB_R-004   | App Configurator    | functions/database/data-retrievers.php    | Active batch list fetch retries are exhausted.                 | error
+   * CI-CFGR-DB_R-005   | App Configurator    | functions/database/data-retrievers.php    | Active subject list fetch fails.                               | error
+   * CI-CFGR-DB_R-006   | App Configurator    | functions/database/data-retrievers.php    | Active subject list fetch retries are exhausted.               | error
    *
    * CI-CRON-DB_W-001   | Cron Jobs           | cronJobs/clearDeviceDetails.php           | Device session cleanup delete fails.                           | warning
    * CI-CRON-DB_W-002   | Cron Jobs           | cronJobs/clearExpiredNotifications.php    | Expired notification delete fails.                             | warning
@@ -234,8 +248,15 @@
     'code' => 'CI-CPWD-ML_S-004', 
     'module' => 'Change Password', 
     'type' => 'ML_S', 
-    'admin_msg' => 'Password reset OTP retry loop send failed.',
-    'public_msg' => 'We could not send the reset code right now. Please try again.', 
+    'admin_msg' => 'Password reset OTP send failed.',
+    'public_msg' => 'We could not send the password reset code right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_CPWD_ML_S_005 = [
+    'code' => 'CI-CPWD-ML_S-005',
+    'module' => 'Change Password',
+    'type' => 'ML_S',
+    'admin_msg' => 'Password reset OTP send retries are exhausted.',
+    'public_msg' => 'We could not send the password reset code right now. Please try again.',
     'severity' => 'error'];
   const ERR_CPWD_DB_W_001 = [
     'code' => 'CI-CPWD-DB_W-001', 
@@ -243,6 +264,13 @@
     'type' => 'DB_W', 
     'admin_msg' => 'Password update query failed.',
     'public_msg' => 'We could not update the password right now. Please try again.', 
+    'severity' => 'error'];
+  const ERR_CPWD_DB_W_002 = [
+    'code' => 'CI-CPWD-DB_W-002',
+    'module' => 'Change Password',
+    'type' => 'DB_W',
+    'admin_msg' => 'Password update query retries are exhausted.',
+    'public_msg' => 'We could not update the password right now. Please try again.',
     'severity' => 'error'];
 
   const ERR_PROF_DB_W_001 = [
@@ -381,6 +409,62 @@
     'public_msg' => 'We could not load the payment preview right now. Please try again.', 
     'severity' => 'error'];
 
+  const ERR_ATTD_DB_R_001 = [
+    'code' => 'CI-ATTD-DB_R-001',
+    'module' => 'Attendance',
+    'type' => 'ATTD',
+    'admin_msg' => 'Student List using batch code fetch failed.',
+    'public_msg' => 'We could not load student list right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_ATTD_DB_R_002 = [
+    'code' => 'CI-ATTD-DB_R-002',
+    'module' => 'Attendance',
+    'type' => 'ATTD',
+    'admin_msg' => 'Student List using batch code fetch retries are exhausted.',
+    'public_msg' => 'We could not load student list right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_ATTD_DB_R_003 = [
+    'code' => 'CI-ATTD-DB_R-003',
+    'module' => 'Attendance',
+    'type' => 'ATTD',
+    'admin_msg' => 'Attendance using batch code fetch failed.',
+    'public_msg' => 'We could not load attendance records right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_ATTD_DB_R_004 = [
+    'code' => 'CI-ATTD-DB_R-004',
+    'module' => 'Attendance',
+    'type' => 'ATTD',
+    'admin_msg' => 'Attendance using batch code fetch retries are exhausted.',
+    'public_msg' => 'We could not load attendance records right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_ATTD_DB_R_005 = [
+    'code' => 'CI-ATTD-DB_R-005',
+    'module' => 'Attendance',
+    'type' => 'ATTD',
+    'admin_msg' => 'Attendance record presence check failed.',
+    'public_msg' => 'We could not load attendance records right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_ATTD_DB_R_006 = [
+    'code' => 'CI-ATTD-DB_R-006',
+    'module' => 'Attendance',
+    'type' => 'ATTD',
+    'admin_msg' => 'Attendance record presence check retries are exhausted.',
+    'public_msg' => 'We could not load attendance records right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_ATTD_DB_R_007 = [
+    'code' => 'CI-ATTD-DB_R-007',
+    'module' => 'Attendance',
+    'type' => 'ATTD',
+    'admin_msg' => 'Student attendance record fetch failed.',
+    'public_msg' => 'We could not load attendance records right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_ATTD_DB_R_008 = [
+    'code' => 'CI-ATTD-DB_R-008',
+    'module' => 'Attendance',
+    'type' => 'ATTD',
+    'admin_msg' => 'Student attendance record fetch retries are exhausted.',
+    'public_msg' => 'We could not load attendance records right now. Please try again.',
+    'severity' => 'error'];
   const ERR_ATTD_DB_W_001 = [
     'code' => 'CI-ATTD-DB_W-001', 
     'module' => 'Attendance', 
@@ -389,18 +473,39 @@
     'public_msg' => 'We could not save attendance right now. Please try again.', 
     'severity' => 'error'];
   const ERR_ATTD_DB_W_002 = [
-    'code' => 'CI-ATTD-DB_W-002', 
+    'code' => 'CI-ATTD-DB_W-002',
+    'module' => 'Attendance',
+    'type' => 'DB_W',
+    'admin_msg' => 'Attendance insert retries are exhausted.',
+    'public_msg' => 'We could not save attendance right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_ATTD_DB_W_003 = [
+    'code' => 'CI-ATTD-DB_W-003',
     'module' => 'Attendance', 
     'type' => 'DB_W', 
     'admin_msg' => 'Attendance update failed.',
     'public_msg' => 'We could not update attendance right now. Please try again.', 
     'severity' => 'error'];
-  const ERR_ATTD_DB_W_003 = [
+  const ERR_ATTD_DB_W_004 = [
+    'code' => 'CI-ATTD-DB_W-004',
+    'module' => 'Attendance',
+    'type' => 'DB_W',
+    'admin_msg' => 'Attendance update retries are exhausted.',
+    'public_msg' => 'We could not update attendance right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_ATTD_DB_W_005 = [
     'code' => 'CI-ATTD-DB_W-003', 
     'module' => 'Attendance', 
     'type' => 'DB_W', 
     'admin_msg' => 'Attendance delete failed.',
     'public_msg' => 'We could not delete attendance right now. Please try again.', 
+    'severity' => 'error'];
+  const ERR_ATTD_DB_W_006 = [
+    'code' => 'CI-ATTD-DB_W-006',
+    'module' => 'Attendance',
+    'type' => 'DB_W',
+    'admin_msg' => 'Attendance delete retries are exhausted.',
+    'public_msg' => 'We could not delete attendance right now. Please try again.',
     'severity' => 'error'];
 
   const ERR_NOTF_DB_R_001 = [
@@ -547,13 +652,6 @@
     'public_msg' => 'We could not delete the faculty record right now. Please try again.', 
     'severity' => 'error'];
 
-  const ERR_USRM_DB_R_001 = [
-    'code' => 'CI-USRM-DB_R-001', 
-    'module' => 'User Manager', 
-    'type' => 'DB_R', 
-    'admin_msg' => 'Student record fetch failed for admin listing.',
-    'public_msg' => 'We could not load the user records right now. Please try again.', 
-    'severity' => 'error'];
   const ERR_USRM_DB_W_001 = [
     'code' => 'CI-USRM-DB_W-001', 
     'module' => 'User Manager', 
@@ -633,24 +731,38 @@
     'public_msg' => 'We could not load the app status right now. Please try again.', 
     'severity' => 'error'];
   const ERR_CFGR_DB_R_002 = [
+    'code' => 'CI-CFGR-DB_R-001',
+    'module' => 'App Configurator',
+    'type' => 'DB_R',
+    'admin_msg' => 'App status availability check retries are exhausted.',
+    'public_msg' => 'We could not load the app status right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_CFGR_DB_R_003 = [
     'code' => 'CI-CFGR-DB_R-002', 
     'module' => 'App Configurator', 
     'type' => 'DB_R', 
     'admin_msg' => 'Active batch list fetch failed.',
     'public_msg' => 'We could not load the batch list right now. Please try again.', 
     'severity' => 'error'];
-  const ERR_CFGR_DB_R_003 = [
-    'code' => 'CI-CFGR-DB_R-003', 
-    'module' => 'App Configurator', 
-    'type' => 'DB_R', 
-    'admin_msg' => 'App status fetch failed.',
-    'public_msg' => 'We could not load the app status right now. Please try again.', 
-    'severity' => 'error'];
   const ERR_CFGR_DB_R_004 = [
+    'code' => 'CI-CFGR-DB_R-002',
+    'module' => 'App Configurator',
+    'type' => 'DB_R',
+    'admin_msg' => 'Active batch list fetch failed.',
+    'public_msg' => 'We could not load the batch list right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_CFGR_DB_R_005 = [
+    'code' => 'CI-CFGR-DB_R-004',
+    'module' => 'App Configurator',
+    'type' => 'DB_R',
+    'admin_msg' => 'Active subject list fetch failed.',
+    'public_msg' => 'We could not load the subject list right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_CFGR_DB_R_006 = [
     'code' => 'CI-CFGR-DB_R-004', 
     'module' => 'App Configurator', 
     'type' => 'DB_R', 
-    'admin_msg' => 'Active subject list fetch failed.',
+    'admin_msg' => 'Active subject list fetch retries are exhausted.',
     'public_msg' => 'We could not load the subject list right now. Please try again.', 
     'severity' => 'error'];
 

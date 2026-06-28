@@ -2,11 +2,9 @@
   /**
    * @param PDO $db1
    * @param PDO $db2
-   * @param string $currentUserCode
-   * @param string $currentUserRole
    * @return array
    */
-  function fetchApprovalRecords(PDO $db1, PDO $db2, string $currentUserCode, string $currentUserRole): array {
+  function fetchApprovalRecords(PDO $db1, PDO $db2): array {
     $maxRetriesForRetrieveApprovalRecords = 3;
     for ($currentAttemptForRetrievingApprovalRecords = 1; $currentAttemptForRetrievingApprovalRecords <= $maxRetriesForRetrieveApprovalRecords; $currentAttemptForRetrievingApprovalRecords++) {
       try {
@@ -22,12 +20,12 @@
           logAppError(
             db: $db2,
             errorCode: ERR_APPR_DB_R_001,
-            usercode: $currentUserCode,
-            userRole: $currentUserRole,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error fetching Approval Records: ' . $ex->getMessage()
           );
-          setToast(message: ERR_APPR_DB_R_001['public_msg'], type: 'error', errorCode: ERR_APPR_DB_R_001['code']);
+          setToast(message: ERR_APPR_DB_R_001['public_msg'], type: 'danger', errorCode: ERR_APPR_DB_R_001['code']);
           return [];
         }
       }
@@ -40,7 +38,7 @@
           url: getCurrentURL(),
           detail: 'Error fetching Approval Records: Max retry attempts exhausted.'
         );
-        setToast(message: ERR_APPR_DB_R_002['public_msg'], type: 'error', errorCode: ERR_APPR_DB_R_002['code']);
+        setToast(message: ERR_APPR_DB_R_002['public_msg'], type: 'danger', errorCode: ERR_APPR_DB_R_002['code']);
         return [];
       }
       sleep(seconds: 2 ** $currentAttemptForRetrievingApprovalRecords);
@@ -56,11 +54,9 @@
    * @param mixed $approvedFatherName
    * @param mixed $approvedBatchDetails
    * @param PDO $db2
-   * @param string $currentUserCode
-   * @param string $currentUserRole
    * @return void
    */
-  function approveStudentRecord(PDO $db1, mixed $approvedEmail, mixed $approvedName, mixed $approvedPassword, mixed $approvedFatherName, mixed $approvedBatchDetails, PDO $db2, string $currentUserCode, string $currentUserRole): void {
+  function approveStudentRecord(PDO $db1, mixed $approvedEmail, mixed $approvedName, mixed $approvedPassword, mixed $approvedFatherName, mixed $approvedBatchDetails, PDO $db2): void {
     $maxAttemptsForApprovingUser = 3;
 
     for ($currentAttemptForApprovingUser = 1; $currentAttemptForApprovingUser <= $maxAttemptsForApprovingUser; $currentAttemptForApprovingUser++) {
@@ -128,8 +124,8 @@
           logAppError(
             db: $db2,
             errorCode: ERR_APPR_DB_W_001,
-            usercode: $currentUserCode,
-            userRole: $currentUserRole,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error approving student: ' . $ex->getMessage()
           );
@@ -142,10 +138,10 @@
         logAppError(
           db: $db2,
           errorCode: ERR_APPR_DB_W_002,
-          usercode: $currentUserCode,
-          userRole: $currentUserRole,
+          usercode: $_SESSION['usercode'],
+          userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
           url: getCurrentURL(),
-          detail: 'Error approving student: Maximum retry attempts exhausted.'
+          detail: 'Error approving student: Max retry attempts exhausted.'
         );
         setToast(message: ERR_APPR_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_APPR_DB_W_002['code']);
         return;
@@ -159,11 +155,9 @@
    * @param PDO $db1
    * @param string $deleteEmail
    * @param PDO $db2
-   * @param string $currentUserCode
-   * @param string $currentUserRole
    * @return void
    */
-  function deleteApprovalUser(PDO $db1, string $deleteEmail, PDO $db2, string $currentUserCode, string $currentUserRole): void {
+  function deleteApprovalUser(PDO $db1, string $deleteEmail, PDO $db2): void {
     $maxAttemptsForDeletingApprovalUser = 3;
     for ($currentAttemptForDeletingApprovalUser = 1; $currentAttemptForDeletingApprovalUser <= $maxAttemptsForDeletingApprovalUser; $currentAttemptForDeletingApprovalUser++) {
       try {
@@ -188,8 +182,8 @@
           logAppError(
             db: $db2,
             errorCode: ERR_APPR_DB_W_003,
-            usercode: $currentUserCode,
-            userRole: $currentUserRole,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error deleting approval record: ' . $ex->getMessage()
           );
@@ -202,8 +196,8 @@
         logAppError(
           db: $db2,
           errorCode: ERR_APPR_DB_W_004,
-          usercode: $currentUserCode,
-          userRole: $currentUserRole,
+          usercode: $_SESSION['usercode'],
+          userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
           url: getCurrentURL(),
           detail: 'Error deleting approval record: Max retry attempts exhausted.'
         );

@@ -93,7 +93,6 @@
       return null;
     }
 
-
     $mergedUserRecord = [];
 
     foreach ($tables as $table) {
@@ -169,13 +168,16 @@
     }
   }
 
-  # Retrieves the 'ACTIVE_BATCHLIST' configuration with retry logic; returns null on failure or if not found.
-  function retrieveActiveBatchlist(PDO $db): ?array {
+  /**
+   * @param PDO $db2
+   * @return array|null
+   */
+  function retrieveActiveBatchlist(PDO $db2): ?array {
     $maxRetriesForRetrieveActiveBatchlist = 3;
 
     for ($currentAttemptForRetrieveActiveBatchlist = 1; $currentAttemptForRetrieveActiveBatchlist <= $maxRetriesForRetrieveActiveBatchlist; $currentAttemptForRetrieveActiveBatchlist++) {
       try {
-        $retrieveActiveBatchlist = $db->prepare(
+        $retrieveActiveBatchlist = $db2->prepare(
           query: "SELECT * FROM app_configurations 
             WHERE parameter = :parameter 
             LIMIT 1");
@@ -188,17 +190,27 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db,
-            errorCode: ERR_CFGR_DB_R_002,
-            usercode: null,
-            userRole: null,
+            db: $db2,
+            errorCode: ERR_CFGR_DB_R_003,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Failed to retrieve active batchlist: ' . $ex->getMessage()
           );
+          setToast(message: ERR_CFGR_DB_R_003['public_msg'], type: 'danger', errorCode: ERR_CFGR_DB_R_003['code']);
           return null;
         }
 
         if ($currentAttemptForRetrieveActiveBatchlist === $maxRetriesForRetrieveActiveBatchlist) {
+          logAppError(
+            db: $db2,
+            errorCode: ERR_CFGR_DB_R_004,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+            url: getCurrentURL(),
+            detail: 'Failed to retrieve active batchlist: ' . $ex->getMessage()
+          );
+          setToast(message: ERR_CFGR_DB_R_004['public_msg'], type: 'danger', errorCode: ERR_CFGR_DB_R_004['code']);
           break;
         }
 
@@ -209,57 +221,18 @@
     return null;
   }
 
-  # Retrieves the 'APP_STATUS' configuration with retry logic; returns null on failure or if not found.
-  function retrieveAppStatus(PDO $db): ?array {
-    $maxRetriesForRetrieveAppStatus = 3;
-
-    for ($currentAttemptForRetrieveAppStatus = 1;
-      $currentAttemptForRetrieveAppStatus <= $maxRetriesForRetrieveAppStatus;
-      $currentAttemptForRetrieveAppStatus++) {
-      try {
-        $retrieveAppStatus = $db->prepare(
-          query: "SELECT * FROM app_configurations 
-            WHERE parameter = :parameter 
-            LIMIT 1");
-        $retrieveAppStatus->bindValue(param: ':parameter', value: 'app_status');
-        $retrieveAppStatus->execute();
-
-        $result = $retrieveAppStatus->fetch(mode: PDO::FETCH_ASSOC);
-        return $result ?: null;
-      }
-      catch (PDOException $ex) {
-        if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(
-            db: $db,
-            errorCode: ERR_CFGR_DB_R_003,
-            usercode: null,
-            userRole: null,
-            url: getCurrentURL(),
-            detail: 'Failed to retrieve app status: ' . $ex->getMessage()
-          );
-          return null;
-        }
-
-        if ($currentAttemptForRetrieveAppStatus === $maxRetriesForRetrieveAppStatus) {
-          break;
-        }
-
-        sleep(seconds: 2 ** $currentAttemptForRetrieveAppStatus);
-      }
-    }
-
-    return null;
-  }
-
-  # Retrieves the 'ACTIVE_SUBJECTLIST' configuration with retry logic; returns null on failure or if not found.
-  function retrieveActiveSubjectlist(PDO $db): ?array {
+  /**
+   * @param PDO $db2
+   * @return array|null
+   */
+  function retrieveActiveSubjectlist(PDO $db2): ?array {
     $maxRetriesForRetrieveActiveSubjectlist = 3;
 
     for ($currentAttemptForRetrieveActiveSubjectlist = 1;
       $currentAttemptForRetrieveActiveSubjectlist <= $maxRetriesForRetrieveActiveSubjectlist;
       $currentAttemptForRetrieveActiveSubjectlist++) {
       try {
-        $retrieveActiveSubjectlist = $db->prepare(
+        $retrieveActiveSubjectlist = $db2->prepare(
           query: "SELECT * FROM app_configurations 
             WHERE parameter = :parameter 
             LIMIT 1");
@@ -272,17 +245,27 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db,
-            errorCode: ERR_CFGR_DB_R_004,
-            usercode: null,
-            userRole: null,
+            db: $db2,
+            errorCode: ERR_CFGR_DB_R_005,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Failed to retrieve active subjectlist: ' . $ex->getMessage()
           );
+          setToast(message: ERR_CFGR_DB_R_005['public_msg'], type: 'danger', errorCode: ERR_CFGR_DB_R_005['code']);
           return null;
         }
 
         if ($currentAttemptForRetrieveActiveSubjectlist === $maxRetriesForRetrieveActiveSubjectlist) {
+          logAppError(
+            db: $db2,
+            errorCode: ERR_CFGR_DB_R_006,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+            url: getCurrentURL(),
+            detail: 'Failed to retrieve active subjectlist: Max retry attempts exhausted.'
+          );
+          setToast(message: ERR_CFGR_DB_R_006['public_msg'], type: 'danger', errorCode: ERR_CFGR_DB_R_006['code']);
           break;
         }
 
@@ -291,53 +274,4 @@
     }
 
     return null;
-  }
-
-  /**
-   * @param PDO $db1
-   * @param string $selectedBatch
-   * @param PDO $db2
-   * @return array
-   */
-  function fetchStudentsUsingBatchcode(PDO $db1, PDO $db2, string $selectedBatch): array {
-    $maxAttemptsForFetchingStudentsList = 3;
-
-    for ($currentAttemptForFetchingStudentsList = 1;
-      $currentAttemptForFetchingStudentsList <= $maxAttemptsForFetchingStudentsList;
-      $currentAttemptForFetchingStudentsList++) {
-      try {
-        $STMT_fetchStudentListUsingBatchCode = $db1->prepare(
-          query: 'SELECT student_usercode, student_name 
-                FROM student_details 
-                WHERE student_batch_details = :b 
-                ORDER BY student_name'
-        );
-        $STMT_fetchStudentListUsingBatchCode->bindValue(param: ':b', value: $selectedBatch);
-        $STMT_fetchStudentListUsingBatchCode->execute();
-
-        return $STMT_fetchStudentListUsingBatchCode->fetchAll(mode: PDO::FETCH_ASSOC);
-      }
-      catch (PDOException $ex) {
-        if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(
-            db: $db2,
-            errorCode: ERR_USRM_DB_R_001,
-            usercode: null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
-            url: getCurrentURL(),
-            detail: 'Error fetching Student Records: ' . $ex->getMessage()
-          );
-          setToast(message: ERR_USRM_DB_R_001['public_msg'], type: 'error', errorCode: ERR_USRM_DB_R_001['code']);
-          return [];
-        }
-
-        if ($currentAttemptForFetchingStudentsList === $maxAttemptsForFetchingStudentsList) {
-          break;
-        }
-
-        sleep(seconds: 2 ** $currentAttemptForFetchingStudentsList);
-      }
-    }
-
-    return [];
   }

@@ -9,9 +9,9 @@
 ?>
 
 <?php // Backend for App Configurator
-  $currentActiveBatches = retrieveActiveBatchlist(db: $db2);
-  $currentAppStatus = retrieveAppStatus(db: $db2);
-  $currentActiveSubjects = retrieveActiveSubjectlist(db: $db2);
+  $currentActiveBatches = retrieveActiveBatchlist(db2: $db2);
+  $currentAppStatus = checkAppStatus(db: $db2);
+  $currentActiveSubjects = retrieveActiveSubjectlist(db2: $db2);
 
   if (isset($_POST['submitActiveBatchlist'])) {
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
@@ -39,7 +39,7 @@
         }
       }
       // Updates Active Batchlist
-      updateActiveBatchlist(db2: $db2, activeBatchlist: $activeBatchlist, currentUserCode: $currentUserCode, currentUserRole: $currentUserRole);
+      updateActiveBatchlist(db2: $db2, activeBatchlist: $activeBatchlist);
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
@@ -53,7 +53,7 @@
       $newStatus = isset($_POST['appStatusToggle']) ? 'MAINTENANCE_MODE' : 'DEPLOYED_MODE';
 
       // Updates App Status
-      updateAppStatus(db2: $db2, newStatus: $newStatus, currentUserCode: $currentUserCode, currentUserRole: $currentUserRole);
+      updateAppStatus(db2: $db2, newStatus: $newStatus);
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
@@ -71,7 +71,7 @@
         }
       }
       // Updates Active Subject List
-      updateActiveSubjectList(db2: $db2, activeSubjectlist: $activeSubjectlist, currentUserCode: $currentUserCode, currentUserRole: $currentUserRole);
+      updateActiveSubjectList(db2: $db2, activeSubjectlist: $activeSubjectlist);
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }

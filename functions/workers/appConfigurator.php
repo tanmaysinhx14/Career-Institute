@@ -2,11 +2,9 @@
   /**
    * @param PDO $db2
    * @param array $activeBatchlist
-   * @param string $currentUserCode
-   * @param string $currentUserRole
    * @return void
    */
-  function updateActiveBatchlist(PDO $db2, array $activeBatchlist, string $currentUserCode, string $currentUserRole): void {
+  function updateActiveBatchlist(PDO $db2, array $activeBatchlist): void {
     $maxAttemptsForUpdatingActiveBatchlist = 3;
 
     for ($currentAttemptForUpdatingActiveBatchlist = 1;
@@ -31,8 +29,8 @@
           logAppError(
             db: $db2,
             errorCode: ERR_CFGR_DB_W_001,
-            usercode: $currentUserCode,
-            userRole: $currentUserRole,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error updating Active Batchlist: ' . $ex->getMessage()
           );
@@ -45,8 +43,8 @@
         logAppError(
           db: $db2,
           errorCode: ERR_CFGR_DB_W_002,
-          usercode: $currentUserCode,
-          userRole: $currentUserRole,
+          usercode: $_SESSION['usercode'],
+          userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
           url: getCurrentURL(),
           detail: 'Error updating Active Batchlist: Max retry attempts exhausted.'
         );
@@ -61,11 +59,9 @@
   /**
    * @param PDO $db2
    * @param string $newStatus
-   * @param string $currentUserCode
-   * @param string $currentUserRole
    * @return void
    */
-  function updateAppStatus(PDO $db2, string $newStatus, string $currentUserCode, string $currentUserRole): void {
+  function updateAppStatus(PDO $db2, string $newStatus): void {
     $maxAttemptsForUpdatingAppStatus = 3;
 
     for ($currentAttemptForUpdatingAppStatus = 1;
@@ -89,8 +85,8 @@
           logAppError(
             db: $db2,
             errorCode: ERR_CFGR_DB_W_003,
-            usercode: $currentUserCode,
-            userRole: $currentUserRole,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error updating App Status: ' . $ex->getMessage()
           );
@@ -103,8 +99,8 @@
         logAppError(
           db: $db2,
           errorCode: ERR_CFGR_DB_W_004,
-          usercode: $currentUserCode,
-          userRole: $currentUserRole,
+          usercode: $_SESSION['usercode'],
+          userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
           url: getCurrentURL(),
           detail: 'Error updating App Status: Max retry attempts exhausted.'
         );
@@ -119,11 +115,9 @@
   /**
    * @param PDO $db2
    * @param array $activeSubjectlist
-   * @param string $currentUserCode
-   * @param string $currentUserRole
    * @return void
    */
-  function updateActiveSubjectList(PDO $db2, array $activeSubjectlist, string $currentUserCode, string $currentUserRole): void {
+  function updateActiveSubjectList(PDO $db2, array $activeSubjectlist): void {
     $maxAttemptsForUpdatingActiveSubjectList = 3;
 
     for ($currentAttemptForUpdatingActiveSubjectList = 1;
@@ -148,8 +142,8 @@
           logAppError(
             db: $db2,
             errorCode: ERR_CFGR_DB_W_005,
-            usercode: $currentUserCode,
-            userRole: $currentUserRole,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error updating Subjectlist: ' . $ex->getMessage()
           );
@@ -162,8 +156,8 @@
         logAppError(
           db: $db2,
           errorCode: ERR_CFGR_DB_W_006,
-          usercode: $currentUserCode,
-          userRole: $currentUserRole,
+          usercode: $_SESSION['usercode'],
+          userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
           url: getCurrentURL(),
           detail: 'Error occurred while Updating Subjectlist: Max retry attempts exhausted.'
         );
@@ -175,6 +169,11 @@
     }
   }
 
+  /**
+   * @param array $currentActiveBatches
+   * @param string $batchToCheck
+   * @return bool|null
+   */
   function checkForActiveBatches(array $currentActiveBatches, string $batchToCheck): ?bool {
     foreach ($currentActiveBatches as $activeBatch) {
       if (checkForEquality(value1: $activeBatch, value2: $batchToCheck, equalityType: 'strict')) {
