@@ -112,13 +112,7 @@
           $challengeEmail = $resetIdentity['email'];
         }
 
-        try {
-          $generatedOTP = random_int(min: 100000, max: 999999);
-        }
-        catch (Exception $ex) {
-          logAppError(db: $db2, usercode: $resetIdentity['usercode'], url: getCurrentURL(), type: 'SERVER', desc: 'Error occurred while generating Password Change OTP for user: ' . $ex->getMessage());
-          setToast(message: 'Error occurred while generating Password Change OTP.', type: 'danger');
-        }
+        $generatedOTP = generatePasswordResetOTP();
 
         if (!is_null(value: $resetIdentity)) {
           $userrole = $resetIdentity['role'];
@@ -133,14 +127,14 @@
             proceedToVerifyOTPStage($db2, $resetIdentity, $generatedOTP, $db1, $userrole, $currentTimestamp, $passwordResetRequestRateLimitKey, $passwordResetRequestRateLimitIdentity);
           }
         }
-        elseif (is_string(value: $challengeRole) && $challengeRole !== '' && is_string(value: $challengeEmail) && $challengeEmail !== '') { // Pseudo Case. Mail not sent.
+        // Pseudo Case. Mail not sent.
+        elseif (is_string(value: $challengeRole) && $challengeRole !== '' && is_string(value: $challengeEmail) && $challengeEmail !== '') {
           storePasswordResetChallenge(
             challenge: buildPasswordResetChallenge(
               role: $challengeRole, userCode: null, email: $challengeEmail, otp: $generatedOTP, knownIdentity: false));
           $_SESSION['changePasswordFormStatus'] = 'OTP_VERIFICATION_PENDING';
           clearDatabaseRateLimit(db: $db2, actionKey: $passwordResetRequestRateLimitKey, identityHash: $passwordResetRequestRateLimitIdentity);
-          setToast(
-            message: 'If the account details match our records, an OTP has been sent to the registered email address.', type: 'success');
+          setToast(message: 'If the account details match our records, an OTP has been sent to the registered email address.', type: 'success');
           redirectTo(url: './?stage=verifyOTP');
         }
       }
@@ -164,8 +158,7 @@
         db: $db2, actionKey: $passwordResetVerifyRateLimitKey, identityHash: $passwordResetVerifyRateLimitIdentity, windowSeconds: 600, blockSeconds: 120);
 
       if (($verifyRateLimit['limited'] ?? false) === true) {
-        setToast(
-          message: 'Too many OTP attempts. Please wait ' . max(1, (int)($verifyRateLimit['retry_after'] ?? 0)) . ' seconds before trying again.', type: 'danger');
+        setToast(message: 'Too many OTP attempts. Please wait ' . max(1, (int)($verifyRateLimit['retry_after'] ?? 0)) . ' seconds before trying again.', type: 'danger');
       }
       elseif (is_null(value: $passwordResetChallenge)) {
         clearPasswordResetChallenge();
@@ -185,8 +178,7 @@
       elseif (!is_numeric(value: $enteredOTP) || !password_verify(password: (string)$enteredOTP, hash: (string)($passwordResetChallenge['otp_hash'] ?? ''))) {
         $passwordResetChallenge['attempts'] = (int)($passwordResetChallenge['attempts'] ?? 0) + 1;
         storePasswordResetChallenge(challenge: $passwordResetChallenge);
-        $retryAfter = registerDatabaseRateLimitFailure(
-          db: $db2, actionKey: $passwordResetVerifyRateLimitKey, identityHash: $passwordResetVerifyRateLimitIdentity, windowSeconds: 600, blockSeconds: 120);
+        $retryAfter = registerDatabaseRateLimitFailure(db: $db2, actionKey: $passwordResetVerifyRateLimitKey, identityHash: $passwordResetVerifyRateLimitIdentity, windowSeconds: 600, blockSeconds: 120);
 
         if ($passwordResetChallenge['attempts'] >= (int)($passwordResetChallenge['max_attempts'] ?? 5)) {
           clearPasswordResetChallenge();

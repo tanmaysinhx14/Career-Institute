@@ -111,10 +111,10 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_DCR_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_DCR_DB_W_001['code']);
+          setToast(message: ERR_DCRS_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_W_001['code']);
           logAppError(
             db: $db,
-            errorCode: ERR_DCR_DB_W_001,
+            errorCode: ERR_DCRS_DB_W_001,
             usercode: $currentUsercode,
             userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
             url: getCurrentURL(),
@@ -172,10 +172,10 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_DCR_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_DCR_DB_W_002['code']);
+          setToast(message: ERR_DCRS_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_W_002['code']);
           logAppError(
             db: $db,
-            errorCode: ERR_DCR_DB_W_002,
+            errorCode: ERR_DCRS_DB_W_002,
             usercode: $currentUsercode,
             userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
             url: getCurrentURL(),
@@ -263,7 +263,7 @@
           if ($db2->inTransaction()) $db2->rollBack();
           logAppError(
             db: $db2,
-            errorCode: ERR_DCR_SV_001,
+            errorCode: ERR_DCRS_SV_001,
             usercode: $currentUsercode,
             userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
             url: getCurrentURL(),
@@ -276,10 +276,10 @@
         if ($db2->inTransaction()) $db2->rollBack();
 
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_DCR_DB_T_001['public_msg'], type: 'danger', errorCode: ERR_DCR_DB_T_001['code']);
+          setToast(message: ERR_DCRS_DB_T_001['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_T_001['code']);
           logAppError(
             db: $db2,
-            errorCode: ERR_DCR_DB_T_001,
+            errorCode: ERR_DCRS_DB_T_001,
             usercode: $currentUsercode,
             userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
             url: getCurrentURL(),
@@ -325,7 +325,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db: $db2,
-            errorCode: ERR_DCR_DB_R_001,
+            errorCode: ERR_DCRS_DB_R_001,
             usercode: $currentUsercode,
             userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
             url: getCurrentURL(),
@@ -375,7 +375,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db: $db2,
-            errorCode: ERR_DCR_DB_R_002,
+            errorCode: ERR_DCRS_DB_R_002,
             usercode: $currentUsercode,
             userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
             url: getCurrentURL(),
@@ -426,7 +426,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db: $db2,
-            errorCode: ERR_DCR_DB_R_003,
+            errorCode: ERR_DCRS_DB_R_003,
             usercode: $currentUsercode,
             userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
             url: getCurrentURL(),
@@ -473,7 +473,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db: $db2,
-            errorCode: ERR_DCR_DB_R_004,
+            errorCode: ERR_DCRS_DB_R_004,
             usercode: $currentUsercode,
             userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
             url: getCurrentURL(),
@@ -528,13 +528,13 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db: $db2,
-            errorCode: ERR_DCR_DB_R_005,
+            errorCode: ERR_DCRS_DB_R_005,
             usercode: $currentUsercode,
             userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
             url: getCurrentURL(),
             detail: 'Error fetching Payment Preview: ' . $ex->getMessage()
           );
-          setToast(message: ERR_DCR_DB_R_005['public_msg'], type: 'error', errorCode: ERR_DCR_DB_R_005['code']);
+          setToast(message: ERR_DCRS_DB_R_005['public_msg'], type: 'error', errorCode: ERR_DCRS_DB_R_005['code']);
           return [];
         }
       }

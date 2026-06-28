@@ -10,16 +10,25 @@
       <w>Triphati</w>
       <w>Updation</w>
       <w>Wala</w>
+      <w>appr</w>
+      <w>attd</w>
       <w>batchcode</w>
       <w>batchlist</w>
       <w>blabel</w>
       <w>bseb</w>
       <w>careerinstitute</w>
+      <w>cfgr</w>
+      <w>cpwd</w>
       <w>cvalue</w>
+      <w>dact</w>
       <w>dbhost</w>
       <w>dbpassword</w>
       <w>dbusername</w>
+      <w>dcrs</w>
+      <w>deac</w>
       <w>devicedetails</w>
+      <w>enqr</w>
+      <w>facm</w>
       <w>fname</w>
       <w>htmlspecialchars</w>
       <w>httponly</w>
@@ -33,6 +42,7 @@
       <w>neet</w>
       <w>noquotes</w>
       <w>nosniff</w>
+      <w>notf</w>
       <w>offcanvas</w>
       <w>opsz</w>
       <w>phpdbg</w>
@@ -43,6 +53,7 @@
       <w>usercode</w>
       <w>usercodes</w>
       <w>userrole</w>
+      <w>usrm</w>
       <w>wght</w>
       <w>wtcs</w>
       <w>xmlid</w>

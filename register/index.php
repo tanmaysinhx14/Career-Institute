@@ -11,29 +11,6 @@
 <?php // Backend for Student Registration
   $registrationSuccessData = null;
 
-  /**
-   * @param string $enteredEmail
-   * @param string $enteredNewPassword
-   * @param string $enteredConfirmPassword
-   * @param PDO|null $db2
-   * @param string $enteredBatch
-   * @param string $enteredName
-   * @param string $enteredFatherName
-   * @return bool
-   */
-  function checkRegistrationFormFieldsValidation(string $enteredEmail, string $enteredNewPassword, string $enteredConfirmPassword, ?PDO $db2, string $enteredBatch, string $enteredName, string $enteredFatherName): bool {
-    return validateEmail(email: $enteredEmail) && validatePassword(password: $enteredNewPassword) && validatePassword(password: $enteredConfirmPassword) && checkForEquality(value1: $enteredNewPassword, value2: $enteredConfirmPassword, equalityType: 'strict') && validateBatch(db: $db2, batchToCheck: $enteredBatch) && validateRequiredFormFields(fields: [$enteredName, $enteredFatherName]);
-  }
-
-  /**
-   * @param PDO|null $db1
-   * @param string $enteredEmail
-   * @return bool
-   */
-  function checkForDuplicateAccounts(?PDO $db1, string $enteredEmail): bool {
-    return !checkUserRecord(db: $db1, table: 'approval_users', conditions: ['approval_email' => $enteredEmail]) && !checkUserRecord(db: $db1, table: 'student_details', conditions: ['student_email' => $enteredEmail]);
-  }
-
   if (isset($_POST['registerStudentBtn'])) {
     $enteredEmail = normalizeInput(value: $_POST['email'] ?? null);
     $enteredNewPassword = readPasswordInput(value: $_POST['new_password'] ?? null);
@@ -62,10 +39,7 @@
           setToast(message: 'Too many registration requests were submitted from this device or network. Please wait about ' . $retryAfterMinutes . ' minutes before trying again.', type: 'danger');
 
           $emailValidationStatus = 'is-invalid';
-          $emailHelpText = '<span class="text-danger d-flex my-3">
-                              <span class="material-symbols-outlined me-2">error</span>
-                              Too many recent registration requests from this device or network.
-                            </span>';
+          $emailHelpText = buildFieldError(message: 'Too many recent registration requests from this device or network.');
         }
         else {
           // Integrated check for all required field values.
@@ -84,120 +58,15 @@
               $displayEmail = escapeOutput(value: $enteredEmail);
               $displayGeneratedCode = escapeOutput(value: $generatedCode);
 
-              $registrationMailBody = '
-                <!DOCTYPE html>
-                <html lang="en">
-                  <head>
-                    <meta charset="UTF-8">
-                    <title>Account Activation</title>
-                  </head>
-                  <body style="margin:0; padding:0; background-color:#f4f4f4;">
-                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
-                          style="border-collapse:collapse; background-color:#f4f4f4;">
-                      <tr>
-                        <td align="center" style="padding:20px 10px;">
-                          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
-                                style="max-width:600px; border-collapse:collapse; background-color:#ffffff;">
-  
-                            <tr>
-                              <td align="center" style="background-color:#007BFF; padding:20px;">
-                                <h1 style="margin:0; font-family:Arial, sans-serif; font-size:24px; line-height:1.4; color:#ffffff;">
-                                  Career Institute
-                                </h1>
-                              </td>
-                            </tr>
-  
-                            <tr>
-                              <td style="padding:25px 25px 10px 25px; font-family:Arial, sans-serif; color:#333333;">
-                                <h2 style="margin:0 0 15px 0; font-size:20px; color:#007BFF; line-height:1.4;">
-                                  Welcome, ' . $displayEmail . '!
-                                </h2>
-                                <p style="margin:0 0 12px 0; font-size:14px; line-height:1.6;">
-                                  Thank you for creating an account with Career Institute.
-                                </p>
-                                <p style="margin:0 0 12px 0; font-size:14px; line-height:1.6;">
-                                  To activate your account, please reach out to us at the office and provide the activation code below.
-                                </p>
-                              </td>
-                            </tr>
-  
-                            <tr>
-                              <td align="center" style="padding:10px 25px 20px 25px;">
-                                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                                  <tr>
-                                    <td align="center" bgcolor="#007BFF" style="border-radius:4px;">
-                                      <span style="display:inline-block;
-                                                  padding:10px 24px;
-                                                  font-family:Arial, sans-serif;
-                                                  font-size:14px;
-                                                  font-weight:bold;
-                                                  color:#ffffff;
-                                                  border-radius:4px;">
-                                        ' . $displayGeneratedCode . '
-                                      </span>
-                                    </td>
-                                  </tr>
-                                </table>
-                              </td>
-                            </tr>
-  
-                            <tr>
-                              <td style="padding:0 25px 20px 25px; font-family:Arial, sans-serif; color:#333333;">
-                                <p style="margin:0 0 12px 0; font-size:14px; line-height:1.6;">
-                                  If you did not create an account with Career Institute, you can safely ignore this email.
-                                  If you have any concerns, please contact us at
-                                  <a href="mailto:careerinstitutepatna@gmail.com" style="color:#007BFF; text-decoration:none;">
-                                    careerinstitutepatna@gmail.com
-                                  </a>
-                                  or visit our
-                                  <a href="https://careerinstitute.co.in/contactUs/"
-                                    style="color:#007BFF; text-decoration:none;">Contact Us</a> page.
-                                </p>
-                              </td>
-                            </tr>
-  
-                            <tr>
-                              <td style="padding:0 25px 25px 25px; font-family:Arial, sans-serif; color:#333333;">
-                                <p style="margin:0 0 4px 0; font-size:14px; line-height:1.6;">Best regards,</p>
-                                <p style="margin:0 0 4px 0; font-size:14px; line-height:1.6;"><strong>The Career Institute Team</strong></p>
-                                <p style="margin:0; font-size:13px; line-height:1.6;"><em>Your Future, Our Commitment.</em></p>
-                              </td>
-                            </tr>
-  
-                            <tr>
-                              <td align="center" style="background-color:#f4f4f4; padding:15px 20px;
-                                          font-family:Arial, sans-serif; color:#888888;">
-                                <p style="margin:0 0 6px 0; font-size:11px; line-height:1.6;">
-                                  You are receiving this email because your email address was used to create an account at
-                                  <a href="https://careerinstitute.co.in" style="color:#007BFF; text-decoration:none;">Career Institute</a>.
-                                </p>
-                                <p style="margin:0; font-size:11px; line-height:1.6;">
-                                  K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020
-                                </p>
-                              </td>
-                            </tr>
-  
-                          </table>
-                        </td>
-                      </tr>
-                    </table>
-                  </body>
-                </html>
-              ';
-              $registrationMailAltBody = "Welcome to Career Institute!\n\nYour account creation request was submitted successfully.\nReference code: " . $generatedCode . "\n\nPlease keep this code for the approval process.";
+              $registrationMailBody = buildRegistrationEmailBody(email: $displayEmail, referenceCode: $displayGeneratedCode);
+              $registrationMailAltBody = buildRegistrationEmailAltBody(referenceCode: $displayGeneratedCode);
 
               // Sends the registration confirmation email.
-              $activationEmailSent = sendRegistrationActivationMail(db2: $db2, enteredEmail: $enteredEmail, mailBody: $registrationMailBody, mailAltBody: $registrationMailAltBody);
+              sendRegistrationActivationMail(db2: $db2, enteredEmail: $enteredEmail, mailBody: $registrationMailBody, mailAltBody: $registrationMailAltBody);
 
               // Registration Confirmation Data
-              $registrationSuccessData = [
-                'email' => $enteredEmail,
-                'name' => $enteredName,
-                'batch' => $enteredBatch,
-                'generated_code' => $generatedCode,
-                'created_at' => $approvalTimestamp, // Stored in DB only for displaying purposes.
-                'email_sent' => $activationEmailSent
-              ];
+              $registrationSuccessData = ['email' => $enteredEmail, 'name' => $enteredName, 'batch' => $enteredBatch, 'generated_code' => $generatedCode, 'created_at' => $approvalTimestamp, // Stored in DB only for displaying purposes.
+                'email_sent' => $activationEmailSent];
 
               clearDatabaseRateLimit(db: $db2, actionKey: $registrationRateLimitKey, identityHash: $registrationRateLimitIdentity);
               setToast(message: 'Account Details Submitted Successfully. Waiting for Admin Approval.', type: 'success', duration: 15000);
@@ -209,19 +78,13 @@
                 setToast(message: 'This E-mail was recently used for account creation. Try another one.', type: 'danger');
 
                 $emailValidationStatus = 'is-invalid';
-                $emailHelpText = '<span class="text-danger d-flex my-3">
-                                    <span class="material-symbols-outlined me-2">error</span>
-                                    This E-mail was recently used for account creation. Contact Office.
-                                  </span>';
+                $emailHelpText = buildFieldError(message: 'This E-mail was recently used for account creation. Contact Office.');
               }
               elseif (checkUserRecord(db: $db1, table: 'student_details', conditions: ['student_email' => $enteredEmail])) {
                 setToast(message: 'The E-mail entered is already associated with another account. Try another one.', type: 'danger');
 
                 $emailValidationStatus = 'is-invalid';
-                $emailHelpText = '<span class="text-danger d-flex my-3">
-                                    <span class="material-symbols-outlined me-2">error</span>
-                                    The E-mail entered is already associated with another account. Try another one.
-                                  </span>';
+                $emailHelpText = buildFieldError(message: 'The E-mail entered is already associated with another account. Try another one.');
               }
             }
           }
@@ -230,45 +93,30 @@
 
             if (!validateEmail(email: $enteredEmail)) { // Email Validated Failed
               $emailValidationStatus = 'is-invalid';
-              $emailHelpText = '<span class="text-danger d-flex my-3">
-                                  <span class="material-symbols-outlined me-2">error</span>
-                                  E-Mail entered is not valid.
-                                </span>';
+              $emailHelpText = buildFieldError(message: 'E-Mail entered is not valid.');
             }
 
             if (!checkForEquality(value1: $enteredNewPassword, value2: $enteredConfirmPassword, equalityType: 'strict')) { // Passwords entered do not match
               $newPasswordValidationStatus = 'is-invalid';
               $confirmPasswordValidationStatus = 'is-invalid';
-              $newPasswordHelpText = '<span class="text-danger d-flex my-3">
-                                        <span class="material-symbols-outlined me-2">error</span>
-                                        Entered Passwords do not match. Please enter the details carefully!
-                                      </span>';
+              $newPasswordHelpText = buildFieldError(message: 'Entered Passwords do not match. Please enter the details carefully!');
               $confirmPasswordHelpText = $newPasswordHelpText;
             }
             else { // Passwords match, but fails validation
               if (!validatePassword(password: $enteredNewPassword) && !validatePassword(password: $enteredConfirmPassword)) { // Both entered passwords fail validation
                 $newPasswordValidationStatus = 'is-invalid';
                 $confirmPasswordValidationStatus = 'is-invalid';
-                $newPasswordHelpText = '<span class="text-danger d-flex my-3">
-                                          <span class="material-symbols-outlined me-2">error</span>
-                                          Password must be at least 8 characters with 1 symbol and 1 numeral.
-                                        </span>';
+                $newPasswordHelpText = buildFieldError(message: 'Password must be at least 8 characters with 1 symbol and 1 numeral.');
                 $confirmPasswordHelpText = $newPasswordHelpText;
               }
               else { // Either of entered passwords fails validation
-                if (!validatePassword(password: $enteredNewPassword)){ // New Password fails validation
+                if (!validatePassword(password: $enteredNewPassword)) { // New Password fails validation
                   $newPasswordValidationStatus = 'is-invalid';
-                  $newPasswordHelpText = '<span class="text-danger d-flex my-3">
-                                            <span class="material-symbols-outlined me-2">error</span>
-                                            Password must be at least 8 characters with 1 symbol and 1 numeral.
-                                          </span>';
+                  $newPasswordHelpText = buildFieldError(message: 'Password must be at least 8 characters with 1 symbol and 1 numeral.');
                 }
-                elseif(!validatePassword(password: $enteredConfirmPassword)){ // Confirm Password fails validation
+                elseif (!validatePassword(password: $enteredConfirmPassword)) { // Confirm Password fails validation
                   $confirmPasswordValidationStatus = 'is-invalid';
-                  $confirmPasswordHelpText = '<span class="text-danger d-flex my-3">
-                                                <span class="material-symbols-outlined me-2">error</span>
-                                                Password must be at least 8 characters with 1 symbol and 1 numeral.
-                                              </span>';
+                  $confirmPasswordHelpText = buildFieldError(message: 'Password must be at least 8 characters with 1 symbol and 1 numeral.');
                 }
               }
             }
@@ -280,10 +128,7 @@
         setToast(message: 'Agree to Terms and Conditions before proceeding ahead.', type: 'danger');
 
         $agreeTermsAndConditionsValidationStatus = 'is-invalid';
-        $agreeTermsAndConditionsHelpText = '<span class="text-danger d-flex my-3">
-                                                        <span class="material-symbols-outlined me-2">error</span>
-                                                        Accept to Terms and Conditions before proceeding.
-                                                      </span>';
+        $agreeTermsAndConditionsHelpText = buildFieldError(message: 'Accept to Terms and Conditions before proceeding.');
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
@@ -613,6 +458,7 @@
             <a href="../login/" class="text-decoration-none">Login</a>
             .
           </p>
+
         <?php endif; ?>
 
       </div>

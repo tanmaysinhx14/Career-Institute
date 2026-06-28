@@ -12,7 +12,7 @@
 <?php // Backend for Approvals
   $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 
-  $approvalRecords = fetchApprovalRecords(db1: $db1, db2: $db2, usercode: $_SESSION['usercode']); // By Default, Display Approval List
+  $approvalRecords = fetchApprovalRecords(db1: $db1, db2: $db2, currentUserCode: $currentUserCode, currentUserRole: $currentUserRole); // By Default, Display Approval List
 
   // Approve Button Logic
   if (isset($_POST['approveStudentRecord'])) {
@@ -41,7 +41,7 @@
         $approvedBatchDetails = $fetchedUserRecord['approval_batch_details'];
 
         // Inserts Approval User Record into Students Table
-        approveStudentRecord($db1, $approvedEmail, $approvedName, $approvedPassword, $approvedFatherName, $approvedBatchDetails, $db2);
+        approveStudentRecord(db1: $db1, approvedEmail: $approvedEmail, approvedName: $approvedName, approvedPassword: $approvedPassword, approvedFatherName: $approvedFatherName, approvedBatchDetails: $approvedBatchDetails, db2: $db2, currentUserCode: $currentUserCode, currentUserRole: $currentUserRole);
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
@@ -56,12 +56,12 @@
       unsetCsrfToken();
 
       // Deletes Approval User Record
-      deleteApprovalUser($db1, $deleteEmail, $db2);
+      deleteApprovalUser(db1: $db1, deleteEmail: $deleteEmail, db2: $db2, currentUserCode: $currentUserCode, currentUserRole: $currentUserRole);
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
-  $approvalRecords = fetchApprovalRecords(db1: $db1, db2: $db2, usercode: $_SESSION['usercode']);
+  $approvalRecords = fetchApprovalRecords(db1: $db1, db2: $db2, currentUserCode: $currentUserCode, currentUserRole: $currentUserRole);
 ?>
 
 <?php // Headers

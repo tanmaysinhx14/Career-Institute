@@ -75,6 +75,23 @@
     return ['role' => $role, 'usercode' => $challenge['usercode'], 'email' => $challenge['email'], 'record' => $record,];
   }
 
+  function generatePasswordResetOTP(): ?int {
+    try {
+      return random_int(min: 100000, max: 999999);
+    }
+    catch (Exception $ex) {
+      logAppError(
+        db: $db2,
+        errorCode: ERR_CPWD_SV_001,
+        usercode: $resetIdentity['usercode'],
+        userRole: $resetIdentity['role'],
+        url: getCurrentURL(),
+        detail: 'Error occurred while generating Password Change OTP: ' . $ex->getMessage()
+      );
+      setToast(message: ERR_CPWD_SV_001['public_msg'], type: 'danger', errorCode: ERR_CPWD_SV_001['code']);
+      return null;
+    }
+  }
   function sendPasswordResetOtp(PDO $db, string $email, string $usercode, int $otp): bool {
     $mail = createConfiguredMailer(db: $db, usercode: $usercode);
     try {
@@ -84,8 +101,6 @@
       logAppError(
         db: $db,
         errorCode: ERR_CPWD_ML_P_001,
-        usercode: null,
-        userRole: null,
         url: getCurrentURL(),
         detail: 'Error occurred while Changing Password: ' . $ex->getMessage()
       );
@@ -106,8 +121,6 @@
       logAppError(
         db: $db,
         errorCode: ERR_CPWD_ML_S_001,
-        usercode: null,
-        userRole: null,
         url: getCurrentURL(),
         detail: 'Error occurred while Changing Password: ' . $ex->getMessage()
       );

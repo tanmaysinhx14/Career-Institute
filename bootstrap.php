@@ -72,6 +72,9 @@
       clearAuthenticationSession();
     }
 
+    $currentUserCode = $isLoggedIn && !empty($_SESSION['usercode'])
+      ? $_SESSION['usercode'] : null;
+
     $currentUserRole = $isLoggedIn && !empty($_SESSION['usercode'])
       ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode'])
       : null;
@@ -84,12 +87,13 @@
 
     $userRecord = null;
 
-    if (!is_null(value: $isLoggedIn && $currentUserRole) && ($options['hydrate_user'] ?? true)) {
+    if (!is_null(value: $isLoggedIn && $currentUserCode && $currentUserRole) && ($options['hydrate_user'] ?? true)) {
       $userRecord = getAuthenticatedUserRecord(db: $db1);
 
       if (is_null($userRecord)) {
         clearAuthenticationSession();
         $isLoggedIn = false;
+        $currentUserCode = null;
         $currentUserRole = null;
       }
     }

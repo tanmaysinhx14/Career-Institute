@@ -26,7 +26,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db: $db2,
-            errorCode: ERR_NOTIF_DB_R_001,
+            errorCode: ERR_NOTF_DB_R_001,
             usercode: $currentUsercode,
             userRole: !is_null(value: $currentUsercode) ? getUserRoleUsingUsercode(usercode: $currentUsercode) : null,
             url: getCurrentURL(),
@@ -78,10 +78,10 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_NOTIF_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_NOTIF_DB_W_001['code']);
+          setToast(message: ERR_NOTF_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_W_001['code']);
           logAppError(
             db: $db2,
-            errorCode: ERR_NOTIF_DB_W_001,
+            errorCode: ERR_NOTF_DB_W_001,
             usercode: null,
             userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
@@ -92,7 +92,7 @@
       }
 
       if ($currentAttemptForInsertingNotificationRecord === $maxAttemptsForInsertingNotificationRecord) {
-        setToast(message: ERR_NOTIF_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_NOTIF_DB_W_001['code']);
+        setToast(message: ERR_NOTF_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_W_001['code']);
         return;
       }
 
@@ -139,10 +139,10 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_NOTIF_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_NOTIF_DB_W_002['code']);
+          setToast(message: ERR_NOTF_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_W_002['code']);
           logAppError(
             db: $db2,
-            errorCode: ERR_NOTIF_DB_W_002,
+            errorCode: ERR_NOTF_DB_W_002,
             usercode: null,
             userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
@@ -153,7 +153,7 @@
       }
 
       if ($currentAttemptForUpdatingNotificationRecord === $maxAttemptsForUpdatingNotificationRecord) {
-        setToast(message: ERR_NOTIF_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_NOTIF_DB_W_002['code']);
+        setToast(message: ERR_NOTF_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_W_002['code']);
         return;
       }
 
@@ -183,10 +183,10 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_NOTIF_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_NOTIF_DB_W_003['code']);
+          setToast(message: ERR_NOTF_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_W_003['code']);
           logAppError(
             db: $db2,
-            errorCode: ERR_NOTIF_DB_W_003,
+            errorCode: ERR_NOTF_DB_W_003,
             usercode: null,
             userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
@@ -197,7 +197,7 @@
       }
 
       if ($currentAttemptForDeletingNotificationRecord === $maxAttemptsForDeletingNotificationRecord) {
-        setToast(message: ERR_NOTIF_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_NOTIF_DB_W_003['code']);
+        setToast(message: ERR_NOTF_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_W_003['code']);
         return;
       }
 

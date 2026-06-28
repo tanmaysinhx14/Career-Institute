@@ -39,7 +39,7 @@
         }
       }
       // Updates Active Batchlist
-      updateActiveBatchlist($db2, $activeBatchlist);
+      updateActiveBatchlist(db2: $db2, activeBatchlist: $activeBatchlist, currentUserCode: $currentUserCode, currentUserRole: $currentUserRole);
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
@@ -53,7 +53,7 @@
       $newStatus = isset($_POST['appStatusToggle']) ? 'MAINTENANCE_MODE' : 'DEPLOYED_MODE';
 
       // Updates App Status
-      updateAppStatus(db: $db2, newStatus: $newStatus);
+      updateAppStatus(db2: $db2, newStatus: $newStatus, currentUserCode: $currentUserCode, currentUserRole: $currentUserRole);
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
@@ -71,7 +71,7 @@
         }
       }
       // Updates Active Subject List
-      updateActiveSubjectList(db: $db2, activeSubjectlist: $activeSubjectlist);
+      updateActiveSubjectList(db2: $db2, activeSubjectlist: $activeSubjectlist, currentUserCode: $currentUserCode, currentUserRole: $currentUserRole);
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }

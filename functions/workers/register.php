@@ -1,5 +1,28 @@
 <?php
   /**
+   * @param string $enteredEmail
+   * @param string $enteredNewPassword
+   * @param string $enteredConfirmPassword
+   * @param PDO|null $db2
+   * @param string $enteredBatch
+   * @param string $enteredName
+   * @param string $enteredFatherName
+   * @return bool
+   */
+  function checkRegistrationFormFieldsValidation(string $enteredEmail, string $enteredNewPassword, string $enteredConfirmPassword, ?PDO $db2, string $enteredBatch, string $enteredName, string $enteredFatherName): bool {
+    return validateEmail(email: $enteredEmail) && validatePassword(password: $enteredNewPassword) && validatePassword(password: $enteredConfirmPassword) && checkForEquality(value1: $enteredNewPassword, value2: $enteredConfirmPassword, equalityType: 'strict') && validateBatch(db: $db2, batchToCheck: $enteredBatch) && validateRequiredFormFields(fields: [$enteredName, $enteredFatherName]);
+  }
+
+  /**
+   * @param PDO|null $db1
+   * @param string $enteredEmail
+   * @return bool
+   */
+  function checkForDuplicateAccounts(?PDO $db1, string $enteredEmail): bool {
+    return !checkUserRecord(db: $db1, table: 'approval_users', conditions: ['approval_email' => $enteredEmail]) && !checkUserRecord(db: $db1, table: 'student_details', conditions: ['student_email' => $enteredEmail]);
+  }
+
+  /**
    * Insert a student registration approval request.
    *
    * @param PDO $db1
@@ -38,10 +61,10 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_REG_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_REG_DB_W_001['code']);
+          setToast(message: ERR_REGS_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_REGS_DB_W_001['code']);
           logAppError(
             db: $db2,
-            errorCode: ERR_REG_DB_W_001,
+            errorCode: ERR_REGS_DB_W_001,
             usercode: null,
             userRole: null,
             url: getCurrentURL(),
@@ -52,7 +75,7 @@
       }
 
       if ($currentAttemptForLoggingApprovalUser === $maxAttemptsForLoggingApprovalUser) {
-        setToast(message: ERR_REG_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_REG_DB_W_001['code']);
+        setToast(message: ERR_REGS_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_REGS_DB_W_001['code']);
         return false;
       }
 
@@ -69,9 +92,9 @@
    * @param string $enteredEmail
    * @param string $mailBody
    * @param string $mailAltBody
-   * @return bool
+   * @return void
    */
-  function sendRegistrationActivationMail(PDO $db2, string $enteredEmail, string $mailBody, string $mailAltBody): bool {
+  function sendRegistrationActivationMail(PDO $db2, string $enteredEmail, string $mailBody, string $mailAltBody): void {
     $mail = createConfiguredMailer(db: $db2, usercode: null);
 
     try {
@@ -80,14 +103,14 @@
     catch (Exception $ex) {
       logAppError(
         db: $db2,
-        errorCode: ERR_REG_ML_P_001,
+        errorCode: ERR_REGS_ML_P_001,
         usercode: null,
         userRole: null,
         url: getCurrentURL(),
         detail: 'Error occurred while Registering Student: ' . $ex->getMessage()
       );
-      setToast(message: ERR_REG_ML_P_001['public_msg'], type: 'danger', errorCode: ERR_REG_ML_P_001['code']);
-      return false;
+      setToast(message: ERR_REGS_ML_P_001['public_msg'], type: 'danger', errorCode: ERR_REGS_ML_P_001['code']);
+      return;
     }
 
     $mail->isHTML();
@@ -100,29 +123,27 @@
     for ($currentAttemptForSendingRegistrationMail = 1; $currentAttemptForSendingRegistrationMail <= $maxAttemptsForSendingRegistrationMail; $currentAttemptForSendingRegistrationMail++) {
       try {
         if ($mail->send()) {
-          return true;
+          return;
         }
       }
       catch (Exception $ex) {
         if (!isRetryableSmtpFailure(mail: $mail)) {
           logAppError(
             db: $db2,
-            errorCode: ERR_REG_ML_S_001,
+            errorCode: ERR_REGS_ML_S_001,
             usercode: null,
             userRole: null,
             url: getCurrentURL(),
             detail: 'Error occurred while Sending Activation Mail: ' . $ex->getMessage()
           );
-          return false;
+          return;
         }
       }
 
       if ($currentAttemptForSendingRegistrationMail === $maxAttemptsForSendingRegistrationMail) {
-        return false;
+        return;
       }
 
       sleep(seconds: 2 ** $currentAttemptForSendingRegistrationMail);
     }
-
-    return false;
   }

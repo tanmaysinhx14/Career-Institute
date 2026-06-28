@@ -1,17 +1,19 @@
 <?php
   /**
-   * @param PDO $db
+   * @param PDO $db2
    * @param array $activeBatchlist
+   * @param string $currentUserCode
+   * @param string $currentUserRole
    * @return void
    */
-  function updateActiveBatchlist(PDO $db, array $activeBatchlist): void {
+  function updateActiveBatchlist(PDO $db2, array $activeBatchlist, string $currentUserCode, string $currentUserRole): void {
     $maxAttemptsForUpdatingActiveBatchlist = 3;
 
     for ($currentAttemptForUpdatingActiveBatchlist = 1;
          $currentAttemptForUpdatingActiveBatchlist <= $maxAttemptsForUpdatingActiveBatchlist;
          $currentAttemptForUpdatingActiveBatchlist++) {
       try {
-        $updateActiveBatchlist = $db->prepare(
+        $updateActiveBatchlist = $db2->prepare(
           query: 'UPDATE app_configurations
                   SET value = :value
                   WHERE parameter = :parameter'
@@ -26,20 +28,29 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_CFGR_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_CFGR_DB_W_001['code']);
           logAppError(
-            db: $db,
+            db: $db2,
             errorCode: ERR_CFGR_DB_W_001,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: $currentUserCode,
+            userRole: $currentUserRole,
             url: getCurrentURL(),
-            detail: 'Error occurred while Updating Batchlist: ' . $ex->getMessage()
+            detail: 'Error updating Active Batchlist: ' . $ex->getMessage()
           );
+          setToast(message: ERR_CFGR_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_CFGR_DB_W_001['code']);
           return;
         }
       }
 
       if ($currentAttemptForUpdatingActiveBatchlist === $maxAttemptsForUpdatingActiveBatchlist) {
+        logAppError(
+          db: $db2,
+          errorCode: ERR_CFGR_DB_W_002,
+          usercode: $currentUserCode,
+          userRole: $currentUserRole,
+          url: getCurrentURL(),
+          detail: 'Error updating Active Batchlist: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_CFGR_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_CFGR_DB_W_002['code']);
         return;
       }
 
@@ -48,11 +59,13 @@
   }
 
   /**
-   * @param PDO $db
+   * @param PDO $db2
    * @param string $newStatus
+   * @param string $currentUserCode
+   * @param string $currentUserRole
    * @return void
    */
-  function updateAppStatus(PDO $db, string $newStatus): void {
+  function updateAppStatus(PDO $db2, string $newStatus, string $currentUserCode, string $currentUserRole): void {
     $maxAttemptsForUpdatingAppStatus = 3;
 
     for ($currentAttemptForUpdatingAppStatus = 1;
@@ -63,7 +76,7 @@
                                SET value = :value
                                WHERE parameter = :parameter';
 
-        $updateAppStatus = $db->prepare(query: $STMT_updateAppStatus);
+        $updateAppStatus = $db2->prepare(query: $STMT_updateAppStatus);
         $updateAppStatus->bindValue(param: ':value', value: $newStatus);
         $updateAppStatus->bindValue(param: ':parameter', value: 'app_status');
         $updateAppStatus->execute();
@@ -73,20 +86,29 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_CFGR_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_CFGR_DB_W_002['code']);
           logAppError(
-            db: $db,
-            errorCode: ERR_CFGR_DB_W_002,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            db: $db2,
+            errorCode: ERR_CFGR_DB_W_003,
+            usercode: $currentUserCode,
+            userRole: $currentUserRole,
             url: getCurrentURL(),
-            detail: 'Error occurred while Updating App Status: ' . $ex->getMessage()
+            detail: 'Error updating App Status: ' . $ex->getMessage()
           );
+          setToast(message: ERR_CFGR_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_CFGR_DB_W_003['code']);
           return;
         }
       }
 
       if ($currentAttemptForUpdatingAppStatus === $maxAttemptsForUpdatingAppStatus) {
+        logAppError(
+          db: $db2,
+          errorCode: ERR_CFGR_DB_W_004,
+          usercode: $currentUserCode,
+          userRole: $currentUserRole,
+          url: getCurrentURL(),
+          detail: 'Error updating App Status: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_CFGR_DB_W_004['public_msg'], type: 'danger', errorCode: ERR_CFGR_DB_W_004['code']);
         return;
       }
 
@@ -95,11 +117,13 @@
   }
 
   /**
-   * @param PDO $db
+   * @param PDO $db2
    * @param array $activeSubjectlist
+   * @param string $currentUserCode
+   * @param string $currentUserRole
    * @return void
    */
-  function updateActiveSubjectList(PDO $db, array $activeSubjectlist): void {
+  function updateActiveSubjectList(PDO $db2, array $activeSubjectlist, string $currentUserCode, string $currentUserRole): void {
     $maxAttemptsForUpdatingActiveSubjectList = 3;
 
     for ($currentAttemptForUpdatingActiveSubjectList = 1;
@@ -110,7 +134,7 @@
                                       SET value = :value
                                       WHERE parameter = :parameter';
 
-        $updateActiveSubjectList = $db->prepare(query: $STMT_updateActiveSubjectList);
+        $updateActiveSubjectList = $db2->prepare(query: $STMT_updateActiveSubjectList);
         $updateActiveSubjectList->bindValue(param: ':value', value: json_encode(value: $activeSubjectlist));
         $updateActiveSubjectList->bindValue(param: ':parameter', value: 'active_subjectlist');
 
@@ -121,20 +145,29 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_CFGR_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_CFGR_DB_W_003['code']);
           logAppError(
-            db: $db,
-            errorCode: ERR_CFGR_DB_W_003,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            db: $db2,
+            errorCode: ERR_CFGR_DB_W_005,
+            usercode: $currentUserCode,
+            userRole: $currentUserRole,
             url: getCurrentURL(),
-            detail: 'Error occurred while Updating Subject list: ' . $ex->getMessage()
+            detail: 'Error updating Subjectlist: ' . $ex->getMessage()
           );
+          setToast(message: ERR_CFGR_DB_W_005['public_msg'], type: 'danger', errorCode: ERR_CFGR_DB_W_005['code']);
           return;
         }
       }
 
       if ($currentAttemptForUpdatingActiveSubjectList === $maxAttemptsForUpdatingActiveSubjectList) {
+        logAppError(
+          db: $db2,
+          errorCode: ERR_CFGR_DB_W_006,
+          usercode: $currentUserCode,
+          userRole: $currentUserRole,
+          url: getCurrentURL(),
+          detail: 'Error occurred while Updating Subjectlist: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_CFGR_DB_W_006['public_msg'], type: 'danger', errorCode: ERR_CFGR_DB_W_006['code']);
         return;
       }
 

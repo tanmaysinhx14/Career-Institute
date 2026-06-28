@@ -101,10 +101,10 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_ATT_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_ATT_DB_W_001['code']);
+          setToast(message: ERR_ATTD_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_ATTD_DB_W_001['code']);
           logAppError(
             db: $db2,
-            errorCode: ERR_ATT_DB_W_001,
+            errorCode: ERR_ATTD_DB_W_001,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
@@ -145,11 +145,11 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_ATT_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_ATT_DB_W_002['code']);
+          setToast(message: ERR_ATTD_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_ATTD_DB_W_002['code']);
 
           logAppError(
             db: $db2,
-            errorCode: ERR_ATT_DB_W_002,
+            errorCode: ERR_ATTD_DB_W_002,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
@@ -191,10 +191,10 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_ATT_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_ATT_DB_W_003['code']);
+          setToast(message: ERR_ATTD_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_ATTD_DB_W_003['code']);
           logAppError(
             db: $db2,
-            errorCode: ERR_ATT_DB_W_003,
+            errorCode: ERR_ATTD_DB_W_003,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),

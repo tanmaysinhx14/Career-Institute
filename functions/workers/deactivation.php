@@ -25,7 +25,7 @@
       if (!queueNewDeactivationAttemptEmail(db: $db2, userCode: $currentUsercode, email: $currentUserEmail)) {
         logAppError(
           db: $db2,
-          errorCode: ERR_DACT_ML_S_001,
+          errorCode: ERR_DEAC_ML_S_001,
           usercode: $currentUsercode,
           userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
           url: getCurrentURL(),
@@ -36,7 +36,7 @@
     catch (Throwable $ex) {
       logAppError(
         db: $db2,
-        errorCode: ERR_DACT_ML_S_002,
+        errorCode: ERR_DEAC_ML_S_002,
         usercode: $currentUsercode,
         userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
         url: getCurrentURL(),
@@ -94,10 +94,10 @@
         }
 
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_DACT_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_DACT_DB_W_001['code']);
+          setToast(message: ERR_DEAC_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_DEAC_DB_W_001['code']);
           logAppError(
             db: $db2,
-            errorCode: ERR_DACT_DB_W_001,
+            errorCode: ERR_DEAC_DB_W_001,
             usercode: $currentUsercode,
             userRole: $currentUserRole,
             url: getCurrentURL(),
@@ -108,7 +108,7 @@
       }
 
       if ($currentAttemptForDeactivatingUser === $maxAttemptsForDeactivatingUser) {
-        setToast(message: ERR_DACT_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_DACT_DB_W_001['code']);
+        setToast(message: ERR_DEAC_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_DEAC_DB_W_001['code']);
         return;
       }
 

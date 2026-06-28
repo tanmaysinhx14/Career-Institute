@@ -1,11 +1,4 @@
 <?php
-  /*
-   * ALTER TABLE app_errorLog
-   *   ADD COLUMN error_code VARCHAR(32) NULL AFTER error_id,
-   *   ADD COLUMN error_user_role VARCHAR(16) NULL AFTER error_usercode,
-   *   ADD COLUMN error_severity VARCHAR(16) NULL AFTER error_desc;
-   */
-
   /** Return a legacy fallback error definition for deprecated logger calls. */
   function getLegacyErrorDefinition(string $type): array {
     return match (strtoupper(string: trim(string: $type))) {
