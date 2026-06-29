@@ -1,48 +1,74 @@
 <?php
-  function fetchDashboardNotifications(PDO $db, string $role, array $userRecord): array {
-    try {
-      if (checkForEquality(value1: $role, value2: 'student', equalityType: 'strict')) {
-        $batchDetails = $userRecord['student_batch_details'] ?? null;
+  function fetchDashboardNotifications(PDO $db2, string $role, array $userRecord): array {
+    $maxRetriesForRetrievingNotifications = 3;
 
-        $STMT_fetchStudentNotifications = $db->prepare(
-          query: 'SELECT notification_heading,
-                  notification_subheading,
-                  notification_expire_timestamp,
-                  notification_batch_value
-          FROM   notification_records
-          WHERE  notification_user_role        = :role
-            AND  notification_expire_timestamp > NOW()
-          ORDER  BY notification_expire_timestamp ASC');
-        $STMT_fetchStudentNotifications->bindValue(param: ':role', value: 'student');
-        $STMT_fetchStudentNotifications->execute();
-        $notificationRows = $STMT_fetchStudentNotifications->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+    for ($currentAttemptForRetrievingNotifications = 1; $currentAttemptForRetrievingNotifications <= $maxRetriesForRetrievingNotifications; $currentAttemptForRetrievingNotifications++) {
+      try {
+        // 1. Unified Base Query
+        $sql = "SELECT notification_heading,
+                     notification_subheading,
+                     notification_expire_timestamp,
+                     notification_user_role,
+                     notification_batch_value
+              FROM   notification_records
+              WHERE  notification_expire_timestamp > NOW()";
 
-        return array_values(array: array_filter(array: $notificationRows, callback: function (array $row) use ($batchDetails): bool {
-          $batches = json_decode(json: $row['notification_batch_value'] ?? '[]', associative: true) ?: [];
-          return in_array(needle: $batchDetails, haystack: $batches, strict: true);
-        }));
+        // 2. Append for Non-Admin Roles
+        if ($role === 'student' || $role === 'faculty') {
+          $sql .= " AND notification_user_role = :role";
+        }
+        $sql .= " ORDER BY notification_expire_timestamp";
+
+        $stmt = $db2->prepare(query: $sql);
+
+        if ($role === 'student' || $role === 'faculty') {
+          $stmt->bindValue(param: ':role', value: $role);
+        }
+
+        $stmt->execute();
+        $notificationRows = $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+
+        // 3. Post-Process for Student acc. to batch details
+        if ($role === 'student') {
+          $batchDetails = $userRecord['student_batch_details'] ?? null;
+
+          return array_values(array: array_filter(array: $notificationRows, callback: function (array $row) use ($batchDetails): bool {
+            $batches = json_decode(json: $row['notification_batch_value'] ?? '[]', associative: true) ?: [];
+            return in_array(needle: $batchDetails, haystack: $batches, strict: true);
+          }));
+        }
+
+        // 4. Unaltered Row for Admins
+        return $notificationRows;
       }
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(
+            db: $db2,
+            errorCode: ERR_DASH_DB_R_001,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            url: getCurrentURL(),
+            detail: 'Error fetching Dashboard Notifications: ' . $ex->getMessage(),
+          );
+          setToast(message: ERR_DASH_DB_R_001['public_msg'], type: 'danger', errorCode: ERR_DASH_DB_R_001['code']);
+          return [];
+        }
 
-      // Faculty → all non-expired faculty notifications (no batch check needed)
-      // Admin   → all non-expired notifications of any role
-      $whereRole = (checkForEquality(value1: $role, value2: 'faculty', equalityType: 'strict')) ? 'WHERE notification_user_role = :role AND notification_expire_timestamp > NOW()' : 'WHERE notification_expire_timestamp > NOW()'; // admin sees all
-
-      $stmt = $db->prepare(
-        query: "SELECT notification_heading,
-                notification_subheading,
-                notification_expire_timestamp,
-                notification_user_role,
-                notification_batch_value
-        FROM   notification_records
-        $whereRole
-        ORDER  BY notification_expire_timestamp ASC");
-      if (checkForEquality(value1: $role, value2: 'faculty', equalityType: 'strict')) {
-        $stmt->bindValue(param: ':role', value: 'faculty');
+        if ($currentAttemptForRetrievingNotifications === $maxRetriesForRetrievingNotifications) {
+          logAppError(
+            db: $db2,
+            errorCode: ERR_DASH_DB_R_002,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            url: getCurrentURL(),
+            detail: 'Error fetching Dashboard Notifications: Max retry attempts exhausted.',
+          );
+          setToast(message: ERR_DASH_DB_R_002['public_msg'], type: 'danger', errorCode: ERR_DASH_DB_R_002['code']);
+          return [];
+        }
       }
-      $stmt->execute();
-      return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
     }
-    catch (PDOException) {
-      return [];
-    }
+
+    return [];
   }

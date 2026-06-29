@@ -102,7 +102,7 @@
             db: $db,
             errorCode: ERR_CFGR_DB_R_001,
             usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'App status check failed: ' . $ex->getMessage()
           );
@@ -114,7 +114,7 @@
             db: $db,
             errorCode: ERR_CFGR_DB_R_002,
             usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'App status check failed: Max retry attempts exhausted.'
           );

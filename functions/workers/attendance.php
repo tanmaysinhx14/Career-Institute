@@ -29,7 +29,7 @@
             db: $db2,
             errorCode: ERR_ATTD_DB_R_001,
             usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error fetching Student Records: ' . $ex->getMessage()
           );
@@ -42,7 +42,7 @@
             db: $db2,
             errorCode: ERR_ATTD_DB_R_002,
             usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error updating App Status: Max retry attempts exhausted.'
           );
@@ -89,7 +89,7 @@
             db: $db2,
             errorCode: ERR_ATTD_DB_R_003,
             usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error fetching Batch Attendance: ' . $ex->getMessage()
           );
@@ -103,7 +103,7 @@
           db: $db2,
           errorCode: ERR_ATTD_DB_R_004,
           usercode: $_SESSION['usercode'],
-          userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
           url: getCurrentURL(),
           detail: 'Error fetching Batch Attendance: Max retry attempts exhausted.'
         );
@@ -143,7 +143,7 @@
             db: $db2,
             errorCode: ERR_ATTD_DB_R_005,
             usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error fetching Batch Attendance: ' . $ex->getMessage()
           );
@@ -157,7 +157,7 @@
           db: $db2,
           errorCode: ERR_ATTD_DB_R_006,
           usercode: $_SESSION['usercode'],
-          userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
           url: getCurrentURL(),
           detail: 'Error fetching Batch Attendance: Max retry attempts exhausted.'
         );

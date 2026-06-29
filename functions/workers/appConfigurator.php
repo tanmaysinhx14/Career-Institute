@@ -30,7 +30,7 @@
             db: $db2,
             errorCode: ERR_CFGR_DB_W_001,
             usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error updating Active Batchlist: ' . $ex->getMessage()
           );
@@ -44,7 +44,7 @@
           db: $db2,
           errorCode: ERR_CFGR_DB_W_002,
           usercode: $_SESSION['usercode'],
-          userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
           url: getCurrentURL(),
           detail: 'Error updating Active Batchlist: Max retry attempts exhausted.'
         );
@@ -86,7 +86,7 @@
             db: $db2,
             errorCode: ERR_CFGR_DB_W_003,
             usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error updating App Status: ' . $ex->getMessage()
           );
@@ -100,7 +100,7 @@
           db: $db2,
           errorCode: ERR_CFGR_DB_W_004,
           usercode: $_SESSION['usercode'],
-          userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
           url: getCurrentURL(),
           detail: 'Error updating App Status: Max retry attempts exhausted.'
         );
@@ -143,7 +143,7 @@
             db: $db2,
             errorCode: ERR_CFGR_DB_W_005,
             usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error updating Subjectlist: ' . $ex->getMessage()
           );
@@ -157,7 +157,7 @@
           db: $db2,
           errorCode: ERR_CFGR_DB_W_006,
           usercode: $_SESSION['usercode'],
-          userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
           url: getCurrentURL(),
           detail: 'Error occurred while Updating Subjectlist: Max retry attempts exhausted.'
         );

@@ -1,7 +1,9 @@
 <?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts(options: ['require_login' => true, 'required_roles' => ['faculty', 'admin']]);
+  $bootstrapData = bootstrapAccounts(
+    options: ['require_login' => true, 'required_roles' => ['faculty', 'admin']]
+  );
 
   extract(array: $bootstrapData);
 
@@ -9,7 +11,7 @@
 ?>
 
 <?php
-  switch (getUserRoleUsingUsercode($_SESSION['usercode'])) {
+  switch (getUserRoleUsingUsercode(usercode: $_SESSION['usercode'])) {
     case 'faculty':
       $isFaculty = true;
       $isAdmin = false;
@@ -20,10 +22,10 @@
       break;
   }
 
-  $activeBatchesRaw = retrieveActiveBatchlist(db: $db2);
+  $activeBatchesRaw = retrieveActiveBatchlist(db2: $db2);
   $activeBatches = json_decode(json: $activeBatchesRaw['value'] ?? '[]', associative: true) ?: [];
 
-  $activeSubjectsRaw = retrieveActiveSubjectlist(db: $db2);
+  $activeSubjectsRaw = retrieveActiveSubjectlist(db2: $db2);
   $activeSubjects = json_decode(json: $activeSubjectsRaw['value'] ?? '[]', associative: true) ?: [];
 ?>
 
@@ -32,7 +34,7 @@
   $assignedPairs = [];
 
   if ($isFaculty) {
-    $assignedPairs = getAssignedPairs($db1, $currentUsercode, $activeBatches, $activeSubjects);
+    $assignedPairs = getAssignedPairs(db1: $db1, currentUsercode: $currentUsercode, activeBatches: $activeBatches, activeSubjects: $activeSubjects, db2: $db2);
   }
 ?>
 
@@ -71,7 +73,7 @@
         $descValue = trim(string: $description) ?: null;
 
         // Inserts Daily Class Records
-        insertDailyClassRecord($db2, $currentUsercode, $submittedBatch, $submittedSubject, $chapter, $topic, $descValue, $wordCount);
+        insertDailyClassRecord(db: $db2, currentUsercode: $currentUsercode, submittedBatch: $submittedBatch, submittedSubject: $submittedSubject, chapter: $chapter, topic: $topic, descValue: $descValue, wordCount: $wordCount);
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
@@ -185,10 +187,10 @@
 
   if ($isAdmin) {
     // Fetches faculty usercodes mapped to faculty names for admin displays.
-    $facultyNameMap = fetchFacultyNameMap(db1: $db1, db2: $db2, currentUsercode: $currentUsercode);
+    $facultyNameMap = fetchFacultyNameMap(db1: $db1, db2: $db2);
 
     // Fetches all class records for admin review (last 2000, DESC).
-    $allRecords = fetchAllClassRecords(db2: $db2, currentUsercode: $currentUsercode);
+    $allRecords = fetchAllClassRecords(db2: $db2);
 
     // Timeline Skeleton for 30 days
     $now = new DateTime();
@@ -250,7 +252,7 @@
 
       if ($paymentPreviewFaculty && preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $paymentPreviewFrom) && preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $paymentPreviewTo) && $paymentPreviewFrom <= $paymentPreviewTo) {
         // Fetches payment preview records for the selected faculty and date range.
-        $paymentPreview = fetchPaymentPreviewRecords(db2: $db2, paymentPreviewFaculty: $paymentPreviewFaculty, paymentPreviewFrom: $paymentPreviewFrom, paymentPreviewTo: $paymentPreviewTo, currentUsercode: $currentUsercode);
+        $paymentPreview = fetchPaymentPreviewRecords(db2: $db2, paymentPreviewFaculty: $paymentPreviewFaculty, paymentPreviewFrom: $paymentPreviewFrom, paymentPreviewTo: $paymentPreviewTo);
 
         foreach ($paymentPreview as $rec) {
           $paymentPreviewStats['total']++;

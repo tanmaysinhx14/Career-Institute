@@ -193,7 +193,7 @@
             db: $db2,
             errorCode: ERR_CFGR_DB_R_003,
             usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Failed to retrieve active batchlist: ' . $ex->getMessage()
           );
@@ -206,7 +206,7 @@
             db: $db2,
             errorCode: ERR_CFGR_DB_R_004,
             usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Failed to retrieve active batchlist: ' . $ex->getMessage()
           );
@@ -248,7 +248,7 @@
             db: $db2,
             errorCode: ERR_CFGR_DB_R_005,
             usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Failed to retrieve active subjectlist: ' . $ex->getMessage()
           );
@@ -261,7 +261,7 @@
             db: $db2,
             errorCode: ERR_CFGR_DB_R_006,
             usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Failed to retrieve active subjectlist: Max retry attempts exhausted.'
           );

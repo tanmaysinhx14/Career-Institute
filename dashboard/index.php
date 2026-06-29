@@ -9,7 +9,7 @@
 ?>
 
 <?php // Backend for Dashboard
-  $dashboardNotifications = fetchDashboardNotifications(db: $db2, role: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), userRecord: $userRecord);
+  $dashboardNotifications = fetchDashboardNotifications(db2: $db2, role: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), userRecord: $userRecord);
 ?>
 
 <?php // Headers

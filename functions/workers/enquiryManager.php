@@ -7,10 +7,9 @@
    * @param string $type
    * @param string $category
    * @param string $meta
-   * @param string $currentUsercode
    * @return void
    */
-  function submitEnquiryRecord(PDO $db1, PDO $db2, string $type, string $category, string $meta, string $currentUsercode): void {
+  function submitEnquiryRecord(PDO $db1, PDO $db2, string $type, string $category, string $meta): void {
     $maxAttemptsForSubmittingEnquiry = 3;
 
     for ($currentAttemptForSubmittingEnquiry = 1; $currentAttemptForSubmittingEnquiry <= $maxAttemptsForSubmittingEnquiry; $currentAttemptForSubmittingEnquiry++) {
@@ -29,24 +28,31 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_ENQR_DB_W_001['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_001['code']);
           logAppError(
             db: $db2,
             errorCode: ERR_ENQR_DB_W_001,
-            usercode: $currentUsercode,
-            userRole: !is_null(value: $currentUsercode) ? getUserRoleUsingUsercode(usercode: $currentUsercode) : null,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
-            detail: $ex->getMessage()
+            detail: 'Error inserting Enquiry Record: ' . $ex->getMessage()
           );
+          setToast(message: ERR_ENQR_DB_W_001['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_001['code']);
           return;
         }
       }
 
       if ($currentAttemptForSubmittingEnquiry === $maxAttemptsForSubmittingEnquiry) {
-        setToast(message: ERR_ENQR_DB_W_001['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_001['code']);
+        logAppError(
+          db: $db2,
+          errorCode: ERR_ENQR_DB_W_002,
+          usercode: $_SESSION['usercode'],
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          url: getCurrentURL(),
+          detail: 'Error inserting Enquiry Record: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_ENQR_DB_W_002['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_002['code']);
         return;
       }
-
       sleep(seconds: 2 ** $currentAttemptForSubmittingEnquiry);
     }
   }
@@ -60,10 +66,9 @@
    * @param string $editType
    * @param string $editCat
    * @param string $meta
-   * @param string $currentUsercode
    * @return void
    */
-  function updateEnquiryRecord(PDO $db1, PDO $db2, int $editId, string $editType, string $editCat, string $meta, string $currentUsercode): void {
+  function updateEnquiryRecord(PDO $db1, PDO $db2, int $editId, string $editType, string $editCat, string $meta): void {
     $maxAttemptsForUpdatingEnquiry = 3;
 
     for ($currentAttemptForUpdatingEnquiry = 1; $currentAttemptForUpdatingEnquiry <= $maxAttemptsForUpdatingEnquiry; $currentAttemptForUpdatingEnquiry++) {
@@ -84,21 +89,29 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_ENQR_DB_W_002['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_002['code']);
           logAppError(
             db: $db2,
-            errorCode: ERR_ENQR_DB_W_002,
-            usercode: $currentUsercode,
-            userRole: !is_null(value: $currentUsercode) ? getUserRoleUsingUsercode(usercode: $currentUsercode) : null,
+            errorCode: ERR_ENQR_DB_W_003,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
-            detail: $ex->getMessage()
+            detail: 'Error updating enquiry record: ' . $ex->getMessage()
           );
+          setToast(message: ERR_ENQR_DB_W_003['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_003['code']);
           return;
         }
       }
 
       if ($currentAttemptForUpdatingEnquiry === $maxAttemptsForUpdatingEnquiry) {
-        setToast(message: ERR_ENQR_DB_W_002['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_002['code']);
+        logAppError(
+          db: $db2,
+          errorCode: ERR_ENQR_DB_W_004,
+          usercode: $_SESSION['usercode'],
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          url: getCurrentURL(),
+          detail: 'Error updating enquiry record: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_ENQR_DB_W_004['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_004['code']);
         return;
       }
 
@@ -112,10 +125,9 @@
    * @param PDO $db1
    * @param PDO $db2
    * @param int $deleteId
-   * @param string $currentUsercode
    * @return void
    */
-  function deleteEnquiryRecord(PDO $db1, PDO $db2, int $deleteId, string $currentUsercode): void {
+  function deleteEnquiryRecord(PDO $db1, PDO $db2, int $deleteId): void {
     $maxAttemptsForDeletingEnquiry = 3;
 
     for ($currentAttemptForDeletingEnquiry = 1; $currentAttemptForDeletingEnquiry <= $maxAttemptsForDeletingEnquiry; $currentAttemptForDeletingEnquiry++) {
@@ -132,21 +144,29 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_ENQR_DB_W_003['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_003['code']);
           logAppError(
             db: $db2,
-            errorCode: ERR_ENQR_DB_W_003,
-            usercode: $currentUsercode,
-            userRole: !is_null(value: $currentUsercode) ? getUserRoleUsingUsercode(usercode: $currentUsercode) : null,
+            errorCode: ERR_ENQR_DB_W_005,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
-            detail: $ex->getMessage()
+            detail: 'Error deleting enquiry record: ' . $ex->getMessage()
           );
+          setToast(message: ERR_ENQR_DB_W_005['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_005['code']);
           return;
         }
       }
 
       if ($currentAttemptForDeletingEnquiry === $maxAttemptsForDeletingEnquiry) {
-        setToast(message: ERR_ENQR_DB_W_003['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_003['code']);
+        logAppError(
+          db: $db2,
+          errorCode: ERR_ENQR_DB_W_006,
+          usercode: $_SESSION['usercode'],
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          url: getCurrentURL(),
+          detail: 'Error deleting enquiry record: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_ENQR_DB_W_006['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_006['code']);
         return;
       }
 
@@ -161,10 +181,9 @@
    * @param PDO $db2
    * @param int $toggleId
    * @param int $newStatus
-   * @param string $currentUsercode
    * @return void
    */
-  function toggleEnquiryReviewedStatus(PDO $db1, PDO $db2, int $toggleId, int $newStatus, string $currentUsercode): void {
+  function toggleEnquiryReviewedStatus(PDO $db1, PDO $db2, int $toggleId, int $newStatus): void {
     $maxAttemptsForTogglingEnquiryReviewedStatus = 3;
 
     for ($currentAttemptForTogglingEnquiryReviewedStatus = 1; $currentAttemptForTogglingEnquiryReviewedStatus <= $maxAttemptsForTogglingEnquiryReviewedStatus; $currentAttemptForTogglingEnquiryReviewedStatus++) {
@@ -183,20 +202,29 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_ENQR_DB_W_004['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_004['code']);
           logAppError(
             db: $db2,
-            errorCode: ERR_ENQR_DB_W_004,
-            usercode: $currentUsercode,
-            userRole: !is_null(value: $currentUsercode) ? getUserRoleUsingUsercode(usercode: $currentUsercode) : null,
+            errorCode: ERR_ENQR_DB_W_007,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
-            detail: $ex->getMessage()
+            detail: 'Error updating enquiry status: ' . $ex->getMessage()
           );
+          setToast(message: ERR_ENQR_DB_W_007['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_007['code']);
           return;
         }
       }
 
       if ($currentAttemptForTogglingEnquiryReviewedStatus === $maxAttemptsForTogglingEnquiryReviewedStatus) {
+        logAppError(
+          db: $db2,
+          errorCode: ERR_ENQR_DB_W_008,
+          usercode: $_SESSION['usercode'],
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          url: getCurrentURL(),
+          detail: 'Error updating enquiry status: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_ENQR_DB_W_008['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_008['code']);
         return;
       }
 
@@ -209,10 +237,9 @@
    *
    * @param PDO $db1
    * @param PDO $db2
-   * @param string $currentUsercode
    * @return array
    */
-  function fetchEnquiryRecords(PDO $db1, PDO $db2, string $currentUsercode): array {
+  function fetchEnquiryRecords(PDO $db1, PDO $db2): array {
     $maxAttemptsForFetchingEnquiryRecords = 3;
 
     for ($currentAttemptForFetchingEnquiryRecords = 1; $currentAttemptForFetchingEnquiryRecords <= $maxAttemptsForFetchingEnquiryRecords; $currentAttemptForFetchingEnquiryRecords++) {
@@ -229,16 +256,26 @@
           logAppError(
             db: $db2,
             errorCode: ERR_ENQR_DB_R_001,
-            usercode: $currentUsercode,
-            userRole: !is_null(value: $currentUsercode) ? getUserRoleUsingUsercode(usercode: $currentUsercode) : null,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error fetching Enquiry Records: ' . $ex->getMessage()
           );
+          setToast(message: ERR_ENQR_DB_R_001['public_msg'], type: 'danger', errorCode: ERR_ENQR_DB_R_001['code']);
           return [];
         }
       }
 
       if ($currentAttemptForFetchingEnquiryRecords === $maxAttemptsForFetchingEnquiryRecords) {
+        logAppError(
+          db: $db2,
+          errorCode: ERR_ENQR_DB_R_002,
+          usercode: $_SESSION['usercode'],
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          url: getCurrentURL(),
+          detail: 'Error fetching Enquiry Records: ' . $ex->getMessage()
+        );
+        setToast(message: ERR_ENQR_DB_R_002['public_msg'], type: 'danger', errorCode: ERR_ENQR_DB_R_002['code']);
         return [];
       }
 

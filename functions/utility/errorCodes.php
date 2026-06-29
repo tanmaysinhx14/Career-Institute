@@ -65,16 +65,27 @@
    * CI-DEAC-ML_S-001   | Deactivation        | functions/workers/deactivation.php        | Deactivation attempt email could not be queued.                | warning
    * CI-DEAC-ML_S-002   | Deactivation        | functions/workers/deactivation.php        | Exception thrown while queueing deactivation attempt email.    | warning
    * CI-DEAC-DB_W-001   | Deactivation        | functions/workers/deactivation.php        | User deactivation update fails.                                | error
+   * CI-DEAC-DB_W-002   | Deactivation        | functions/workers/deactivation.php        | User deactivation update retries are exhausted.                | error
    *
-   * CI-DCRS-DB_W-001   | Daily Class Records | functions/workers/dailyClassRecords.php   | Daily class record insert fails.                               | error
-   * CI-DCRS-DB_W-002   | Daily Class Records | functions/workers/dailyClassRecords.php   | Daily class record delete fails.                               | error
-   * CI-DCRS-SV-001     | Daily Class Records | functions/workers/dailyClassRecords.php   | Payment reference generation fails.                            | error
+   * CI-DCRS-DB_R-001   | Daily Class Records | functions/workers/dailyClassRecords.php   | Faculty Batch-Subject Pair fetch fails.                        | error
+   * CI-DCRS-DB_R-002   | Daily Class Records | functions/workers/dailyClassRecords.php   | Faculty Batch-Subject Pair fetch retries are exhausted.        | error
+   * CI-DCRS-DB_R-003   | Daily Class Records | functions/workers/dailyClassRecords.php   | Faculty Class Records fetch fails.                             | error
+   * CI-DCRS-DB_R-004   | Daily Class Records | functions/workers/dailyClassRecords.php   | Faculty Class Records fetch retries are exhausted.             | error
+   * CI-DCRS-DB_R-005   | Daily Class Records | functions/workers/dailyClassRecords.php   | Faculty DCR Stats fetch fails.                                 | error
+   * CI-DCRS-DB_R-006   | Daily Class Records | functions/workers/dailyClassRecords.php   | Faculty DCR Stats fetch retries are exhausted.                 | error
+   * CI-DCRS-DB_R-007   | Daily Class Records | functions/workers/dailyClassRecords.php   | Faculty User Details fetch fails.                              | error
+   * CI-DCRS-DB_R-008   | Daily Class Records | functions/workers/dailyClassRecords.php   | Faculty User Details fetch retries are exhausted.              | error
+   * CI-DCRS-DB_R-009   | Daily Class Records | functions/workers/dailyClassRecords.php   | DCR Records fetch fails.                                       | error
+   * CI-DCRS-DB_R-010   | Daily Class Records | functions/workers/dailyClassRecords.php   | DCR Records fetch retries are exhausted.                       | error
+   * CI-DCRS-DB_R-011   | Daily Class Records | functions/workers/dailyClassRecords.php   | Payment Preview fetch fails.                                   | error
+   * CI-DCRS-DB_R-012   | Daily Class Records | functions/workers/dailyClassRecords.php   | Payment Preview fetch retries are exhausted.                   | error
    * CI-DCRS-DB_T-001   | Daily Class Records | functions/workers/dailyClassRecords.php   | Payment marking transaction fails.                             | error
-   * CI-DCRS-DB_R-001   | Daily Class Records | functions/workers/dailyClassRecords.php   | Faculty class record fetch fails.                              | error
-   * CI-DCRS-DB_R-002   | Daily Class Records | functions/workers/dailyClassRecords.php   | Faculty DCR stats fetch fails.                                 | error
-   * CI-DCRS-DB_R-003   | Daily Class Records | functions/workers/dailyClassRecords.php   | Faculty user detail fetch fails.                               | error
-   * CI-DCRS-DB_R-004   | Daily Class Records | functions/workers/dailyClassRecords.php   | Class record fetch fails.                                      | error
-   * CI-DCRS-DB_R-005   | Daily Class Records | functions/workers/dailyClassRecords.php   | Payment preview fetch fails.                                   | error
+   * CI-DCRS-DB_T-002   | Daily Class Records | functions/workers/dailyClassRecords.php   | Payment marking transaction retries are exhausted.             | error
+   * CI-DCRS-DB_W-001   | Daily Class Records | functions/workers/dailyClassRecords.php   | Daily class record insert fails.                               | error
+   * CI-DCRS-DB_W-002   | Daily Class Records | functions/workers/dailyClassRecords.php   | Daily class record insert retries are exhausted.               | error
+   * CI-DCRS-DB_W-003   | Daily Class Records | functions/workers/dailyClassRecords.php   | Daily class record delete fails.                               | error
+   * CI-DCRS-DB_W-004   | Daily Class Records | functions/workers/dailyClassRecords.php   | Daily class record delete retries are exhausted.               | error
+   * CI-DCRS-SV-001     | Daily Class Records | functions/workers/dailyClassRecords.php   | Payment reference generation fails.                            | error
    *
    * CI-ATTD-DB_R-001   | Attendance          | functions/workers/attendance.php          | Student List using batch code fetch fails.                     | error
    * CI-ATTD-DB_R-002   | Attendance          | functions/workers/attendance.php          | Student List using batch code fetch retries are exhausted.     | error
@@ -104,10 +115,15 @@
    * CI-APPR-DB_W-004   | Approval Manager    | functions/workers/approvalManager.php     | Approval record delete retries are exhausted.                  | error
    *
    * CI-ENQR-DB_W-001   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry create fails.                                          | error
-   * CI-ENQR-DB_W-002   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry update fails.                                          | error
-   * CI-ENQR-DB_W-003   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry delete fails.                                          | error
-   * CI-ENQR-DB_W-004   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry status update fails.                                   | error
+   * CI-ENQR-DB_W-002   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry create retries are exhausted.                          | error
+   * CI-ENQR-DB_W-003   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry update fails.                                          | error
+   * CI-ENQR-DB_W-004   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry update retries are exhausted.                          | error
+   * CI-ENQR-DB_W-005   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry delete fails.                                          | error
+   * CI-ENQR-DB_W-006   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry delete retries are exhausted.                          | error
+   * CI-ENQR-DB_W-007   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry status update fails.                                   | error
+   * CI-ENQR-DB_W-008   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry status update retries are exhausted.                   | error
    * CI-ENQR-DB_R-001   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry list fetch fails.                                      | error
+   * CI-ENQR-DB_R-002   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry list fetch retries are exhausted.                      | error
    *
    * CI-FACM-ML_P-001   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty activation email address parsing fails.                | error
    * CI-FACM-ML_S-001   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty activation email send fails.                           | error
@@ -139,6 +155,8 @@
    * CI-CRON-ML_S-001   | Cron Jobs           | cronJobs/sendQueuedEmails.php             | Queued email cron records a mail processing failure.           | warning
    *
    * CI-DASH-DB_W-001   | Dashboard           | functions/analytics/analytics.php         | Page count update fails.                                       | warning
+   * CI-DASH-DB_R-001   | Dashboard           | functions/workers/dashboard.php           | Dashboard Notifications fetch fails.                           | error
+   * CI-DASH-DB_R-002   | Dashboard           | functions/workers/dashboard.php           | Dashboard Notifications fetch retries are exhausted.           | error
    *
    * CI-ROUT-DB_W-001   | Routines            | functions/utility/utilities.php           | OTP request timestamp update fails.                            | error
    * CI-ROUT-DB_W-002   | Routines            | functions/utility/cookies.php             | Remember-me token delete fails.                                | warning
@@ -344,6 +362,13 @@
     'admin_msg' => 'User deactivation update failed.',
     'public_msg' => 'We could not deactivate the account right now. Please try again.', 
     'severity' => 'error'];
+  const ERR_DEAC_DB_W_002 = [
+    'code' => 'CI-DEAC-DB_W-002',
+    'module' => 'Deactivation',
+    'type' => 'DB_W',
+    'admin_msg' => 'User deactivation update retries are exhausted.',
+    'public_msg' => 'We could not deactivate the account right now. Please try again.',
+    'severity' => 'error'];
 
   const ERR_DCRS_DB_W_001 = [
     'code' => 'CI-DCRS-DB_W-001', 
@@ -353,11 +378,25 @@
     'public_msg' => 'We could not save the class record right now. Please try again.', 
     'severity' => 'error'];
   const ERR_DCRS_DB_W_002 = [
-    'code' => 'CI-DCRS-DB_W-002', 
+    'code' => 'CI-DCRS-DB_W-002',
+    'module' => 'Daily Class Records',
+    'type' => 'DB_W',
+    'admin_msg' => 'Daily class record insert retries are exhausted.',
+    'public_msg' => 'We could not save the class record right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_DCRS_DB_W_003 = [
+    'code' => 'CI-DCRS-DB_W-003',
     'module' => 'Daily Class Records', 
     'type' => 'DB_W', 
     'admin_msg' => 'Daily class record delete failed.',
     'public_msg' => 'We could not delete the class record right now. Please try again.', 
+    'severity' => 'error'];
+  const ERR_DCRS_DB_W_004 = [
+    'code' => 'CI-DCRS-DB_W-004',
+    'module' => 'Daily Class Records',
+    'type' => 'DB_W',
+    'admin_msg' => 'Daily class record delete retries are exhausted.',
+    'public_msg' => 'We could not delete the class record right now. Please try again.',
     'severity' => 'error'];
   const ERR_DCRS_SV_001 = [
     'code' => 'CI-DCRS-SV-001', 
@@ -373,40 +412,96 @@
     'admin_msg' => 'Payment marking transaction failed.',
     'public_msg' => 'We could not process the payment request right now. Please try again.', 
     'severity' => 'error'];
+  const ERR_DCRS_DB_T_002 = [
+    'code' => 'CI-DCRS-DB_T-002',
+    'module' => 'Daily Class Records',
+    'type' => 'DB_T',
+    'admin_msg' => 'Payment marking transaction retries are exhausted.',
+    'public_msg' => 'We could not process the payment request right now. Please try again.',
+    'severity' => 'error'];
   const ERR_DCRS_DB_R_001 = [
     'code' => 'CI-DCRS-DB_R-001', 
     'module' => 'Daily Class Records', 
     'type' => 'DB_R', 
-    'admin_msg' => 'Faculty class record fetch failed.',
-    'public_msg' => 'We could not load class records right now. Please try again.', 
+    'admin_msg' => 'Faculty Batch-Subject Details fetch failed.',
+    'public_msg' => 'We could not load batch-subject details right now. Please try again.',
     'severity' => 'error'];
   const ERR_DCRS_DB_R_002 = [
-    'code' => 'CI-DCRS-DB_R-002', 
+    'code' => 'CI-DCRS-DB_R-002',
+    'module' => 'Daily Class Records',
+    'type' => 'DB_R',
+    'admin_msg' => 'Faculty Batch-Subject Details fetch retries are exhausted.',
+    'public_msg' => 'We could not load batch-subject details right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_DCRS_DB_R_003 = [
+    'code' => 'CI-DCRS-DB_R-003',
+    'module' => 'Daily Class Records',
+    'type' => 'DB_R',
+    'admin_msg' => 'Faculty class record fetch failed.',
+    'public_msg' => 'We could not load class records right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_DCRS_DB_R_004 = [
+    'code' => 'CI-DCRS-DB_R-004',
+    'module' => 'Daily Class Records',
+    'type' => 'DB_R',
+    'admin_msg' => 'Faculty class record fetch retries are exhausted.',
+    'public_msg' => 'We could not load class records right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_DCRS_DB_R_005 = [
+    'code' => 'CI-DCRS-DB_R-005',
     'module' => 'Daily Class Records', 
     'type' => 'DB_R', 
     'admin_msg' => 'Faculty DCR statistics fetch failed.',
     'public_msg' => 'We could not load class record statistics right now. Please try again.', 
     'severity' => 'error'];
-  const ERR_DCRS_DB_R_003 = [
-    'code' => 'CI-DCRS-DB_R-003', 
+  const ERR_DCRS_DB_R_006 = [
+    'code' => 'CI-DCRS-DB_R-006',
+    'module' => 'Daily Class Records',
+    'type' => 'DB_R',
+    'admin_msg' => 'Faculty DCR statistics fetch retries are exhausted.',
+    'public_msg' => 'We could not load class record statistics right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_DCRS_DB_R_007 = [
+    'code' => 'CI-DCRS-DB_R-007',
     'module' => 'Daily Class Records', 
     'type' => 'DB_R', 
     'admin_msg' => 'Faculty user detail fetch failed.',
     'public_msg' => 'We could not load the faculty details right now. Please try again.', 
     'severity' => 'error'];
-  const ERR_DCRS_DB_R_004 = [
-    'code' => 'CI-DCRS-DB_R-004', 
+  const ERR_DCRS_DB_R_008 = [
+    'code' => 'CI-DCRS-DB_R-008',
+    'module' => 'Daily Class Records',
+    'type' => 'DB_R',
+    'admin_msg' => 'Faculty user detail fetch retries are exhausted.',
+    'public_msg' => 'We could not load the faculty details right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_DCRS_DB_R_009 = [
+    'code' => 'CI-DCRS-DB_R-009',
     'module' => 'Daily Class Records', 
     'type' => 'DB_R', 
     'admin_msg' => 'Class record fetch failed.',
     'public_msg' => 'We could not load class records right now. Please try again.', 
     'severity' => 'error'];
-  const ERR_DCRS_DB_R_005 = [
-    'code' => 'CI-DCRS-DB_R-005', 
+  const ERR_DCRS_DB_R_010 = [
+    'code' => 'CI-DCRS-DB_R-010',
+    'module' => 'Daily Class Records',
+    'type' => 'DB_R',
+    'admin_msg' => 'Class record fetch retries are exhausted.',
+    'public_msg' => 'We could not load class records right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_DCRS_DB_R_011 = [
+    'code' => 'CI-DCRS-DB_R-011',
     'module' => 'Daily Class Records', 
     'type' => 'DB_R', 
     'admin_msg' => 'Payment preview fetch failed.',
     'public_msg' => 'We could not load the payment preview right now. Please try again.', 
+    'severity' => 'error'];
+  const ERR_DCRS_DB_R_012 = [
+    'code' => 'CI-DCRS-DB_R-012',
+    'module' => 'Daily Class Records',
+    'type' => 'DB_R',
+    'admin_msg' => 'Payment preview fetch retries are exhausted.',
+    'public_msg' => 'We could not load the payment preview right now. Please try again.',
     'severity' => 'error'];
 
   const ERR_ATTD_DB_R_001 = [
@@ -588,25 +683,53 @@
     'public_msg' => 'We could not submit the enquiry right now. Please try again.', 
     'severity' => 'error'];
   const ERR_ENQR_DB_W_002 = [
-    'code' => 'CI-ENQR-DB_W-002', 
+    'code' => 'CI-ENQR-DB_W-002',
+    'module' => 'Enquiry Manager',
+    'type' => 'DB_W',
+    'admin_msg' => 'Enquiry create retries retries were exhausted.',
+    'public_msg' => 'We could not submit the enquiry right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_ENQR_DB_W_003 = [
+    'code' => 'CI-ENQR-DB_W-003',
     'module' => 'Enquiry Manager', 
     'type' => 'DB_W', 
     'admin_msg' => 'Enquiry update failed.',
     'public_msg' => 'We could not update the enquiry right now. Please try again.', 
     'severity' => 'error'];
-  const ERR_ENQR_DB_W_003 = [
-    'code' => 'CI-ENQR-DB_W-003', 
+  const ERR_ENQR_DB_W_004 = [
+    'code' => 'CI-ENQR-DB_W-004',
+    'module' => 'Enquiry Manager',
+    'type' => 'DB_W',
+    'admin_msg' => 'Enquiry update retries were exhausted.',
+    'public_msg' => 'We could not update the enquiry right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_ENQR_DB_W_005 = [
+    'code' => 'CI-ENQR-DB_W-005',
     'module' => 'Enquiry Manager', 
     'type' => 'DB_W', 
     'admin_msg' => 'Enquiry delete failed.',
     'public_msg' => 'We could not delete the enquiry right now. Please try again.', 
     'severity' => 'error'];
-  const ERR_ENQR_DB_W_004 = [
-    'code' => 'CI-ENQR-DB_W-004', 
+  const ERR_ENQR_DB_W_006 = [
+    'code' => 'CI-ENQR-DB_W-006',
+    'module' => 'Enquiry Manager',
+    'type' => 'DB_W',
+    'admin_msg' => 'Enquiry delete retries were exhausted.',
+    'public_msg' => 'We could not delete the enquiry right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_ENQR_DB_W_007 = [
+    'code' => 'CI-ENQR-DB_W-007',
     'module' => 'Enquiry Manager', 
     'type' => 'DB_W', 
     'admin_msg' => 'Enquiry status update failed.',
     'public_msg' => 'We could not update the enquiry status right now. Please try again.', 
+    'severity' => 'error'];
+  const ERR_ENQR_DB_W_008 = [
+    'code' => 'CI-ENQR-DB_W-008',
+    'module' => 'Enquiry Manager',
+    'type' => 'DB_W',
+    'admin_msg' => 'Enquiry status update retries were exhausted.',
+    'public_msg' => 'We could not update the enquiry status right now. Please try again.',
     'severity' => 'error'];
   const ERR_ENQR_DB_R_001 = [
     'code' => 'CI-ENQR-DB_R-001', 
@@ -614,6 +737,13 @@
     'type' => 'DB_R', 
     'admin_msg' => 'Enquiry list fetch failed.',
     'public_msg' => 'We could not load enquiries right now. Please try again.', 
+    'severity' => 'error'];
+  const ERR_ENQR_DB_R_002 = [
+    'code' => 'CI-ENQR-DB_R-002',
+    'module' => 'Enquiry Manager',
+    'type' => 'DB_R',
+    'admin_msg' => 'Enquiry list fetch retries were exhausted.',
+    'public_msg' => 'We could not load enquiries right now. Please try again.',
     'severity' => 'error'];
 
   const ERR_FACM_ML_P_001 = [
@@ -802,6 +932,22 @@
     'admin_msg' => 'Dashboard page count update failed.',
     'public_msg' => 'We could not update dashboard activity right now.', 
     'severity' => 'warning'];
+  const ERR_DASH_DB_R_001 = [
+    'code' => 'CI-DASH-DB_W-001',
+    'module' => 'Dashboard',
+    'type' => 'DB_R',
+    'admin_msg' => 'Dashboard Notifications fetch failed.',
+    'public_msg' => 'We could not update dashboard notifications right now. Plesae try again.',
+    'severity' => 'error'
+  ];
+  const ERR_DASH_DB_R_002 = [
+    'code' => 'CI-DASH-DB_W-001',
+    'module' => 'Dashboard',
+    'type' => 'DB_R',
+    'admin_msg' => 'Dashboard Notifications fetch retries are exhausted.',
+    'public_msg' => 'We could not update dashboard notifications right now. Plesae try again.',
+    'severity' => 'error'
+  ];
 
   const ERR_ROUT_DB_W_001 = [
     'code' => 'CI-ROUT-DB_W-001', 

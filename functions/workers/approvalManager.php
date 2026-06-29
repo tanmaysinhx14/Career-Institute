@@ -21,7 +21,7 @@
             db: $db2,
             errorCode: ERR_APPR_DB_R_001,
             usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error fetching Approval Records: ' . $ex->getMessage()
           );
@@ -125,7 +125,7 @@
             db: $db2,
             errorCode: ERR_APPR_DB_W_001,
             usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error approving student: ' . $ex->getMessage()
           );
@@ -139,7 +139,7 @@
           db: $db2,
           errorCode: ERR_APPR_DB_W_002,
           usercode: $_SESSION['usercode'],
-          userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
           url: getCurrentURL(),
           detail: 'Error approving student: Max retry attempts exhausted.'
         );
@@ -183,7 +183,7 @@
             db: $db2,
             errorCode: ERR_APPR_DB_W_003,
             usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error deleting approval record: ' . $ex->getMessage()
           );
@@ -197,7 +197,7 @@
           db: $db2,
           errorCode: ERR_APPR_DB_W_004,
           usercode: $_SESSION['usercode'],
-          userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
           url: getCurrentURL(),
           detail: 'Error deleting approval record: Max retry attempts exhausted.'
         );

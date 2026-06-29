@@ -50,13 +50,14 @@
   }
 
   /**
-   * @param PDO $db
+   * @param PDO $db1
    * @param mixed $currentUsercode
    * @param mixed $activeBatches
    * @param mixed $activeSubjects
+   * @param PDO $db2
    * @return array
    */
-  function getAssignedPairs(PDO $db, mixed $currentUsercode, mixed $activeBatches, mixed $activeSubjects): array {
+  function getAssignedPairs(PDO $db1, mixed $currentUsercode, mixed $activeBatches, mixed $activeSubjects, PDO $db2): array {
     $maxAttemptsForFetchingAssignedPairs = 3;
 
     for ($currentAttemptForFetchingAssignedPairs = 1; $currentAttemptForFetchingAssignedPairs <= $maxAttemptsForFetchingAssignedPairs; $currentAttemptForFetchingAssignedPairs++) {
@@ -66,7 +67,7 @@
                                     WHERE faculty_usercode = :uc
                                     LIMIT 1';
 
-        $fetchAssignedPairs = $db->prepare(query: $STMT_fetchAssignedPairs);
+        $fetchAssignedPairs = $db1->prepare(query: $STMT_fetchAssignedPairs);
         $fetchAssignedPairs->bindValue(param: ':uc', value: $currentUsercode);
         $fetchAssignedPairs->execute();
 
@@ -77,18 +78,36 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(
+            db: $db2,
+            errorCode: ERR_DCRS_DB_R_001,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            url: getCurrentUrl(),
+            detail: 'Error fetching Faculty Assigned Batch-Subject Pairs: ' . $ex->getMessage(),
+          );
+          setToast(message: ERR_DCRS_DB_R_001['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_R_001['code']);
           return [];
         }
       }
 
       if ($currentAttemptForFetchingAssignedPairs === $maxAttemptsForFetchingAssignedPairs) {
+        logAppError(
+          db: $db2,
+          errorCode: ERR_DCRS_DB_R_002,
+          usercode: $_SESSION['usercode'],
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          url: getCurrentUrl(),
+          detail: 'Error fetching Faculty Assigned Batch-Subject Pairs: Max retry attempts exhausted.',
+        );
+        setToast(message: ERR_DCRS_DB_R_002['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_R_002['code']);
         return [];
       }
 
       sleep(seconds: 2 ** $currentAttemptForFetchingAssignedPairs);
     }
 
-    return [];
+    return []; // Defense for Return Type
   }
 
   /**
@@ -125,23 +144,31 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_DCRS_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_W_001['code']);
           logAppError(
             db: $db,
             errorCode: ERR_DCRS_DB_W_001,
-            usercode: $currentUsercode,
-            userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error inserting class_record: ' . $ex->getMessage()
           );
+          setToast(message: ERR_DCRS_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_W_001['code']);
           return;
         }
       }
 
       if ($currentAttemptForInsertingClassRecord === $maxAttemptsForInsertingClassRecord) {
+        logAppError(
+          db: $db,
+          errorCode: ERR_DCRS_DB_W_002,
+          usercode: $_SESSION['usercode'],
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          url: getCurrentURL(),
+          detail: 'Error inserting class_record: Max retry attempts exhausted.',
+        );
+        setToast(message: ERR_DCRS_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_W_002['code']);
         return;
       }
-
       sleep(seconds: 2 ** $currentAttemptForInsertingClassRecord);
     }
   }
@@ -186,20 +213,29 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_DCRS_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_W_002['code']);
           logAppError(
             db: $db,
-            errorCode: ERR_DCRS_DB_W_002,
-            usercode: $currentUsercode,
-            userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
+            errorCode: ERR_DCRS_DB_W_003,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error deleting class_record: ' . $ex->getMessage()
           );
+          setToast(message: ERR_DCRS_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_W_003['code']);
           return;
         }
       }
 
       if ($currentAttemptForDeletingClassRecord === $maxAttemptsForDeletingClassRecord) {
+        logAppError(
+          db: $db,
+          errorCode: ERR_DCRS_DB_W_004,
+          usercode: $_SESSION['usercode'],
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          url: getCurrentURL(),
+          detail: 'Error deleting class_record: Max retry attempts exhausted.',
+        );
+        setToast(message: ERR_DCRS_DB_W_004['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_W_004['code']);
         return;
       }
 
@@ -278,8 +314,8 @@
           logAppError(
             db: $db2,
             errorCode: ERR_DCRS_SV_001,
-            usercode: $currentUsercode,
-            userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error generating Payment Reference Code: ' . $ex->getMessage()
           );
@@ -290,20 +326,29 @@
         if ($db2->inTransaction()) $db2->rollBack();
 
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_DCRS_DB_T_001['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_T_001['code']);
           logAppError(
             db: $db2,
             errorCode: ERR_DCRS_DB_T_001,
-            usercode: $currentUsercode,
-            userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error marking paid: ' . $ex->getMessage()
           );
+          setToast(message: ERR_DCRS_DB_T_001['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_T_001['code']);
           return;
         }
       }
 
       if ($currentAttemptForMarkingClassRecordsAsPaid === $maxAttemptsForMarkingClassRecordsAsPaid) {
+        logAppError(
+          db: $db2,
+          errorCode: ERR_DCRS_DB_T_002,
+          usercode: $_SESSION['usercode'],
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          url: getCurrentURL(),
+          detail: 'Error marking paid: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_DCRS_DB_T_002['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_T_002['code']);
         return;
       }
 
@@ -339,17 +384,27 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db: $db2,
-            errorCode: ERR_DCRS_DB_R_001,
-            usercode: $currentUsercode,
-            userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
+            errorCode: ERR_DCRS_DB_R_003,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error fetching Faculty Class Records: ' . $ex->getMessage()
           );
+          setToast(message: ERR_DCRS_DB_R_003['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_R_003['code']);
           return [];
         }
       }
 
       if ($currentAttemptForFetchingFacultyClassRecords === $maxAttemptsForFetchingFacultyClassRecords) {
+        logAppError(
+          db: $db2,
+          errorCode: ERR_DCRS_DB_R_004,
+          usercode: $_SESSION['usercode'],
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          url: getCurrentURL(),
+          detail: 'Error fetching Faculty Class Records: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_DCRS_DB_R_004['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_R_004['code']);
         return [];
       }
 
@@ -389,17 +444,27 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db: $db2,
-            errorCode: ERR_DCRS_DB_R_002,
-            usercode: $currentUsercode,
-            userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
+            errorCode: ERR_DCRS_DB_R_005,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error fetching Faculty DCR Stats: ' . $ex->getMessage()
           );
+          setToast(message: ERR_DCRS_DB_R_005['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_R_005['code']);
           return $facultyDCRStats;
         }
       }
 
       if ($currentAttemptForFetchingFacultyDCRStats === $maxAttemptsForFetchingFacultyDCRStats) {
+        logAppError(
+          db: $db2,
+          errorCode: ERR_DCRS_DB_R_006,
+          usercode: $_SESSION['usercode'],
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          url: getCurrentURL(),
+          detail: 'Error fetching Faculty DCR Stats: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_DCRS_DB_R_006['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_R_006['code']);
         return $facultyDCRStats;
       }
 
@@ -414,10 +479,9 @@
    *
    * @param PDO $db1
    * @param PDO $db2
-   * @param string $currentUsercode
    * @return array
    */
-  function fetchFacultyNameMap(PDO $db1, PDO $db2, string $currentUsercode): array {
+  function fetchFacultyNameMap(PDO $db1, PDO $db2): array {
     $maxAttemptsForFetchingFacultyNameMap = 3;
 
     for ($currentAttemptForFetchingFacultyNameMap = 1;
@@ -440,17 +504,27 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db: $db2,
-            errorCode: ERR_DCRS_DB_R_003,
-            usercode: $currentUsercode,
-            userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
+            errorCode: ERR_DCRS_DB_R_007,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error fetching Faculty User Details: ' . $ex->getMessage()
           );
+          setToast(message: ERR_DCRS_DB_R_007['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_R_007['code']);
           return [];
         }
       }
 
       if ($currentAttemptForFetchingFacultyNameMap === $maxAttemptsForFetchingFacultyNameMap) {
+        logAppError(
+          db: $db2,
+          errorCode: ERR_DCRS_DB_R_008,
+          usercode: $_SESSION['usercode'],
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          url: getCurrentURL(),
+          detail: 'Error fetching Faculty User Details: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_DCRS_DB_R_008['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_R_008['code']);
         return [];
       }
 
@@ -464,10 +538,9 @@
    * Fetch all class records for admin review.
    *
    * @param PDO $db2
-   * @param string $currentUsercode
    * @return array
    */
-  function fetchAllClassRecords(PDO $db2, string $currentUsercode): array {
+  function fetchAllClassRecords(PDO $db2): array {
     $maxAttemptsForFetchingAllClassRecords = 3;
 
     for ($currentAttemptForFetchingAllClassRecords = 1;
@@ -487,24 +560,34 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db: $db2,
-            errorCode: ERR_DCRS_DB_R_004,
-            usercode: $currentUsercode,
-            userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
+            errorCode: ERR_DCRS_DB_R_009,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error fetching Class Records: ' . $ex->getMessage()
           );
+          setToast(message: ERR_DCRS_DB_R_009['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_R_009['code']);
           return [];
         }
       }
 
       if ($currentAttemptForFetchingAllClassRecords === $maxAttemptsForFetchingAllClassRecords) {
-        return [];
+        logAppError(
+          db: $db2,
+          errorCode: ERR_DCRS_DB_R_010,
+          usercode: $_SESSION['usercode'],
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          url: getCurrentURL(),
+          detail: 'Error fetching Class Records: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_DCRS_DB_R_010['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_R_010['code']);
+          return [];
       }
 
       sleep(seconds: 2 ** $currentAttemptForFetchingAllClassRecords);
     }
 
-    return [];
+    return []; // Defense for Return Type
   }
 
   /**
@@ -514,10 +597,9 @@
    * @param string $paymentPreviewFaculty
    * @param string $paymentPreviewFrom
    * @param string $paymentPreviewTo
-   * @param string $currentUsercode
    * @return array
    */
-  function fetchPaymentPreviewRecords(PDO $db2, string $paymentPreviewFaculty, string $paymentPreviewFrom, string $paymentPreviewTo, string $currentUsercode): array {
+  function fetchPaymentPreviewRecords(PDO $db2, string $paymentPreviewFaculty, string $paymentPreviewFrom, string $paymentPreviewTo): array {
     $maxAttemptsForFetchingPaymentPreviewRecords = 3;
 
     for ($currentAttemptForFetchingPaymentPreviewRecords = 1;
@@ -542,18 +624,27 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db: $db2,
-            errorCode: ERR_DCRS_DB_R_005,
-            usercode: $currentUsercode,
-            userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
+            errorCode: ERR_DCRS_DB_R_011,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error fetching Payment Preview: ' . $ex->getMessage()
           );
-          setToast(message: ERR_DCRS_DB_R_005['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_R_005['code']);
+          setToast(message: ERR_DCRS_DB_R_011['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_R_011['code']);
           return [];
         }
       }
 
       if ($currentAttemptForFetchingPaymentPreviewRecords === $maxAttemptsForFetchingPaymentPreviewRecords) {
+        logAppError(
+          db: $db2,
+          errorCode: ERR_DCRS_DB_R_012,
+          usercode: $_SESSION['usercode'],
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          url: getCurrentURL(),
+          detail: 'Error fetching Payment Preview: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_DCRS_DB_R_012['public_msg'], type: 'danger', errorCode: ERR_DCRS_DB_R_012['code']);
         return [];
       }
 

@@ -20,7 +20,7 @@
       $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
       // Submits a new enquiry record.
-      submitEnquiryRecord(db1: $db1, db2: $db2, type: $type, category: $category, meta: $meta, currentUsercode: $_SESSION['usercode']);
+      submitEnquiryRecord(db1: $db1, db2: $db2, type: $type, category: $category, meta: $meta);
     }
     else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
   }
@@ -38,7 +38,7 @@
       $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
       // Updates the selected enquiry record.
-      updateEnquiryRecord(db1: $db1, db2: $db2, editId: $editId, editType: $editType, editCat: $editCat, meta: $meta, currentUsercode: $_SESSION['usercode']);
+      updateEnquiryRecord(db1: $db1, db2: $db2, editId: $editId, editType: $editType, editCat: $editCat, meta: $meta);
     }
     else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
   }
@@ -51,7 +51,7 @@
       unsetCsrfToken();
 
       // Deletes the selected enquiry record.
-      deleteEnquiryRecord(db1: $db1, db2: $db2, deleteId: $deleteId, currentUsercode: $_SESSION['usercode']);
+      deleteEnquiryRecord(db1: $db1, db2: $db2, deleteId: $deleteId);
     }
     else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
   }
@@ -63,13 +63,13 @@
 
     if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
       // Toggles the reviewed status for the selected enquiry.
-      toggleEnquiryReviewedStatus(db1: $db1, db2: $db2, toggleId: $toggleId, newStatus: $newStatus, currentUsercode: $_SESSION['usercode']);
+      toggleEnquiryReviewedStatus(db1: $db1, db2: $db2, toggleId: $toggleId, newStatus: $newStatus);
     }
     else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
   }
 
   // Fetches all enquiry records for admin review.
-  $enquiryRecords = fetchEnquiryRecords(db1: $db1, db2: $db2, currentUsercode: $_SESSION['usercode']);
+  $enquiryRecords = fetchEnquiryRecords(db1: $db1, db2: $db2);
   $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 ?>
 

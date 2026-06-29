@@ -94,21 +94,29 @@
         }
 
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_DEAC_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_DEAC_DB_W_001['code']);
           logAppError(
             db: $db2,
             errorCode: ERR_DEAC_DB_W_001,
-            usercode: $currentUsercode,
-            userRole: $currentUserRole,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Error occurred while Deactivating User: ' . $ex->getMessage()
           );
+          setToast(message: ERR_DEAC_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_DEAC_DB_W_001['code']);
           return;
         }
       }
 
       if ($currentAttemptForDeactivatingUser === $maxAttemptsForDeactivatingUser) {
-        setToast(message: ERR_DEAC_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_DEAC_DB_W_001['code']);
+        logAppError(
+          db: $db2,
+          errorCode: ERR_DEAC_DB_W_002,
+          usercode: $_SESSION['usercode'],
+          userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+          url: getCurrentURL(),
+          detail: 'Error occurred while Deactivating User: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_DEAC_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_DEAC_DB_W_002['code']);
         return;
       }
 
