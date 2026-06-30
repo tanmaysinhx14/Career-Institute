@@ -1,5 +1,4 @@
 <?php
-
   use PHPMailer\PHPMailer\PHPMailer;
 
   function createConfiguredMailer(PDO $db, string $usercode, bool $throwExceptions = true): PHPMailer {
@@ -28,7 +27,7 @@
         db: $db,
         errorCode: ERR_ROUT_SV_001,
         usercode: $usercode,
-        userRole: !is_null(value: $usercode) ? getUserRoleUsingUsercode(usercode: $usercode) : null,
+        userRole: getUserRoleUsingUsercode(usercode: $usercode),
         url: getCurrentURL(),
         detail: 'Mailer Function Error: ' . $ex->getMessage()
       );
@@ -76,8 +75,8 @@
     return false;
   }
 
-  # Email Body Constructor for Registration Email Body (Student Approvals)
-  function buildRegistrationEmailBody(string $email, string $referenceCode): string {
+  # Email Body Constructor for Student Registration
+  function buildStudentRegistrationEmailBody(string $email, string $referenceCode): string {
     $safeEmail = htmlspecialchars(string: $email, flags: ENT_QUOTES, encoding: 'UTF-8');
     $safeReferenceCode = htmlspecialchars(string: $referenceCode, flags: ENT_QUOTES, encoding: 'UTF-8');
 
@@ -182,9 +181,10 @@
           ';
   }
 
-  function buildRegistrationEmailAltBody(string $referenceCode): string {
-    $safeReferenceCode = htmlspecialchars(string: $referenceCode, flags: ENT_QUOTES, encoding: 'UTF-8');
-    return "Welcome to Career Institute!\n\nYour account creation request was submitted successfully.\nReference code: " . $safeReferenceCode . "\n\nPlease keep this code for the approval process.";
+  function queueStudentRegistrationEmail(PDO $db, string $userCode, string $email, string $refCode): bool {
+    return queueEmailRecord(
+      db: $db, userCode: $userCode, recipient: $email, subject: 'Account Creation Successful | Career Institute', body: buildStudentRegistrationEmailBody(email: $email, referenceCode: $refCode)
+    );
   }
 
   # Email Body Constructor for Password Reset OTP
@@ -632,14 +632,124 @@
       db: $db, userCode: $userCode, recipient: $email, subject: 'Account Reactivation Notification | Career Institute', body: buildNewReactivationAttemptEmailBody(email: $email, deviceDetails: $deviceDetails));
   }
 
+  # Email Body Constructor for Faculty Registration
+  function buildFacultyRegistrationEmailBody(string $email, string $referenceCode): string {
+    $safeEmail = htmlspecialchars(string: $email, flags: ENT_QUOTES, encoding: 'UTF-8');
+    $safeReferenceCode = htmlspecialchars(string: $referenceCode, flags: ENT_QUOTES, encoding: 'UTF-8');
+
+    return '<!DOCTYPE html>
+            <html lang="en">
+            <head>
+              <meta charset="UTF-8">
+              <title>Account Activation</title>
+            </head>
+            <body style="margin:0; padding:0; background-color:#f4f4f4;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
+                    style="border-collapse:collapse; background-color:#f4f4f4;">
+                <tr>
+                  <td align="center" style="padding:20px 10px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
+                          style="max-width:600px; border-collapse:collapse; background-color:#ffffff;">
+
+                      <tr>
+                        <td align="center" style="background-color:#007BFF; padding:20px;">
+                          <h1 style="margin:0; font-family:Arial, sans-serif; font-size:24px; line-height:1.4; color:#ffffff;">
+                            Career Institute
+                          </h1>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td style="padding:25px 25px 10px 25px; font-family:Arial, sans-serif; color:#333333;">
+                          <h2 style="margin:0 0 15px 0; font-size:20px; color:#007BFF; line-height:1.4;">
+                            Welcome, ' . $safeEmail . '!
+                          </h2>
+                          <p style="margin:0 0 12px 0; font-size:14px; line-height:1.6;">
+                            Thank you for creating an account with Career Institute.
+                          </p>
+                          <p style="margin:0 0 12px 0; font-size:14px; line-height:1.6;">
+                            Use the below reference code as your password for logging into your account.
+                          </p>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td align="center" style="padding:10px 25px 20px 25px;">
+                          <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                              <td align="center" bgcolor="#007BFF" style="border-radius:4px;">
+                                <span style="display:inline-block;
+                                            padding:10px 24px;
+                                            font-family:Arial, sans-serif;
+                                            font-size:14px;
+                                            font-weight:bold;
+                                            color:#ffffff;
+                                            border-radius:4px;">
+                                  ' . $safeReferenceCode . '
+                                </span>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td style="padding:0 25px 20px 25px; font-family:Arial, sans-serif; color:#333333;">
+                          <p style="margin:0 0 12px 0; font-size:14px; line-height:1.6;">
+                            If you did not create an account with Career Institute, you can safely ignore this email.
+                            If you have any concerns, please contact us at
+                            <a href="mailto:careerinstitutepatna@gmail.com" style="color:#007BFF; text-decoration:none;">
+                              careerinstitutepatna@gmail.com
+                            </a>
+                            or visit our
+                            <a href="https://careerinstitute.co.in/contactUs/"
+                              style="color:#007BFF; text-decoration:none;">Contact Us</a> page.
+                          </p>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td style="padding:0 25px 25px 25px; font-family:Arial, sans-serif; color:#333333;">
+                          <p style="margin:0 0 4px 0; font-size:14px; line-height:1.6;">Best regards,</p>
+                          <p style="margin:0 0 4px 0; font-size:14px; line-height:1.6;"><strong>The Career Institute Team</strong></p>
+                          <p style="margin:0; font-size:13px; line-height:1.6;"><em>Your Future, Our Commitment.</em></p>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td align="center" style="background-color:#f4f4f4; padding:15px 20px;
+                                    font-family:Arial, sans-serif; color:#888888;">
+                          <p style="margin:0 0 6px 0; font-size:11px; line-height:1.6;">
+                            You are receiving this email because your email address was used to create an account at
+                            <a href="https://careerinstitute.co.in" style="color:#007BFF; text-decoration:none;">Career Institute</a>.
+                          </p>
+                          <p style="margin:0; font-size:11px; line-height:1.6;">
+                            K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020
+                          </p>
+                        </td>
+                      </tr>
+
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </body>
+            </html>';
+  }
+
+  function queueFacultyRegistrationEmail(PDO $db, string $userCode, string $email, string $refCode): bool {
+    return queueEmailRecord(db: $db, userCode: $userCode, recipient: $email, subject: 'Faculty Account Created | Career Institute', body: buildFacultyRegistrationEmailBody(email: $email, referenceCode: $refCode));
+  }
+
   # Builds the alternative text body for a queued email
   function buildQueuedEmailAltBody(string $htmlBody): string {
-    $bodyWithBreaks = preg_replace(pattern: '/<br\s*\/?>/i', replacement: "\n", subject: $htmlBody);
-    $plainText = html_entity_decode(string: strip_tags(string: (string)$bodyWithBreaks), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $plainText = preg_replace(pattern: "/[ \t]+/", replacement: ' ', subject: $plainText);
-    $plainText = preg_replace(pattern: "/\n{3,}/", replacement: "\n\n", subject: $plainText);
+    $text = preg_replace(pattern: '/<br\s*\/?>/i', replacement: "\n", subject: $htmlBody);
+    $text = strip_tags($text);
+    $text = html_entity_decode(string: $text, flags: ENT_QUOTES, encoding: 'UTF-8');
+    $text = preg_replace(pattern: '/^[ \t]+|[ \t]+$/m', replacement: '', subject: $text);
+    $text = preg_replace(pattern: "/\n{3,}/", replacement: "\n\n", subject: $text);
 
-    return trim(string: (string)$plainText);
+    return trim($text);
   }
 
   function sendQueuedEmailRecord(PDO $db, array $record, string $usercode): bool {
@@ -660,7 +770,7 @@
         db: $db,
         errorCode: ERR_ROUT_ML_P_001,
         usercode: $usercode,
-        userRole: !is_null(value: $usercode) ? getUserRoleUsingUsercode(usercode: $usercode) : null,
+        userRole: getUserRoleUsingUsercode(usercode: $usercode),
         url: getCurrentURL(),
         detail: 'Error occurred while parsing email: ' . $ex->getMessage()
       );
@@ -678,7 +788,7 @@
         db: $db,
         errorCode: ERR_ROUT_ML_S_001,
         usercode: $usercode,
-        userRole: !is_null(value: $usercode) ? getUserRoleUsingUsercode(usercode: $usercode) : null,
+        userRole: getUserRoleUsingUsercode(usercode: $usercode),
         url: getCurrentURL(),
         detail: 'Error occurred while sending email: ' . $ex->getMessage()
       );

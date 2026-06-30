@@ -18,6 +18,7 @@
    * Cron Jobs                    CRON
    * Dashboard                    DASH
    * Routines                     ROUT
+   * Functions                    FUNC
    */
 
   // Type Suffixes:
@@ -34,13 +35,13 @@
 
   /*
    * Code               | Module              | File/URL                                  | Trigger Condition                                              | Severity
-   * CI-AUTH-DB_W-001   | Authentication      | functions/workers/login.php               | Student account reactivation update fails during login.        | error
-   * CI-AUTH-ML_S-001   | Authentication      | functions/workers/login.php               | Login attempt notification could not be queued.                | warning
-   * CI-AUTH-ML_S-002   | Authentication      | functions/workers/login.php               | Exception thrown while queueing login attempt notification.    | warning
-   * CI-AUTH-ML_S-003   | Authentication      | functions/workers/login.php               | Reactivation notification could not be queued.                 | warning
-   * CI-AUTH-ML_S-004   | Authentication      | functions/workers/login.php               | Exception thrown while queueing reactivation notification.     | warning
+   * CI-AUTH-DB_W-001   | Authentication      | functions/workers/login.php               | Student account reactivation update fails.                     | error
+   * CI-AUTH-DB_W-002   | Authentication      | functions/workers/login.php               | Student account reactivation update retries are exhausted.     | error
+   * CI-AUTH-ML_S-001   | Authentication      | functions/workers/login.php               | Login attempt notification queuing retries are exhausted.      | error
+   * CI-AUTH-ML_S-002   | Authentication      | functions/workers/login.php               | Reactivation notification could not be queued.                 | warning
    *
    * CI-REGS-DB_W-001   | Registration        | functions/workers/register.php            | Approval registration record insert fails.                     | error
+   * CI-REGS-DB_W-002   | Registration        | functions/workers/register.php            | Approval registration record insert retries are exhausted.     | error
    * CI-REGS-ML_P-001   | Registration        | functions/workers/register.php            | Registration activation email address parsing fails.           | error
    * CI-REGS-ML_S-001   | Registration        | functions/workers/register.php            | Registration activation mail send fails.                       | error
    *
@@ -125,11 +126,13 @@
    * CI-ENQR-DB_R-001   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry list fetch fails.                                      | error
    * CI-ENQR-DB_R-002   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry list fetch retries are exhausted.                      | error
    *
-   * CI-FACM-ML_P-001   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty activation email address parsing fails.                | error
-   * CI-FACM-ML_S-001   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty activation email send fails.                           | error
+   * CI-FACM-ML_S-001   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty activation email send retries are exhausted.           | error
    * CI-FACM-DB_W-001   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty account create fails.                                  | error
-   * CI-FACM-DB_W-002   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty record update fails.                                   | error
-   * CI-FACM-DB_W-003   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty record delete fails.                                   | error
+   * CI-FACM-DB_W-002   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty account create retries are exhausted.                  | error
+   * CI-FACM-DB_W-003   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty record update fails.                                   | error
+   * CI-FACM-DB_W-004   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty record update retries are exhausted.                   | error
+   * CI-FACM-DB_W-005   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty record delete fails.                                   | error
+   * CI-FACM-DB_W-006   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty record delete retries are exhausted.                   | error
    *
    * CI-USRM-DB_W-001   | User Manager        | functions/workers/userManager.php         | Student record update fails.                                   | error
    * CI-USRM-DB_W-002   | User Manager        | functions/workers/userManager.php         | Faculty record update fails.                                   | error
@@ -159,49 +162,45 @@
    * CI-DASH-DB_R-002   | Dashboard           | functions/workers/dashboard.php           | Dashboard Notifications fetch retries are exhausted.           | error
    *
    * CI-ROUT-DB_W-001   | Routines            | functions/utility/utilities.php           | OTP request timestamp update fails.                            | error
-   * CI-ROUT-DB_W-002   | Routines            | functions/utility/cookies.php             | Remember-me token delete fails.                                | warning
-   * CI-ROUT-DB_W-003   | Routines            | functions/utility/cookies.php             | Remember-me device delete fails.                               | warning
    * CI-ROUT-SV-001     | Routines            | functions/mail/mailer.php                 | Mailer bootstrap configuration fails.                          | error
    * CI-ROUT-ML_P-001   | Routines            | functions/mail/mailer.php                 | Outgoing email recipient parsing fails.                        | error
    * CI-ROUT-ML_S-001   | Routines            | functions/mail/mailer.php                 | Outgoing email send fails.                                     | error
    * CI-ROUT-DB_W-004   | Routines            | functions/utility/errorLogger.php         | Deprecated legacy database logger fallback is used.            | error
    * CI-ROUT-ML_S-002   | Routines            | functions/utility/errorLogger.php         | Deprecated legacy mail logger fallback is used.                | error
    * CI-ROUT-SV-002     | Routines            | functions/utility/errorLogger.php         | Deprecated legacy server logger fallback is used.              | error
+   *
+   * CI-FUNC-DB_W-001   | Functions           | functions/utility/cookies.php             | Remember-me data deletion fails.                               | error
+   * CI-FUNC-DB_W-002   | Functions           | functions/utility/cookies.php             | Remember-me data deletion retries are exhausted.               | error
+   * CI-FUNC-DB_W-003   | Functions           | functions/utility/cookies.php             | Remember-me device delete fails.                               | error
+   * CI-FUNC-DB_W-004   | Functions           | functions/utility/cookies.php             | Remember-me device delete retries are exhausted.               | error
    */
 
   const ERR_AUTH_DB_W_001 = [
     'code' => 'CI-AUTH-DB_W-001', 
     'module' => 'Authentication', 
     'type' => 'DB_W', 
-    'admin_msg' => 'Student account reactivation update failed during login.',
+    'admin_msg' => 'Student account reactivation update fails.',
     'public_msg' => 'We could not complete the sign-in request. Please try again.', 
+    'severity' => 'error'];
+  const ERR_AUTH_DB_W_002 = [
+    'code' => 'CI-AUTH-DB_W-002',
+    'module' => 'Authentication',
+    'type' => 'DB_W',
+    'admin_msg' => 'Student account reactivation update retries are exhausted.',
+    'public_msg' => 'We could not complete the sign-in request. Please try again.',
     'severity' => 'error'];
   const ERR_AUTH_ML_S_001 = [
     'code' => 'CI-AUTH-ML_S-001', 
     'module' => 'Authentication', 
     'type' => 'ML_S', 
-    'admin_msg' => 'Login attempt notification could not be queued.',
+    'admin_msg' => 'Login attempt notification queuing retries are exhausted.',
     'public_msg' => 'Your sign-in worked, but the alert notification could not be sent.', 
     'severity' => 'warning'];
   const ERR_AUTH_ML_S_002 = [
-    'code' => 'CI-AUTH-ML_S-002', 
+    'code' => 'CI-AUTH-ML_S-002',
     'module' => 'Authentication', 
     'type' => 'ML_S', 
-    'admin_msg' => 'Login attempt notification queueing threw an exception.',
-    'public_msg' => 'Your sign-in worked, but the alert notification could not be sent.', 
-    'severity' => 'warning'];
-  const ERR_AUTH_ML_S_003 = [
-    'code' => 'CI-AUTH-ML_S-003', 
-    'module' => 'Authentication', 
-    'type' => 'ML_S', 
-    'admin_msg' => 'Reactivation notification could not be queued.',
-    'public_msg' => 'Your account was reactivated, but the alert notification could not be sent.', 
-    'severity' => 'warning'];
-  const ERR_AUTH_ML_S_004 = [
-    'code' => 'CI-AUTH-ML_S-004', 
-    'module' => 'Authentication', 
-    'type' => 'ML_S', 
-    'admin_msg' => 'Reactivation notification queueing threw an exception.',
+    'admin_msg' => 'Reactivation notification queuing retries are exhausted.',
     'public_msg' => 'Your account was reactivated, but the alert notification could not be sent.', 
     'severity' => 'warning'];
 
@@ -210,6 +209,13 @@
     'module' => 'Registration', 
     'type' => 'DB_W', 
     'admin_msg' => 'Registration approval record insert failed.',
+    'public_msg' => 'We could not submit the registration right now. Please try again.', 
+    'severity' => 'error'];
+  const ERR_REGS_DB_W_002 = [
+    'code' => 'CI-REGS-DB_W-002', 
+    'module' => 'Registration', 
+    'type' => 'DB_W', 
+    'admin_msg' => 'Registration approval record insert retries are exhausted.',
     'public_msg' => 'We could not submit the registration right now. Please try again.', 
     'severity' => 'error'];
   const ERR_REGS_ML_P_001 = [
@@ -643,7 +649,7 @@
     'code' => 'CI-APPR-DB_R-002',
     'module' => 'Approval Manager',
     'type' => 'DB_R',
-    'admin_msg' => 'Approval list fetch retries were exhausted.',
+    'admin_msg' => 'Approval list fetch retries are exhausted.',
     'public_msg' => 'We could not load approval records right now. Please try again.',
     'severity' => 'error'];
   const ERR_APPR_DB_W_001 = [
@@ -657,7 +663,7 @@
     'code' => 'CI-APPR-DB_W-002', 
     'module' => 'Approval Manager', 
     'type' => 'DB_W', 
-    'admin_msg' => 'Student approval retries were exhausted.',
+    'admin_msg' => 'Student approval retries are exhausted.',
     'public_msg' => 'We could not approve the student right now. Please try again later.', 
     'severity' => 'error'];
   const ERR_APPR_DB_W_003 = [
@@ -671,7 +677,7 @@
     'code' => 'CI-APPR-DB_W-004',
     'module' => 'Approval Manager',
     'type' => 'DB_W',
-    'admin_msg' => 'Approval record delete retries were exhausted.',
+    'admin_msg' => 'Approval record delete retries are exhausted.',
     'public_msg' => 'We could not delete the approval record right now. Please try again.',
     'severity' => 'error'];
 
@@ -686,7 +692,7 @@
     'code' => 'CI-ENQR-DB_W-002',
     'module' => 'Enquiry Manager',
     'type' => 'DB_W',
-    'admin_msg' => 'Enquiry create retries retries were exhausted.',
+    'admin_msg' => 'Enquiry create retries retries are exhausted.',
     'public_msg' => 'We could not submit the enquiry right now. Please try again.',
     'severity' => 'error'];
   const ERR_ENQR_DB_W_003 = [
@@ -700,7 +706,7 @@
     'code' => 'CI-ENQR-DB_W-004',
     'module' => 'Enquiry Manager',
     'type' => 'DB_W',
-    'admin_msg' => 'Enquiry update retries were exhausted.',
+    'admin_msg' => 'Enquiry update retries are exhausted.',
     'public_msg' => 'We could not update the enquiry right now. Please try again.',
     'severity' => 'error'];
   const ERR_ENQR_DB_W_005 = [
@@ -714,7 +720,7 @@
     'code' => 'CI-ENQR-DB_W-006',
     'module' => 'Enquiry Manager',
     'type' => 'DB_W',
-    'admin_msg' => 'Enquiry delete retries were exhausted.',
+    'admin_msg' => 'Enquiry delete retries are exhausted.',
     'public_msg' => 'We could not delete the enquiry right now. Please try again.',
     'severity' => 'error'];
   const ERR_ENQR_DB_W_007 = [
@@ -728,7 +734,7 @@
     'code' => 'CI-ENQR-DB_W-008',
     'module' => 'Enquiry Manager',
     'type' => 'DB_W',
-    'admin_msg' => 'Enquiry status update retries were exhausted.',
+    'admin_msg' => 'Enquiry status update retries are exhausted.',
     'public_msg' => 'We could not update the enquiry status right now. Please try again.',
     'severity' => 'error'];
   const ERR_ENQR_DB_R_001 = [
@@ -742,23 +748,16 @@
     'code' => 'CI-ENQR-DB_R-002',
     'module' => 'Enquiry Manager',
     'type' => 'DB_R',
-    'admin_msg' => 'Enquiry list fetch retries were exhausted.',
+    'admin_msg' => 'Enquiry list fetch retries are exhausted.',
     'public_msg' => 'We could not load enquiries right now. Please try again.',
     'severity' => 'error'];
 
-  const ERR_FACM_ML_P_001 = [
-    'code' => 'CI-FACM-ML_P-001', 
-    'module' => 'Faculty Manager', 
-    'type' => 'ML_P', 
-    'admin_msg' => 'Faculty activation email address parsing failed.',
-    'public_msg' => 'We could not prepare the activation email. Please try again.', 
-    'severity' => 'error'];
   const ERR_FACM_ML_S_001 = [
-    'code' => 'CI-FACM-ML_S-001', 
-    'module' => 'Faculty Manager', 
-    'type' => 'ML_S', 
-    'admin_msg' => 'Faculty activation email send failed.',
-    'public_msg' => 'The faculty account was created, but the activation email could not be sent right now.', 
+    'code' => 'CI-FACM-ML_S-001',
+    'module' => 'Faculty Manager',
+    'type' => 'ML_S',
+    'admin_msg' => 'Faculty activation email send retries are exhausted.',
+    'public_msg' => 'The faculty account was created, but the activation email could not be sent right now.',
     'severity' => 'error'];
   const ERR_FACM_DB_W_001 = [
     'code' => 'CI-FACM-DB_W-001', 
@@ -768,18 +767,39 @@
     'public_msg' => 'We could not create the faculty account right now. Please try again.', 
     'severity' => 'error'];
   const ERR_FACM_DB_W_002 = [
-    'code' => 'CI-FACM-DB_W-002', 
+    'code' => 'CI-FACM-DB_W-002',
+    'module' => 'Faculty Manager',
+    'type' => 'DB_W',
+    'admin_msg' => 'Faculty account create retries are exhausted.',
+    'public_msg' => 'We could not create the faculty account right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_FACM_DB_W_003 = [
+    'code' => 'CI-FACM-DB_W-003',
     'module' => 'Faculty Manager', 
     'type' => 'DB_W', 
     'admin_msg' => 'Faculty record update failed.',
     'public_msg' => 'We could not update the faculty record right now. Please try again.', 
     'severity' => 'error'];
-  const ERR_FACM_DB_W_003 = [
-    'code' => 'CI-FACM-DB_W-003', 
+  const ERR_FACM_DB_W_004 = [
+    'code' => 'CI-FACM-DB_W-004',
+    'module' => 'Faculty Manager',
+    'type' => 'DB_W',
+    'admin_msg' => 'Faculty record update retries are exhausted.',
+    'public_msg' => 'We could not update the faculty record right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_FACM_DB_W_005 = [
+    'code' => 'CI-FACM-DB_W-005',
     'module' => 'Faculty Manager', 
     'type' => 'DB_W', 
     'admin_msg' => 'Faculty record delete failed.',
     'public_msg' => 'We could not delete the faculty record right now. Please try again.', 
+    'severity' => 'error'];
+  const ERR_FACM_DB_W_006 = [
+    'code' => 'CI-FACM-DB_W-006',
+    'module' => 'Faculty Manager',
+    'type' => 'DB_W',
+    'admin_msg' => 'Faculty record delete retries are exhausted.',
+    'public_msg' => 'We could not delete the faculty record right now. Please try again.',
     'severity' => 'error'];
 
   const ERR_USRM_DB_W_001 = [
@@ -822,7 +842,7 @@
     'code' => 'CI-CFGR-DB_W-002',
     'module' => 'App Configurator',
     'type' => 'DB_W',
-    'admin_msg' => 'Active batch list update retries were exhausted.',
+    'admin_msg' => 'Active batch list update retries are exhausted.',
     'public_msg' => 'We could not update the batch list right now. Please try again.',
     'severity' => 'error'];
   const ERR_CFGR_DB_W_003 = [
@@ -836,7 +856,7 @@
     'code' => 'CI-CFGR-DB_W-004',
     'module' => 'App Configurator',
     'type' => 'DB_W',
-    'admin_msg' => 'App status update retries were exhausted.',
+    'admin_msg' => 'App status update retries are exhausted.',
     'public_msg' => 'We could not update the app status right now. Please try again.',
     'severity' => 'error'];
   const ERR_CFGR_DB_W_005 = [
@@ -850,7 +870,7 @@
     'code' => 'CI-CFGR-DB_W-006',
     'module' => 'App Configurator',
     'type' => 'DB_W',
-    'admin_msg' => 'Subject list update retries were exhausted.',
+    'admin_msg' => 'Subject list update retries are exhausted.',
     'public_msg' => 'We could not update the subject list right now. Please try again.',
     'severity' => 'error'];
   const ERR_CFGR_DB_R_001 = [
@@ -956,20 +976,6 @@
     'admin_msg' => 'OTP request timestamp update failed.',
     'public_msg' => 'We could not complete the request right now. Please try again.', 
     'severity' => 'error'];
-  const ERR_ROUT_DB_W_002 = [
-    'code' => 'CI-ROUT-DB_W-002', 
-    'module' => 'Routines', 
-    'type' => 'DB_W', 
-    'admin_msg' => 'Remember-me token delete failed.',
-    'public_msg' => 'We could not complete the sign-out cleanup right now.', 
-    'severity' => 'warning'];
-  const ERR_ROUT_DB_W_003 = [
-    'code' => 'CI-ROUT-DB_W-003', 
-    'module' => 'Routines', 
-    'type' => 'DB_W', 
-    'admin_msg' => 'Remember-me device delete failed.',
-    'public_msg' => 'We could not complete the session cleanup right now.', 
-    'severity' => 'warning'];
   const ERR_ROUT_DB_W_004 = [
     'code' => 'CI-ROUT-DB_W-004', 
     'module' => 'Routines', 
@@ -1012,3 +1018,32 @@
     'admin_msg' => 'Legacy mail logger fallback was used.',
     'public_msg' => 'We could not complete the request right now. Please try again.', 
     'severity' => 'error'];
+
+  const ERR_FUNC_DB_W_001 = [
+    'code' => 'CI-FUNC-DB_W-001',
+    'module' => 'Functions',
+    'type' => 'DB_W',
+    'admin_msg' => 'Remember-me token delete failed.',
+    'public_msg' => 'We could not complete the device details cleanup right now.',
+    'severity' => 'warning'];
+  const ERR_FUNC_DB_W_002 = [
+    'code' => 'CI-FUNC-DB_W-002',
+    'module' => 'Functions',
+    'type' => 'DB_W',
+    'admin_msg' => 'Remember-me token delete retries are exhausted.',
+    'public_msg' => 'We could not complete the device details cleanup right now.',
+    'severity' => 'warning'];
+  const ERR_FUNC_DB_W_003 = [
+    'code' => 'CI-FUNC-DB_W-003',
+    'module' => 'Functions',
+    'type' => 'DB_W',
+    'admin_msg' => 'Remember-me device delete failed.',
+    'public_msg' => 'We could not complete the session cleanup right now.',
+    'severity' => 'warning'];
+  const ERR_FUNC_DB_W_004 = [
+    'code' => 'CI-FUNC-DB_W-004',
+    'module' => 'Functions',
+    'type' => 'DB_W',
+    'admin_msg' => 'Remember-me device delete retries are exhausted.',
+    'public_msg' => 'We could not complete the session cleanup right now.',
+    'severity' => 'warning'];

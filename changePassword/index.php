@@ -24,17 +24,20 @@
 
   if (!is_null(value: $passwordResetChallenge) && isPasswordResetChallengeExpired(challenge: $passwordResetChallenge) && $_SESSION['changePasswordFormStatus'] !== 'OTP_REQUEST_PENDING') {
     clearPasswordResetChallenge();
+    $_SESSION['changePasswordFormStatus'] = 'OTP_REQUEST_PENDING';
     setToast(message: 'Your reset code has expired. Please request a new OTP.', type: 'warning');
     redirectTo(url: './?stage=requestOTP');
   }
 
   if ($_SESSION['changePasswordFormStatus'] !== 'OTP_REQUEST_PENDING' && is_null(value: $passwordResetChallenge)) {
     clearPasswordResetChallenge();
+    $_SESSION['changePasswordFormStatus'] = 'OTP_REQUEST_PENDING';
     redirectTo(url: './?stage=requestOTP');
   }
 
   if ($_SESSION['changePasswordFormStatus'] === 'CHANGE_PASSWORD_PENDING' && (($passwordResetChallenge['verified'] ?? false) !== true)) {
     clearPasswordResetChallenge();
+    $_SESSION['changePasswordFormStatus'] = 'OTP_REQUEST_PENDING';
     redirectTo(url: './?stage=requestOTP');
   }
 
@@ -162,16 +165,19 @@
       }
       elseif (is_null(value: $passwordResetChallenge)) {
         clearPasswordResetChallenge();
+        $_SESSION['changePasswordFormStatus'] = 'OTP_REQUEST_PENDING';
         setToast(message: 'Your reset session expired. Please request a new OTP.', type: 'warning');
         redirectTo(url: './?stage=requestOTP');
       }
       elseif (isPasswordResetChallengeExpired(challenge: $passwordResetChallenge)) {
         clearPasswordResetChallenge();
+        $_SESSION['changePasswordFormStatus'] = 'OTP_REQUEST_PENDING';
         setToast(message: 'Your reset code has expired. Please request a new OTP.', type: 'warning');
         redirectTo(url: './?stage=requestOTP');
       }
       elseif ((int)($passwordResetChallenge['attempts'] ?? 0) >= (int)($passwordResetChallenge['max_attempts'] ?? 5)) {
         clearPasswordResetChallenge();
+        $_SESSION['changePasswordFormStatus'] = 'OTP_REQUEST_PENDING';
         setToast(message: 'Too many incorrect OTP attempts. Please request a new OTP.', type: 'danger');
         redirectTo(url: './?stage=requestOTP');
       }
@@ -182,6 +188,7 @@
 
         if ($passwordResetChallenge['attempts'] >= (int)($passwordResetChallenge['max_attempts'] ?? 5)) {
           clearPasswordResetChallenge();
+          $_SESSION['changePasswordFormStatus'] = 'OTP_REQUEST_PENDING';
           setToast(message: 'Too many incorrect OTP attempts. Please request a new OTP.', type: 'danger');
           redirectTo(url: './?stage=requestOTP');
         }
@@ -202,6 +209,7 @@
 
         if (($passwordResetChallenge['known_identity'] ?? false) !== true || empty($passwordResetChallenge['usercode'])) {
           clearPasswordResetChallenge();
+          $_SESSION['changePasswordFormStatus'] = 'OTP_REQUEST_PENDING';
           setToast(message: 'Your reset session expired. Please request a new OTP.', type: 'warning');
           redirectTo(url: './?stage=requestOTP');
         }
@@ -243,11 +251,13 @@
       }
       elseif (is_null(value: $passwordResetChallenge) || ($passwordResetChallenge['verified'] ?? false) !== true || ($passwordResetChallenge['known_identity'] ?? false) !== true || isPasswordResetChallengeExpired(challenge: $passwordResetChallenge)) {
         clearPasswordResetChallenge();
+        $_SESSION['changePasswordFormStatus'] = 'OTP_REQUEST_PENDING';
         setToast(message: 'Your reset session expired. Please request a new OTP.', type: 'warning');
         redirectTo(url: './?stage=requestOTP');
       }
       elseif (is_null(value: $resetIdentity)) {
         clearPasswordResetChallenge();
+        $_SESSION['changePasswordFormStatus'] = 'OTP_REQUEST_PENDING';
         setToast(message: 'Your reset session expired. Please request a new OTP.', type: 'warning');
         redirectTo(url: './?stage=requestOTP');
       }

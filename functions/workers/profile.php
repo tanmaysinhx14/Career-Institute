@@ -1,5 +1,34 @@
 <?php
   /**
+   * @param PDO $db
+   * @param string $role
+   * @param string $usercode
+   * @return array
+   */
+  function fetchActiveSessions(PDO $db, string $role, string $usercode): array {
+    $roleMap = getRoleDatabaseMap(role: $role);
+    if (is_null(value: $roleMap)) return [];
+
+    $stmt = $db->prepare(
+      query: 'SELECT ' . $roleMap['device_session_column'] . ' AS session_id,
+              ' . $role . '_browser AS browser,
+              ' . $role . '_platform AS platform,
+              ' . $role . '_device_type AS device_type,
+              ' . $role . '_IP_address AS ip_address,
+              ' . $role . '_session_creation_timestamp AS created_at,
+              ' . $role . '_session_expire_timestamp AS expires_at,
+              ' . $roleMap['remember_me_column'] . ' AS remember_me
+      FROM ' . $roleMap['device_table'] . '
+      WHERE ' . $roleMap['usercode_column'] . ' = :usercode
+      ORDER BY ' . $role . '_session_creation_timestamp DESC'
+    );
+    $stmt->bindValue(param: ':usercode', value: $usercode);
+    $stmt->execute();
+
+    return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+  }
+
+  /**
    * Runs profile backend actions and fetches render data.
    *
    * @param PDO $db1

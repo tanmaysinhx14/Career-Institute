@@ -275,3 +275,54 @@
 
     return null;
   }
+
+  # Checks the status of the application by querying the app_configurations table.
+  /**
+   * @param PDO $db
+   * @return array|null
+   */
+  function checkAppStatus(PDO $db): ?array {
+    $maxRetriesForCheckingAppStatus = 3;
+
+    for ($currentAttemptForCheckingAppStatus = 1; $currentAttemptForCheckingAppStatus <= $maxRetriesForCheckingAppStatus; $currentAttemptForCheckingAppStatus++) {
+      try {
+        $checkAppStatus = $db->prepare(
+          query: "SELECT * FROM app_configurations 
+                WHERE parameter = :parameter");
+
+        $checkAppStatus->bindValue(param: ':parameter', value: 'app_status');
+        $checkAppStatus->execute();
+
+        return $checkAppStatus->fetch(mode: PDO::FETCH_ASSOC) ?: null;
+      }
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(
+            db: $db,
+            errorCode: ERR_CFGR_DB_R_001,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            url: getCurrentURL(),
+            detail: 'App status check failed: ' . $ex->getMessage()
+          );
+          return null;
+        }
+
+        if ($currentAttemptForCheckingAppStatus === $maxRetriesForCheckingAppStatus) {
+          logAppError(
+            db: $db,
+            errorCode: ERR_CFGR_DB_R_002,
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            url: getCurrentURL(),
+            detail: 'App status check failed: Max retry attempts exhausted.'
+          );
+          break;
+        }
+
+        sleep(seconds: 2 ** $currentAttemptForCheckingAppStatus);
+      }
+    }
+
+    return null;
+  }

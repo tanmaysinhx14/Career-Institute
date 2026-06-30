@@ -22,6 +22,7 @@
   require_once __DIR__ . '/functions/utility/utilities.php';
 
   require_once __DIR__ . '/functions/validation/validations.php';
+  require_once __DIR__ . '/functions/workers/bootstrapper.php';
   require_once __DIR__ . '/vendor/autoload.php';
 
   function bootstrapAccounts(array $options = []): array {

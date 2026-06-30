@@ -196,14 +196,14 @@
             }
 
             if (isset($_POST['loginUsingSavedUserCookie'])) {
-              $success = handleRememberMeAutoLogin(db1: $db1, db2: $db2, role: $rememberMeUserRole, userCode: $rememberMeUsercode, sessionID: $rememberMeSessionID, userRecord: $rememberMeUserRecord);
+              handleRememberMeAutoLogin(db1: $db1, db2: $db2, role: $rememberMeUserRole, userCode: $rememberMeUsercode, sessionID: $rememberMeSessionID, userRecord: $rememberMeUserRecord);
               setToast(message: $success ? 'Login successful. Taking you to Dashboard.' : 'Some error occurred during login. Taking you to Dashboard.', type: $success ? 'success' : 'danger');
               queueLoginAttemptNotification(db2: $db2, role: $rememberMeUserRole, userRecord: $rememberMeUserRecord);
               clearDatabaseRateLimit(db: $db2, actionKey: $loginRateLimitKey, identityHash: buildRequestRateLimitIdentity(extra: $loginRateLimitKey));
               redirectTo(url: '../dashboard/', timeout: 3);
             }
             elseif (isset($_POST['deleteUserCookie'])) {
-              $success = deleteRememberMeData(db1: $db1, db2: $db2, role: $rememberMeUserRole, userCode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
+              deleteRememberMeData(db1: $db1, db2: $db2, role: $rememberMeUserRole, userCode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
               setToast(message: $success ? 'Remember Me data cleared.' : 'Some error occurred. Remember Me data cleared.', type: 'danger');
               redirectTo(url: './');
             }

@@ -43,26 +43,33 @@
         }
         else {
           // Integrated check for all required field values.
-          if (checkRegistrationFormFieldsValidation(enteredEmail: $enteredEmail, enteredNewPassword: $enteredNewPassword, enteredConfirmPassword: $enteredConfirmPassword, db2: $db2, enteredBatch: $enteredBatch, enteredName: $enteredName, enteredFatherName: $enteredFatherName)) {
-            // Checks for presence of entries in Student Details and Approval Users
+          
+          // Checks for presence of entries in Student Details and Approval Users
+          if (checkRegistrationFormFieldsValidation(enteredEmail: $enteredEmail, 
+                                                    enteredNewPassword: $enteredNewPassword, 
+                                                    enteredConfirmPassword: $enteredConfirmPassword, 
+                                                    db2: $db2, 
+                                                    enteredBatch: $enteredBatch, 
+                                                    enteredName: $enteredName, 
+                                                    enteredFatherName: $enteredFatherName)) { 
             if (checkForDuplicateAccounts(db1: $db1, enteredEmail: $enteredEmail)) {
               $hashedPassword = password_hash(password: $enteredNewPassword, algo: PASSWORD_DEFAULT);
               $approvalTimestamp = getCurrentTimestamp();
               $generatedCode = generateReferenceCode();
 
               // Logs the student registration request for admin approval.
-              if (!logApprovalUser(db1: $db1, db2: $db2, enteredEmail: $enteredEmail, hashedPassword: $hashedPassword, generatedCode: $generatedCode, enteredName: $enteredName, enteredFatherName: $enteredFatherName, enteredBatch: $enteredBatch, registrationIpAddress: $registrationIpAddress, approvalTimestamp: $approvalTimestamp)) {
+              if (!logApprovalUser(db1: $db1, 
+                                   db2: $db2, 
+                                   enteredEmail: $enteredEmail, 
+                                   hashedPassword: $hashedPassword, 
+                                   generatedCode: $generatedCode, 
+                                   enteredName: $enteredName, 
+                                   enteredFatherName: $enteredFatherName, 
+                                   enteredBatch: $enteredBatch, 
+                                   registrationIpAddress: $registrationIpAddress, 
+                                   approvalTimestamp: $approvalTimestamp)) {
                 exit; // Stop registration execution. Registration mail should not be generated.
               }
-
-              $displayEmail = escapeOutput(value: $enteredEmail);
-              $displayGeneratedCode = escapeOutput(value: $generatedCode);
-
-              $registrationMailBody = buildRegistrationEmailBody(email: $displayEmail, referenceCode: $displayGeneratedCode);
-              $registrationMailAltBody = buildRegistrationEmailAltBody(referenceCode: $displayGeneratedCode);
-
-              // Sends the registration confirmation email.
-              sendRegistrationActivationMail(db2: $db2, enteredEmail: $enteredEmail, mailBody: $registrationMailBody, mailAltBody: $registrationMailAltBody);
 
               // Registration Confirmation Data
               $registrationSuccessData = ['email' => $enteredEmail, 'name' => $enteredName, 'batch' => $enteredBatch, 'generated_code' => $generatedCode, 'created_at' => $approvalTimestamp, // Stored in DB only for displaying purposes.
@@ -289,7 +296,7 @@
                         disabled>
                         <option value="" disabled selected></option>
                         <?php
-                          $array_batchlist = retrieveActiveBatchlist(db: $db2);
+                          $array_batchlist = retrieveActiveBatchlist(db2: $db2);
                           $batches = json_decode(json: $array_batchlist["value"], associative: true);
                           $batches = array_values(array: $batches);
 
