@@ -10,7 +10,7 @@
 
 <?php // Backend for App Configurator
   $currentActiveBatches = retrieveActiveBatchlist(db2: $db2);
-  $currentAppStatus = checkAppStatus(db: $db2);
+  $currentAppStatus = retrieveAppStatus(db: $db2);
   $currentActiveSubjects = retrieveActiveSubjectlist(db2: $db2);
 
   if (isset($_POST['submitActiveBatchlist'])) {

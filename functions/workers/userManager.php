@@ -230,12 +230,12 @@
         $isValid = true;
 
         if ($studentId <= 0 || $studentName === '' || strlen(string: $studentName) < 2) {
-          setToast(message: 'Please provide a valid student record and name.', type: 'danger', duration: 6000);
+          setToast(message: 'Please provide a valid student record and name.', type: 'danger');
           $isValid = false;
         }
 
         if ($isValid && !validateEmail(email: $studentEmail)) {
-          setToast(message: 'Please provide a valid student email address.', type: 'danger', duration: 6000);
+          setToast(message: 'Please provide a valid student email address.', type: 'danger');
           $isValid = false;
         }
 
@@ -247,16 +247,16 @@
         if ($isValid) {
           try {
             if (ciStudentEmailExists(db: $db1, email: $studentEmail, studentId: $studentId)) {
-              setToast(message: 'This email address is already used by another student.', type: 'danger', duration: 6000);
+              setToast(message: 'This email address is already used by another student.', type: 'danger');
               $isValid = false;
             }
             elseif (!is_null(value: $studentUsername) && ciStudentUsernameExists(db: $db1, username: $studentUsername, studentId: $studentId)) {
-              setToast(message: 'This username is already used by another student.', type: 'danger', duration: 6000);
+              setToast(message: 'This username is already used by another student.', type: 'danger');
               $isValid = false;
             }
           }
           catch (PDOException) {
-            setToast(message: 'Unable to validate the student record. Please try again.', type: 'danger', duration: 6000);
+            setToast(message: 'Unable to validate the student record. Please try again.', type: 'danger');
             $isValid = false;
           }
         }
@@ -326,7 +326,7 @@
               $updateDeviceDetails->execute();
 
               $db1->commit();
-              setToast(message: 'Student record updated successfully.', type: 'success', duration: 5000);
+              setToast(message: 'Student record updated successfully.', type: 'success');
               redirectTo(url: './?view=students');
               // Redirect To Function is equivalent of using break; statement
             }
@@ -395,12 +395,12 @@
         $isValid = true;
 
         if ($facultyId <= 0 || $facultyName === '' || strlen(string: $facultyName) < 2) {
-          setToast(message: 'Please provide a valid faculty record and name.', type: 'danger', duration: 6000);
+          setToast(message: 'Please provide a valid faculty record and name.', type: 'danger');
           $isValid = false;
         }
 
         if ($isValid && !validateEmail(email: $facultyEmail)) {
-          setToast(message: 'Please provide a valid faculty email address.', type: 'danger', duration: 6000);
+          setToast(message: 'Please provide a valid faculty email address.', type: 'danger');
           $isValid = false;
         }
 
@@ -409,23 +409,23 @@
           $isValid = false;
         }
         if ($isValid && empty($editPairs)) {
-          setToast(message: 'Please select at least one batch for this faculty member.', type: 'danger', duration: 6000);
+          setToast(message: 'Please select at least one batch for this faculty member.', type: 'danger');
           $isValid = false;
         }
 
         if ($isValid) {
           try {
             if (ciFacultyEmailExists(db: $db1, email: $facultyEmail, facultyId: $facultyId)) {
-              setToast(message: 'This email address is already used by another faculty member.', type: 'danger', duration: 6000);
+              setToast(message: 'This email address is already used by another faculty member.', type: 'danger');
               $isValid = false;
             }
             elseif (!is_null(value: $facultyUsername) && ciFacultyUsernameExists(db: $db1, username: $facultyUsername, facultyId: $facultyId)) {
-              setToast(message: 'This username is already used by another faculty member.', type: 'danger', duration: 6000);
+              setToast(message: 'This username is already used by another faculty member.', type: 'danger');
               $isValid = false;
             }
           }
           catch (PDOException) {
-            setToast(message: 'Unable to validate the faculty record. Please try again.', type: 'danger', duration: 6000);
+            setToast(message: 'Unable to validate the faculty record. Please try again.', type: 'danger');
             $isValid = false;
           }
         }
@@ -484,7 +484,7 @@
               $updateDeviceDetails->execute();
 
               $db1->commit();
-              setToast(message: 'Faculty record updated successfully.', type: 'success', duration: 5000);
+              setToast(message: 'Faculty record updated successfully.', type: 'success');
               redirectTo(url: './?view=faculty');
               // Redirect To Function is equivalent of using break; statement
             }
@@ -529,7 +529,7 @@
         $studentUsercode = $studentId > 0 ? ciFetchUsercodeById(db: $db1, table: 'student_details', idColumn: 'student_id', usercodeColumn: 'student_usercode', id: $studentId) : null;
 
         if (is_null(value: $studentUsercode)) {
-          setToast(message: 'Invalid student record. Please try again.', type: 'danger', duration: 6000);
+          setToast(message: 'Invalid student record. Please try again.', type: 'danger');
         }
         else {
           $maxRetriesForDeletingStudentRecord = 3;
@@ -571,7 +571,7 @@
               }
 
               $db1->commit();
-              setToast(message: 'Student record deleted successfully.', type: 'success', duration: 5000);
+              setToast(message: 'Student record deleted successfully.', type: 'success');
               redirectTo(url: './?view=students');
 
               // Redirect To Function is equivalent of using break; statement
@@ -620,7 +620,7 @@
         $facultyUsercode = $facultyId > 0 ? ciFetchUsercodeById(db: $db1, table: 'faculty_details', idColumn: 'faculty_id', usercodeColumn: 'faculty_usercode', id: $facultyId) : null;
 
         if (is_null(value: $facultyUsercode)) {
-          setToast(message: 'Invalid faculty record. Please try again.', type: 'danger', duration: 6000);
+          setToast(message: 'Invalid faculty record. Please try again.', type: 'danger');
         }
         else {
           $maxRetriesForDeletingFacultyRecord = 3;
@@ -657,7 +657,7 @@
               }
 
               $db1->commit();
-              setToast(message: 'Faculty record deleted successfully.', type: 'success', duration: 5000);
+              setToast(message: 'Faculty record deleted successfully.', type: 'success');
               redirectTo(url: './?view=faculty');
               // Redirect To Function is equivalent of using break; statement
             }

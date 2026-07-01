@@ -28,6 +28,7 @@
       <w>deac</w>
       <w>devicedetails</w>
       <w>enqr</w>
+      <w>errorcode</w>
       <w>facm</w>
       <w>fname</w>
       <w>htmlspecialchars</w>
@@ -50,6 +51,7 @@
       <w>strval</w>
       <w>subjectlist</w>
       <w>tname</w>
+      <w>tnames</w>
       <w>usercode</w>
       <w>usercodes</w>
       <w>userrole</w>

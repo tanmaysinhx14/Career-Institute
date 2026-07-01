@@ -1,7 +1,7 @@
 <?php
   use PHPMailer\PHPMailer\PHPMailer;
 
-  function createConfiguredMailer(PDO $db, string $usercode, bool $throwExceptions = true): PHPMailer {
+  function createConfiguredMailer(PDO $db2, string $usercode, bool $throwExceptions = true): PHPMailer {
     $username = $_ENV['ML1_USERNAME'] ?? getenv(name: 'ML1_USERNAME') ?: null;
     $password = $_ENV['ML1_PASSWORD'] ?? getenv(name: 'ML1_PASSWORD') ?: null;
 
@@ -24,8 +24,8 @@
     }
     catch (Exception $ex) {
       logAppError(
-        db: $db,
-        errorCode: ERR_ROUT_SV_001,
+        db: $db2,
+        errorCode: ERR_FUNC_SV_001,
         usercode: $usercode,
         userRole: getUserRoleUsingUsercode(usercode: $usercode),
         url: getCurrentURL(),
@@ -36,7 +36,7 @@
     return $mail;
   }
 
-  function queueEmailRecord(PDO $db, string $userCode, string $recipient, string $subject, string $body): bool {
+  function queueEmailRecord(PDO $db2, string $userCode, string $recipient, string $subject, string $body): bool {
     $userCode = trim(string: $userCode);
     $recipient = trim(string: $recipient);
     $subject = trim(string: $subject);
@@ -51,7 +51,7 @@
          $currentAttemptForInsertingEmailRecords <= $maxAttemptsForInsertingEmailRecords;
          $currentAttemptForInsertingEmailRecords++) {
       try {
-        $insertEmailRecord = $db->prepare(
+        $insertEmailRecord = $db2->prepare(
           query: 'INSERT INTO email_records (email_usercode, email_subject, email_body, email_recipient)
                                      VALUES (:usercode, :subject, :body, :recipient)'
         );
@@ -64,10 +64,28 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(
+            db: $db2,
+            errorCode: ERR_FUNC_DB_W_001,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: getUserRoleUsingUsercode(usercode: $userCode) ?? null,
+            url: getCurrentURL(),
+            detail: 'Error queuing email record: ' . $ex->getMessage()
+          );
+          setToast(message: ERR_FUNC_DB_W_001['public_msg'], type: 'danger', errorcode: ERR_FUNC_DB_W_001['code']);
           return false;
         }
       }
       if ($currentAttemptForInsertingEmailRecords === $maxAttemptsForInsertingEmailRecords) {
+        logAppError(
+          db: $db2,
+          errorCode: ERR_FUNC_DB_W_002,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: getUserRoleUsingUsercode(usercode: $userCode) ?? null,
+          url: getCurrentURL(),
+          detail: 'Error queuing email record: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_FUNC_DB_W_002['public_msg'], type: 'danger', errorcode: ERR_FUNC_DB_W_002['code']);
         return false;
       }
       sleep(seconds: 2 ** $currentAttemptForInsertingEmailRecords);
@@ -181,9 +199,9 @@
           ';
   }
 
-  function queueStudentRegistrationEmail(PDO $db, string $userCode, string $email, string $refCode): bool {
+  function queueStudentRegistrationEmail(PDO $db2, string $userCode, string $email, string $refCode): bool {
     return queueEmailRecord(
-      db: $db, userCode: $userCode, recipient: $email, subject: 'Account Creation Successful | Career Institute', body: buildStudentRegistrationEmailBody(email: $email, referenceCode: $refCode)
+      db2: $db2, userCode: $userCode, recipient: $email, subject: 'Account Creation Successful | Career Institute', body: buildStudentRegistrationEmailBody(email: $email, referenceCode: $refCode)
     );
   }
 
@@ -336,9 +354,9 @@
             </html>';
   }
 
-  function queuePasswordResetSuccessEmail(PDO $db, string $userCode, string $email, array $deviceDetails): bool {
+  function queuePasswordResetSuccessEmail(PDO $db2, string $userCode, string $email, array $deviceDetails): bool {
     return queueEmailRecord(
-      db: $db, userCode: $userCode, recipient: $email, subject: 'Password Change Notification | Career Institute', body: buildPasswordResetSuccessEmailBody(email: $email, deviceDetails: $deviceDetails));
+      db2: $db2, userCode: $userCode, recipient: $email, subject: 'Password Change Notification | Career Institute', body: buildPasswordResetSuccessEmailBody(email: $email, deviceDetails: $deviceDetails));
   }
 
   # Email Body Constructor for Login Attempts
@@ -438,9 +456,9 @@
             </html>';
   }
 
-  function queueNewLoginAttemptEmail(PDO $db, string $userCode, string $email, array $deviceDetails): bool {
+  function queueNewLoginAttemptEmail(PDO $db2, string $userCode, string $email, array $deviceDetails): bool {
     return queueEmailRecord(
-      db: $db, userCode: $userCode, recipient: $email, subject: 'Login Attempt Notification | Career Institute', body: buildNewLoginAttemptEmailBody(email: $email, deviceDetails: $deviceDetails));
+      db2: $db2, userCode: $userCode, recipient: $email, subject: 'Login Attempt Notification | Career Institute', body: buildNewLoginAttemptEmailBody(email: $email, deviceDetails: $deviceDetails));
   }
 
   # Email Body Constructor for Deactivation Attempts
@@ -525,9 +543,9 @@
             </html>';
   }
 
-  function queueNewDeactivationAttemptEmail(PDO $db, string $userCode, string $email): bool {
+  function queueNewDeactivationAttemptEmail(PDO $db2, string $userCode, string $email): bool {
     return queueEmailRecord(
-      db: $db, userCode: $userCode, recipient: $email, subject: 'Deactivation Attempt Notification | Career Institute', body: buildNewDeactivationAttemptEmailBody(email: $email));
+      db2: $db2, userCode: $userCode, recipient: $email, subject: 'Deactivation Attempt Notification | Career Institute', body: buildNewDeactivationAttemptEmailBody(email: $email));
   }
 
   # Email Body Constructor for Reactivation Attempts
@@ -627,9 +645,9 @@
             </html>';
   }
 
-  function queueNewReactivationAttemptEmail(PDO $db, string $userCode, string $email, array $deviceDetails): bool {
+  function queueNewReactivationAttemptEmail(PDO $db2, string $userCode, string $email, array $deviceDetails): bool {
     return queueEmailRecord(
-      db: $db, userCode: $userCode, recipient: $email, subject: 'Account Reactivation Notification | Career Institute', body: buildNewReactivationAttemptEmailBody(email: $email, deviceDetails: $deviceDetails));
+      db2: $db2, userCode: $userCode, recipient: $email, subject: 'Account Reactivation Notification | Career Institute', body: buildNewReactivationAttemptEmailBody(email: $email, deviceDetails: $deviceDetails));
   }
 
   # Email Body Constructor for Faculty Registration
@@ -737,8 +755,8 @@
             </html>';
   }
 
-  function queueFacultyRegistrationEmail(PDO $db, string $userCode, string $email, string $refCode): bool {
-    return queueEmailRecord(db: $db, userCode: $userCode, recipient: $email, subject: 'Faculty Account Created | Career Institute', body: buildFacultyRegistrationEmailBody(email: $email, referenceCode: $refCode));
+  function queueFacultyRegistrationEmail(PDO $db2, string $userCode, string $email, string $refCode): bool {
+    return queueEmailRecord(db2: $db2, userCode: $userCode, recipient: $email, subject: 'Faculty Account Created | Career Institute', body: buildFacultyRegistrationEmailBody(email: $email, referenceCode: $refCode));
   }
 
   # Builds the alternative text body for a queued email
@@ -752,7 +770,7 @@
     return trim($text);
   }
 
-  function sendQueuedEmailRecord(PDO $db, array $record, string $usercode): bool {
+  function sendQueuedEmailRecord(PDO $db2, array $record, string $usercode): bool {
     $recipient = trim(string: (string)($record['email_recipient'] ?? ''));
     $subject = trim(string: (string)($record['email_subject'] ?? ''));
     $body = trim(string: (string)($record['email_body'] ?? ''));
@@ -761,14 +779,14 @@
       return false;
     }
 
-    $mail = createConfiguredMailer(db: $db, usercode: $usercode);
+    $mail = createConfiguredMailer(db2: $db2, usercode: $usercode);
     try {
       $mail->addAddress(address: $recipient);
     }
     catch (Exception $ex) {
       logAppError(
-        db: $db,
-        errorCode: ERR_ROUT_ML_P_001,
+        db: $db2,
+        errorCode: ERR_FUNC_ML_P_001,
         usercode: $usercode,
         userRole: getUserRoleUsingUsercode(usercode: $usercode),
         url: getCurrentURL(),
@@ -785,8 +803,8 @@
     }
     catch (Exception $ex) {
       logAppError(
-        db: $db,
-        errorCode: ERR_ROUT_ML_S_001,
+        db: $db2,
+        errorCode: ERR_FUNC_ML_S_001,
         usercode: $usercode,
         userRole: getUserRoleUsingUsercode(usercode: $usercode),
         url: getCurrentURL(),

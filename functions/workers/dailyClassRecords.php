@@ -272,7 +272,7 @@
         $fetchedClassRecords = $fetchClassRecords->fetchAll(mode: PDO::FETCH_COLUMN) ?: [];
 
         if (empty($fetchedClassRecords)) {
-          setToast(message: 'No unpaid records found for this period.', type: 'warning');
+          setToast(message: 'No unpaid records found for this period.', type: 'danger');
           return;
         }
 

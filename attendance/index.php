@@ -42,14 +42,14 @@
         $timestamp = strtotime(datetime: $postDate . ' 00:00:00');
 
         if (!$timestamp || !$postBatch) {
-          setToast(message: 'Invalid batch or date.', type: 'danger', duration: 5000);
+          setToast(message: 'Invalid batch or date.', type: 'danger');
         }
         else {
           // Checks presence of existing attendance record
           $isAttendanceRecordPresent = getAttendanceRecordPresent($db2, $postBatch, $timestamp);
 
           if ($isAttendanceRecordPresent !== false) {
-            setToast(message: 'Attendance for this date already exists. Use Edit instead.', type: 'warning', duration: 6000);
+            setToast(message: 'Attendance for this date already exists. Use Edit instead.', type: 'danger');
           }
           else {
             $formattedTimestamp = formatTimestampForStorage(timestamp: $timestamp);

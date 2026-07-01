@@ -29,6 +29,36 @@
   }
 
   /**
+   * @param string $lastUpdatedAt
+   * @return bool
+   */
+  function isEligibleForBatchChange(string $lastUpdatedAt): bool {
+    $lastUpdate = parseStoredTimestamp(inputTimestamp: $lastUpdatedAt);
+
+    if (is_null(value: $lastUpdate)) {
+      return false;
+    }
+
+    $year = (int)$lastUpdate->format(format: 'Y');
+    $month = (int)$lastUpdate->format(format: 'm');
+
+    $unlockYear = ($month >= 4) ? ($year + 1) : $year;
+    try {
+      $unlockDate = new DateTimeImmutable(datetime: $unlockYear . '-04-01 00:00:00', timezone: new DateTimeZone(timezone: 'Asia/Kolkata'));
+    }
+    catch (Exception) {
+      return false;
+    }
+
+    try {
+      return (new DateTimeImmutable(datetime: 'now', timezone: new DateTimeZone(timezone: 'Asia/Kolkata'))) >= $unlockDate;
+    }
+    catch (Exception) {
+      return false;
+    }
+  }
+
+  /**
    * Runs profile backend actions and fetches render data.
    *
    * @param PDO $db1
@@ -47,7 +77,7 @@
         $rateLimit = getUserTimestampRateLimitStatus(db: $db, role: 'student', userCode: $userCode, column: 'student_profile_rate_limit_timestamp', cooldownSeconds: 60);
 
         if (($rateLimit['limited'] ?? false) === true) {
-          setToast(message: 'Please wait ' . max(1, (int)($rateLimit['retry_after'] ?? 0)) . ' seconds before submitting another profile change.', type: 'warning');
+          setToast(message: 'Please wait ' . max(1, (int)($rateLimit['retry_after'] ?? 0)) . ' seconds before submitting another profile change.', type: 'danger');
           return false;
         }
 
@@ -313,7 +343,7 @@
         $rateLimit = getUserTimestampRateLimitStatus(db: $db, role: 'faculty', userCode: $userCode, column: 'faculty_profile_rate_limit_timestamp', cooldownSeconds: 60);
 
         if (($rateLimit['limited'] ?? false) === true) {
-          setToast(message: 'Please wait ' . max(1, (int)($rateLimit['retry_after'] ?? 0)) . ' seconds before submitting another profile change.', type: 'warning');
+          setToast(message: 'Please wait ' . max(1, (int)($rateLimit['retry_after'] ?? 0)) . ' seconds before submitting another profile change.', type: 'danger');
           return false;
         }
 
@@ -526,7 +556,7 @@
         $rateLimit = getUserTimestampRateLimitStatus(db: $db, role: 'admin', userCode: $userCode, column: 'admin_password_change_rate_limit_timestamp', cooldownSeconds: 60);
 
         if (($rateLimit['limited'] ?? false) === true) {
-          setToast(message: 'Please wait ' . max(1, (int)($rateLimit['retry_after'] ?? 0)) . ' seconds before submitting again.', type: 'warning');
+          setToast(message: 'Please wait ' . max(1, (int)($rateLimit['retry_after'] ?? 0)) . ' seconds before submitting again.', type: 'danger');
           return false;
         }
 
@@ -593,7 +623,7 @@
         unsetCsrfToken();
 
         if ($targetSessionID === ($_SESSION['sessionID'] ?? null)) {
-          setToast(message: 'Use the Logout page to end your current session.', type: 'warning');
+          setToast(message: 'Use the Logout page to end your current session.', type: 'danger');
         }
         else {
           removeRememberMeDevice(db1: $db1, db2: $db2, role: $currentUserRole, userCode: $_SESSION['usercode'], sessionID: $targetSessionID);

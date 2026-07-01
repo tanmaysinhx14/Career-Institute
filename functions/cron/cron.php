@@ -1,4 +1,9 @@
-<?php 
+<?php
+  /**
+   * @param PDO $db
+   * @param int $limit
+   * @return array
+   */
   function fetchQueuedEmailRecords(PDO $db, int $limit = 25): array {
     $limit = max(1, min(100, $limit));
 
@@ -17,6 +22,11 @@
     }
   }
 
+  /**
+   * @param PDO $db
+   * @param array $record
+   * @return bool
+   */
   function deleteQueuedEmailRecord(PDO $db, array $record): bool {
     $STMT_deleteQueuedEmailRecord = 'DELETE FROM email_records
                                      WHERE email_usercode = :usercode
@@ -39,6 +49,12 @@
     }
   }
 
+  /**
+   * @param PDO $db
+   * @param string $cronName
+   * @param int $minIntervalSeconds
+   * @return bool
+   */
   function shouldRunCron(PDO $db, string $cronName, int $minIntervalSeconds): bool {
     $checkCronLastRunTimestamp = $db->prepare(
       query: 'SELECT last_run_timestamp 
@@ -56,6 +72,13 @@
     return (time() - strtotime(datetime: $lastRun)) >= $minIntervalSeconds;
   }
 
+  /**
+   * @param PDO $db
+   * @param string $cronName
+   * @param string $status
+   * @param string $summary
+   * @return void
+   */
   function updateCronRunLog(PDO $db, string $cronName, string $status, string $summary): void {
     try {
       $updateCronLastRunTimestamp = $db->prepare(
@@ -73,6 +96,10 @@
     }
   }
 
+  /**
+   * @param PDO $db
+   * @return array
+   */
   function fetchCronRunLog(PDO $db): array {
     try {
       $fetchCronRunLog = $db->query(

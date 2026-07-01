@@ -1,0 +1,406 @@
+<?php
+  /**
+   * @param string $extra
+   * @return string
+   */
+  function buildRequestRateLimitIdentity(string $extra = ''): string {
+    $environment = getUserLoginEnvironment();
+    $ipAddress = (string)($environment['ip_address'] ?? 'Unknown');
+    $userAgent = (string)($environment['user_agent'] ?? 'Unknown');
+    $acceptLanguage = (string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
+
+    return hash(algo: 'sha256', data: strtolower(string: $ipAddress) . '|' . $userAgent . '|' . $acceptLanguage . '|' . $extra);
+  }
+
+  /**
+   * @param string $actionKey
+   * @param string $identityHash
+   * @return string
+   */
+  function getRateLimitRecordKey(string $actionKey, string $identityHash): string {
+    return hash(algo: 'sha256', data: $actionKey . '|' . $identityHash);
+  }
+
+  /**
+   * @param PDO $db2
+   * @param string $actionKey
+   * @param string $identityHash
+   * @param int $maxAttempts
+   * @param int $windowSeconds
+   * @param int $blockSeconds
+   * @return array
+   */
+  function getDatabaseRateLimitStatus(PDO $db2, string $actionKey, string $identityHash, int $maxAttempts = 5, int $windowSeconds = 900, int $blockSeconds = 300): array {
+    $maxRetriesForFetchingDatabaseRateLimitStatus = 3;
+    for ($currentAttemptForFetchingDatabaseRateLimitStatus = 1;
+         $currentAttemptForFetchingDatabaseRateLimitStatus <= $maxRetriesForFetchingDatabaseRateLimitStatus;
+         $currentAttemptForFetchingDatabaseRateLimitStatus++) {
+      try {
+        $limiterKey = getRateLimitRecordKey(actionKey: $actionKey, identityHash: $identityHash);
+        $stmt = $db2->prepare(query: 'SELECT attempts, window_started_at, blocked_until FROM app_rate_limits WHERE limiter_key = :limiter_key LIMIT 1');
+        $stmt->bindValue(param: ':limiter_key', value: $limiterKey);
+        $stmt->execute();
+        $record = $stmt->fetch(mode: PDO::FETCH_ASSOC) ?: null;
+
+        if (is_null(value: $record)) {
+          return ['limited' => false, 'retry_after' => 0, 'attempts' => 0, 'max_attempts' => $maxAttempts];
+        }
+
+        $blockedUntil = parseStoredTimestamp(inputTimestamp: $record['blocked_until'] ?? null);
+        if (!is_null(value: $blockedUntil) && $blockedUntil->getTimestamp() > time()) {
+          return ['limited' => true, 'retry_after' => max(1, $blockedUntil->getTimestamp() - time()), 'attempts' => (int)($record['attempts'] ?? 0), 'max_attempts' => $maxAttempts,];
+        }
+
+        $windowStartedAt = parseStoredTimestamp(inputTimestamp: $record['window_started_at'] ?? null);
+        if (is_null(value: $windowStartedAt) || ($windowStartedAt->getTimestamp() + $windowSeconds) <= time()) {
+          return ['limited' => false, 'retry_after' => 0, 'attempts' => 0, 'max_attempts' => $maxAttempts];
+        }
+
+        return ['limited' => false, 'retry_after' => 0, 'attempts' => (int)($record['attempts'] ?? 0), 'max_attempts' => $maxAttempts, 'block_seconds' => $blockSeconds, 'window_seconds' => $windowSeconds,];
+      }
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(
+            db: $db2,
+            errorCode: ERR_FUNC_DB_R_013,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+            url: getCurrentURL(),
+            detail: 'Error fetching Rate Limit Status: ' . $ex->getMessage(),
+          );
+          return ['limited' => false, 'retry_after' => 0, 'attempts' => 0, 'max_attempts' => $maxAttempts];
+        }
+      }
+      if ($currentAttemptForFetchingDatabaseRateLimitStatus === $maxRetriesForFetchingDatabaseRateLimitStatus) {
+        logAppError(
+          db: $db2,
+          errorCode: ERR_FUNC_DB_R_014,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+          url: getCurrentURL(),
+          detail: 'Error fetching Rate Limit Status: Max retry attempts exhausted.',
+        );
+        return ['limited' => false, 'retry_after' => 0, 'attempts' => 0, 'max_attempts' => $maxAttempts];
+      }
+    }
+    return ['limited' => false, 'retry_after' => 0, 'attempts' => 0, 'max_attempts' => $maxAttempts];
+  }
+
+  /**
+   * @param PDO $db
+   * @param string $actionKey
+   * @param string $identityHash
+   * @param int $maxAttempts
+   * @param int $windowSeconds
+   * @param int $blockSeconds
+   * @return int
+   */
+  function registerDatabaseRateLimitFailure(PDO $db, string $actionKey, string $identityHash, int $maxAttempts = 5, int $windowSeconds = 900, int $blockSeconds = 300): int {
+    $maxRetriesForRegisteringDatabaseRateLimitFailure = 3;
+    for ($currentAttemptForRegisteringDatabaseRateLimitFailure = 1;
+      $currentAttemptForRegisteringDatabaseRateLimitFailure <= $maxRetriesForRegisteringDatabaseRateLimitFailure;
+      $currentAttemptForRegisteringDatabaseRateLimitFailure++) {
+      try {
+        $limiterKey = getRateLimitRecordKey(actionKey: $actionKey, identityHash: $identityHash);
+        $now = time();
+        $nowStored = formatTimestampForStorage(timestamp: $now);
+        $blockedUntilStored = null;
+        $attempts = 1;
+        $windowStartedAtStored = $nowStored;
+
+        $stmt = $db->prepare(query: 'SELECT attempts, window_started_at, blocked_until FROM app_rate_limits WHERE limiter_key = :limiter_key LIMIT 1');
+        $stmt->bindValue(param: ':limiter_key', value: $limiterKey);
+        $stmt->execute();
+        $record = $stmt->fetch(mode: PDO::FETCH_ASSOC) ?: null;
+
+        if (!is_null(value: $record)) {
+          $blockedUntil = parseStoredTimestamp(inputTimestamp: $record['blocked_until'] ?? null);
+          if (!is_null(value: $blockedUntil) && $blockedUntil->getTimestamp() > $now) {
+            return max(1, $blockedUntil->getTimestamp() - $now);
+          }
+
+          $windowStartedAt = parseStoredTimestamp(inputTimestamp: $record['window_started_at'] ?? null);
+          if (!is_null(value: $windowStartedAt) && ($windowStartedAt->getTimestamp() + $windowSeconds) > $now) {
+            $windowStartedAtStored = $windowStartedAt->format(format: 'Y-m-d H:i:s');
+            $attempts = (int)($record['attempts'] ?? 0) + 1;
+          }
+        }
+
+        if ($attempts >= $maxAttempts) {
+          $blockedUntilStored = formatTimestampForStorage(timestamp: $now + $blockSeconds);
+          $attempts = 0;
+          $windowStartedAtStored = $nowStored;
+        }
+
+        $upsert = $db->prepare(query: 'INSERT INTO app_rate_limits
+          (limiter_key, action_key, identity_hash, attempts, window_started_at, blocked_until, last_attempt_at, updated_at)
+         VALUES
+          (:limiter_key, :action_key, :identity_hash, :attempts, :window_started_at, :blocked_until, :last_attempt_at, :updated_at)
+         ON DUPLICATE KEY UPDATE
+          attempts = VALUES(attempts),
+          window_started_at = VALUES(window_started_at),
+          blocked_until = VALUES(blocked_until),
+          last_attempt_at = VALUES(last_attempt_at),
+          updated_at = VALUES(updated_at)');
+        $upsert->bindValue(param: ':limiter_key', value: $limiterKey);
+        $upsert->bindValue(param: ':action_key', value: $actionKey);
+        $upsert->bindValue(param: ':identity_hash', value: $identityHash);
+        $upsert->bindValue(param: ':attempts', value: $attempts, type: PDO::PARAM_INT);
+        $upsert->bindValue(param: ':window_started_at', value: $windowStartedAtStored);
+        $upsert->bindValue(param: ':blocked_until', value: $blockedUntilStored, type: is_null(value: $blockedUntilStored) ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $upsert->bindValue(param: ':last_attempt_at', value: $nowStored);
+        $upsert->bindValue(param: ':updated_at', value: $nowStored);
+        $upsert->execute();
+
+        return is_null(value: $blockedUntilStored) ? 0 : $blockSeconds;
+      }
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(
+            db: $db,
+            errorCode: ERR_FUNC_DB_R_015,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+            url: getCurrentURL(),
+            detail: 'Error registering Rate Limit Failure: ' . $ex->getMessage(),
+          );
+          return 0;
+        }
+      }
+      if ($currentAttemptForRegisteringDatabaseRateLimitFailure === $maxRetriesForRegisteringDatabaseRateLimitFailure) {
+        logAppError(
+          db: $db,
+          errorCode: ERR_FUNC_DB_R_016,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+          url: getCurrentURL(),
+          detail: 'Error registering Rate Limit Failure: Max retry attempts exhausted.',
+        );
+        return 0;
+      }
+    }
+    return 0;
+  }
+
+  /**
+   * @param PDO $db
+   * @param string $actionKey
+   * @param string $identityHash
+   * @return void
+   */
+  function clearDatabaseRateLimit(PDO $db, string $actionKey, string $identityHash): void {
+    $maxRetriesForClearingDatabaseRateLimit = 3;
+    for ($currentAttemptForClearingDatabaseRateLimit = 1;
+      $currentAttemptForClearingDatabaseRateLimit <= $maxRetriesForClearingDatabaseRateLimit;
+      $currentAttemptForClearingDatabaseRateLimit++) {
+      try {
+        $stmt = $db->prepare(query: 'DELETE FROM app_rate_limits WHERE limiter_key = :limiter_key LIMIT 1');
+        $stmt->bindValue(param: ':limiter_key', value: getRateLimitRecordKey(actionKey: $actionKey, identityHash: $identityHash));
+        $stmt->execute();
+
+        return;
+      }
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(
+            db: $db,
+            errorCode: ERR_FUNC_DB_R_017,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+            url: getCurrentURL(),
+            detail: 'Error clearing Rate Limit: ' . $ex->getMessage(),
+          );
+          return;
+        }
+      }
+      if ($currentAttemptForClearingDatabaseRateLimit === $maxRetriesForClearingDatabaseRateLimit) {
+        logAppError(
+          db: $db,
+          errorCode: ERR_FUNC_DB_R_018,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+          url: getCurrentURL(),
+          detail: 'Error clearing Rate Limit: Max retry attempts exhausted.',
+        );
+        return;
+      }
+    }
+  }
+
+  /**
+   * @param PDO $db
+   * @param string $table
+   * @param string $column
+   * @return bool
+   */
+  function databaseColumnExists(PDO $db, string $table, string $column): bool {
+    static $cache = [];
+
+    if (!isValidSqlIdentifier(identifier: $table) || !isValidSqlIdentifier(identifier: $column)) {
+      return false;
+    }
+
+    $cacheKey = $table . '.' . $column;
+    if (array_key_exists(key: $cacheKey, array: $cache)) {
+      return $cache[$cacheKey];
+    }
+
+    $maxRetriesForCheckingDatabaseColumnExists = 3;
+    for ($currentAttemptForCheckingDatabaseColumnExists = 1;
+      $currentAttemptForCheckingDatabaseColumnExists <= $maxRetriesForCheckingDatabaseColumnExists;
+      $currentAttemptForCheckingDatabaseColumnExists++) {
+      try {
+        $stmt = $db->prepare(query: 'SHOW COLUMNS FROM `' . $table . '` LIKE :column');
+        $stmt->bindValue(param: ':column', value: $column);
+        $stmt->execute();
+        $cache[$cacheKey] = $stmt->fetch(mode: PDO::FETCH_ASSOC) !== false;
+        return $cache[$cacheKey];
+      }
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          $cache[$cacheKey] = false;
+          logAppError(
+            db: $db,
+            errorCode: ERR_FUNC_DB_R_019,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+            url: getCurrentURL(),
+            detail: 'Error checking Database Column Exists: ' . $ex->getMessage(),
+          );
+          return false;
+        }
+      }
+      if ($currentAttemptForCheckingDatabaseColumnExists === $maxRetriesForCheckingDatabaseColumnExists) {
+        $cache[$cacheKey] = false;
+        logAppError(
+          db: $db,
+          errorCode: ERR_FUNC_DB_R_020,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+          url: getCurrentURL(),
+          detail: 'Error checking Database Column Exists: Max retry attempts exhausted.',
+        );
+        return false;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * @param PDO $db
+   * @param string $role
+   * @param string $userCode
+   * @param string $column
+   * @param int $cooldownSeconds
+   * @return array
+   */
+  function getUserTimestampRateLimitStatus(PDO $db, string $role, string $userCode, string $column, int $cooldownSeconds): array {
+    $roleMap = getRoleDatabaseMap(role: $role);
+
+    if (is_null(value: $roleMap) || !isValidSqlIdentifier(identifier: $column) || !databaseColumnExists(db: $db, table: $roleMap['timestamps_table'], column: $column)) {
+      return ['limited' => false, 'retry_after' => 0];
+    }
+
+    $maxRetriesForFetchingUserTimestampRateLimitStatus = 3;
+    for ($currentAttemptForFetchingUserTimestampRateLimitStatus = 1;
+      $currentAttemptForFetchingUserTimestampRateLimitStatus <= $maxRetriesForFetchingUserTimestampRateLimitStatus;
+      $currentAttemptForFetchingUserTimestampRateLimitStatus++) {
+      try {
+        $stmt = $db->prepare(query: 'SELECT `' . $column . '` AS rate_limit_timestamp
+         FROM `' . $roleMap['timestamps_table'] . '`
+         WHERE `' . $roleMap['usercode_column'] . '` = :usercode
+         LIMIT 1');
+        $stmt->bindValue(param: ':usercode', value: $userCode);
+        $stmt->execute();
+        $timestamp = $stmt->fetchColumn();
+        $parsed = is_string(value: $timestamp) ? parseStoredTimestamp(inputTimestamp: $timestamp) : null;
+
+        if (is_null(value: $parsed)) {
+          return ['limited' => false, 'retry_after' => 0];
+        }
+
+        $retryAfter = ($parsed->getTimestamp() + $cooldownSeconds) - time();
+        return ['limited' => $retryAfter > 0, 'retry_after' => max(0, $retryAfter),];
+      }
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(
+            db: $db,
+            errorCode: ERR_FUNC_DB_R_021,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+            url: getCurrentURL(),
+            detail: 'Error fetching User Timestamp Rate Limit Status: ' . $ex->getMessage(),
+          );
+          return ['limited' => false, 'retry_after' => 0];
+        }
+      }
+      if ($currentAttemptForFetchingUserTimestampRateLimitStatus === $maxRetriesForFetchingUserTimestampRateLimitStatus) {
+        logAppError(
+          db: $db,
+          errorCode: ERR_FUNC_DB_R_022,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+          url: getCurrentURL(),
+          detail: 'Error fetching User Timestamp Rate Limit Status: Max retry attempts exhausted.',
+        );
+        return ['limited' => false, 'retry_after' => 0];
+      }
+    }
+    return ['limited' => false, 'retry_after' => 0];
+  }
+
+  /**
+   * @param PDO $db
+   * @param string $role
+   * @param string $userCode
+   * @param string $column
+   * @return bool
+   */
+  function touchUserRateLimitTimestamp(PDO $db, string $role, string $userCode, string $column): bool {
+    $roleMap = getRoleDatabaseMap(role: $role);
+
+    if (is_null(value: $roleMap) || !isValidSqlIdentifier(identifier: $column) || !databaseColumnExists(db: $db, table: $roleMap['timestamps_table'], column: $column)) {
+      return true;
+    }
+
+    $maxRetriesForTouchingUserRateLimitTimestamp = 3;
+    for ($currentAttemptForTouchingUserRateLimitTimestamp = 1;
+      $currentAttemptForTouchingUserRateLimitTimestamp <= $maxRetriesForTouchingUserRateLimitTimestamp;
+      $currentAttemptForTouchingUserRateLimitTimestamp++) {
+      try {
+        $stmt = $db->prepare(query: 'UPDATE `' . $roleMap['timestamps_table'] . '`
+         SET `' . $column . '` = :timestamp
+         WHERE `' . $roleMap['usercode_column'] . '` = :usercode
+         LIMIT 1');
+        $stmt->bindValue(param: ':timestamp', value: getCurrentTimestamp());
+        $stmt->bindValue(param: ':usercode', value: $userCode);
+        return $stmt->execute();
+      }
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(
+            db: $db,
+            errorCode: ERR_FUNC_DB_R_023,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+            url: getCurrentURL(),
+            detail: 'Error touching User Rate Limit Timestamp: ' . $ex->getMessage(),
+          );
+          return false;
+        }
+      }
+      if ($currentAttemptForTouchingUserRateLimitTimestamp === $maxRetriesForTouchingUserRateLimitTimestamp) {
+        logAppError(
+          db: $db,
+          errorCode: ERR_FUNC_DB_R_024,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+          url: getCurrentURL(),
+          detail: 'Error touching User Rate Limit Timestamp: Max retry attempts exhausted.',
+        );
+        return false;
+      }
+    }
+    return false;
+  }

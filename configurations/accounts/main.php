@@ -13,7 +13,7 @@
   }
   $db1 = connectDatabase(dbPrefix: 'DB1');
   $db2 = connectDatabase(dbPrefix: 'DB2');
-  $appStatus = checkAppStatus(db: $db2) ?? [
+  $appStatus = retrieveAppStatus(db: $db2) ?? [
     'parameter' => 'app_status',
     'value' => 'MAINTENANCE_MODE',
   ];

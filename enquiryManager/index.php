@@ -22,7 +22,7 @@
       // Submits a new enquiry record.
       submitEnquiryRecord(db1: $db1, db2: $db2, type: $type, category: $category, meta: $meta);
     }
-    else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
+    else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');
   }
 
   if (isset($_POST['editEnquiryBtn'])) {
@@ -40,7 +40,7 @@
       // Updates the selected enquiry record.
       updateEnquiryRecord(db1: $db1, db2: $db2, editId: $editId, editType: $editType, editCat: $editCat, meta: $meta);
     }
-    else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
+    else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');
   }
 
   if (isset($_POST['deleteEnquiryBtn'])) {
@@ -53,7 +53,7 @@
       // Deletes the selected enquiry record.
       deleteEnquiryRecord(db1: $db1, db2: $db2, deleteId: $deleteId);
     }
-    else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
+    else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');
   }
 
   if (isset($_POST['toggleReviewedBtn'])) {
@@ -65,7 +65,7 @@
       // Toggles the reviewed status for the selected enquiry.
       toggleEnquiryReviewedStatus(db1: $db1, db2: $db2, toggleId: $toggleId, newStatus: $newStatus);
     }
-    else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger', duration: 5000);
+    else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');
   }
 
   // Fetches all enquiry records for admin review.

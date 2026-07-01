@@ -172,7 +172,7 @@
         }
 
         $db1->commit();
-        setToast(message: 'Faculty account created successfully.', type: 'success', duration: 5000);
+        setToast(message: 'Faculty account created successfully.', type: 'success');
         return;
       }
       catch (PDOException $ex) {
@@ -266,7 +266,7 @@
         $updateFacultyTimestamps->execute();
 
         $db1->commit();
-        setToast(message: 'Faculty record updated successfully.', type: 'success', duration: 5000);
+        setToast(message: 'Faculty record updated successfully.', type: 'success');
         return;
 
       } catch (PDOException $ex) {
@@ -332,7 +332,7 @@
         $deleteFacultyDetails->execute();
 
         $db1->commit();
-        setToast(message: 'Faculty record deleted successfully.', type: 'success', duration: 5000);
+        setToast(message: 'Faculty record deleted successfully.', type: 'success');
         return;
 
       } catch (PDOException $ex) {

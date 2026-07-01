@@ -1,4 +1,31 @@
 <?php
+
+  /**
+   * @return bool
+   */
+  function isHttpsRequest(): bool {
+    return ((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https') || (($_SERVER['REQUEST_SCHEME'] ?? '') === 'https'));
+  }
+
+  /**
+   * @return void
+   */
+  function issueSecurityHeaders(): void {
+    if (headers_sent()) {
+      return;
+    }
+
+    header(header: 'X-Content-Type-Options: nosniff');
+    header(header: 'Referrer-Policy: strict-origin-when-cross-origin');
+    header(header: 'X-Frame-Options: DENY');
+    header(header: "Content-Security-Policy: base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'");
+    header(header: 'Permissions-Policy: geolocation=(), microphone=(), camera=()');
+
+    if (isHttpsRequest()) {
+      header(header: 'Strict-Transport-Security: max-age=31536000; includeSubDomains');
+    }
+  }
+
   /**
    * @return void
    */

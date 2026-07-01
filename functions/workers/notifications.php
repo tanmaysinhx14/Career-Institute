@@ -73,7 +73,7 @@
         $insertNotificationRecord->bindValue(param: ':batches', value: $batchValue);
         $insertNotificationRecord->execute();
 
-        setToast(message: 'Notification created successfully.', type: 'success', duration: 5000);
+        setToast(message: 'Notification created successfully.', type: 'success');
         return;
       }
       catch (PDOException $ex) {
@@ -134,7 +134,7 @@
         $updateNotificationRecord->bindValue(param: ':id', value: $notificationEditID, type: PDO::PARAM_INT);
         $updateNotificationRecord->execute();
 
-        setToast(message: 'Notification updated successfully.', type: 'success', duration: 5000);
+        setToast(message: 'Notification updated successfully.', type: 'success');
         return;
       }
       catch (PDOException $ex) {
@@ -178,7 +178,7 @@
         $deleteNotificationRecord->bindValue(param: ':id', value: $notificationDeleteID, type: PDO::PARAM_INT);
         $deleteNotificationRecord->execute();
 
-        setToast(message: 'Notification deleted successfully.', type: 'success', duration: 5000);
+        setToast(message: 'Notification deleted successfully.', type: 'success');
         return;
       }
       catch (PDOException $ex) {

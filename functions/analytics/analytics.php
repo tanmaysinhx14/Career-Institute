@@ -1,4 +1,5 @@
 <?php
+  // Currently not in implementation
   function updatePageCount(PDO $db, string $currentUserCode, string $pageIdentifier): void {
     $maxRetriesForUpdatingPageCount = 3;
     for ($currentAttemptForUpdatingPageCount = 1;

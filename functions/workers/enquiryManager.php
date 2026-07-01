@@ -23,7 +23,7 @@
         $submitEnquiry->bindValue(param: ':ts', value: getCurrentTimestamp());
         $submitEnquiry->execute();
 
-        setToast(message: 'Enquiry submitted successfully!', type: 'success', duration: 5000);
+        setToast(message: 'Enquiry submitted successfully!', type: 'success');
         return;
       }
       catch (PDOException $ex) {
@@ -36,7 +36,7 @@
             url: getCurrentURL(),
             detail: 'Error inserting Enquiry Record: ' . $ex->getMessage()
           );
-          setToast(message: ERR_ENQR_DB_W_001['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_001['code']);
+          setToast(message: ERR_ENQR_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_ENQR_DB_W_001['code']);
           return;
         }
       }
@@ -50,7 +50,7 @@
           url: getCurrentURL(),
           detail: 'Error inserting Enquiry Record: Max retry attempts exhausted.'
         );
-        setToast(message: ERR_ENQR_DB_W_002['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_002['code']);
+        setToast(message: ERR_ENQR_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_ENQR_DB_W_002['code']);
         return;
       }
       sleep(seconds: 2 ** $currentAttemptForSubmittingEnquiry);
@@ -84,7 +84,7 @@
         $updateEnquiry->bindValue(param: ':id', value: $editId, type: PDO::PARAM_INT);
         $updateEnquiry->execute();
 
-        setToast(message: 'Enquiry updated successfully.', type: 'success', duration: 5000);
+        setToast(message: 'Enquiry updated successfully.', type: 'success');
         return;
       }
       catch (PDOException $ex) {
@@ -97,7 +97,7 @@
             url: getCurrentURL(),
             detail: 'Error updating enquiry record: ' . $ex->getMessage()
           );
-          setToast(message: ERR_ENQR_DB_W_003['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_003['code']);
+          setToast(message: ERR_ENQR_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_ENQR_DB_W_003['code']);
           return;
         }
       }
@@ -111,7 +111,7 @@
           url: getCurrentURL(),
           detail: 'Error updating enquiry record: Max retry attempts exhausted.'
         );
-        setToast(message: ERR_ENQR_DB_W_004['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_004['code']);
+        setToast(message: ERR_ENQR_DB_W_004['public_msg'], type: 'danger', errorCode: ERR_ENQR_DB_W_004['code']);
         return;
       }
 
@@ -139,7 +139,7 @@
         $deleteEnquiry->bindValue(param: ':id', value: $deleteId, type: PDO::PARAM_INT);
         $deleteEnquiry->execute();
 
-        setToast(message: 'Enquiry deleted successfully.', type: 'success', duration: 5000);
+        setToast(message: 'Enquiry deleted successfully.', type: 'success');
         return;
       }
       catch (PDOException $ex) {
@@ -152,7 +152,7 @@
             url: getCurrentURL(),
             detail: 'Error deleting enquiry record: ' . $ex->getMessage()
           );
-          setToast(message: ERR_ENQR_DB_W_005['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_005['code']);
+          setToast(message: ERR_ENQR_DB_W_005['public_msg'], type: 'danger', errorCode: ERR_ENQR_DB_W_005['code']);
           return;
         }
       }
@@ -166,7 +166,7 @@
           url: getCurrentURL(),
           detail: 'Error deleting enquiry record: Max retry attempts exhausted.'
         );
-        setToast(message: ERR_ENQR_DB_W_006['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_006['code']);
+        setToast(message: ERR_ENQR_DB_W_006['public_msg'], type: 'danger', errorCode: ERR_ENQR_DB_W_006['code']);
         return;
       }
 
@@ -197,7 +197,7 @@
         $toggleEnquiryReviewedStatus->bindValue(param: ':id', value: $toggleId, type: PDO::PARAM_INT);
         $toggleEnquiryReviewedStatus->execute();
 
-        setToast(message: 'Status updated.', type: 'success', duration: 4000);
+        setToast(message: 'Status updated.', type: 'success');
         return;
       }
       catch (PDOException $ex) {
@@ -210,7 +210,7 @@
             url: getCurrentURL(),
             detail: 'Error updating enquiry status: ' . $ex->getMessage()
           );
-          setToast(message: ERR_ENQR_DB_W_007['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_007['code']);
+          setToast(message: ERR_ENQR_DB_W_007['public_msg'], type: 'danger', errorCode: ERR_ENQR_DB_W_007['code']);
           return;
         }
       }
@@ -224,7 +224,7 @@
           url: getCurrentURL(),
           detail: 'Error updating enquiry status: Max retry attempts exhausted.'
         );
-        setToast(message: ERR_ENQR_DB_W_008['public_msg'], type: 'danger', duration: 6000, errorCode: ERR_ENQR_DB_W_008['code']);
+        setToast(message: ERR_ENQR_DB_W_008['public_msg'], type: 'danger', errorCode: ERR_ENQR_DB_W_008['code']);
         return;
       }
 

@@ -1,5 +1,6 @@
 <?php
   use donatj\UserAgent\UserAgentParser;
+
   function getUserLoginEnvironment(): array {
     $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
 

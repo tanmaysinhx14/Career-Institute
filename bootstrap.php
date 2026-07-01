@@ -1,6 +1,6 @@
 <?php
   require_once __DIR__ . '/functions/database/database.php';
-  require_once __DIR__ . '/functions/database/data-retrievers.php';
+  require_once __DIR__ . '/functions/database/dataRetrievers.php';
 
   require_once __DIR__ . '/functions/mail/Exception.php';
   require_once __DIR__ . '/functions/mail/PHPMailer.php';
@@ -107,7 +107,7 @@
       && (int) ($userRecord['student_malpractice_counter'] ?? 0) >= $malpracticeThreshold;
 
     if ($isMalpracticeLocked && empty($options['skip_malpractice_check'])) {
-      setToast(message: 'Your account has been restricted due to repeated unauthorized access attempts. Contact the administration.', type: 'danger', duration: 9000);
+      setToast(message: 'Your account has been restricted due to repeated unauthorized access attempts. Contact the administration.', type: 'danger', duration: 15000);
       redirectTo(url: $options['malpractice_redirect'] ?? '../restricted/');
     }
 

@@ -218,19 +218,19 @@
    * @param array $resetIdentity
    * @param int $generatedOTP
    * @param PDO $db1
-   * @param mixed $userrole
+   * @param mixed $userRole
    * @param string|null $currentTimestamp
    * @param string $passwordResetRequestRateLimitKey
    * @param string $passwordResetRequestRateLimitIdentity
    * @return void
    */
-  function proceedToVerifyOTPStage(PDO $db2, array $resetIdentity, int $generatedOTP, PDO $db1, mixed $userrole, ?string $currentTimestamp, string $passwordResetRequestRateLimitKey, string $passwordResetRequestRateLimitIdentity): void {
+  function proceedToVerifyOTPStage(PDO $db2, array $resetIdentity, int $generatedOTP, PDO $db1, mixed $userRole, ?string $currentTimestamp, string $passwordResetRequestRateLimitKey, string $passwordResetRequestRateLimitIdentity): void {
     $maxAttemptsForSendingPasswordChangeEmail = 3;
 
     for ($currentAttemptForSendingPasswordChangeEmail = 1; $currentAttemptForSendingPasswordChangeEmail <= $maxAttemptsForSendingPasswordChangeEmail; $currentAttemptForSendingPasswordChangeEmail++) {
       try {
         if (sendPasswordResetOtp(db: $db2, email: $resetIdentity['email'], usercode: $resetIdentity['usercode'], otp: $generatedOTP) &&
-            updateOTPRequestTimestamp(db1: $db1, db2: $db2, usertype: $userrole, usercode: $resetIdentity['usercode'], timestamp: $currentTimestamp)) {
+            updateOTPRequestTimestamp(db1: $db1, db2: $db2, usertype: $userRole, usercode: $resetIdentity['usercode'], timestamp: $currentTimestamp)) {
           storePasswordResetChallenge(
             challenge: buildPasswordResetChallenge(
               role: $resetIdentity['role'], userCode: $resetIdentity['usercode'], email: $resetIdentity['email'], otp: $generatedOTP, knownIdentity: true));
@@ -363,4 +363,59 @@
 
       sleep(seconds: 2 ** $currentAttemptForUpdatingUserPassword);
     }
+  }
+
+  /** Update the last OTP request timestamp for a user. */
+  /**
+   * @param PDO $db1
+   * @param PDO $db2
+   * @param string $usertype
+   * @param string $usercode
+   * @param string $timestamp
+   * @return bool
+   */
+  function updateOTPRequestTimestamp(PDO $db1, PDO $db2, string $usertype, string $usercode, string $timestamp): bool {
+    if (!isValidSqlIdentifier(identifier: $usertype)) {
+      return false;
+    }
+
+    $maxRetriesForUpdatingOTPRequestTimestamp = 3;
+
+    for ($currentAttemptForUpdatingOTPRequestTimestamp = 1;
+      $currentAttemptForUpdatingOTPRequestTimestamp <= $maxRetriesForUpdatingOTPRequestTimestamp;
+      $currentAttemptForUpdatingOTPRequestTimestamp++) {
+      try {
+        $STMT_updateOTPRequestTimestamp = "UPDATE {$usertype}_timestamps
+                                          SET {$usertype}_last_OTP_request_timestamp = :last_OTP_request_timestamp
+                                          WHERE {$usertype}_usercode = :usercode";
+
+        $updateOTPRequestTimestamp = $db1->prepare(query: $STMT_updateOTPRequestTimestamp);
+
+        $updateOTPRequestTimestamp->bindValue(param: ':last_OTP_request_timestamp', value: $timestamp);
+        $updateOTPRequestTimestamp->bindValue(param: ':usercode', value: $usercode);
+
+        return $updateOTPRequestTimestamp->execute();
+      }
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(
+            db: $db2,
+            errorCode: ERR_ROUT_DB_W_001,
+            usercode: $usercode,
+            userRole: getUserRoleUsingUsercode(usercode: $usercode),
+            url: getCurrentURL(),
+            detail: 'Error updating OTP request timestamp: ' . $ex->getMessage()
+          );
+          return false;
+        }
+
+        if ($currentAttemptForUpdatingOTPRequestTimestamp === $maxRetriesForUpdatingOTPRequestTimestamp) {
+          break;
+        }
+
+        sleep(seconds: 2 ** $currentAttemptForUpdatingOTPRequestTimestamp);
+      }
+    }
+
+    return false;
   }

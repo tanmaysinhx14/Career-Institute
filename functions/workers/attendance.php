@@ -188,7 +188,7 @@
         $insertAttendanceRecord->execute(
           params: [':b' => $postBatch, ':t' => $formattedTimestamp, ':v' => $attendanceValue]);
 
-        setToast(message: 'Attendance created successfully.', type: 'success', duration: 5000);
+        setToast(message: 'Attendance created successfully.', type: 'success');
         redirectTo(url: './?batch=' . rawurlencode(string: $postBatch));
       }
       catch (PDOException $ex) {
@@ -242,7 +242,7 @@
         $updateAttendanceRecord = $db2->prepare(query: $STMT_updateAttendanceRecord);
         $updateAttendanceRecord->execute(params: [':v' => $attendanceValue, ':id' => $postId]);
 
-        setToast(message: 'Attendance updated successfully.', type: 'success', duration: 5000);
+        setToast(message: 'Attendance updated successfully.', type: 'success');
         redirectTo(url: './?batch=' . rawurlencode(string: $postBatch));
       }
       catch (PDOException $ex) {
@@ -295,7 +295,7 @@
         $deleteAttendanceRecord = $db2->prepare(query: $STMT_deleteAttendanceRecord);
         $deleteAttendanceRecord->execute(params: [':id' => $postId]);
 
-        setToast(message: 'Attendance record deleted successfully.', type: 'success', duration: 5000);
+        setToast(message: 'Attendance record deleted successfully.', type: 'success');
         redirectTo(url: './?batch=' . rawurlencode(string: $postBatch));
       }
       catch (PDOException $ex) {

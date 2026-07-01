@@ -114,7 +114,7 @@
 
         $db1->commit();
 
-        setToast(message: 'Student approved successfully.', type: 'success', duration: 5000);
+        setToast(message: 'Student approved successfully.', type: 'success');
         return;
       }
       catch (PDOException $ex) {
@@ -173,7 +173,7 @@
           setToast(message: 'Approval request deleted successfully.', type: 'success');
         }
         else {
-          setToast(message: 'Record not found or already deleted.', type: 'warning');
+          setToast(message: 'Record not found or already deleted.', type: 'danger');
         }
         return;
       }

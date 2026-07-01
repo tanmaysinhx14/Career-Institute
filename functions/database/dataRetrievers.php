@@ -1,11 +1,8 @@
 <?php
-  # Checks if a string is a valid SQL identifier (alphanumeric and underscore only).
-  # Identifiers are column names.
-  function isValidSqlIdentifier(string $identifier): bool {
-    return (bool)preg_match(pattern: '/^[A-Za-z0-9_]+$/', subject: $identifier);
-  }
-
-  # Maps a PHP value to its corresponding PDO parameter type for safe binding in prepared statements.
+  /** Maps a PHP value to its corresponding PDO parameter type for safe binding in prepared statements.
+   * @param mixed $value
+   * @return int
+   */
   function getPdoParamType(mixed $value): int {
     return match (gettype(value: $value)) {
       'boolean' => PDO::PARAM_BOOL,
@@ -15,9 +12,15 @@
     };
   }
 
-  # Checks if a record exists in a table matching given conditions; returns false on invalid input or query failure.
-  function checkUserRecord(PDO $db, string $table, array $conditions): bool {
-    if (!isValidSqlIdentifier(identifier: $table) || $conditions === []) {
+  /** Checks if a record exists in a table matching given conditions; returns false on invalid input or query failure.
+   * @param PDO $db1
+   * @param string $tname
+   * @param array $conditions
+   * @param PDO $db2
+   * @return bool
+   */
+  function checkUserRecord(PDO $db1, string $tname, array $conditions, PDO $db2): bool {
+    if (!isValidSqlIdentifier(identifier: $tname) || $conditions === []) {
       return false;
     }
 
@@ -31,12 +34,12 @@
       $queryParts[] = is_null(value: $value) ? "`$column` IS NULL" : "`$column` = :$column";
     }
 
-    $STMT_fetchUserRecord = "SELECT 1 FROM `$table` WHERE " . implode(separator: ' AND ', array: $queryParts) . " LIMIT 1";
+    $STMT_fetchUserRecord = "SELECT 1 FROM `$tname` WHERE " . implode(separator: ' AND ', array: $queryParts) . " LIMIT 1";
 
     $maxRetriesForCheckingUserRecord = 3;
-    for ($currentAttemptForCheckingUserRecord = 0; $currentAttemptForCheckingUserRecord < $maxRetriesForCheckingUserRecord; $currentAttemptForCheckingUserRecord++) {
+    for ($currentAttemptForCheckingUserRecord = 0; $currentAttemptForCheckingUserRecord <= $maxRetriesForCheckingUserRecord; $currentAttemptForCheckingUserRecord++) {
       try {
-        $fetchUserRecord = $db->prepare(query: $STMT_fetchUserRecord);
+        $fetchUserRecord = $db1->prepare(query: $STMT_fetchUserRecord);
 
         foreach ($conditions as $key => $value) {
           if (!is_null(value: $value)) {
@@ -48,27 +51,51 @@
         return $fetchUserRecord->fetchColumn() !== false;
       }
       catch (PDOException $ex) {
-        if (!isRetryablePdoException(ex: $ex) || ($currentAttemptForCheckingUserRecord === $maxRetriesForCheckingUserRecord - 1)) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(
+            db: $db2,
+            errorCode: ERR_FUNC_DB_R_001,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode'] ?? null),
+            url: getCurrentURL(),
+            detail: 'Error checking user record: ' . $ex->getMessage(),
+          );
           return false;
         }
-
-        sleep(seconds: 2 ** $currentAttemptForCheckingUserRecord);
       }
+      if ($currentAttemptForCheckingUserRecord === $maxRetriesForCheckingUserRecord) {
+        logAppError(
+          db: $db2,
+          errorCode: ERR_FUNC_DB_R_002,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode'] ?? null),
+          url: getCurrentURL(),
+          detail: 'Error checking user record: Max retry attempts exhausted'
+        );
+        return false;
+      }
+      sleep(seconds: 2 ** $currentAttemptForCheckingUserRecord);
     }
-
-    return false;
+    return false; // Defense for Return Type
   }
 
-  # Fetches a single user record from a table based on a column value; returns null on invalid input or query failure.
-  function fetchUserRecord(PDO $db, string $tname, string $cname, mixed $cvalue): ?array {
+  /** Fetches a single user record from a table based on a column value; returns null on invalid input or query failure.
+   * @param PDO $db1
+   * @param string $tname
+   * @param string $cname
+   * @param mixed $cvalue
+   * @param PDO $db2
+   * @return array|null
+   */
+  function fetchUserRecord(PDO $db1, string $tname, string $cname, mixed $cvalue, PDO $db2): ?array {
     if (!isValidSqlIdentifier(identifier: $tname) || !isValidSqlIdentifier(identifier: $cname)) {
       return null;
     }
 
     $maxRetriesForFetchingUserRecord = 3;
-    for ($currentAttemptForFetchingUserRecord = 0; $currentAttemptForFetchingUserRecord < $maxRetriesForFetchingUserRecord; $currentAttemptForFetchingUserRecord++) {
+    for ($currentAttemptForFetchingUserRecord = 0; $currentAttemptForFetchingUserRecord <= $maxRetriesForFetchingUserRecord; $currentAttemptForFetchingUserRecord++) {
       try {
-        $STMT_fetchUserRecord = $db->prepare(query: "SELECT * FROM `$tname` WHERE `$cname` = :cvalue LIMIT 1");
+        $STMT_fetchUserRecord = $db1->prepare(query: "SELECT * FROM `$tname` WHERE `$cname` = :cvalue LIMIT 1");
         $STMT_fetchUserRecord->bindValue(param: ':cvalue', value: $cvalue, type: getPdoParamType(value: $cvalue));
         $STMT_fetchUserRecord->execute();
 
@@ -76,27 +103,51 @@
         return $userRecord ?: null;
       }
       catch (PDOException $ex) {
-        if (!isRetryablePdoException(ex: $ex) || ($currentAttemptForFetchingUserRecord === $maxRetriesForFetchingUserRecord - 1)) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(
+            db: $db2,
+            errorCode: ERR_FUNC_DB_R_003,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode'] ?? null),
+            url: getCurrentURL(),
+            detail: 'Error fetching user record: ' . $ex->getMessage(),
+          );
           return null;
         }
-
-        sleep(seconds: 2 ** $currentAttemptForFetchingUserRecord);
       }
+      if ($currentAttemptForFetchingUserRecord === $maxRetriesForFetchingUserRecord){
+        logAppError(
+          db: $db2,
+          errorCode: ERR_FUNC_DB_R_004,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode'] ?? null),
+          url: getCurrentURL(),
+          detail: 'Error fetching user record: ' . $ex->getMessage(),
+        );
+        return null;
+      }
+      sleep(seconds: 2 ** $currentAttemptForFetchingUserRecord);
     }
 
-    return null;
+    return null; // Defense for Return Type
   }
 
-  # Fetches a matching record from multiple tables and merges non-empty fields; retries on transient DB errors, returns null if none found or invalid input.
-  function fetchUserRecordsFromMultipleTables(PDO $db, array $tables, array $criteria): ?array {
+  /** Fetches a matching record from multiple tables and merges non-empty fields; retries on transient DB errors, returns null if none found or invalid input.
+   * @param PDO $db1
+   * @param array $tnames
+   * @param array $criteria
+   * @param PDO $db2
+   * @return array|null
+   */
+  function fetchUserRecordsFromMultipleTables(PDO $db1, array $tnames, array $criteria, PDO $db2): ?array {
     if ($criteria === []) {
       return null;
     }
 
     $mergedUserRecord = [];
 
-    foreach ($tables as $table) {
-      if (!isValidSqlIdentifier(identifier: (string)$table)) {
+    foreach ($tnames as $tname) {
+      if (!isValidSqlIdentifier(identifier: (string)$tname)) {
         continue;
       }
 
@@ -113,8 +164,8 @@
             $whereParts[] = is_null(value: $value) ? "`$column` IS NULL" : "`$column` = :$column";
           }
 
-          $fetchUserRecord = $db->prepare(
-            query: "SELECT * FROM `$table` WHERE " . implode(separator: ' AND ', array: $whereParts) . " LIMIT 1");
+          $fetchUserRecord = $db1->prepare(
+            query: "SELECT * FROM `$tname` WHERE " . implode(separator: ' AND ', array: $whereParts) . " LIMIT 1");
 
           foreach ($criteria as $column => $value) {
             if (is_null(value: $value)) {
@@ -139,21 +190,48 @@
         }
         catch (PDOException $ex) {
           if (!isRetryablePdoException(ex: $ex)) {
+            logAppError(
+              db: $db2,
+              errorCode: ERR_FUNC_DB_R_005,
+              usercode: $_SESSION['usercode'] ?? null,
+              userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode'] ?? null),
+              url: getCurrentURL(),
+              detail: 'Error fetching multiple user records: ' . $ex->getMessage(),
+            );
             break;
           }
         }
         if ($currentAttemptForFetchingUserRecords === $maxRetriesForFetchingUserRecords) {
+          logAppError(
+            db: $db2,
+            errorCode: ERR_FUNC_DB_R_006,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode'] ?? null),
+            url: getCurrentURL(),
+            detail: 'Error fetching multiple user records: Max retry attempts exhausted.',
+          );
           break;
         }
         sleep(seconds: 2 ** $currentAttemptForFetchingUserRecords);
       }
     }
 
-    return $mergedUserRecord !== [] ? $mergedUserRecord : null;
+    return $mergedUserRecord !== [] ? $mergedUserRecord : null; // Defense for Return Type
   }
 
-  # Retrieves a user record by role and lookup column with retry logic; returns null on failure or if not found.
-  function fetchUserRecordByRoleAndLookup(PDO $db, string $role, string $lookupColumn, mixed $lookupValue, bool $composite = true): ?array {
+
+  /** Retrieves a user record by role and lookup column with retry logic; returns null on failure or if not found.
+   ** Parameter 'Composite' set as true fetches all user data by merging (JOIN) different table data against a common column value
+   ** Parameter 'Composite' set as false only fetches user data from details table.
+   * @param PDO $db1
+   * @param string $role
+   * @param string $lookupColumn
+   * @param mixed $lookupValue
+   * @param PDO $db2
+   * @param bool $composite
+   * @return array|null
+   */
+  function fetchUserRecordByRoleAndLookup(PDO $db1, string $role, string $lookupColumn, mixed $lookupValue, PDO $db2, bool $composite = true): ?array {
     $roleMap = getRoleDatabaseMap(role: $role);
 
     if (is_null(value: $roleMap) || !isValidSqlIdentifier(identifier: $lookupColumn)) {
@@ -161,10 +239,10 @@
     }
 
     if ($composite) {
-      return fetchUserRecordsFromMultipleTables(db: $db, tables: getTableArray(userType: $role), criteria: [$lookupColumn => $lookupValue]);
+      return fetchUserRecordsFromMultipleTables(db1: $db1, tnames: getTableArray(userrole: $role), criteria: [$lookupColumn => $lookupValue], db2: $db2);
     }
     else {
-      return fetchUserRecord(db: $db, tname: $roleMap['details_table'], cname: $lookupColumn, cvalue: $lookupValue);
+      return fetchUserRecord(db1: $db1, tname: $roleMap['details_table'], cname: $lookupColumn, cvalue: $lookupValue, db2: $db2);
     }
   }
 
@@ -191,26 +269,26 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db: $db2,
-            errorCode: ERR_CFGR_DB_R_003,
+            errorCode: ERR_FUNC_DB_R_007,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Failed to retrieve active batchlist: ' . $ex->getMessage()
           );
-          setToast(message: ERR_CFGR_DB_R_003['public_msg'], type: 'danger', errorCode: ERR_CFGR_DB_R_003['code']);
+          setToast(message: ERR_FUNC_DB_R_007['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_R_007['code']);
           return null;
         }
 
         if ($currentAttemptForRetrieveActiveBatchlist === $maxRetriesForRetrieveActiveBatchlist) {
           logAppError(
             db: $db2,
-            errorCode: ERR_CFGR_DB_R_004,
+            errorCode: ERR_FUNC_DB_R_008,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Failed to retrieve active batchlist: ' . $ex->getMessage()
           );
-          setToast(message: ERR_CFGR_DB_R_004['public_msg'], type: 'danger', errorCode: ERR_CFGR_DB_R_004['code']);
+          setToast(message: ERR_FUNC_DB_R_008['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_R_008['code']);
           break;
         }
 
@@ -246,26 +324,26 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db: $db2,
-            errorCode: ERR_CFGR_DB_R_005,
+            errorCode: ERR_FUNC_DB_R_009,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Failed to retrieve active subjectlist: ' . $ex->getMessage()
           );
-          setToast(message: ERR_CFGR_DB_R_005['public_msg'], type: 'danger', errorCode: ERR_CFGR_DB_R_005['code']);
+          setToast(message: ERR_FUNC_DB_R_009['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_R_009['code']);
           return null;
         }
 
         if ($currentAttemptForRetrieveActiveSubjectlist === $maxRetriesForRetrieveActiveSubjectlist) {
           logAppError(
             db: $db2,
-            errorCode: ERR_CFGR_DB_R_006,
+            errorCode: ERR_FUNC_DB_R_010,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'Failed to retrieve active subjectlist: Max retry attempts exhausted.'
           );
-          setToast(message: ERR_CFGR_DB_R_006['public_msg'], type: 'danger', errorCode: ERR_CFGR_DB_R_006['code']);
+          setToast(message: ERR_FUNC_DB_R_010['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_R_010['code']);
           break;
         }
 
@@ -281,7 +359,7 @@
    * @param PDO $db
    * @return array|null
    */
-  function checkAppStatus(PDO $db): ?array {
+  function retrieveAppStatus(PDO $db): ?array {
     $maxRetriesForCheckingAppStatus = 3;
 
     for ($currentAttemptForCheckingAppStatus = 1; $currentAttemptForCheckingAppStatus <= $maxRetriesForCheckingAppStatus; $currentAttemptForCheckingAppStatus++) {
@@ -299,30 +377,30 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db: $db,
-            errorCode: ERR_CFGR_DB_R_001,
+            errorCode: ERR_FUNC_DB_R_011,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
             url: getCurrentURL(),
             detail: 'App status check failed: ' . $ex->getMessage()
           );
+          setToast(message: ERR_FUNC_DB_R_011['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_R_011['code']);
           return null;
         }
-
-        if ($currentAttemptForCheckingAppStatus === $maxRetriesForCheckingAppStatus) {
-          logAppError(
-            db: $db,
-            errorCode: ERR_CFGR_DB_R_002,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
-            url: getCurrentURL(),
-            detail: 'App status check failed: Max retry attempts exhausted.'
-          );
-          break;
-        }
-
-        sleep(seconds: 2 ** $currentAttemptForCheckingAppStatus);
       }
-    }
+      if ($currentAttemptForCheckingAppStatus === $maxRetriesForCheckingAppStatus) {
+        logAppError(
+          db: $db,
+          errorCode: ERR_FUNC_DB_R_012,
+          usercode: $_SESSION['usercode'],
+          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          url: getCurrentURL(),
+          detail: 'App status check failed: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_FUNC_DB_R_012['public_msg'], type: 'danger', errorcode: ERR_FUNC_DB_R_012['code']);
+        break;
+      }
 
+      sleep(seconds: 2 ** $currentAttemptForCheckingAppStatus);
+    }
     return null;
   }

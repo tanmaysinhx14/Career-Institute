@@ -33,13 +33,13 @@
       unsetCsrfToken();
 
       if (empty($validPairs)) {
-        setToast(message: 'Please select at least one batch for this faculty member.', type: 'danger', duration: 6000);
+        setToast(message: 'Please select at least one batch for this faculty member.', type: 'danger');
       }
       elseif (!validateEmail(email: $enteredEmail)) {
         $facultyEmailValidationStatus = 'is-invalid';
         $facultyEmailHelpText = buildFieldError(message: 'Please enter a valid email address.');
       }
-      elseif (checkUserRecord(db: $db1, table: 'faculty_details', conditions: ['faculty_email' => $enteredEmail])) {
+      elseif (checkUserRecord(db1: $db1, table: 'faculty_details', conditions: ['faculty_email' => $enteredEmail])) {
         $facultyEmailValidationStatus = 'is-invalid';
         $facultyEmailHelpText = buildFieldError(message: 'This email address is already associated with another faculty member.');
       }
@@ -114,7 +114,7 @@
       if (!is_null(value: $deleteId)) {
         deleteFacultyRecord(db1: $db1, db2: $db2, deleteId: $deleteId);
       }
-      else setToast(message: 'Invalid faculty record. Please try again.', type: 'danger', duration: 6000);
+      else setToast(message: 'Invalid faculty record. Please try again.', type: 'danger');
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }

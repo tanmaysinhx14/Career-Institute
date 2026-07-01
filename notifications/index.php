@@ -41,23 +41,23 @@
       $isValidNotification = true;
 
       if (empty($notificationHeading) || strlen(string: $notificationHeading) < 3) {
-        setToast(message: 'Heading must be at least 3 characters.', type: 'danger', duration: 6000);
+        setToast(message: 'Heading must be at least 3 characters.', type: 'danger');
         $isValidNotification = false;
       }
       if ($isValidNotification && empty($notificationSubheading)) {
-        setToast(message: 'Subheading cannot be empty.', type: 'danger', duration: 6000);
+        setToast(message: 'Subheading cannot be empty.', type: 'danger');
         $isValidNotification = false;
       }
       if ($isValidNotification && empty($notificationExpiry)) {
-        setToast(message: 'Please select an expiry date and time.', type: 'danger', duration: 6000);
+        setToast(message: 'Please select an expiry date and time.', type: 'danger');
         $isValidNotification = false;
       }
       if ($isValidNotification && !in_array(needle: $notificationRole, haystack: ['faculty', 'student'], strict: true)) {
-        setToast(message: 'Please select a valid target role.', type: 'danger', duration: 6000);
+        setToast(message: 'Please select a valid target role.', type: 'danger');
         $isValidNotification = false;
       }
       if ($isValidNotification && $notificationRole === 'student' && empty($batches)) {
-        setToast(message: 'Please select at least one batch for student notifications.', type: 'danger', duration: 6000);
+        setToast(message: 'Please select at least one batch for student notifications.', type: 'danger');
         $isValidNotification = false;
       }
 
@@ -88,27 +88,27 @@
       $isValidNotification = true;
 
       if ($notificationEditID <= 0) { 
-        setToast(message: 'Invalid notification record.', type: 'danger', duration: 6000);
+        setToast(message: 'Invalid notification record.', type: 'danger');
         $isValidNotification = false; 
       }
       if ($isValidNotification && (empty($notificationHeading) || strlen(string: $notificationHeading) < 3)) {
-        setToast(message: 'Heading must be at least 3 characters.', type: 'danger', duration: 6000);
+        setToast(message: 'Heading must be at least 3 characters.', type: 'danger');
         $isValidNotification = false;
       }
       if ($isValidNotification && empty($notificationSubheading)) {
-        setToast(message: 'Subheading cannot be empty.', type: 'danger', duration: 6000);
+        setToast(message: 'Subheading cannot be empty.', type: 'danger');
         $isValidNotification = false;
       }
       if ($isValidNotification && empty($notificationExpiry)) {
-        setToast(message: 'Please select an expiry date and time.', type: 'danger', duration: 6000);
+        setToast(message: 'Please select an expiry date and time.', type: 'danger');
         $isValidNotification = false;
       }
       if ($isValidNotification && !in_array(needle: $notificationRole, haystack: ['faculty', 'student'], strict: true)) {
-        setToast(message: 'Please select a valid target role.', type: 'danger', duration: 6000);
+        setToast(message: 'Please select a valid target role.', type: 'danger');
         $isValidNotification = false;
       }
       if ($isValidNotification && $notificationRole === 'student' && empty($notificationBatches)) {
-        setToast(message: 'Please select at least one batch for student notifications.', type: 'danger', duration: 6000);
+        setToast(message: 'Please select at least one batch for student notifications.', type: 'danger');
         $isValidNotification = false;
       }
 
@@ -132,7 +132,7 @@
         // Deletes the selected notification record.
         deleteNotificationRecord(db2: $db2, notificationDeleteID: $notificationDeleteID);
       }
-      else setToast(message: 'Invalid notification record.', type: 'danger', duration: 6000);
+      else setToast(message: 'Invalid notification record.', type: 'danger');
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }

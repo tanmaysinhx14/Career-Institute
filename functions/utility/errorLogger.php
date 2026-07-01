@@ -1,5 +1,8 @@
 <?php
-  /** Return a legacy fallback error definition for deprecated logger calls. */
+  /** Return a legacy fallback error definition for deprecated logger calls.
+   * @param string $type
+   * @return array
+   **/
   function getLegacyErrorDefinition(string $type): array {
     return match (strtoupper(string: trim(string: $type))) {
       'DATABASE' => ERR_ROUT_DB_W_004,
@@ -9,7 +12,15 @@
     };
   }
 
-  /** Insert a structured application error log row with retry support. */
+  /** Insert a structured application error log row with retry support.
+   * @param PDO $db
+   * @param array $errorCode
+   * @param string|null $usercode
+   * @param string|null $userRole
+   * @param string $url
+   * @param string $detail
+   * @return bool
+   */
   function logStructuredAppError(PDO $db, array $errorCode, ?string $usercode, ?string $userRole, string $url, string $detail): bool {
     $maxRetriesForErrorInsertion = 3;
     $description = $errorCode['admin_msg'] . ': ' . $detail;
@@ -51,7 +62,15 @@
     return false;
   }
 
-  /** Log an application error using the structured registry, with deprecated legacy support. */
+  /** Log an application error using the structured registry, with deprecated legacy support.
+   * @param PDO $db
+   * @param array|string|null $errorCode
+   * @param string|null $usercode
+   * @param string|null $userRole
+   * @param string $url
+   * @param string $detail
+   * @return bool
+   */
   function logAppError(PDO $db, array|string|null $errorCode, ?string $usercode = null, ?string $userRole = null, string $url = '', string $detail = ''): bool {
     if (is_array(value: $errorCode)) {
       return logStructuredAppError(db: $db, errorCode: $errorCode, usercode: $usercode, userRole: $userRole, url: $url, detail: $detail);
