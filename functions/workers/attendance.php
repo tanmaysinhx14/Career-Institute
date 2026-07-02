@@ -1,63 +1,5 @@
 <?php
   /**
-   * @param PDO $db1
-   * @param string $selectedBatch
-   * @param PDO $db2
-   * @return array
-   */
-  function getStudentsUsingBatchcode(PDO $db1, string $selectedBatch, PDO $db2): array {
-    $maxAttemptsForFetchingStudentsList = 3;
-
-    for ($currentAttemptForFetchingStudentsList = 1;
-      $currentAttemptForFetchingStudentsList <= $maxAttemptsForFetchingStudentsList;
-      $currentAttemptForFetchingStudentsList++) {
-      try {
-        $STMT_fetchStudentListUsingBatchCode = $db1->prepare(
-          query: 'SELECT student_usercode, student_name 
-                FROM student_details 
-                WHERE student_batch_details = :b 
-                ORDER BY student_name'
-        );
-        $STMT_fetchStudentListUsingBatchCode->bindValue(param: ':b', value: $selectedBatch);
-        $STMT_fetchStudentListUsingBatchCode->execute();
-
-        return $STMT_fetchStudentListUsingBatchCode->fetchAll(mode: PDO::FETCH_ASSOC);
-      }
-      catch (PDOException $ex) {
-        if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(
-            db2: $db2,
-            errorCode: ERR_ATTD_DB_R_001,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
-            url: getCurrentURL(),
-            detail: 'Error fetching Student Records: ' . $ex->getMessage()
-          );
-          setToast(message: ERR_ATTD_DB_R_001['public_msg'], type: 'danger', errorCode: ERR_ATTD_DB_R_001['code']);
-          return [];
-        }
-
-        if ($currentAttemptForFetchingStudentsList === $maxAttemptsForFetchingStudentsList) {
-          logAppError(
-            db2: $db2,
-            errorCode: ERR_ATTD_DB_R_002,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
-            url: getCurrentURL(),
-            detail: 'Error updating App Status: Max retry attempts exhausted.'
-          );
-          setToast(message: ERR_ATTD_DB_R_002['public_msg'], type: 'danger', errorCode: ERR_ATTD_DB_R_002['code']);
-          break;
-        }
-
-        sleep(seconds: 2 ** $currentAttemptForFetchingStudentsList);
-      }
-    }
-
-    return [];
-  }
-
-  /**
    * @param PDO $db2
    * @param string|null $selectedBatch
    * @param array $batchAttendance
@@ -87,13 +29,13 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_ATTD_DB_R_003,
+            errorCode: ERR_ATTD_DB_R_001,
             usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
             userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
             detail: 'Error fetching Batch Attendance: ' . $ex->getMessage()
           );
-          setToast(message: ERR_ATTD_DB_R_003['public_msg'], type: 'danger', errorCode: ERR_ATTD_DB_R_003['code']);
+          setToast(message: ERR_ATTD_DB_R_001['public_msg'], type: 'danger', errorCode: ERR_ATTD_DB_R_001['code']);
           return $batchAttendance;
         }
       }
@@ -101,13 +43,13 @@
       if ($currentAttemptForFetchingBatchAttendance === $maxAttemptsForFetchingBatchAttendance) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_ATTD_DB_R_004,
+          errorCode: ERR_ATTD_DB_R_002,
           usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
           userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
           url: getCurrentURL(),
           detail: 'Error fetching Batch Attendance: Max retry attempts exhausted.'
         );
-        setToast(message: ERR_ATTD_DB_R_004['public_msg'], type: 'danger', errorCode: ERR_ATTD_DB_R_004['code']);
+        setToast(message: ERR_ATTD_DB_R_002['public_msg'], type: 'danger', errorCode: ERR_ATTD_DB_R_002['code']);
         return $batchAttendance;
       }
 
@@ -141,13 +83,13 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_ATTD_DB_R_005,
+            errorCode: ERR_ATTD_DB_R_003,
             usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
             userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
             detail: 'Error fetching Batch Attendance: ' . $ex->getMessage()
           );
-          setToast(message: ERR_ATTD_DB_R_005['public_msg'], type: 'danger', errorCode: ERR_ATTD_DB_R_005['code']);
+          setToast(message: ERR_ATTD_DB_R_003['public_msg'], type: 'danger', errorCode: ERR_ATTD_DB_R_003['code']);
           return false;
         }
       }
@@ -155,13 +97,13 @@
       if ($currentAttemptForCheckingAttendanceRecord === $maxAttemptsForCheckingAttendanceRecord) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_ATTD_DB_R_006,
+          errorCode: ERR_ATTD_DB_R_004,
           usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
           userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
           url: getCurrentURL(),
           detail: 'Error fetching Batch Attendance: Max retry attempts exhausted.'
         );
-        setToast(message: ERR_ATTD_DB_R_006['public_msg'], type: 'danger', errorCode: ERR_ATTD_DB_R_006['code']);
+        setToast(message: ERR_ATTD_DB_R_004['public_msg'], type: 'danger', errorCode: ERR_ATTD_DB_R_004['code']);
         return false;
       }
 
@@ -401,13 +343,13 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_ATTD_DB_R_007,
+            errorCode: ERR_ATTD_DB_R_005,
             usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
             userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentURL(),
             detail: 'Error fetching attendance records: ' . $ex->getMessage(),
           );
-          setToast(message: ERR_ATTD_DB_R_007['public_msg'], type: 'danger', errorCode: ERR_ATTD_DB_R_007['code']);
+          setToast(message: ERR_ATTD_DB_R_005['public_msg'], type: 'danger', errorCode: ERR_ATTD_DB_R_005['code']);
           return [$attendanceByDate, $attendanceStats];
         }
       }
@@ -415,13 +357,13 @@
       if ($currentAttemptForFetchingStudentAttendanceRecords === $maxAttemptsForFetchingStudentAttendanceRecords) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_ATTD_DB_R_008,
+          errorCode: ERR_ATTD_DB_R_006,
           usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
           userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
           url: getCurrentURL(),
           detail: 'Error fetching attendance records: Max retry attempts exhausted.'
         );
-        setToast(message: ERR_ATTD_DB_R_008['public_msg'], type: 'danger', errorCode: ERR_ATTD_DB_R_008['code']);
+        setToast(message: ERR_ATTD_DB_R_006['public_msg'], type: 'danger', errorCode: ERR_ATTD_DB_R_006['code']);
         return [$attendanceByDate, $attendanceStats];
       }
 

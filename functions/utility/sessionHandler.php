@@ -272,7 +272,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_R_025,
+            errorCode: ERR_FUNC_DB_R_027,
             usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
             userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
@@ -284,7 +284,7 @@
       if ($currentAttemptForFetchingDeviceSessionRecord === $maxRetriesForFetchingDeviceSessionRecord) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_FUNC_DB_R_026,
+          errorCode: ERR_FUNC_DB_R_028,
           usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
           userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
           url: getCurrentURL(),

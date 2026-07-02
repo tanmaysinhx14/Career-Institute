@@ -403,3 +403,59 @@
     }
     return null;
   }
+
+  /**
+   * @param PDO $db1
+   * @param string $selectedBatch
+   * @param PDO $db2
+   * @return array
+   */
+  function getStudentsUsingBatchcode(PDO $db1, string $selectedBatch, PDO $db2): array {
+    $maxAttemptsForFetchingStudentsList = 3;
+
+    for ($currentAttemptForFetchingStudentsList = 1;
+      $currentAttemptForFetchingStudentsList <= $maxAttemptsForFetchingStudentsList;
+      $currentAttemptForFetchingStudentsList++) {
+      try {
+        $STMT_fetchStudentListUsingBatchCode = $db1->prepare(
+          query: 'SELECT student_usercode, student_name 
+                FROM student_details 
+                WHERE student_batch_details = :b 
+                ORDER BY student_name'
+        );
+        $STMT_fetchStudentListUsingBatchCode->bindValue(param: ':b', value: $selectedBatch);
+        $STMT_fetchStudentListUsingBatchCode->execute();
+
+        return $STMT_fetchStudentListUsingBatchCode->fetchAll(mode: PDO::FETCH_ASSOC);
+      }
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(
+            db2: $db2,
+            errorCode: ERR_FUNC_DB_R_013,
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            url: getCurrentURL(),
+            detail: 'Error fetching Student Records: ' . $ex->getMessage()
+          );
+          return [];
+        }
+
+        if ($currentAttemptForFetchingStudentsList === $maxAttemptsForFetchingStudentsList) {
+          logAppError(
+            db2: $db2,
+            errorCode: ERR_FUNC_DB_R_014,
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            url: getCurrentURL(),
+            detail: 'Error updating App Status: Max retry attempts exhausted.'
+          );
+          break;
+        }
+
+        sleep(seconds: 2 ** $currentAttemptForFetchingStudentsList);
+      }
+    }
+
+    return [];
+  }

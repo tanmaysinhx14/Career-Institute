@@ -18,6 +18,7 @@
    * Profile                       PROF
    * Register                      REGS
    * Routines                      ROUT
+   * Test Results                  TSTR
    * User Manager                  USRM
    */
 
@@ -50,14 +51,12 @@
    * CI-APPR-DB_W-003   | Approval Manager    | functions/workers/approvalManager.php     | Approval record delete fails.                                  | error
    * CI-APPR-DB_W-004   | Approval Manager    | functions/workers/approvalManager.php     | Approval record delete retries are exhausted.                  | error
    *
-   * CI-ATTD-DB_R-001   | Attendance          | functions/workers/attendance.php          | Student List using batch code fetch fails.                     | error
-   * CI-ATTD-DB_R-002   | Attendance          | functions/workers/attendance.php          | Student List using batch code fetch retries are exhausted.     | error
-   * CI-ATTD-DB_R-003   | Attendance          | functions/workers/attendance.php          | Attendance using batch code fetch fails.                       | error
-   * CI-ATTD-DB_R-004   | Attendance          | functions/workers/attendance.php          | Attendance using batch code fetch retries are exhausted.       | error
-   * CI-ATTD-DB_R-005   | Attendance          | functions/workers/attendance.php          | Attendance record presence check fails.                        | error
-   * CI-ATTD-DB_R-006   | Attendance          | functions/workers/attendance.php          | Attendance record presence check retries are exhausted.        | error
-   * CI-ATTD-DB_R-007   | Attendance          | functions/workers/attendance.php          | Student attendance record fetch fails.                         | error
-   * CI-ATTD-DB_R-008   | Attendance          | functions/workers/attendance.php          | Student attendance record fetch retries are exhausted.         | error
+   * CI-ATTD-DB_R-001   | Attendance          | functions/workers/attendance.php          | Attendance using batch code fetch fails.                       | error
+   * CI-ATTD-DB_R-002   | Attendance          | functions/workers/attendance.php          | Attendance using batch code fetch retries are exhausted.       | error
+   * CI-ATTD-DB_R-003   | Attendance          | functions/workers/attendance.php          | Attendance record presence check fails.                        | error
+   * CI-ATTD-DB_R-004   | Attendance          | functions/workers/attendance.php          | Attendance record presence check retries are exhausted.        | error
+   * CI-ATTD-DB_R-005   | Attendance          | functions/workers/attendance.php          | Student attendance record fetch fails.                         | error
+   * CI-ATTD-DB_R-006   | Attendance          | functions/workers/attendance.php          | Student attendance record fetch retries are exhausted.         | error
    * CI-ATTD-DB_W-001   | Attendance          | functions/workers/attendance.php          | Attendance insert fails.                                       | error
    * CI-ATTD-DB_W-002   | Attendance          | functions/workers/attendance.php          | Attendance insert retries are exhausted.                       | error
    * CI-ATTD-DB_W-003   | Attendance          | functions/workers/attendance.php          | Attendance update fails.                                       | error
@@ -139,6 +138,8 @@
    * CI-FUNC-DB_R-010   | Functions           | functions/database/dataRetrievers.php     | Active batch list fetch retries are exhausted.                 | error
    * CI-FUNC-DB_R-011   | Functions           | functions/database/dataRetrievers.php     | Active subject list fetch fails.                               | error
    * CI-FUNC-DB_R-012   | Functions           | functions/database/dataRetrievers.php     | Active subject list fetch retries are exhausted.               | error
+   * CI-ATTD-DB_R-013   | Attendance          | functions/workers/attendance.php          | Student List using batch code fetch fails.                     | error
+   * CI-ATTD-DB_R-014   | Attendance          | functions/workers/attendance.php          | Student List using batch code fetch retries are exhausted.     | error
    * CI-FUNC-DB_R-013   | Functions           | functions/time/rateLimiting.php           | Database rate limit status fetch fails.                        | error
    * CI-FUNC-DB_R-014   | Functions           | functions/time/rateLimiting.php           | Database rate limit status fetch retries are exhausted.        | error
    * CI-FUNC-DB_R-015   | Functions           | functions/time/rateLimiting.php           | Database rate limit failure registration fails.                | error
@@ -151,8 +152,8 @@
    * CI-FUNC-DB_R-022   | Functions           | functions/time/rateLimiting.php           | User timestamp rate limit status fetch retries are exhausted.  | error
    * CI-FUNC-DB_R-023   | Functions           | functions/time/rateLimiting.php           | User rate limit timestamp update fails.                        | error
    * CI-FUNC-DB_R-024   | Functions           | functions/time/rateLimiting.php           | User rate limit timestamp update retries are exhausted.        | error
-   * CI-FUNC-DB_W-001   | Functions           | functions/time/timestamps.php           ` | OTP Request Timestamp update fails.                            | error
-   * CI-FUNC-DB_W-002   | Functions           | functions/time/timestamps.php           ` | OTP Request Timestamp update retries are exhausted.            | error
+   * CI-FUNC-DB_W-001   | Functions           | functions/time/timestamps.php             | OTP Request Timestamp update fails.                            | error
+   * CI-FUNC-DB_W-002   | Functions           | functions/time/timestamps.php             | OTP Request Timestamp update retries are exhausted.            | error
    * CI-FUNC-DB_T-001   | Functions           | functions/utility/sessionHandler.php      | Remember me session rotation fails.                            | error
    * CI-FUNC-DB_T-002   | Functions           | functions/utility/sessionHandler.php      | Remember me session rotation retries are exhausted.            | error
    * CI-FUNC-DB_R-025   | Functions           | functions/utility/sessionHandler.php      | Device session record fetch fails.                             | error
@@ -201,6 +202,8 @@
    * CI-ROUT-DB_W-001   | Routines            | functions/utility/errorLogger.php         | Deprecated legacy database logger fallback is used.            | error
    * CI-ROUT-ML_S-001   | Routines            | functions/utility/errorLogger.php         | Deprecated legacy mail logger fallback is used.                | error
    * CI-ROUT-SV-001     | Routines            | functions/utility/errorLogger.php         | Deprecated legacy server logger fallback is used.              | error
+   *
+   * CI-TSTR-DB_R-001   | Test Results        | functions/
    *
    * CI-USRM-DB_W-001   | User Manager        | functions/workers/userManager.php         | Student record update fails.                                   | error
    * CI-USRM-DB_W-002   | User Manager        | functions/workers/userManager.php         | Faculty record update fails.                                   | error
@@ -325,23 +328,23 @@
     'code' => 'CI-ATTD-DB_R-001',
     'module' => 'Attendance',
     'type' => 'DB_R',
-    'admin_msg' => 'Student List using batch code fetch fails.',
-    'public_msg' => 'We could not load student list right now. Please try again.',
+    'admin_msg' => 'Attendance using batch code fetch fails.',
+    'public_msg' => 'We could not load attendance records right now. Please try again.',
     'severity' => 'error'];
 
   const ERR_ATTD_DB_R_002 = [
     'code' => 'CI-ATTD-DB_R-002',
     'module' => 'Attendance',
     'type' => 'DB_R',
-    'admin_msg' => 'Student List using batch code fetch retries are exhausted.',
-    'public_msg' => 'We could not load student list right now. Please try again.',
+    'admin_msg' => 'Attendance using batch code fetch retries are exhausted.',
+    'public_msg' => 'We could not load attendance records right now. Please try again.',
     'severity' => 'error'];
 
   const ERR_ATTD_DB_R_003 = [
     'code' => 'CI-ATTD-DB_R-003',
     'module' => 'Attendance',
     'type' => 'DB_R',
-    'admin_msg' => 'Attendance using batch code fetch fails.',
+    'admin_msg' => 'Attendance record presence check fails.',
     'public_msg' => 'We could not load attendance records right now. Please try again.',
     'severity' => 'error'];
 
@@ -349,7 +352,7 @@
     'code' => 'CI-ATTD-DB_R-004',
     'module' => 'Attendance',
     'type' => 'DB_R',
-    'admin_msg' => 'Attendance using batch code fetch retries are exhausted.',
+    'admin_msg' => 'Attendance record presence check retries are exhausted.',
     'public_msg' => 'We could not load attendance records right now. Please try again.',
     'severity' => 'error'];
 
@@ -357,28 +360,12 @@
     'code' => 'CI-ATTD-DB_R-005',
     'module' => 'Attendance',
     'type' => 'DB_R',
-    'admin_msg' => 'Attendance record presence check fails.',
+    'admin_msg' => 'Student attendance record fetch fails.',
     'public_msg' => 'We could not load attendance records right now. Please try again.',
     'severity' => 'error'];
 
   const ERR_ATTD_DB_R_006 = [
     'code' => 'CI-ATTD-DB_R-006',
-    'module' => 'Attendance',
-    'type' => 'DB_R',
-    'admin_msg' => 'Attendance record presence check retries are exhausted.',
-    'public_msg' => 'We could not load attendance records right now. Please try again.',
-    'severity' => 'error'];
-
-  const ERR_ATTD_DB_R_007 = [
-    'code' => 'CI-ATTD-DB_R-007',
-    'module' => 'Attendance',
-    'type' => 'DB_R',
-    'admin_msg' => 'Student attendance record fetch fails.',
-    'public_msg' => 'We could not load attendance records right now. Please try again.',
-    'severity' => 'error'];
-
-  const ERR_ATTD_DB_R_008 = [
-    'code' => 'CI-ATTD-DB_R-008',
     'module' => 'Attendance',
     'type' => 'DB_R',
     'admin_msg' => 'Student attendance record fetch retries are exhausted.',
@@ -852,13 +839,28 @@
     'severity' => 'error'];
 
   const ERR_FACM_DB_R_001 = [
-    'code' => 'CI-FACM-DB_R-001', 'module' => 'Faculty Manager', 'type' => 'DB_R', 'admin_msg' => 'Faculty record fetch fails.', 'public_msg' => 'We could not load faculty records right now. Please try again.', 'severity' => 'error'];
+    'code' => 'CI-FACM-DB_R-001',
+    'module' => 'Faculty Manager',
+    'type' => 'DB_R',
+    'admin_msg' => 'Faculty record fetch fails.',
+    'public_msg' => 'We could not load faculty records right now. Please try again.',
+    'severity' => 'error'];
 
   const ERR_FACM_DB_R_002 = [
-    'code' => 'CI-FACM-DB_R-002', 'module' => 'Faculty Manager', 'type' => 'DB_R', 'admin_msg' => 'Faculty record fetch retries are exhausted.', 'public_msg' => 'We could not load faculty records right now. Please try again.', 'severity' => 'error'];
+    'code' => 'CI-FACM-DB_R-002',
+    'module' => 'Faculty Manager',
+    'type' => 'DB_R',
+    'admin_msg' => 'Faculty record fetch retries are exhausted.',
+    'public_msg' => 'We could not load faculty records right now. Please try again.',
+    'severity' => 'error'];
 
   const ERR_FACM_DB_R_003 = [
-    'code' => 'CI-FACM-DB_R-003', 'module' => 'Faculty Manager', 'type' => 'DB_R', 'admin_msg' => 'Faculty duplicate check fails.', 'public_msg' => 'We could not validate the faculty record right now. Please try again.', 'severity' => 'error'];
+    'code' => 'CI-FACM-DB_R-003',
+    'module' => 'Faculty Manager',
+    'type' => 'DB_R',
+    'admin_msg' => 'Faculty duplicate check fails.',
+    'public_msg' => 'We could not validate the faculty record right now. Please try again.',
+    'severity' => 'error'];
 
   const ERR_FUNC_DB_R_001 = [
     'code' => 'CI-FUNC-DB_R-001',
@@ -961,25 +963,39 @@
     'admin_msg' => 'Active subject list fetch retries are exhausted.',
     'public_msg' => 'We could not load the subject list right now. Please try again.',
     'severity' => 'error'];
-
   const ERR_FUNC_DB_R_013 = [
     'code' => 'CI-FUNC-DB_R-013',
+    'module' => 'Attendance',
+    'type' => 'DB_R',
+    'admin_msg' => 'Student List using batch code fetch fails.',
+    'public_msg' => 'We could not load student list right now. Please try again.',
+    'severity' => 'error'];
+
+  const ERR_FUNC_DB_R_014 = [
+    'code' => 'CI-FUNC-DB_R-014',
+    'module' => 'Attendance',
+    'type' => 'DB_R',
+    'admin_msg' => 'Student List using batch code fetch retries are exhausted.',
+    'public_msg' => 'We could not load student list right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_FUNC_DB_R_015 = [
+    'code' => 'CI-FUNC-DB_R-015',
     'module' => 'Functions',
     'type' => 'DB_R',
     'admin_msg' => 'Database rate limit status fetch fails.',
     'public_msg' => 'We could not load the rate limit status now. Please try again.',
     'severity' => 'error'];
 
-  const ERR_FUNC_DB_R_014 = [
-    'code' => 'CI-FUNC-DB_R-014',
+  const ERR_FUNC_DB_R_016 = [
+    'code' => 'CI-FUNC-DB_R-016',
     'module' => 'Functions',
     'type' => 'DB_R',
     'admin_msg' => 'Database rate limit status fetch retries are exhausted.',
     'public_msg' => 'We could not load the rate limit status now. Please try again.',
     'severity' => 'error'];
 
-  const ERR_FUNC_DB_R_015 = [
-    'code' => 'CI-FUNC-DB_R-015',
+  const ERR_FUNC_DB_R_017 = [
+    'code' => 'CI-FUNC-DB_R-017',
     'module' => 'Functions',
     'type' => 'DB_R',
     'admin_msg' => 'Database rate limit failure registration fails.',
@@ -987,8 +1003,8 @@
     'severity' => 'error'
   ];
 
-  const ERR_FUNC_DB_R_016 = [
-    'code' => 'CI-FUNC-DB_R-016',
+  const ERR_FUNC_DB_R_018 = [
+    'code' => 'CI-FUNC-DB_R-018',
     'module' => 'Functions',
     'type' => 'DB_R',
     'admin_msg' => 'Database rate limit failure registration retries are exhausted.',
@@ -996,8 +1012,8 @@
     'severity' => 'error'
   ];
 
-  const ERR_FUNC_DB_R_017 = [
-    'code' => 'CI-FUNC-DB_R-017',
+  const ERR_FUNC_DB_R_019 = [
+    'code' => 'CI-FUNC-DB_R-019',
     'module' => 'Functions',
     'type' => 'DB_R',
     'admin_msg' => 'Database rate limit clearance fails.',
@@ -1005,8 +1021,8 @@
     'severity' => 'error'
   ];
 
-  const ERR_FUNC_DB_R_018 = [
-    'code' => 'CI-FUNC-DB_R-018',
+  const ERR_FUNC_DB_R_020 = [
+    'code' => 'CI-FUNC-DB_R-020',
     'module' => 'Functions',
     'type' => 'DB_R',
     'admin_msg' => 'Database rate limit clearance retries are exhausted.',
@@ -1014,8 +1030,8 @@
     'severity' => 'error'
   ];
 
-  const ERR_FUNC_DB_R_019 = [
-    'code' => 'CI-FUNC-DB_R-019',
+  const ERR_FUNC_DB_R_021 = [
+    'code' => 'CI-FUNC-DB_R-021',
     'module' => 'Functions',
     'type' => 'DB_R',
     'admin_msg' => 'Database column existence check fails.',
@@ -1023,8 +1039,8 @@
     'severity' => 'error'
   ];
 
-  const ERR_FUNC_DB_R_020 = [
-    'code' => 'CI-FUNC-DB_R-020',
+  const ERR_FUNC_DB_R_022 = [
+    'code' => 'CI-FUNC-DB_R-022',
     'module' => 'Functions',
     'type' => 'DB_R',
     'admin_msg' => 'Database column existence check retries are exhausted.',
@@ -1032,8 +1048,8 @@
     'severity' => 'error'
   ];
 
-  const ERR_FUNC_DB_R_021 = [
-    'code' => 'CI-FUNC-DB_R-021',
+  const ERR_FUNC_DB_R_023 = [
+    'code' => 'CI-FUNC-DB_R-023',
     'module' => 'Functions',
     'type' => 'DB_R',
     'admin_msg' => 'User timestamp rate limit status fetch fails.',
@@ -1041,8 +1057,8 @@
     'severity' => 'error'
   ];
 
-  const ERR_FUNC_DB_R_022 = [
-    'code' => 'CI-FUNC-DB_R-022',
+  const ERR_FUNC_DB_R_024 = [
+    'code' => 'CI-FUNC-DB_R-024',
     'module' => 'Functions',
     'type' => 'DB_R',
     'admin_msg' => 'User timestamp rate limit status fetch retries are exhausted.',
@@ -1050,8 +1066,8 @@
     'severity' => 'error'
   ];
 
-  const ERR_FUNC_DB_R_023 = [
-    'code' => 'CI-FUNC-DB_R-023',
+  const ERR_FUNC_DB_R_025 = [
+    'code' => 'CI-FUNC-DB_R-025',
     'module' => 'Functions',
     'type' => 'DB_R',
     'admin_msg' => 'User rate limit timestamp update fails.',
@@ -1059,8 +1075,8 @@
     'severity' => 'error'
   ];
 
-  const ERR_FUNC_DB_R_024 = [
-    'code' => 'CI-FUNC-DB_R-024',
+  const ERR_FUNC_DB_R_026 = [
+    'code' => 'CI-FUNC-DB_R-026',
     'module' => 'Functions',
     'type' => 'DB_R',
     'admin_msg' => 'User rate limit timestamp update retries are exhausted.',
@@ -1068,8 +1084,8 @@
     'severity' => 'error'
   ];
 
-  const ERR_FUNC_DB_R_025 = [
-    'code' => 'CI-FUNC-DB_R-025',
+  const ERR_FUNC_DB_R_027 = [
+    'code' => 'CI-FUNC-DB_R-027',
     'module' => 'Functions',
     'type' => 'DB_R',
     'admin_msg' => 'Device session record fetch fails.',
@@ -1077,8 +1093,8 @@
     'severity' => 'error'
   ];
 
-  const ERR_FUNC_DB_R_026 = [
-    'code' => 'CI-FUNC-DB_R-026',
+  const ERR_FUNC_DB_R_028 = [
+    'code' => 'CI-FUNC-DB_R-028',
     'module' => 'Functions',
     'type' => 'DB_R',
     'admin_msg' => 'Device session record fetch retries are exhausted.',
@@ -1221,7 +1237,12 @@
     'severity' => 'error'];
 
   const ERR_FUNC_SV_002 = [
-    'code' => 'CI-FUNC-SV-002', 'module' => 'Functions', 'type' => 'SV', 'admin_msg' => 'Password-reset OTP generation fails.', 'public_msg' => 'We could not generate a password-reset code right now.', 'severity' => 'error'];
+    'code' => 'CI-FUNC-SV-002',
+    'module' => 'Functions',
+    'type' => 'SV',
+    'admin_msg' => 'Password-reset OTP generation fails.',
+    'public_msg' => 'We could not generate a password-reset code right now.',
+    'severity' => 'error'];
 
   const ERR_FUNC_ML_P_001 = [
     'code' => 'CI-FUNC-ML_P-001',
@@ -1240,7 +1261,12 @@
     'severity' => 'error'];
 
   const ERR_FUNC_SC_001 = [
-    'code' => 'CI-FUNC-SC-001', 'module' => 'Functions', 'type' => 'SC', 'admin_msg' => 'Remember-me token encryption fails.', 'public_msg' => 'We could not prepare the remember-me cookie.', 'severity' => 'error'];
+    'code' => 'CI-FUNC-SC-001',
+    'module' => 'Functions',
+    'type' => 'SC',
+    'admin_msg' => 'Remember-me token encryption fails.',
+    'public_msg' => 'We could not prepare the remember-me cookie.',
+    'severity' => 'error'];
 
   const ERR_AUTH_DB_W_001 = [
     'code' => 'CI-AUTH-DB_W-001',
@@ -1363,10 +1389,20 @@
     'severity' => 'error'];
 
   const ERR_PROF_DB_R_001 = [
-    'code' => 'CI-PROF-DB_R-001', 'module' => 'Profile', 'type' => 'DB_R', 'admin_msg' => 'Active session fetch fails.', 'public_msg' => 'We could not load active sessions right now. Please try again.', 'severity' => 'error'];
+    'code' => 'CI-PROF-DB_R-001',
+    'module' => 'Profile',
+    'type' => 'DB_R',
+    'admin_msg' => 'Active session fetch fails.',
+    'public_msg' => 'We could not load active sessions right now. Please try again.',
+    'severity' => 'error'];
 
   const ERR_PROF_DB_R_002 = [
-    'code' => 'CI-PROF-DB_R-002', 'module' => 'Profile', 'type' => 'DB_R', 'admin_msg' => 'Active session fetch retries are exhausted.', 'public_msg' => 'We could not load active sessions right now. Please try again.', 'severity' => 'error'];
+    'code' => 'CI-PROF-DB_R-002',
+    'module' => 'Profile',
+    'type' => 'DB_R',
+    'admin_msg' => 'Active session fetch retries are exhausted.',
+    'public_msg' => 'We could not load active sessions right now. Please try again.',
+    'severity' => 'error'];
 
   const ERR_REGS_DB_W_001 = [
     'code' => 'CI-REGS-DB_W-001',
@@ -1416,6 +1452,77 @@
     'public_msg' => 'We could not complete the request right now. Please try again.',
     'severity' => 'error'];
 
+  const ERR_TSTR_DB_R_001 = [
+    'code' => 'CI-TSTR-DB_R-001',
+    'module' => 'Test Records',
+    'type' => 'DB_R',
+    'admin_msg' => 'Test definitions fetch fails.',
+    'public_msg' => 'We could not load test records right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_TSTR_DB_R_002 = [
+    'code' => 'CI-TSTR-DB_R-002',
+    'module' => 'Test Records',
+    'type' => 'DB_R',
+    'admin_msg' => 'Test definitions fetch retries are exhausted.',
+    'public_msg' => 'We could not load test records right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_TSTR_DB_R_003 = [
+    'code' => 'CI-TSTR-DB_R-003',
+    'module' => 'Test Records',
+    'type' => 'DB_R',
+    'admin_msg' => 'Performance stats fetch fails.',
+    'public_msg' => 'We could not load performance stats right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_TSTR_DB_R_004 = [
+    'code' => 'CI-TSTR-DB_R-004',
+    'module' => 'Test Records',
+    'type' => 'DB_R',
+    'admin_msg' => 'Performance stats fetch retries are exhausted.',
+    'public_msg' => 'We could not load performance stats right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_TSTR_DB_T_001 = [
+    'code' => 'CI-TSTR-DB_T-001',
+    'module' => 'Test Records',
+    'type' => 'DB_T',
+    'admin_msg' => 'Test creation transaction fails.',
+    'public_msg' => 'We could not save the test right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_TSTR_DB_T_002 = [
+    'code' => 'CI-TSTR-DB_T-002',
+    'module' => 'Test Records',
+    'type' => 'DB_T',
+    'admin_msg' => 'Test creation transaction retries are exhausted.',
+    'public_msg' => 'We could not save the test right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_TSTR_DB_T_003 = [
+    'code' => 'CI-TSTR-DB_T-003',
+    'module' => 'Test Records',
+    'type' => 'DB_T',
+    'admin_msg' => 'Test update transaction fails.',
+    'public_msg' => 'We could not update the test right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_TSTR_DB_T_004 = [
+    'code' => 'CI-TSTR-DB_T-004',
+    'module' => 'Test Records',
+    'type' => 'DB_T',
+    'admin_msg' => 'Test update transaction retries are exhausted.',
+    'public_msg' => 'We could not update the test right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_TSTR_DB_W_001 = [
+    'code' => 'CI-TSTR-DB_W-001',
+    'module' => 'Test Records',
+    'type' => 'DB_W',
+    'admin_msg' => 'Test deletion fails.',
+    'public_msg' => 'We could not delete the test right now. Please try again.',
+    'severity' => 'error'];
+  const ERR_TSTR_DB_W_002 = [
+    'code' => 'CI-TSTR-DB_W-002',
+    'module' => 'Test Records',
+    'type' => 'DB_W',
+    'admin_msg' => 'Test deletion retries are exhausted.',
+    'public_msg' => 'We could not delete the test right now. Please try again.',
+    'severity' => 'error'];
+
   const ERR_USRM_DB_W_001 = [
     'code' => 'CI-USRM-DB_W-001',
     'module' => 'User Manager',
@@ -1449,28 +1556,73 @@
     'severity' => 'error'];
 
   const ERR_USRM_DB_R_001 = [
-    'code' => 'CI-USRM-DB_R-001', 'module' => 'User Manager', 'type' => 'DB_R', 'admin_msg' => 'Student record fetch fails.', 'public_msg' => 'We could not load or validate user records right now. Please try again.', 'severity' => 'error'];
+    'code' => 'CI-USRM-DB_R-001',
+    'module' => 'User Manager',
+    'type' => 'DB_R',
+    'admin_msg' => 'Student record fetch fails.',
+    'public_msg' => 'We could not load or validate user records right now. Please try again.',
+    'severity' => 'error'];
 
   const ERR_USRM_DB_R_002 = [
-    'code' => 'CI-USRM-DB_R-002', 'module' => 'User Manager', 'type' => 'DB_R', 'admin_msg' => 'Student record fetch retries are exhausted.', 'public_msg' => 'We could not load or validate user records right now. Please try again.', 'severity' => 'error'];
+    'code' => 'CI-USRM-DB_R-002',
+    'module' => 'User Manager',
+    'type' => 'DB_R',
+    'admin_msg' => 'Student record fetch retries are exhausted.',
+    'public_msg' => 'We could not load or validate user records right now. Please try again.',
+    'severity' => 'error'];
 
   const ERR_USRM_DB_R_003 = [
-    'code' => 'CI-USRM-DB_R-003', 'module' => 'User Manager', 'type' => 'DB_R', 'admin_msg' => 'Faculty record fetch fails.', 'public_msg' => 'We could not load or validate user records right now. Please try again.', 'severity' => 'error'];
+    'code' => 'CI-USRM-DB_R-003',
+    'module' => 'User Manager',
+    'type' => 'DB_R',
+    'admin_msg' => 'Faculty record fetch fails.',
+    'public_msg' => 'We could not load or validate user records right now. Please try again.',
+    'severity' => 'error'];
 
   const ERR_USRM_DB_R_004 = [
-    'code' => 'CI-USRM-DB_R-004', 'module' => 'User Manager', 'type' => 'DB_R', 'admin_msg' => 'Faculty record fetch retries are exhausted.', 'public_msg' => 'We could not load or validate user records right now. Please try again.', 'severity' => 'error'];
+    'code' => 'CI-USRM-DB_R-004',
+    'module' => 'User Manager',
+    'type' => 'DB_R',
+    'admin_msg' => 'Faculty record fetch retries are exhausted.',
+    'public_msg' => 'We could not load or validate user records right now. Please try again.',
+    'severity' => 'error'];
 
   const ERR_USRM_DB_R_005 = [
-    'code' => 'CI-USRM-DB_R-005', 'module' => 'User Manager', 'type' => 'DB_R', 'admin_msg' => 'Administrator record fetch fails.', 'public_msg' => 'We could not load or validate user records right now. Please try again.', 'severity' => 'error'];
+    'code' => 'CI-USRM-DB_R-005',
+    'module' => 'User Manager',
+    'type' => 'DB_R',
+    'admin_msg' => 'Administrator record fetch fails.',
+    'public_msg' => 'We could not load or validate user records right now. Please try again.',
+    'severity' => 'error'];
 
   const ERR_USRM_DB_R_006 = [
-    'code' => 'CI-USRM-DB_R-006', 'module' => 'User Manager', 'type' => 'DB_R', 'admin_msg' => 'Administrator record fetch retries are exhausted.', 'public_msg' => 'We could not load or validate user records right now. Please try again.', 'severity' => 'error'];
+    'code' => 'CI-USRM-DB_R-006',
+    'module' => 'User Manager',
+    'type' => 'DB_R',
+    'admin_msg' => 'Administrator record fetch retries are exhausted.',
+    'public_msg' => 'We could not load or validate user records right now. Please try again.',
+    'severity' => 'error'];
 
   const ERR_USRM_DB_R_007 = [
-    'code' => 'CI-USRM-DB_R-007', 'module' => 'User Manager', 'type' => 'DB_R', 'admin_msg' => 'Managed usercode lookup fails.', 'public_msg' => 'We could not load or validate user records right now. Please try again.', 'severity' => 'error'];
+    'code' => 'CI-USRM-DB_R-007',
+    'module' => 'User Manager',
+    'type' => 'DB_R',
+    'admin_msg' => 'Managed usercode lookup fails.',
+    'public_msg' => 'We could not load or validate user records right now. Please try again.',
+    'severity' => 'error'];
 
   const ERR_USRM_DB_R_008 = [
-    'code' => 'CI-USRM-DB_R-008', 'module' => 'User Manager', 'type' => 'DB_R', 'admin_msg' => 'Student duplicate-field validation fails.', 'public_msg' => 'We could not load or validate user records right now. Please try again.', 'severity' => 'error'];
+    'code' => 'CI-USRM-DB_R-008',
+    'module' => 'User Manager',
+    'type' => 'DB_R',
+    'admin_msg' => 'Student duplicate-field validation fails.',
+    'public_msg' => 'We could not load or validate user records right now. Please try again.',
+    'severity' => 'error'];
 
   const ERR_USRM_DB_R_009 = [
-    'code' => 'CI-USRM-DB_R-009', 'module' => 'User Manager', 'type' => 'DB_R', 'admin_msg' => 'Faculty duplicate-field validation fails.', 'public_msg' => 'We could not load or validate user records right now. Please try again.', 'severity' => 'error'];
+    'code' => 'CI-USRM-DB_R-009',
+    'module' => 'User Manager',
+    'type' => 'DB_R',
+    'admin_msg' => 'Faculty duplicate-field validation fails.',
+    'public_msg' => 'We could not load or validate user records right now. Please try again.',
+    'severity' => 'error'];

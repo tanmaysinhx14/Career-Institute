@@ -62,7 +62,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_R_013,
+            errorCode: ERR_FUNC_DB_R_015,
             usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
             userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
@@ -74,7 +74,7 @@
       if ($currentAttemptForFetchingDatabaseRateLimitStatus === $maxRetriesForFetchingDatabaseRateLimitStatus) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_FUNC_DB_R_014,
+          errorCode: ERR_FUNC_DB_R_016,
           usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
           userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
           url: getCurrentURL(),
@@ -158,7 +158,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_R_015,
+            errorCode: ERR_FUNC_DB_R_017,
             usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
             userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
@@ -170,7 +170,7 @@
       if ($currentAttemptForRegisteringDatabaseRateLimitFailure === $maxRetriesForRegisteringDatabaseRateLimitFailure) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_FUNC_DB_R_016,
+          errorCode: ERR_FUNC_DB_R_018,
           usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
           userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
           url: getCurrentURL(),
@@ -204,7 +204,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_R_017,
+            errorCode: ERR_FUNC_DB_R_019,
             usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
             userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
@@ -216,7 +216,7 @@
       if ($currentAttemptForClearingDatabaseRateLimit === $maxRetriesForClearingDatabaseRateLimit) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_FUNC_DB_R_018,
+          errorCode: ERR_FUNC_DB_R_020,
           usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
           userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
           url: getCurrentURL(),
@@ -262,7 +262,7 @@
           $cache[$cacheKey] = false;
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_R_019,
+            errorCode: ERR_FUNC_DB_R_021,
             usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
             userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
@@ -275,7 +275,7 @@
         $cache[$cacheKey] = false;
         logAppError(
           db2: $db2,
-          errorCode: ERR_FUNC_DB_R_020,
+          errorCode: ERR_FUNC_DB_R_022,
           usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
           userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
           url: getCurrentURL(),
@@ -328,7 +328,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_R_021,
+            errorCode: ERR_FUNC_DB_R_023,
             usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
             userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
@@ -340,7 +340,7 @@
       if ($currentAttemptForFetchingUserTimestampRateLimitStatus === $maxRetriesForFetchingUserTimestampRateLimitStatus) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_FUNC_DB_R_022,
+          errorCode: ERR_FUNC_DB_R_024,
           usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
           userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
           url: getCurrentURL(),
@@ -384,7 +384,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_R_023,
+            errorCode: ERR_FUNC_DB_R_025,
             usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
             userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
@@ -396,7 +396,7 @@
       if ($currentAttemptForTouchingUserRateLimitTimestamp === $maxRetriesForTouchingUserRateLimitTimestamp) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_FUNC_DB_R_024,
+          errorCode: ERR_FUNC_DB_R_026,
           usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
           userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
           url: getCurrentURL(),
