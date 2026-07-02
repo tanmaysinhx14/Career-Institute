@@ -61,7 +61,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_FUNC_DB_R_013,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
@@ -73,7 +73,7 @@
       }
       if ($currentAttemptForFetchingDatabaseRateLimitStatus === $maxRetriesForFetchingDatabaseRateLimitStatus) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_FUNC_DB_R_014,
           usercode: $_SESSION['usercode'] ?? null,
           userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
@@ -87,7 +87,7 @@
   }
 
   /**
-   * @param PDO $db
+   * @param PDO $db2
    * @param string $actionKey
    * @param string $identityHash
    * @param int $maxAttempts
@@ -95,7 +95,7 @@
    * @param int $blockSeconds
    * @return int
    */
-  function registerDatabaseRateLimitFailure(PDO $db, string $actionKey, string $identityHash, int $maxAttempts = 5, int $windowSeconds = 900, int $blockSeconds = 300): int {
+  function registerDatabaseRateLimitFailure(PDO $db2, string $actionKey, string $identityHash, int $maxAttempts = 5, int $windowSeconds = 900, int $blockSeconds = 300): int {
     $maxRetriesForRegisteringDatabaseRateLimitFailure = 3;
     for ($currentAttemptForRegisteringDatabaseRateLimitFailure = 1;
       $currentAttemptForRegisteringDatabaseRateLimitFailure <= $maxRetriesForRegisteringDatabaseRateLimitFailure;
@@ -108,7 +108,7 @@
         $attempts = 1;
         $windowStartedAtStored = $nowStored;
 
-        $stmt = $db->prepare(query: 'SELECT attempts, window_started_at, blocked_until FROM app_rate_limits WHERE limiter_key = :limiter_key LIMIT 1');
+        $stmt = $db2->prepare(query: 'SELECT attempts, window_started_at, blocked_until FROM app_rate_limits WHERE limiter_key = :limiter_key LIMIT 1');
         $stmt->bindValue(param: ':limiter_key', value: $limiterKey);
         $stmt->execute();
         $record = $stmt->fetch(mode: PDO::FETCH_ASSOC) ?: null;
@@ -132,7 +132,7 @@
           $windowStartedAtStored = $nowStored;
         }
 
-        $upsert = $db->prepare(query: 'INSERT INTO app_rate_limits
+        $upsert = $db2->prepare(query: 'INSERT INTO app_rate_limits
           (limiter_key, action_key, identity_hash, attempts, window_started_at, blocked_until, last_attempt_at, updated_at)
          VALUES
           (:limiter_key, :action_key, :identity_hash, :attempts, :window_started_at, :blocked_until, :last_attempt_at, :updated_at)
@@ -157,7 +157,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db,
+            db2: $db2,
             errorCode: ERR_FUNC_DB_R_015,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
@@ -169,7 +169,7 @@
       }
       if ($currentAttemptForRegisteringDatabaseRateLimitFailure === $maxRetriesForRegisteringDatabaseRateLimitFailure) {
         logAppError(
-          db: $db,
+          db2: $db2,
           errorCode: ERR_FUNC_DB_R_016,
           usercode: $_SESSION['usercode'] ?? null,
           userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
@@ -183,18 +183,18 @@
   }
 
   /**
-   * @param PDO $db
+   * @param PDO $db2
    * @param string $actionKey
    * @param string $identityHash
    * @return void
    */
-  function clearDatabaseRateLimit(PDO $db, string $actionKey, string $identityHash): void {
+  function clearDatabaseRateLimit(PDO $db2, string $actionKey, string $identityHash): void {
     $maxRetriesForClearingDatabaseRateLimit = 3;
     for ($currentAttemptForClearingDatabaseRateLimit = 1;
       $currentAttemptForClearingDatabaseRateLimit <= $maxRetriesForClearingDatabaseRateLimit;
       $currentAttemptForClearingDatabaseRateLimit++) {
       try {
-        $stmt = $db->prepare(query: 'DELETE FROM app_rate_limits WHERE limiter_key = :limiter_key LIMIT 1');
+        $stmt = $db2->prepare(query: 'DELETE FROM app_rate_limits WHERE limiter_key = :limiter_key LIMIT 1');
         $stmt->bindValue(param: ':limiter_key', value: getRateLimitRecordKey(actionKey: $actionKey, identityHash: $identityHash));
         $stmt->execute();
 
@@ -203,7 +203,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db,
+            db2: $db2,
             errorCode: ERR_FUNC_DB_R_017,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
@@ -215,7 +215,7 @@
       }
       if ($currentAttemptForClearingDatabaseRateLimit === $maxRetriesForClearingDatabaseRateLimit) {
         logAppError(
-          db: $db,
+          db2: $db2,
           errorCode: ERR_FUNC_DB_R_018,
           usercode: $_SESSION['usercode'] ?? null,
           userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
@@ -228,19 +228,20 @@
   }
 
   /**
-   * @param PDO $db
+   * @param PDO $db1
    * @param string $table
-   * @param string $column
+   * @param string $cname
+   * @param PDO $db2
    * @return bool
    */
-  function databaseColumnExists(PDO $db, string $table, string $column): bool {
+  function databaseColumnExists(PDO $db1, string $table, string $cname, PDO $db2): bool {
     static $cache = [];
 
-    if (!isValidSqlIdentifier(identifier: $table) || !isValidSqlIdentifier(identifier: $column)) {
+    if (!isValidSqlIdentifier(identifier: $table) || !isValidSqlIdentifier(identifier: $cname)) {
       return false;
     }
 
-    $cacheKey = $table . '.' . $column;
+    $cacheKey = $table . '.' . $cname;
     if (array_key_exists(key: $cacheKey, array: $cache)) {
       return $cache[$cacheKey];
     }
@@ -250,8 +251,8 @@
       $currentAttemptForCheckingDatabaseColumnExists <= $maxRetriesForCheckingDatabaseColumnExists;
       $currentAttemptForCheckingDatabaseColumnExists++) {
       try {
-        $stmt = $db->prepare(query: 'SHOW COLUMNS FROM `' . $table . '` LIKE :column');
-        $stmt->bindValue(param: ':column', value: $column);
+        $stmt = $db1->prepare(query: 'SHOW COLUMNS FROM `' . $table . '` LIKE :column');
+        $stmt->bindValue(param: ':column', value: $cname);
         $stmt->execute();
         $cache[$cacheKey] = $stmt->fetch(mode: PDO::FETCH_ASSOC) !== false;
         return $cache[$cacheKey];
@@ -260,7 +261,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           $cache[$cacheKey] = false;
           logAppError(
-            db: $db,
+            db2: $db2,
             errorCode: ERR_FUNC_DB_R_019,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
@@ -273,7 +274,7 @@
       if ($currentAttemptForCheckingDatabaseColumnExists === $maxRetriesForCheckingDatabaseColumnExists) {
         $cache[$cacheKey] = false;
         logAppError(
-          db: $db,
+          db2: $db2,
           errorCode: ERR_FUNC_DB_R_020,
           usercode: $_SESSION['usercode'] ?? null,
           userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
@@ -287,17 +288,18 @@
   }
 
   /**
-   * @param PDO $db
+   * @param PDO $db1
    * @param string $role
    * @param string $userCode
-   * @param string $column
+   * @param string $cname
    * @param int $cooldownSeconds
+   * @param PDO $db2
    * @return array
    */
-  function getUserTimestampRateLimitStatus(PDO $db, string $role, string $userCode, string $column, int $cooldownSeconds): array {
-    $roleMap = getRoleDatabaseMap(role: $role);
+  function getUserTimestampRateLimitStatus(PDO $db1, string $role, string $userCode, string $cname, int $cooldownSeconds, PDO $db2): array {
+    $roleMap = getRoleDatabaseMap(userRole: $role);
 
-    if (is_null(value: $roleMap) || !isValidSqlIdentifier(identifier: $column) || !databaseColumnExists(db: $db, table: $roleMap['timestamps_table'], column: $column)) {
+    if (is_null(value: $roleMap) || !isValidSqlIdentifier(identifier: $cname) || !databaseColumnExists(db1: $db1, table: $roleMap['timestamps_table'], cname: $cname, db2: $db2)) {
       return ['limited' => false, 'retry_after' => 0];
     }
 
@@ -306,7 +308,7 @@
       $currentAttemptForFetchingUserTimestampRateLimitStatus <= $maxRetriesForFetchingUserTimestampRateLimitStatus;
       $currentAttemptForFetchingUserTimestampRateLimitStatus++) {
       try {
-        $stmt = $db->prepare(query: 'SELECT `' . $column . '` AS rate_limit_timestamp
+        $stmt = $db1->prepare(query: 'SELECT `' . $cname . '` AS rate_limit_timestamp
          FROM `' . $roleMap['timestamps_table'] . '`
          WHERE `' . $roleMap['usercode_column'] . '` = :usercode
          LIMIT 1');
@@ -325,7 +327,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db,
+            db2: $db2,
             errorCode: ERR_FUNC_DB_R_021,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
@@ -337,7 +339,7 @@
       }
       if ($currentAttemptForFetchingUserTimestampRateLimitStatus === $maxRetriesForFetchingUserTimestampRateLimitStatus) {
         logAppError(
-          db: $db,
+          db2: $db2,
           errorCode: ERR_FUNC_DB_R_022,
           usercode: $_SESSION['usercode'] ?? null,
           userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
@@ -351,16 +353,17 @@
   }
 
   /**
-   * @param PDO $db
+   * @param PDO $db1
    * @param string $role
    * @param string $userCode
-   * @param string $column
+   * @param string $cname
+   * @param PDO $db2
    * @return bool
    */
-  function touchUserRateLimitTimestamp(PDO $db, string $role, string $userCode, string $column): bool {
-    $roleMap = getRoleDatabaseMap(role: $role);
+  function touchUserRateLimitTimestamp(PDO $db1, string $role, string $userCode, string $cname, PDO $db2): bool {
+    $roleMap = getRoleDatabaseMap(userRole: $role);
 
-    if (is_null(value: $roleMap) || !isValidSqlIdentifier(identifier: $column) || !databaseColumnExists(db: $db, table: $roleMap['timestamps_table'], column: $column)) {
+    if (is_null(value: $roleMap) || !isValidSqlIdentifier(identifier: $cname) || !databaseColumnExists(db1: $db1, table: $roleMap['timestamps_table'], cname: $cname, db2: $db2)) {
       return true;
     }
 
@@ -369,8 +372,8 @@
       $currentAttemptForTouchingUserRateLimitTimestamp <= $maxRetriesForTouchingUserRateLimitTimestamp;
       $currentAttemptForTouchingUserRateLimitTimestamp++) {
       try {
-        $stmt = $db->prepare(query: 'UPDATE `' . $roleMap['timestamps_table'] . '`
-         SET `' . $column . '` = :timestamp
+        $stmt = $db1->prepare(query: 'UPDATE `' . $roleMap['timestamps_table'] . '`
+         SET `' . $cname . '` = :timestamp
          WHERE `' . $roleMap['usercode_column'] . '` = :usercode
          LIMIT 1');
         $stmt->bindValue(param: ':timestamp', value: getCurrentTimestamp());
@@ -380,7 +383,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db,
+            db2: $db2,
             errorCode: ERR_FUNC_DB_R_023,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
@@ -392,7 +395,7 @@
       }
       if ($currentAttemptForTouchingUserRateLimitTimestamp === $maxRetriesForTouchingUserRateLimitTimestamp) {
         logAppError(
-          db: $db,
+          db2: $db2,
           errorCode: ERR_FUNC_DB_R_024,
           usercode: $_SESSION['usercode'] ?? null,
           userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,

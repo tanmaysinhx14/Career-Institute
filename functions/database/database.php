@@ -42,11 +42,11 @@
 
   /** Returns the database map for a given role; returns null if the role is not recognized.
    *
-   * @param string $role
+   * @param string $userRole
    * @return array|null
    */
-  function getRoleDatabaseMap(string $role): ?array {
-    return match ($role) {
+  function getRoleDatabaseMap(string $userRole): ?array {
+    return match ($userRole) {
       'student' => [
         'role' => 'student',
         'prefix' => 'ST',
@@ -110,7 +110,7 @@
    * @return array|null
    */
   function getTableArray(string $userRole): ?array {
-    $roleMap = getRoleDatabaseMap(role: $userRole);
+    $roleMap = getRoleDatabaseMap(userRole: $userRole);
 
     if (is_null(value: $roleMap)) {
       return null;

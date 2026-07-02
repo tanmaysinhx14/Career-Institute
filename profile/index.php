@@ -280,7 +280,7 @@
                       </div>
 
                       <?php
-                        $array_batchlist = retrieveActiveBatchlist(db: $db2);
+                        $array_batchlist = retrieveActiveBatchlist(db2: $db2);
                         $batches = array_values(array: json_decode(json: $array_batchlist["value"], associative: true));
                         $prettyMap = [];
                         foreach ($batches as $code) {

@@ -7,7 +7,7 @@
    * @return array
    */
   function runUserManagerBackend(PDO $db1, PDO $db2): array {
-    $batchListConfig = retrieveActiveBatchlist(db: $db2);
+    $batchListConfig = retrieveActiveBatchlist(db2: $db2);
     $activeBatchList = json_decode(json: (string)($batchListConfig['value'] ?? '[]'), associative: true);
     if (!is_array(value: $activeBatchList)) {
       $activeBatchList = [];
@@ -42,8 +42,17 @@
         string: json_encode(value: $record, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), flags: ENT_QUOTES, encoding: 'UTF-8');
     }
 
-    function ciFetchStudentRecords(PDO $db): array {
-      try {
+    /**
+     * Fetch student records for user management.
+     *
+     * @param PDO $db
+     * @param PDO $db2
+     * @return array
+     */
+    function ciFetchStudentRecords(PDO $db, PDO $db2): array {
+      $maxRetriesForFetchingStudentRecords = 3;
+      for ($currentAttemptForFetchingStudentRecords = 1; $currentAttemptForFetchingStudentRecords <= $maxRetriesForFetchingStudentRecords; $currentAttemptForFetchingStudentRecords++) {
+        try {
         $stmt = $db->query(
           query: 'SELECT sd.student_id,
                     sd.student_usercode,
@@ -75,15 +84,36 @@
               ON sd.student_id = st.student_id
             ORDER BY sd.student_id DESC');
 
-        return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+          return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+        }
+        catch (PDOException $ex) {
+          if (!isRetryablePdoException(ex: $ex)) {
+            logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_001, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching student records: ' . $ex->getMessage());
+            setToast(message: ERR_USRM_DB_R_001['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_R_001['code']);
+            return [];
+          }
+        }
+        if ($currentAttemptForFetchingStudentRecords === $maxRetriesForFetchingStudentRecords) {
+          logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_002, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching student records: Max retry attempts exhausted.');
+          setToast(message: ERR_USRM_DB_R_002['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_R_002['code']);
+          return [];
+        }
+        sleep(seconds: 2 ** $currentAttemptForFetchingStudentRecords);
       }
-      catch (PDOException) {
-        return [];
-      }
+      return [];
     }
 
-    function ciFetchFacultyRecords(PDO $db): array {
-      try {
+    /**
+     * Fetch faculty records for user management.
+     *
+     * @param PDO $db
+     * @param PDO $db2
+     * @return array
+     */
+    function ciFetchFacultyRecords(PDO $db, PDO $db2): array {
+      $maxRetriesForFetchingFacultyRecords = 3;
+      for ($currentAttemptForFetchingFacultyRecords = 1; $currentAttemptForFetchingFacultyRecords <= $maxRetriesForFetchingFacultyRecords; $currentAttemptForFetchingFacultyRecords++) {
+        try {
         $stmt = $db->query(
           query: 'SELECT fd.faculty_id,
                     fd.faculty_usercode,
@@ -109,15 +139,36 @@
               ON fd.faculty_id = ft.faculty_id
             ORDER BY fd.faculty_id DESC');
 
-        return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+          return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+        }
+        catch (PDOException $ex) {
+          if (!isRetryablePdoException(ex: $ex)) {
+            logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_003, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching faculty records: ' . $ex->getMessage());
+            setToast(message: ERR_USRM_DB_R_003['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_R_003['code']);
+            return [];
+          }
+        }
+        if ($currentAttemptForFetchingFacultyRecords === $maxRetriesForFetchingFacultyRecords) {
+          logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_004, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching faculty records: Max retry attempts exhausted.');
+          setToast(message: ERR_USRM_DB_R_004['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_R_004['code']);
+          return [];
+        }
+        sleep(seconds: 2 ** $currentAttemptForFetchingFacultyRecords);
       }
-      catch (PDOException) {
-        return [];
-      }
+      return [];
     }
 
-    function ciFetchAdminRecords(PDO $db): array {
-      try {
+    /**
+     * Fetch administrator records for user management.
+     *
+     * @param PDO $db
+     * @param PDO $db2
+     * @return array
+     */
+    function ciFetchAdminRecords(PDO $db, PDO $db2): array {
+      $maxRetriesForFetchingAdminRecords = 3;
+      for ($currentAttemptForFetchingAdminRecords = 1; $currentAttemptForFetchingAdminRecords <= $maxRetriesForFetchingAdminRecords; $currentAttemptForFetchingAdminRecords++) {
+        try {
         $stmt = $db->query(
           query: 'SELECT admin_id,
                     admin_usercode,
@@ -129,13 +180,33 @@
             FROM admin_details
             ORDER BY admin_id DESC');
 
-        return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+          return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+        }
+        catch (PDOException $ex) {
+          if (!isRetryablePdoException(ex: $ex)) {
+            logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_005, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching administrator records: ' . $ex->getMessage());
+            setToast(message: ERR_USRM_DB_R_005['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_R_005['code']);
+            return [];
+          }
+        }
+        if ($currentAttemptForFetchingAdminRecords === $maxRetriesForFetchingAdminRecords) {
+          logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_006, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching administrator records: Max retry attempts exhausted.');
+          setToast(message: ERR_USRM_DB_R_006['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_R_006['code']);
+          return [];
+        }
+        sleep(seconds: 2 ** $currentAttemptForFetchingAdminRecords);
       }
-      catch (PDOException) {
-        return [];
-      }
+      return [];
     }
 
+    /**
+     * Check whether another student record uses an email.
+     *
+     * @param PDO $db
+     * @param string $email
+     * @param int $studentId
+     * @return bool
+     */
     function ciStudentEmailExists(PDO $db, string $email, int $studentId): bool {
       $stmt = $db->prepare(query: 'SELECT student_id FROM student_details WHERE student_email = :email AND student_id != :id LIMIT 1');
       $stmt->bindValue(param: ':email', value: $email);
@@ -145,6 +216,14 @@
       return $stmt->fetchColumn() !== false;
     }
 
+    /**
+     * Check whether another student record uses a username.
+     *
+     * @param PDO $db
+     * @param string $username
+     * @param int $studentId
+     * @return bool
+     */
     function ciStudentUsernameExists(PDO $db, string $username, int $studentId): bool {
       $stmt = $db->prepare(query: 'SELECT student_id FROM student_details WHERE student_username = :username AND student_id != :id LIMIT 1');
       $stmt->bindValue(param: ':username', value: $username);
@@ -154,6 +233,14 @@
       return $stmt->fetchColumn() !== false;
     }
 
+    /**
+     * Check whether another faculty record uses an email.
+     *
+     * @param PDO $db
+     * @param string $email
+     * @param int $facultyId
+     * @return bool
+     */
     function ciFacultyEmailExists(PDO $db, string $email, int $facultyId): bool {
       $stmt = $db->prepare(query: 'SELECT faculty_id FROM faculty_details WHERE faculty_email = :email AND faculty_id != :id LIMIT 1');
       $stmt->bindValue(param: ':email', value: $email);
@@ -163,6 +250,14 @@
       return $stmt->fetchColumn() !== false;
     }
 
+    /**
+     * Check whether another faculty record uses a username.
+     *
+     * @param PDO $db
+     * @param string $username
+     * @param int $facultyId
+     * @return bool
+     */
     function ciFacultyUsernameExists(PDO $db, string $username, int $facultyId): bool {
       $stmt = $db->prepare(query: 'SELECT faculty_id FROM faculty_details WHERE faculty_username = :username AND faculty_id != :id LIMIT 1');
       $stmt->bindValue(param: ':username', value: $username);
@@ -172,13 +267,29 @@
       return $stmt->fetchColumn() !== false;
     }
 
-    function ciFetchUsercodeById(PDO $db, string $table, string $idColumn, string $usercodeColumn, int $id): ?string {
-      $stmt = $db->prepare(query: "SELECT $usercodeColumn FROM $table WHERE $idColumn = :id LIMIT 1");
-      $stmt->bindValue(param: ':id', value: $id, type: PDO::PARAM_INT);
-      $stmt->execute();
-
-      $usercode = $stmt->fetchColumn();
-      return is_string(value: $usercode) && $usercode !== '' ? $usercode : null;
+    /**
+     * Fetch a usercode for a selected record.
+     *
+     * @param PDO $db
+     * @param PDO $db2
+     * @param string $table
+     * @param string $idColumn
+     * @param string $usercodeColumn
+     * @param int $id
+     * @return string|null
+     */
+    function ciFetchUsercodeById(PDO $db, PDO $db2, string $table, string $idColumn, string $usercodeColumn, int $id): ?string {
+      try {
+        $stmt = $db->prepare(query: "SELECT $usercodeColumn FROM $table WHERE $idColumn = :id LIMIT 1");
+        $stmt->bindValue(param: ':id', value: $id, type: PDO::PARAM_INT);
+        $stmt->execute();
+        $usercode = $stmt->fetchColumn();
+        return is_string(value: $usercode) && $usercode !== '' ? $usercode : null;
+      }
+      catch (PDOException $ex) {
+        logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_007, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching a managed usercode: ' . $ex->getMessage());
+        return null;
+      }
     }
 
     $allowedParameter = ['student', 'faculty', 'admin', null];
@@ -255,7 +366,8 @@
               $isValid = false;
             }
           }
-          catch (PDOException) {
+          catch (PDOException $ex) {
+            logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_007, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error validating student duplicate fields: ' . $ex->getMessage());
             setToast(message: 'Unable to validate the student record. Please try again.', type: 'danger');
             $isValid = false;
           }
@@ -338,10 +450,10 @@
               if (!isRetryablePdoException(ex: $ex)) {
                 setToast(message: ERR_USRM_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_001['code']);
                 logAppError(
-                  db: $db2,
+                  db2: $db2,
                   errorCode: ERR_USRM_DB_W_001,
-                  usercode: null,
-                  userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+                  usercode: $_SESSION['usercode'],
+                  userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
                   url: getCurrentURL(),
                   detail: 'Error updating student record: ' . $ex->getMessage()
                 );
@@ -376,7 +488,7 @@
         $emailPreference = isset($_POST['edit_faculty_has_opted_email_communication']) ? 1 : 0;
 
         $rawEditPairs = json_decode(json: $_POST['edit_faculty_batch_subject_map'] ?? '[]', associative: true) ?: [];
-        $activeSubjectsRaw = retrieveActiveSubjectlist(db: $db2);
+        $activeSubjectsRaw = retrieveActiveSubjectlist(db2: $db2);
         $activeSubjectsList = json_decode(json: $activeSubjectsRaw['value'] ?? '[]', associative: true) ?: [];
 
         $editPairs = [];
@@ -424,7 +536,8 @@
               $isValid = false;
             }
           }
-          catch (PDOException) {
+          catch (PDOException $ex) {
+            logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_007, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error validating faculty duplicate fields: ' . $ex->getMessage());
             setToast(message: 'Unable to validate the faculty record. Please try again.', type: 'danger');
             $isValid = false;
           }
@@ -496,10 +609,10 @@
               if (!isRetryablePdoException(ex: $ex)) {
                 setToast(message: ERR_USRM_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_002['code']);
                 logAppError(
-                  db: $db2,
+                  db2: $db2,
                   errorCode: ERR_USRM_DB_W_002,
-                  usercode: null,
-                  userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+                  usercode: $_SESSION['usercode'],
+                  userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
                   url: getCurrentURL(),
                   detail: 'Error updating faculty record: ' . $ex->getMessage()
                 );
@@ -526,7 +639,7 @@
         unsetCsrfToken();
 
         $studentId = (int)($_POST['delete_student_id'] ?? 0);
-        $studentUsercode = $studentId > 0 ? ciFetchUsercodeById(db: $db1, table: 'student_details', idColumn: 'student_id', usercodeColumn: 'student_usercode', id: $studentId) : null;
+        $studentUsercode = $studentId > 0 ? ciFetchUsercodeById(db: $db1, db2: $db2, table: 'student_details', idColumn: 'student_id', usercodeColumn: 'student_usercode', id: $studentId) : null;
 
         if (is_null(value: $studentUsercode)) {
           setToast(message: 'Invalid student record. Please try again.', type: 'danger');
@@ -587,7 +700,7 @@
               if (!isRetryablePdoException(ex: $ex)) {
                 setToast(message: ERR_USRM_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_003['code']);
                 logAppError(
-                  db: $db2,
+                  db2: $db2,
                   errorCode: ERR_USRM_DB_W_003,
                   usercode: $studentUsercode,
                   userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
@@ -617,7 +730,7 @@
         unsetCsrfToken();
 
         $facultyId = (int)($_POST['delete_faculty_id'] ?? 0);
-        $facultyUsercode = $facultyId > 0 ? ciFetchUsercodeById(db: $db1, table: 'faculty_details', idColumn: 'faculty_id', usercodeColumn: 'faculty_usercode', id: $facultyId) : null;
+        $facultyUsercode = $facultyId > 0 ? ciFetchUsercodeById(db: $db1, db2: $db2, table: 'faculty_details', idColumn: 'faculty_id', usercodeColumn: 'faculty_usercode', id: $facultyId) : null;
 
         if (is_null(value: $facultyUsercode)) {
           setToast(message: 'Invalid faculty record. Please try again.', type: 'danger');
@@ -672,7 +785,7 @@
               if (!isRetryablePdoException(ex: $ex)) {
                 setToast(message: ERR_USRM_DB_W_004['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_004['code']);
                 logAppError(
-                  db: $db2,
+                  db2: $db2,
                   errorCode: ERR_USRM_DB_W_004,
                   usercode: $facultyUsercode,
                   userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
@@ -701,19 +814,19 @@
     $pageSubheading = 'Choose a record type to inspect account data.';
 
     if (checkForEquality(value1: $viewParameter, value2: 'student', equalityType: 'strict')) {
-      $fetchedRecords = ciFetchStudentRecords(db: $db1);
+      $fetchedRecords = ciFetchStudentRecords(db: $db1, db2: $db2);
       $activeRecordRole = 'student';
       $pageHeading = 'Student Records';
       $pageSubheading = 'View, edit, or delete registered student accounts.';
     }
     elseif (checkForEquality(value1: $viewParameter, value2: 'faculty', equalityType: 'strict')) {
-      $fetchedRecords = ciFetchFacultyRecords(db: $db1);
+      $fetchedRecords = ciFetchFacultyRecords(db: $db1, db2: $db2);
       $activeRecordRole = 'faculty';
       $pageHeading = 'Faculty Records';
       $pageSubheading = 'View, edit, or delete registered faculty accounts.';
     }
     elseif (checkForEquality(value1: $viewParameter, value2: 'admin', equalityType: 'strict')) {
-      $fetchedRecords = ciFetchAdminRecords(db: $db1);
+      $fetchedRecords = ciFetchAdminRecords(db: $db1, db2: $db2);
       $activeRecordRole = 'admin';
       $pageHeading = 'Admin Records';
       $pageSubheading = 'View registered administrator accounts.';

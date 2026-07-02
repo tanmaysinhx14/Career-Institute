@@ -16,7 +16,7 @@
   $activeSubjectsRaw = retrieveActiveSubjectlist(db2: $db2);
   $activeSubjectsList = json_decode(json: $activeSubjectsRaw['value'] ?? '[]', associative: true) ?: [];
 
-  $facultyRecords = fetchFacultyRecords(db: $db1);
+  $facultyRecords = fetchFacultyRecords(db: $db1, db2: $db2);
 
   // Backend for Faculty Account Creation
   if (isset($_POST['createFacultyBtn'])) {
@@ -89,10 +89,10 @@
         $finalUsername = !empty($editUsername) ? $editUsername : null;
         $finalBio = !empty($editBio) ? $editBio : null;
 
-        if (isFacultyEmailDuplicate(db: $db1, email: $editEmail, excludeId: $editId)) { // Check for pre-existing email values
+        if (isFacultyEmailDuplicate(db: $db1, db2: $db2, email: $editEmail, excludeId: $editId)) { // Check for pre-existing email values
           setToast(message: 'This email address is already in use by another faculty member.', type: 'danger');
         }
-        elseif (isFacultyUsernameDuplicate(db: $db1, username: $finalUsername, excludeId: $editId)) { // Check for pre-existing username values
+        elseif (isFacultyUsernameDuplicate(db: $db1, db2: $db2, username: $finalUsername, excludeId: $editId)) { // Check for pre-existing username values
           setToast(message: 'This username is already taken by another faculty member.', type: 'danger');
         }
         else {
@@ -119,7 +119,7 @@
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
-  $facultyRecords = fetchFacultyRecords(db: $db1);
+  $facultyRecords = fetchFacultyRecords(db: $db1, db2: $db2);
   $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 ?>
 

@@ -72,10 +72,10 @@
         $challengeEmail = null;
         $knownIdentity = !is_null(value: $resetIdentity);
 
-        if (!checkLoginStatus(db: $db1)) {
+        if (!checkLoginStatus(db1: $db1, db2: $db2)) {
           $enteredEmail = escapeOutput(value: $_POST['email']) ?? null;
           $requestedRole = escapeOutput(value: $_POST['chosen_userRole']) ?? null;
-          $roleMap = getRoleDatabaseMap(role: (string)$requestedRole);
+          $roleMap = getRoleDatabaseMap(userRole: (string)$requestedRole);
 
           $challengeRole = is_string(value: $requestedRole) ? $requestedRole : '';
           $challengeEmail = is_string(value: $enteredEmail) ? $enteredEmail : '';
@@ -93,8 +93,7 @@
             setToast(message: 'Please choose the account type for password reset.', type: 'danger');
           }
           else {
-            $resetRecord = fetchUserRecordByRoleAndLookup(
-              db: $db1, role: $requestedRole, lookupColumn: $roleMap['email_column'], lookupValue: $enteredEmail);
+            $resetRecord = fetchUserRecordByRoleAndLookup(db1: $db1, role: $requestedRole, lookupColumn: $roleMap['email_column'], lookupValue: $enteredEmail, db2: $db2);
 
             if (!is_null(value: $resetRecord)) {
               $resetIdentity = ['role' => $requestedRole, 'usercode' => $resetRecord[$roleMap['usercode_column']], 'email' => $enteredEmail, 'record' => $resetRecord,];
@@ -115,7 +114,7 @@
           $challengeEmail = $resetIdentity['email'];
         }
 
-        $generatedOTP = generatePasswordResetOTP();
+        $generatedOTP = generatePasswordResetOTP(db2: $db2);
 
         if (!is_null(value: $resetIdentity)) {
           $userRole = $resetIdentity['role'];
@@ -262,7 +261,7 @@
         redirectTo(url: './?stage=requestOTP');
       }
       else {
-        $roleMap = getRoleDatabaseMap(role: $resetIdentity['role']);
+        $roleMap = getRoleDatabaseMap(userRole: $resetIdentity['role']);
         $hashedPassword = password_hash(password: $updatedNewPassword, algo: PASSWORD_DEFAULT);
 
         updateUserPassword(db1: $db1, db2: $db2, roleMap: $roleMap, resetIdentity: $resetIdentity, hashedPassword: $hashedPassword, passwordResetChallenge: $passwordResetChallenge, passwordResetVerifyRateLimitKey: $passwordResetVerifyRateLimitKey);
@@ -277,13 +276,13 @@
 
   require_once '../components/accounts/header.php';
 
-  $passwordResetBackUrl = checkForEquality(value1: checkLoginStatus(db: $db1), value2: true, equalityType: 'strict') ? '../dashboard/' : '../login/';
-  $passwordResetBackLabel = checkForEquality(value1: checkLoginStatus(db: $db1), value2: true, equalityType: 'strict') ? 'Dashboard' : 'Login';
-  if (checkForEquality(value1: checkLoginStatus(db: $db1), value2: true, equalityType: 'strict')) {
+  $passwordResetBackUrl = checkForEquality(value1: checkLoginStatus(db1: $db1, db2: $db2), value2: true, equalityType: 'strict') ? '../dashboard/' : '../login/';
+  $passwordResetBackLabel = checkForEquality(value1: checkLoginStatus(db1: $db1, db2: $db2), value2: true, equalityType: 'strict') ? 'Dashboard' : 'Login';
+  if (checkForEquality(value1: checkLoginStatus(db1: $db1, db2: $db2), value2: true, equalityType: 'strict')) {
     $breadcrumb_url_1 = '../dashboard/';
     $breadcrumb_title_1 = 'Dashboard';
   }
-  elseif (checkForEquality(value1: checkLoginStatus(db: $db1), value2: false, equalityType: 'strict')) {
+  elseif (checkForEquality(value1: checkLoginStatus(db1: $db1, db2: $db2), value2: false, equalityType: 'strict')) {
     $breadcrumb_url_1 = '../login/';
     $breadcrumb_title_1 = 'Login';
   }
@@ -295,7 +294,7 @@
 ?>
 
 <?php if (checkForEquality(value1: $_SESSION['changePasswordFormStatus'], value2: 'OTP_REQUEST_PENDING', equalityType: 'strict')): ?>
-  <?php if (checkForEquality(value1: checkLoginStatus(db: $db1), value2: true, equalityType: 'strict')): // User Logged In ?>
+  <?php if (checkForEquality(value1: checkLoginStatus(db1: $db1, db2: $db2), value2: true, equalityType: 'strict')): // User Logged In ?>
     <section class="flex-grow-1 justify-content-start">
       <div class="container d-flex flex-column">
         <div class="row gx-0 align-items-center justify-content-center">

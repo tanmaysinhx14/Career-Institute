@@ -35,12 +35,17 @@
   }
 
   /**
+   * Fetch all faculty records for management.
+   *
    * @param PDO $db
+   * @param PDO $db2
    * @return array
    */
-  function fetchFacultyRecords(PDO $db): array {
-    try {
-      $STMT_fetchFaculty = 'SELECT fd.faculty_id,
+  function fetchFacultyRecords(PDO $db, PDO $db2): array {
+    $maxRetriesForFetchingFacultyRecords = 3;
+    for ($currentAttemptForFetchingFacultyRecords = 1; $currentAttemptForFetchingFacultyRecords <= $maxRetriesForFetchingFacultyRecords; $currentAttemptForFetchingFacultyRecords++) {
+      try {
+        $STMT_fetchFaculty = 'SELECT fd.faculty_id,
                                       fd.faculty_usercode,
                                       fd.faculty_name,
                                       fd.faculty_email,
@@ -56,40 +61,70 @@
                                 LEFT JOIN faculty_timestamps ft
                                   ON fd.faculty_id = ft.faculty_id
                                 ORDER BY fd.faculty_id DESC';
-      $fetchFaculty = $db->query(query: $STMT_fetchFaculty);
-      return $fetchFaculty->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+        $fetchFaculty = $db->query(query: $STMT_fetchFaculty);
+        return $fetchFaculty->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+      }
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(db2: $db2, errorCode: ERR_FACM_DB_R_001, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching faculty records: ' . $ex->getMessage());
+          setToast(message: ERR_FACM_DB_R_001['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_R_001['code']);
+          return [];
+        }
+      }
+      if ($currentAttemptForFetchingFacultyRecords === $maxRetriesForFetchingFacultyRecords) {
+        logAppError(db2: $db2, errorCode: ERR_FACM_DB_R_002, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching faculty records: Max retry attempts exhausted.');
+        setToast(message: ERR_FACM_DB_R_002['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_R_002['code']);
+        return [];
+      }
+      sleep(seconds: 2 ** $currentAttemptForFetchingFacultyRecords);
     }
-    catch (PDOException) {
-      return [];
-    }
+    return [];
   }
 
   /**
-   * @param $db
+   * Check whether another faculty record uses an email.
+   *
+   * @param PDO $db
+   * @param PDO $db2
    * @param string $email
    * @param int $excludeId
    * @return bool
    */
-  function isFacultyEmailDuplicate($db, string $email, int $excludeId): bool {
-    $stmt = $db->prepare("SELECT 1 FROM faculty_details WHERE faculty_email = :email AND faculty_id != :id LIMIT 1");
-    $stmt->execute(['email' => $email, 'id' => $excludeId]);
-    return (bool)$stmt->fetchColumn();
+  function isFacultyEmailDuplicate(PDO $db, PDO $db2, string $email, int $excludeId): bool {
+    try {
+      $stmt = $db->prepare(query: "SELECT 1 FROM faculty_details WHERE faculty_email = :email AND faculty_id != :id LIMIT 1");
+      $stmt->execute(params: ['email' => $email, 'id' => $excludeId]);
+      return (bool)$stmt->fetchColumn();
+    }
+    catch (PDOException $ex) {
+      logAppError(db2: $db2, errorCode: ERR_FACM_DB_R_003, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error checking faculty email duplication: ' . $ex->getMessage());
+      return false;
+    }
   }
 
   /**
-   * @param $db
+   * Check whether another faculty record uses a username.
+   *
+   * @param PDO $db
+   * @param PDO $db2
    * @param string|null $username
    * @param int $excludeId
    * @return bool
    */
-  function isFacultyUsernameDuplicate($db, ?string $username, int $excludeId): bool {
+  function isFacultyUsernameDuplicate(PDO $db, PDO $db2, ?string $username, int $excludeId): bool {
     if (empty($username)) {
       return false;
     }
 
-    $stmt = $db->prepare("SELECT 1 FROM faculty_details WHERE faculty_username = :username AND faculty_id != :id LIMIT 1");
-    $stmt->execute(['username' => $username, 'id' => $excludeId]);
-    return (bool)$stmt->fetchColumn();
+    try {
+      $stmt = $db->prepare(query: "SELECT 1 FROM faculty_details WHERE faculty_username = :username AND faculty_id != :id LIMIT 1");
+      $stmt->execute(params: ['username' => $username, 'id' => $excludeId]);
+      return (bool)$stmt->fetchColumn();
+    }
+    catch (PDOException $ex) {
+      logAppError(db2: $db2, errorCode: ERR_FACM_DB_R_003, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error checking faculty username duplication: ' . $ex->getMessage());
+      return false;
+    }
   }
 
   /**
@@ -156,10 +191,10 @@
 
           if ($currentAttemptForInsertingFacultyData === $maxRetriesForInsertingFacultyData) {
             logAppError(
-              db: $db2,
+              db2: $db2,
               errorCode: ERR_FACM_ML_S_001,
               usercode: $_SESSION['usercode'],
-              userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+              userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
               url: getCurrentURL(),
               detail: 'Failed to queue faculty registration email.'
             );
@@ -180,7 +215,7 @@
 
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_FACM_DB_W_001,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -193,7 +228,7 @@
 
         if ($currentAttemptForInsertingFacultyData === $maxRetriesForInsertingFacultyData) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_FACM_DB_W_002,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -276,7 +311,7 @@
 
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_FACM_DB_W_003,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -289,7 +324,7 @@
 
         if ($currentAttemptForUpdatingFacultyRecord === $maxRetriesForUpdatingFacultyRecord) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_FACM_DB_W_004,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -342,7 +377,7 @@
 
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_FACM_DB_W_005,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -355,7 +390,7 @@
 
         if ($currentAttemptForDeletingFacultyRecord === $maxRetriesForDeletingFacultyRecord) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_FACM_DB_W_006,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),

@@ -1,16 +1,22 @@
 <?php
   /**
+   * Fetch active device sessions for a user.
+   *
    * @param PDO $db
+   * @param PDO $db2
    * @param string $role
    * @param string $usercode
    * @return array
    */
-  function fetchActiveSessions(PDO $db, string $role, string $usercode): array {
-    $roleMap = getRoleDatabaseMap(role: $role);
+  function fetchActiveSessions(PDO $db, PDO $db2, string $role, string $usercode): array {
+    $roleMap = getRoleDatabaseMap(userRole: $role);
     if (is_null(value: $roleMap)) return [];
 
-    $stmt = $db->prepare(
-      query: 'SELECT ' . $roleMap['device_session_column'] . ' AS session_id,
+    $maxRetriesForFetchingActiveSessions = 3;
+    for ($currentAttemptForFetchingActiveSessions = 1; $currentAttemptForFetchingActiveSessions <= $maxRetriesForFetchingActiveSessions; $currentAttemptForFetchingActiveSessions++) {
+      try {
+        $stmt = $db->prepare(
+          query: 'SELECT ' . $roleMap['device_session_column'] . ' AS session_id,
               ' . $role . '_browser AS browser,
               ' . $role . '_platform AS platform,
               ' . $role . '_device_type AS device_type,
@@ -21,11 +27,26 @@
       FROM ' . $roleMap['device_table'] . '
       WHERE ' . $roleMap['usercode_column'] . ' = :usercode
       ORDER BY ' . $role . '_session_creation_timestamp DESC'
-    );
-    $stmt->bindValue(param: ':usercode', value: $usercode);
-    $stmt->execute();
-
-    return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+        );
+        $stmt->bindValue(param: ':usercode', value: $usercode);
+        $stmt->execute();
+        return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+      }
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(db2: $db2, errorCode: ERR_PROF_DB_R_001, usercode: $usercode, userRole: $role, url: getCurrentURL(), detail: 'Error fetching active sessions: ' . $ex->getMessage());
+          setToast(message: ERR_PROF_DB_R_001['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_R_001['code']);
+          return [];
+        }
+      }
+      if ($currentAttemptForFetchingActiveSessions === $maxRetriesForFetchingActiveSessions) {
+        logAppError(db2: $db2, errorCode: ERR_PROF_DB_R_002, usercode: $usercode, userRole: $role, url: getCurrentURL(), detail: 'Error fetching active sessions: Max retry attempts exhausted.');
+        setToast(message: ERR_PROF_DB_R_002['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_R_002['code']);
+        return [];
+      }
+      sleep(seconds: 2 ** $currentAttemptForFetchingActiveSessions);
+    }
+    return [];
   }
 
   /**
@@ -74,14 +95,14 @@
       $profileComplete = checkForEquality(value1: $userRecord['student_has_updated_username'], value2: 1, equalityType: 'strict');
 
       function canSubmitStudentProfileForm(PDO $db, string $userCode): bool {
-        $rateLimit = getUserTimestampRateLimitStatus(db: $db, role: 'student', userCode: $userCode, column: 'student_profile_rate_limit_timestamp', cooldownSeconds: 60);
+        $rateLimit = getUserTimestampRateLimitStatus(db: $db, role: 'student', userCode: $userCode, cname: 'student_profile_rate_limit_timestamp', cooldownSeconds: 60);
 
         if (($rateLimit['limited'] ?? false) === true) {
           setToast(message: 'Please wait ' . max(1, (int)($rateLimit['retry_after'] ?? 0)) . ' seconds before submitting another profile change.', type: 'danger');
           return false;
         }
 
-        touchUserRateLimitTimestamp(db: $db, role: 'student', userCode: $userCode, column: 'student_profile_rate_limit_timestamp');
+        touchUserRateLimitTimestamp(db: $db, role: 'student', userCode: $userCode, cname: 'student_profile_rate_limit_timestamp');
         return true;
       }
 
@@ -102,7 +123,7 @@
               setToast(message: 'Enter Username according to the Instructions provided.', type: 'danger');
             }
             elseif (!$profileComplete) {
-              $usernameCheckStatus = checkUserRecord(db: $db1, table: 'student_details', conditions: ['student_username' => $updatedUsername]);
+              $usernameCheckStatus = checkUserRecord(db1: $db1, tname: 'student_details', conditions: ['student_username' => $updatedUsername], db2: $db2);
 
               if (checkForEquality(value1: $usernameCheckStatus, value2: true, equalityType: 'strict')) {
                 setToast(message: 'This Username has already been taken. Please try another one.', type: 'danger');
@@ -168,7 +189,7 @@
                     if (!isRetryablePdoException(ex: $ex)) {
                       setToast(message: ERR_PROF_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_W_001['code']);
                       logAppError(
-                        db: $db2,
+                        db2: $db2,
                         errorCode: ERR_PROF_DB_W_001,
                         usercode: $_SESSION['usercode'],
                         userRole: 'student',
@@ -248,7 +269,7 @@
                     if (!isRetryablePdoException(ex: $ex)) {
                       setToast(message: ERR_PROF_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_W_002['code']);
                       logAppError(
-                        db: $db2,
+                        db2: $db2,
                         errorCode: ERR_PROF_DB_W_002,
                         usercode: $_SESSION['usercode'],
                         userRole: 'student',
@@ -309,7 +330,7 @@
                 if (!isRetryablePdoException(ex: $ex)) {
                   setToast(message: ERR_PROF_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_W_003['code']);
                   logAppError(
-                    db: $db2,
+                    db2: $db2,
                     errorCode: ERR_PROF_DB_W_003,
                     usercode: $_SESSION['usercode'],
                     userRole: 'student',
@@ -340,14 +361,14 @@
       $profileComplete = checkForEquality(value1: $userRecord['faculty_has_updated_username'], value2: 1, equalityType: 'strict');
 
       function canSubmitFacultyProfileForm(PDO $db, string $userCode): bool {
-        $rateLimit = getUserTimestampRateLimitStatus(db: $db, role: 'faculty', userCode: $userCode, column: 'faculty_profile_rate_limit_timestamp', cooldownSeconds: 60);
+        $rateLimit = getUserTimestampRateLimitStatus(db: $db, role: 'faculty', userCode: $userCode, cname: 'faculty_profile_rate_limit_timestamp', cooldownSeconds: 60);
 
         if (($rateLimit['limited'] ?? false) === true) {
           setToast(message: 'Please wait ' . max(1, (int)($rateLimit['retry_after'] ?? 0)) . ' seconds before submitting another profile change.', type: 'danger');
           return false;
         }
 
-        touchUserRateLimitTimestamp(db: $db, role: 'faculty', userCode: $userCode, column: 'faculty_profile_rate_limit_timestamp');
+        touchUserRateLimitTimestamp(db: $db, role: 'faculty', userCode: $userCode, cname: 'faculty_profile_rate_limit_timestamp');
         return true;
       }
 
@@ -365,7 +386,7 @@
               setToast(message: 'Enter a valid Username (3–16 alphanumeric characters, must contain at least one letter and one number).', type: 'danger');
             }
             elseif (!$profileComplete) {
-              $usernameExists = checkUserRecord(db: $db1, table: 'faculty_details', conditions: ['faculty_username' => $updatedUsername]);
+              $usernameExists = checkUserRecord(db1: $db1, tname: 'faculty_details', conditions: ['faculty_username' => $updatedUsername], db2: $db2);
 
               if (checkForEquality(value1: $usernameExists, value2: true, equalityType: 'strict')) {
                 setToast(message: 'This Username has already been taken. Please try another one.', type: 'danger');
@@ -411,7 +432,7 @@
                     if (!isRetryablePdoException(ex: $ex)) {
                       setToast(message: ERR_PROF_DB_W_004['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_W_004['code']);
                       logAppError(
-                        db: $db2,
+                        db2: $db2,
                         errorCode: ERR_PROF_DB_W_004,
                         usercode: $_SESSION['usercode'],
                         userRole: 'faculty',
@@ -475,7 +496,7 @@
                     if (!isRetryablePdoException(ex: $ex)) {
                       setToast(message: ERR_PROF_DB_W_005['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_W_005['code']);
                       logAppError(
-                        db: $db2,
+                        db2: $db2,
                         errorCode: ERR_PROF_DB_W_005,
                         usercode: $_SESSION['usercode'],
                         userRole: 'faculty',
@@ -526,7 +547,7 @@
                 if (!isRetryablePdoException(ex: $ex)) {
                   setToast(message: ERR_PROF_DB_W_006['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_W_006['code']);
                   logAppError(
-                    db: $db2,
+                    db2: $db2,
                     errorCode: ERR_PROF_DB_W_006,
                     usercode: $_SESSION['usercode'],
                     userRole: 'faculty',
@@ -553,14 +574,14 @@
 
     if ($currentUserRole === 'admin') { // For Admins
       function canSubmitAdminPreferencesForm(PDO $db, string $userCode): bool {
-        $rateLimit = getUserTimestampRateLimitStatus(db: $db, role: 'admin', userCode: $userCode, column: 'admin_password_change_rate_limit_timestamp', cooldownSeconds: 60);
+        $rateLimit = getUserTimestampRateLimitStatus(db: $db, role: 'admin', userCode: $userCode, cname: 'admin_password_change_rate_limit_timestamp', cooldownSeconds: 60);
 
         if (($rateLimit['limited'] ?? false) === true) {
           setToast(message: 'Please wait ' . max(1, (int)($rateLimit['retry_after'] ?? 0)) . ' seconds before submitting again.', type: 'danger');
           return false;
         }
 
-        touchUserRateLimitTimestamp(db: $db, role: 'admin', userCode: $userCode, column: 'admin_password_change_rate_limit_timestamp');
+        touchUserRateLimitTimestamp(db: $db, role: 'admin', userCode: $userCode, cname: 'admin_password_change_rate_limit_timestamp');
         return true;
       }
 
@@ -591,7 +612,7 @@
                 if (!isRetryablePdoException(ex: $ex)) {
                   setToast(message: ERR_PROF_DB_W_007['public_msg'], type: 'danger', errorCode: ERR_PROF_DB_W_007['code']);
                   logAppError(
-                    db: $db2,
+                    db2: $db2,
                     errorCode: ERR_PROF_DB_W_007,
                     usercode: $_SESSION['usercode'],
                     userRole: 'admin',
@@ -634,7 +655,7 @@
       else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
 
-    $activeSessions = fetchActiveSessions(db: $db1, role: $currentUserRole, usercode: $_SESSION['usercode']);
+    $activeSessions = fetchActiveSessions(db: $db1, db2: $db2, role: $currentUserRole, usercode: $_SESSION['usercode']);
 
     function getDeviceIcon(string $deviceType): string {
       return match (strtolower(string: $deviceType)) {
@@ -688,7 +709,7 @@
       $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
       if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
         unsetCsrfToken();
-        foreach (fetchActiveSessions(db: $db1, role: $currentUserRole, usercode: $_SESSION['usercode']) as $session) {
+        foreach (fetchActiveSessions(db: $db1, db2: $db2, role: $currentUserRole, usercode: $_SESSION['usercode']) as $session) {
           if (!checkForEquality(value1: $session['session_id'], value2: $_SESSION['sessionID'] ?? null, equalityType: 'strict')) {
             removeRememberMeDevice(db1: $db1, db2: $db2, role: $currentUserRole, userCode: $_SESSION['usercode'], sessionID: $session['session_id']);
           }

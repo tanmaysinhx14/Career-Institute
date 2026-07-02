@@ -52,7 +52,7 @@
     return !is_null(value: $batchCode) ? ($routineMap[$batchCode] ?? null) : null;
   }
 
-  if(checkForEquality(value1: checkLoginStatus(db: $db1), value2: true, equalityType: 'strict')) { // User Logged In
+  if(checkForEquality(value1: checkLoginStatus(db1: $db1, db2: $db2), value2: true, equalityType: 'strict')) { // User Logged In
     if(checkForEquality(value1: $currentUserRole, value2: 'student', equalityType: 'strict')) {
       $selectedBatch = $userRecord['student_batch_details'] ?? null;
     }
@@ -67,7 +67,7 @@
       elseif(checkForEquality(value1: $currentUserRole, value2: 'admin', equalityType: 'strict')) {
         $selectedBatch = $_GET['batch'] ?? null;
 
-        $batchListConfig = retrieveActiveBatchlist(db: $db2);
+        $batchListConfig = retrieveActiveBatchlist(db2: $db2);
         $activeBatchList = json_decode(json: (string) ($batchListConfig['value'] ?? '[]'), associative: true);
       }
 
@@ -79,7 +79,7 @@
   else { // User Logged Out
     $selectedBatch = $_GET['batch'] ?? null;
 
-    $batchListConfig = retrieveActiveBatchlist(db: $db2);
+    $batchListConfig = retrieveActiveBatchlist(db2: $db2);
     $activeBatchList = json_decode(json: (string) ($batchListConfig['value'] ?? '[]'), associative: true);
   }
 
@@ -92,7 +92,7 @@
 
   require_once '../components/accounts/header.php'; 
 
-  if(checkForEquality(value1: checkLoginStatus(db: $db1), value2: true, equalityType: 'strict')) {
+  if(checkForEquality(value1: checkLoginStatus(db1: $db1, db2: $db2), value2: true, equalityType: 'strict')) {
     $breadcrumb_url_1 = '../dashboard/';
     $breadcrumb_title_1 = 'Dashboard';
   } 
@@ -107,7 +107,7 @@
   require_once '../components/breadcrumb.php';
 ?>
 
-<?php if(checkForEquality(value1: checkLoginStatus(db: $db1), value2: true, equalityType: 'strict')): // User Logged In ?>
+<?php if(checkForEquality(value1: checkLoginStatus(db1: $db1, db2: $db2), value2: true, equalityType: 'strict')): // User Logged In ?>
   <?php if(checkForEquality(value1: $currentUserRole, value2: 'admin', equalityType: 'strict')): ?>
     <section class="flex-grow-1 justify-content-start">
       <div class="container d-flex flex-column">
@@ -294,7 +294,7 @@
 
   <?php endif; ?>
 
-<?php elseif(checkForEquality(value1: checkLoginStatus(db: $db1), value2: false, equalityType: 'strict')): ?>
+<?php elseif(checkForEquality(value1: checkLoginStatus(db1: $db1, db2: $db2), value2: false, equalityType: 'strict')): ?>
   <section class="flex-grow-1 justify-content-start">
     <div class="container d-flex flex-column">
       <div class="row gx-0 align-items-center justify-content-center">

@@ -27,7 +27,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_CFGR_DB_W_001,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -41,7 +41,7 @@
 
       if ($currentAttemptForUpdatingActiveBatchlist === $maxAttemptsForUpdatingActiveBatchlist) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_CFGR_DB_W_002,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -83,7 +83,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_CFGR_DB_W_003,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -97,7 +97,7 @@
 
       if ($currentAttemptForUpdatingAppStatus === $maxAttemptsForUpdatingAppStatus) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_CFGR_DB_W_004,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -140,7 +140,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_CFGR_DB_W_005,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -154,7 +154,7 @@
 
       if ($currentAttemptForUpdatingActiveSubjectList === $maxAttemptsForUpdatingActiveSubjectList) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_CFGR_DB_W_006,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),

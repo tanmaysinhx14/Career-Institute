@@ -444,7 +444,7 @@
           <div class="col-12">
             <label class="form-label fw-semibold fs-sm mb-2">Assigned Batches & Subjects</label>
             <?php
-              $activeSubjectsRaw = retrieveActiveSubjectlist(db: $db2);
+              $activeSubjectsRaw = retrieveActiveSubjectlist(db2: $db2);
               $activeSubjectsList = json_decode(json: $activeSubjectsRaw['value'] ?? '[]', associative: true) ?: [];
             ?>
             <?php if (!empty($activeBatchList) && !empty($activeSubjectsList)): ?>

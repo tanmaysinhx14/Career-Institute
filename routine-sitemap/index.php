@@ -52,5 +52,5 @@
 
 <?php 
   require_once __DIR__ . '/../components/accounts/footer.php'; 
-  redirectTo(url: '../routines/', timeout: 3);
+  redirectTo(url: '../routines/', duration: 3);
 ?>

@@ -10,10 +10,13 @@
 
   require_once __DIR__ . '/functions/security/csrf.php';
   require_once __DIR__ . '/functions/security/encryption.php';
-  require_once __DIR__ . '/functions/security/envLoader.php';
   loadEnv(filePath: __DIR__ . '/functions/security/credentials.env');
   require_once __DIR__ . '/functions/security/keys.php';
 
+  require_once __DIR__ . '/functions/time/rateLimiting.php';
+  require_once __DIR__ . '/functions/time/timestamps.php';
+
+  require_once __DIR__ . '/functions/utility/bootstrapper.php';
   require_once __DIR__ . '/functions/utility/cookies.php';
   require_once __DIR__ . '/functions/utility/deviceLocationRetriever.php';
   require_once __DIR__ . '/functions/utility/errorCodes.php';
@@ -22,7 +25,6 @@
   require_once __DIR__ . '/functions/utility/utilities.php';
 
   require_once __DIR__ . '/functions/validation/validations.php';
-  require_once __DIR__ . '/functions/workers/bootstrapper.php';
   require_once __DIR__ . '/vendor/autoload.php';
 
   function bootstrapAccounts(array $options = []): array {
@@ -53,7 +55,7 @@
     $staleUsercode = $_SESSION['usercode'] ?? null;
     $staleSessionID = $_SESSION['sessionID'] ?? null;
 
-    $isLoggedIn = checkLoginStatus(db: $db1);
+    $isLoggedIn = checkLoginStatus(db1: $db1, db2: $db2);
 
     if (!$isLoggedIn && $hasAuthenticationState) {
       if (!is_null(value: $staleUsercode) && !is_null(value: $staleSessionID)) {
@@ -63,7 +65,7 @@
           if (is_null(value: $staleDeviceRecord)) {
             destroyCookie(cookieName: 'rememberMe');
           } else {
-            $staleRoleMap = getRoleDatabaseMap(role: $staleRole);
+            $staleRoleMap = getRoleDatabaseMap(userRole: $staleRole);
             if ((int) ($staleDeviceRecord[$staleRoleMap['remember_me_column']] ?? 0) === 1) {
               deleteRememberMeData(db1: $db1, db2: $db2, role: $staleRole, userCode: $staleUsercode, sessionID: $staleSessionID);
             }
@@ -89,7 +91,7 @@
     $userRecord = null;
 
     if (!is_null(value: $isLoggedIn && $currentUserCode && $currentUserRole) && ($options['hydrate_user'] ?? true)) {
-      $userRecord = getAuthenticatedUserRecord(db: $db1);
+      $userRecord = getAuthenticatedUserRecord(db1: $db1, db2: $db2);
 
       if (is_null($userRecord)) {
         clearAuthenticationSession();
@@ -120,7 +122,7 @@
     $isGuest = $options['guest_only'] ?? false;
 
     if ($isGuest && $isLoggedIn) {
-      setToast(message: 'You are already logged in. Please log out to access this page.');
+      setToast(message: 'You are already logged in. Please log out to access this page.', type: 'success');
       redirectTo(url: $options['redirect_if_logged_in'] ?? '../dashboard/');
     }
 
@@ -131,7 +133,7 @@
 
     if ($requiredRoles !== [] && !in_array(needle: $currentUserRole, haystack: $requiredRoles, strict: true)) {
       if (checkForEquality(value1: $currentUserRole, value2: 'student', equalityType: 'strict')) {
-        $newCount = incrementStudentMalpracticeCounter(db: $db1, usercode: $_SESSION['usercode']);
+        $newCount = incrementStudentMalpracticeCounter(db1: $db1, usercode: $_SESSION['usercode']);
 
         if ($newCount >= $malpracticeThreshold) {
           setToast(message: 'Your account has been restricted due to repeated unauthorized access attempts. Contact the administration.', type: 'danger', duration: 9000);

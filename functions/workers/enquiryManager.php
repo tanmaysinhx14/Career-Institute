@@ -29,7 +29,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_ENQR_DB_W_001,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -43,7 +43,7 @@
 
       if ($currentAttemptForSubmittingEnquiry === $maxAttemptsForSubmittingEnquiry) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_ENQR_DB_W_002,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -90,7 +90,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_ENQR_DB_W_003,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -104,7 +104,7 @@
 
       if ($currentAttemptForUpdatingEnquiry === $maxAttemptsForUpdatingEnquiry) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_ENQR_DB_W_004,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -145,7 +145,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_ENQR_DB_W_005,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -159,7 +159,7 @@
 
       if ($currentAttemptForDeletingEnquiry === $maxAttemptsForDeletingEnquiry) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_ENQR_DB_W_006,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -203,7 +203,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_ENQR_DB_W_007,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -217,7 +217,7 @@
 
       if ($currentAttemptForTogglingEnquiryReviewedStatus === $maxAttemptsForTogglingEnquiryReviewedStatus) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_ENQR_DB_W_008,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -254,7 +254,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_ENQR_DB_R_001,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -268,7 +268,7 @@
 
       if ($currentAttemptForFetchingEnquiryRecords === $maxAttemptsForFetchingEnquiryRecords) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_ENQR_DB_R_002,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),

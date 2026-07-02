@@ -3,23 +3,36 @@
    * @param string $enteredEmail
    * @param string $enteredNewPassword
    * @param string $enteredConfirmPassword
-   * @param PDO|null $db2
+   * @param PDO $db2
    * @param string $enteredBatch
    * @param string $enteredName
    * @param string $enteredFatherName
    * @return bool
    */
-  function checkRegistrationFormFieldsValidation(string $enteredEmail, string $enteredNewPassword, string $enteredConfirmPassword, ?PDO $db2, string $enteredBatch, string $enteredName, string $enteredFatherName): bool {
-    return validateEmail(email: $enteredEmail) && validatePassword(password: $enteredNewPassword) && validatePassword(password: $enteredConfirmPassword) && checkForEquality(value1: $enteredNewPassword, value2: $enteredConfirmPassword, equalityType: 'strict') && validateBatch(db: $db2, batchToCheck: $enteredBatch) && validateRequiredFormFields(fields: [$enteredName, $enteredFatherName]);
+  function checkRegistrationFormFieldsValidation(string $enteredEmail, string $enteredNewPassword, string $enteredConfirmPassword, PDO $db2, string $enteredBatch, string $enteredName, string $enteredFatherName): bool {
+    return validateEmail(email: $enteredEmail)
+              &&
+           validatePassword(password: $enteredNewPassword)
+              &&
+           validatePassword(password: $enteredConfirmPassword)
+              &&
+           checkForEquality(value1: $enteredNewPassword, value2: $enteredConfirmPassword, equalityType: 'strict')
+              &&
+           validateBatch(db2: $db2, batchToCheck: $enteredBatch)
+              &&
+           validateRequiredFormFields(fields: [$enteredName, $enteredFatherName]);
   }
 
   /**
-   * @param PDO|null $db1
+   * @param PDO $db1
    * @param string $enteredEmail
+   * @param PDO $db2
    * @return bool
    */
-  function checkForDuplicateAccounts(?PDO $db1, string $enteredEmail): bool {
-    return !checkUserRecord(db: $db1, table: 'approval_users', conditions: ['approval_email' => $enteredEmail]) && !checkUserRecord(db: $db1, table: 'student_details', conditions: ['student_email' => $enteredEmail]);
+  function checkForDuplicateAccounts(PDO $db1, string $enteredEmail, PDO $db2): bool {
+    return !checkUserRecord(db1: $db1, tname: 'approval_users', conditions: ['approval_email' => $enteredEmail], db2: $db2)
+              &&
+           !checkUserRecord(db1: $db1, tname: 'student_details', conditions: ['student_email' => $enteredEmail], db2: $db2);
   }
 
   /**
@@ -59,17 +72,17 @@
           $logApprovalUser->bindValue(param: ':approval_timestamp', value: $approvalTimestamp);
           $logApprovalUser->execute();
 
-          $isRegistrationEmailQueued = queueStudentRegistrationEmail(db: $db2, userCode: $generatedCode, email: $enteredEmail, refCode: $generatedCode);
+          $isRegistrationEmailQueued = queueStudentRegistrationEmail(db2: $db2, userCode: $generatedCode, email: $enteredEmail, refCode: $generatedCode);
 
           if (!$isRegistrationEmailQueued) {
             $db1->rollBack();
 
             if ($currentAttemptForLoggingApprovalUser === $maxAttemptsForLoggingApprovalUser) {
               logAppError(
-                db: $db2, 
+                db2: $db2, 
                 errorCode: ERR_REGS_ML_S_001, 
-                usercode: null, 
-                userRole: null, 
+                usercode: $_SESSION['usercode'],
+                userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
                 url: getCurrentURL(), 
                 detail: 'Failed to queue student registration email.'
               );
@@ -90,7 +103,14 @@
           }
 
           if (!isRetryablePdoException(ex: $ex)) {
-            logAppError(db: $db2, errorCode: ERR_REGS_DB_W_001, usercode: null, userRole: null, url: getCurrentURL(), detail: 'Error occurred while Registering Student: ' . $ex->getMessage());
+            logAppError(
+              db2: $db2,
+              errorCode: ERR_REGS_DB_W_001,
+              usercode: $_SESSION['usercode'],
+              userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+              url: getCurrentURL(),
+              detail: 'Error occurred while Registering Student: ' . $ex->getMessage())
+            ;
             setToast(message: ERR_REGS_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_REGS_DB_W_001['code']);
             return false;
           }
@@ -98,10 +118,10 @@
 
         if ($currentAttemptForLoggingApprovalUser === $maxAttemptsForLoggingApprovalUser) {
           logAppError(
-            db: $db2, 
+            db2: $db2, 
             errorCode: ERR_REGS_DB_W_002, 
-            usercode: null, 
-            userRole: null, 
+            usercode: $_SESSION['usercode'],
+            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
             url: getCurrentURL(), 
             detail: 'Error occurred while Registering Student: Max retry attempts exhausted.'
           );

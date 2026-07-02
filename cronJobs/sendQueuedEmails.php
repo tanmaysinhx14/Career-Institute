@@ -19,7 +19,7 @@
 
   require_once $functionsRoot . '/database/database.php';
   require_once $functionsRoot . '/utility/errorLogger.php';
-  require_once $functionsRoot . '/security/envLoader.php';
+  require_once $functionsRoot . '/security/encryption.php';
   require_once $functionsRoot . '/cron/cron.php';
 
   loadEnv(filePath: $functionsRoot . '/security/credentials.env');
@@ -30,10 +30,10 @@
   require_once $functionsRoot . '/mail/SMTP.php';
   require_once $functionsRoot . '/mail/mailer.php';
 
-  function logQueuedEmailCronError(PDO $db, ?string $userCode, string $description): void {
+  function logQueuedEmailCronError(PDO $db2, string $description): void {
     try {
       logAppError(
-        db: $db,
+        db2: $db2,
         errorCode: ERR_CRON_ML_S_001,
         usercode: 'SYSTEM',
         userRole: 'SYSTEM',
@@ -53,7 +53,7 @@
   }
 
   $limit = isset($argv[1]) ? (int) $argv[1] : 25;
-  $records = fetchQueuedEmailRecords(db: $db2, limit: $limit);
+  $records = fetchQueuedEmailRecords(db2: $db2, limit: $limit);
   $sentCount = 0;
   $failedCount = 0;
 
@@ -61,15 +61,15 @@
     $userCode = isset($record['email_usercode']) ? (string) $record['email_usercode'] : null;
 
     try {
-      if (!sendQueuedEmailRecord(db: $db2, record: $record, usercode: $userCode)) {
+      if (!sendQueuedEmailRecord(db2: $db2, record: $record, usercode: $userCode)) {
         $failedCount++;
-        logQueuedEmailCronError(db: $db2, userCode: $userCode, description: 'Queued email send returned false.');
+        logQueuedEmailCronError(db2: $db2, description: 'Queued email send returned false.');
         continue;
       }
 
-      if (!deleteQueuedEmailRecord(db: $db2, record: $record)) {
+      if (!deleteQueuedEmailRecord(db2: $db2, record: $record)) {
         $failedCount++;
-        logQueuedEmailCronError(db: $db2, userCode: $userCode, description: 'Queued email was sent but could not be removed from email_records.');
+        logQueuedEmailCronError(db2: $db2, description: 'Queued email was sent but could not be removed from email_records.');
         continue;
       }
 
@@ -77,10 +77,10 @@
     }
     catch (Throwable $ex) {
       $failedCount++;
-      logQueuedEmailCronError(db: $db2, userCode: $userCode, description: 'Queued email send failed: ' . $ex->getMessage());
+      logQueuedEmailCronError(db2: $db2, description: 'Queued email send failed: ' . $ex->getMessage());
     }
   }
 
-  updateCronRunLog(db: $db2, cronName: 'sendQueuedEmails', status: $failedCount > 0 ? 'PARTIAL' : 'OK', summary: "Sent: $sentCount, Failed: $failedCount");
+  updateCronRunLog(db2: $db2, cronName: 'sendQueuedEmails', status: $failedCount > 0 ? 'PARTIAL' : 'OK', summary: "Sent: $sentCount, Failed: $failedCount");
 
   echo 'Queued email cron completed. Sent: ' . $sentCount . '. Failed: ' . $failedCount . ".\n";

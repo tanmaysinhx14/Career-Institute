@@ -2,7 +2,7 @@
   $functionsRoot = __DIR__ . '/../functions';
 
   require_once $functionsRoot . '/database/database.php';
-  require_once $functionsRoot . '/security/envLoader.php';
+  require_once $functionsRoot . '/security/encryption.php';
   require_once $functionsRoot . '/utility/errorLogger.php';
   require_once $functionsRoot . '/utility/utilities.php';
   require_once $functionsRoot . '/cron/cron.php';
@@ -80,7 +80,7 @@
 
         if ($db2 instanceof PDO) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_CRON_DB_W_003,
             usercode: 'SYSTEM',
             userRole: 'SYSTEM',
@@ -93,7 +93,7 @@
   }
 
   if ($db2 instanceof PDO) {
-    updateCronRunLog(db: $db2, cronName: 'deleteDeactivatedUsers', status: 'OK', summary: "Students deleted: $deletedCount");
+    updateCronRunLog(db2: $db2, cronName: 'deleteDeactivatedUsers', status: 'OK', summary: "Students deleted: $deletedCount");
   }
 
   echo "[END] Cron finished at " . date(format: 'Y-m-d H:i:s') .

@@ -10,12 +10,12 @@
 ?>
 
 <?php // Backend for Logout
-  $roleMap = !is_null(value: $currentUserRole) ? getRoleDatabaseMap(role: $currentUserRole) : null;
+  $roleMap = !is_null(value: $currentUserRole) ? getRoleDatabaseMap(userRole: $currentUserRole) : null;
   $activeSessionID = $_SESSION['sessionID'] ?? null;
 
   
   if (!is_null(value: $roleMap) && !is_null(value: $activeSessionID)) {
-    $deviceRecord = fetchUserRecordByRoleAndLookup(db: $db1, role: $currentUserRole, lookupColumn: $roleMap['device_session_column'], lookupValue: $activeSessionID);
+    $deviceRecord = fetchUserRecordByRoleAndLookup(db1: $db1, role: $currentUserRole, lookupColumn: $roleMap['device_session_column'], lookupValue: $activeSessionID, db2: $db2);
 
     $rememberMeEnabled = checkForEquality(value1: (int) ($deviceRecord[$roleMap['remember_me_column']] ?? 0), value2: 1, equalityType: 'strict');
   }

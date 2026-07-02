@@ -26,7 +26,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_ATTD_DB_R_001,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -39,7 +39,7 @@
 
         if ($currentAttemptForFetchingStudentsList === $maxAttemptsForFetchingStudentsList) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_ATTD_DB_R_002,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -86,7 +86,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_ATTD_DB_R_003,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -100,7 +100,7 @@
 
       if ($currentAttemptForFetchingBatchAttendance === $maxAttemptsForFetchingBatchAttendance) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_ATTD_DB_R_004,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -140,7 +140,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_ATTD_DB_R_005,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -154,7 +154,7 @@
 
       if ($currentAttemptForCheckingAttendanceRecord === $maxAttemptsForCheckingAttendanceRecord) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_ATTD_DB_R_006,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -195,7 +195,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           setToast(message: ERR_ATTD_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_ATTD_DB_W_001['code']);
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_ATTD_DB_W_001,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -209,7 +209,7 @@
 
       if ($currentAttemptForCreatingAttendanceRecord === $maxAttemptsForCreatingAttendanceRecord) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_ATTD_DB_W_002,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -248,7 +248,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_ATTD_DB_W_003,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -262,7 +262,7 @@
 
       if ($currentAttemptForUpdatingAttendanceRecord === $maxAttemptsForUpdatingAttendanceRecord) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_ATTD_DB_W_004,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -302,7 +302,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           setToast(message: ERR_ATTD_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_ATTD_DB_W_003['code']);
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_ATTD_DB_W_005,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -316,7 +316,7 @@
 
       if ($currentAttemptForDeletingAttendanceRecord === $maxAttemptsForDeletingAttendanceRecord) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_ATTD_DB_W_006,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -400,7 +400,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_ATTD_DB_R_007,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -414,7 +414,7 @@
 
       if ($currentAttemptForFetchingStudentAttendanceRecords === $maxAttemptsForFetchingStudentAttendanceRecords) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_ATTD_DB_R_008,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),

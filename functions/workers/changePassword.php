@@ -87,7 +87,7 @@
     }
 
     $role = $challenge['role'];
-    $roleMap = getRoleDatabaseMap(role: (string)$role);
+    $roleMap = getRoleDatabaseMap(userRole: (string)$role);
 
     if (is_null(value: $roleMap)) {
       clearPasswordResetChallenge();
@@ -118,7 +118,7 @@
     }
     catch (Exception $ex) {
       logAppError(
-        db: $db2,
+        db2: $db2,
         errorCode: ERR_CPWD_ML_P_001,
         url: getCurrentURL(),
         detail: 'Error occurred while Changing Password: ' . $ex->getMessage()
@@ -138,7 +138,7 @@
     }
     catch (Exception $ex) {
       logAppError(
-        db: $db2,
+        db2: $db2,
         errorCode: ERR_CPWD_ML_S_001,
         url: getCurrentURL(),
         detail: 'Error occurred while Changing Password: ' . $ex->getMessage()
@@ -155,7 +155,7 @@
    * @return void
    */
   function queuePasswordResetSuccessNotification(PDO $db2, string $role, array $userRecord): void {
-    $roleMap = getRoleDatabaseMap(role: $role);
+    $roleMap = getRoleDatabaseMap(userRole: $role);
 
     if (is_null(value: $roleMap)) {
       return;
@@ -171,7 +171,7 @@
     try {
       if (!queuePasswordResetSuccessEmail(db2: $db2, userCode: $userCode, email: $email, deviceDetails: getUserLoginEnvironment())) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_CPWD_ML_S_002,
           usercode: $userCode,
           userRole: getUserRoleUsingUsercode(usercode: $userCode),
@@ -182,7 +182,7 @@
     }
     catch (Throwable $ex) {
       logAppError(
-        db: $db2,
+        db2: $db2,
         errorCode: ERR_CPWD_ML_S_003,
         usercode: $userCode,
         userRole: getUserRoleUsingUsercode(usercode: $userCode),
@@ -209,15 +209,14 @@
     for ($currentAttemptForSendingPasswordChangeEmail = 1; $currentAttemptForSendingPasswordChangeEmail <= $maxAttemptsForSendingPasswordChangeEmail; $currentAttemptForSendingPasswordChangeEmail++) {
       try {
         if (sendPasswordResetOtp(db2: $db2, email: $resetIdentity['email'], usercode: $resetIdentity['usercode'], otp: $generatedOTP) &&
-            updateOTPRequestTimestamp(db1: $db1, db2: $db2, usertype: $userRole, usercode: $resetIdentity['usercode'], timestamp: $currentTimestamp)) {
+            updateOTPRequestTimestamp(db1: $db1, db2: $db2, userRole: $userRole, usercode: $resetIdentity['usercode'], timestamp: $currentTimestamp)) {
           storePasswordResetChallenge(
             challenge: buildPasswordResetChallenge(
               role: $resetIdentity['role'], userCode: $resetIdentity['usercode'], email: $resetIdentity['email'], otp: $generatedOTP, knownIdentity: true));
 
           $_SESSION['changePasswordFormStatus'] = 'OTP_VERIFICATION_PENDING';
 
-          clearDatabaseRateLimit(
-            db: $db2, actionKey: $passwordResetRequestRateLimitKey, identityHash: $passwordResetRequestRateLimitIdentity);
+          clearDatabaseRateLimit(db2: $db2, actionKey: $passwordResetRequestRateLimitKey, identityHash: $passwordResetRequestRateLimitIdentity);
 
           $message = checkLoginStatus(db1: $db1, db2: $db2) ? 'OTP has been sent to your registered email address.' : 'If the account details match our records, an OTP has been sent to the registered email address.';
 
@@ -228,7 +227,7 @@
       }
       catch (Exception $ex) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_CPWD_ML_S_004,
           usercode: $resetIdentity['usercode'],
           userRole: $resetIdentity['role'],
@@ -240,7 +239,7 @@
       }
       if ($currentAttemptForSendingPasswordChangeEmail === $maxAttemptsForSendingPasswordChangeEmail) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_CPWD_ML_S_005,
           usercode: $resetIdentity['usercode'],
           userRole: $resetIdentity['role'],
@@ -296,8 +295,7 @@
           actionKey: $passwordResetVerifyRateLimitKey, identityHash: strtolower(
             string: ($passwordResetChallenge['role'] ?? '') . '|' . ($passwordResetChallenge['usercode'] ?? '') . '|' . ($passwordResetChallenge['email'] ?? '')));
 
-        clearDatabaseRateLimit(
-          db: $db2, actionKey: $passwordResetVerifyRateLimitKey, identityHash: buildRequestRateLimitIdentity(extra: $passwordResetVerifyScope));
+        clearDatabaseRateLimit(db2: $db2, actionKey: $passwordResetVerifyRateLimitKey, identityHash: buildRequestRateLimitIdentity(extra: $passwordResetVerifyScope));
 
         queuePasswordResetSuccessNotification(
           db2: $db2, role: $resetIdentity['role'], userRecord: $resetIdentity['record']);
@@ -315,7 +313,7 @@
 
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_CPWD_DB_W_001,
             usercode: $resetIdentity['usercode'],
             userRole: $resetIdentity['role'],
@@ -329,7 +327,7 @@
 
       if ($currentAttemptForUpdatingUserPassword === $maxAttemptsForUpdatingUserPassword) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_CPWD_DB_W_002,
           usercode: $resetIdentity['usercode'],
           userRole: $resetIdentity['role'],

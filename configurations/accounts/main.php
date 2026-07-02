@@ -13,7 +13,7 @@
   }
   $db1 = connectDatabase(dbPrefix: 'DB1');
   $db2 = connectDatabase(dbPrefix: 'DB2');
-  $appStatus = retrieveAppStatus(db: $db2) ?? [
+  $appStatus = retrieveAppStatus(db2: $db2) ?? [
     'parameter' => 'app_status',
     'value' => 'MAINTENANCE_MODE',
   ];
@@ -25,7 +25,7 @@
   $isMaintenancePage = checkForEquality(value1: basename(path: $currentScriptDirectory), value2: 'maintenance', equalityType: 'strict');
 
   $isAdminBypass = !empty($_SESSION['usercode'])
-    && checkLoginStatus(db: $db1)
+    && checkLoginStatus(db1: $db1, db2: $db2)
     && checkForEquality(value1: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']), value2: 'admin', equalityType: 'strict');
 
   if (checkForEquality(value1: $appStatus['value'], value2: 'MAINTENANCE_MODE', equalityType: 'strict') && !$isAdminBypass) {

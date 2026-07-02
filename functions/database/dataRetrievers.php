@@ -53,7 +53,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_FUNC_DB_R_001,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode'] ?? null),
@@ -65,7 +65,7 @@
       }
       if ($currentAttemptForCheckingUserRecord === $maxRetriesForCheckingUserRecord) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_FUNC_DB_R_002,
           usercode: $_SESSION['usercode'] ?? null,
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode'] ?? null),
@@ -105,7 +105,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_FUNC_DB_R_003,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode'] ?? null),
@@ -117,7 +117,7 @@
       }
       if ($currentAttemptForFetchingUserRecord === $maxRetriesForFetchingUserRecord){
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_FUNC_DB_R_004,
           usercode: $_SESSION['usercode'] ?? null,
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode'] ?? null),
@@ -191,7 +191,7 @@
         catch (PDOException $ex) {
           if (!isRetryablePdoException(ex: $ex)) {
             logAppError(
-              db: $db2,
+              db2: $db2,
               errorCode: ERR_FUNC_DB_R_005,
               usercode: $_SESSION['usercode'] ?? null,
               userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode'] ?? null),
@@ -203,7 +203,7 @@
         }
         if ($currentAttemptForFetchingUserRecords === $maxRetriesForFetchingUserRecords) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_FUNC_DB_R_006,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode'] ?? null),
@@ -219,7 +219,6 @@
     return $mergedUserRecord !== [] ? $mergedUserRecord : null; // Defense for Return Type
   }
 
-
   /** Retrieves a user record by role and lookup column with retry logic; returns null on failure or if not found.
    ** Parameter 'Composite' set as true fetches all user data by merging (JOIN) different table data against a common column value
    ** Parameter 'Composite' set as false only fetches user data from details table.
@@ -232,14 +231,14 @@
    * @return array|null
    */
   function fetchUserRecordByRoleAndLookup(PDO $db1, string $role, string $lookupColumn, mixed $lookupValue, PDO $db2, bool $composite = true): ?array {
-    $roleMap = getRoleDatabaseMap(role: $role);
+    $roleMap = getRoleDatabaseMap(userRole: $role);
 
     if (is_null(value: $roleMap) || !isValidSqlIdentifier(identifier: $lookupColumn)) {
       return null;
     }
 
     if ($composite) {
-      return fetchUserRecordsFromMultipleTables(db1: $db1, tnames: getTableArray(userrole: $role), criteria: [$lookupColumn => $lookupValue], db2: $db2);
+      return fetchUserRecordsFromMultipleTables(db1: $db1, tnames: getTableArray(userRole: $role), criteria: [$lookupColumn => $lookupValue], db2: $db2);
     }
     else {
       return fetchUserRecord(db1: $db1, tname: $roleMap['details_table'], cname: $lookupColumn, cvalue: $lookupValue, db2: $db2);
@@ -268,7 +267,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_FUNC_DB_R_007,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -281,7 +280,7 @@
 
         if ($currentAttemptForRetrieveActiveBatchlist === $maxRetriesForRetrieveActiveBatchlist) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_FUNC_DB_R_008,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -323,7 +322,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_FUNC_DB_R_009,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -336,7 +335,7 @@
 
         if ($currentAttemptForRetrieveActiveSubjectlist === $maxRetriesForRetrieveActiveSubjectlist) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_FUNC_DB_R_010,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -356,15 +355,15 @@
 
   # Checks the status of the application by querying the app_configurations table.
   /**
-   * @param PDO $db
+   * @param PDO $db2
    * @return array|null
    */
-  function retrieveAppStatus(PDO $db): ?array {
+  function retrieveAppStatus(PDO $db2): ?array {
     $maxRetriesForCheckingAppStatus = 3;
 
     for ($currentAttemptForCheckingAppStatus = 1; $currentAttemptForCheckingAppStatus <= $maxRetriesForCheckingAppStatus; $currentAttemptForCheckingAppStatus++) {
       try {
-        $checkAppStatus = $db->prepare(
+        $checkAppStatus = $db2->prepare(
           query: "SELECT * FROM app_configurations 
                 WHERE parameter = :parameter");
 
@@ -376,7 +375,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db,
+            db2: $db2,
             errorCode: ERR_FUNC_DB_R_011,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -389,7 +388,7 @@
       }
       if ($currentAttemptForCheckingAppStatus === $maxRetriesForCheckingAppStatus) {
         logAppError(
-          db: $db,
+          db2: $db2,
           errorCode: ERR_FUNC_DB_R_012,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),

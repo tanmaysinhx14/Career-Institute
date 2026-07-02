@@ -44,7 +44,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_DASH_DB_R_001,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -57,7 +57,7 @@
 
         if ($currentAttemptForRetrievingNotifications === $maxRetriesForRetrievingNotifications) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_DASH_DB_R_002,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),

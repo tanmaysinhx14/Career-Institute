@@ -1,12 +1,12 @@
 <?php
   // Currently not in implementation
-  function updatePageCount(PDO $db, string $currentUserCode, string $pageIdentifier): void {
+  function updatePageCount(PDO $db2, string $currentUserCode, string $pageIdentifier): void {
     $maxRetriesForUpdatingPageCount = 3;
     for ($currentAttemptForUpdatingPageCount = 1;
          $currentAttemptForUpdatingPageCount <= $maxRetriesForUpdatingPageCount;
          $currentAttemptForUpdatingPageCount++) {
       try {
-        $updatePageCount = $db->prepare(
+        $updatePageCount = $db2->prepare(
           query: "UPDATE app_requestCounter
                   SET page_request_count = page_request_count + 1
                   WHERE page_identifier = :page_identifier");
@@ -19,7 +19,7 @@
       catch (PDOException $ex) {
         if(!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db,
+            db2: $db2,
             errorCode: ERR_DASH_DB_W_001,
             usercode: $currentUserCode,
             userRole: getUserRoleUsingUsercode(usercode: $currentUserCode),

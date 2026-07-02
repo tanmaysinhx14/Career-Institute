@@ -79,7 +79,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_DCRS_DB_R_001,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -93,7 +93,7 @@
 
       if ($currentAttemptForFetchingAssignedPairs === $maxAttemptsForFetchingAssignedPairs) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_DCRS_DB_R_002,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -111,7 +111,7 @@
   }
 
   /**
-   * @param PDO $db
+   * @param PDO $db2
    * @param mixed $currentUsercode
    * @param mixed $submittedBatch
    * @param mixed $submittedSubject
@@ -121,14 +121,14 @@
    * @param array|int $wordCount
    * @return void
    */
-  function insertDailyClassRecord(PDO $db, mixed $currentUsercode, mixed $submittedBatch, mixed $submittedSubject, string $chapter, string $topic, ?string $descValue, array|int $wordCount): void {
+  function insertDailyClassRecord(PDO $db2, mixed $currentUsercode, mixed $submittedBatch, mixed $submittedSubject, string $chapter, string $topic, ?string $descValue, array|int $wordCount): void {
     $maxAttemptsForInsertingClassRecord = 3;
     for ($currentAttemptForInsertingClassRecord = 1; $currentAttemptForInsertingClassRecord <= $maxAttemptsForInsertingClassRecord; $currentAttemptForInsertingClassRecord++) {
       try {
         $STMT_insertClassRecord = 'INSERT INTO class_records (faculty_usercode, batch_code, subject, chapter, topic, description, word_count)
                                                       VALUES (:uc, :batch, :subj, :chap, :topic, :desc, :wc)';
 
-        $insertClassRecord = $db->prepare(query: $STMT_insertClassRecord);
+        $insertClassRecord = $db2->prepare(query: $STMT_insertClassRecord);
         $insertClassRecord->bindValue(param: ':uc', value: $currentUsercode);
         $insertClassRecord->bindValue(param: ':batch', value: $submittedBatch);
         $insertClassRecord->bindValue(param: ':subj', value: $submittedSubject);
@@ -145,7 +145,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db,
+            db2: $db2,
             errorCode: ERR_DCRS_DB_W_001,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -159,7 +159,7 @@
 
       if ($currentAttemptForInsertingClassRecord === $maxAttemptsForInsertingClassRecord) {
         logAppError(
-          db: $db,
+          db2: $db2,
           errorCode: ERR_DCRS_DB_W_002,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -174,14 +174,14 @@
   }
 
   /**
-   * @param PDO $db
+   * @param PDO $db2
    * @param bool $isAdmin
    * @param bool $isFaculty
    * @param int $deleteId
    * @param mixed $currentUsercode
    * @return void
    */
-  function deleteDailyClassRecord(PDO $db, bool $isAdmin, bool $isFaculty, int $deleteId, mixed $currentUsercode): void {
+  function deleteDailyClassRecord(PDO $db2, bool $isAdmin, bool $isFaculty, int $deleteId, mixed $currentUsercode): void {
     $STMT_deleteClassRecord = $isAdmin ? 'DELETE FROM class_records
        WHERE record_id = :id
        LIMIT 1' : 'DELETE FROM class_records
@@ -193,7 +193,7 @@
 
     for ($currentAttemptForDeletingClassRecord = 1; $currentAttemptForDeletingClassRecord <= $maxAttemptsForDeletingClassRecord; $currentAttemptForDeletingClassRecord++) {
       try {
-        $deleteClassRecord = $db->prepare(query: $STMT_deleteClassRecord);
+        $deleteClassRecord = $db2->prepare(query: $STMT_deleteClassRecord);
         $deleteClassRecord->bindValue(param: ':id', value: $deleteId, type: PDO::PARAM_INT);
 
         if ($isFaculty) {
@@ -214,7 +214,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db,
+            db2: $db2,
             errorCode: ERR_DCRS_DB_W_003,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -228,7 +228,7 @@
 
       if ($currentAttemptForDeletingClassRecord === $maxAttemptsForDeletingClassRecord) {
         logAppError(
-          db: $db,
+          db2: $db2,
           errorCode: ERR_DCRS_DB_W_004,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -312,7 +312,7 @@
         catch (Exception $ex) {
           if ($db2->inTransaction()) $db2->rollBack();
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_DCRS_SV_001,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -327,7 +327,7 @@
 
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_DCRS_DB_T_001,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -341,7 +341,7 @@
 
       if ($currentAttemptForMarkingClassRecordsAsPaid === $maxAttemptsForMarkingClassRecordsAsPaid) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_DCRS_DB_T_002,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -383,7 +383,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_DCRS_DB_R_003,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -397,7 +397,7 @@
 
       if ($currentAttemptForFetchingFacultyClassRecords === $maxAttemptsForFetchingFacultyClassRecords) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_DCRS_DB_R_004,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -443,7 +443,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_DCRS_DB_R_005,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -457,7 +457,7 @@
 
       if ($currentAttemptForFetchingFacultyDCRStats === $maxAttemptsForFetchingFacultyDCRStats) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_DCRS_DB_R_006,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -503,7 +503,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_DCRS_DB_R_007,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -517,7 +517,7 @@
 
       if ($currentAttemptForFetchingFacultyNameMap === $maxAttemptsForFetchingFacultyNameMap) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_DCRS_DB_R_008,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -559,7 +559,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_DCRS_DB_R_009,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -573,7 +573,7 @@
 
       if ($currentAttemptForFetchingAllClassRecords === $maxAttemptsForFetchingAllClassRecords) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_DCRS_DB_R_010,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -623,7 +623,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_DCRS_DB_R_011,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -637,7 +637,7 @@
 
       if ($currentAttemptForFetchingPaymentPreviewRecords === $maxAttemptsForFetchingPaymentPreviewRecords) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_DCRS_DB_R_012,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),

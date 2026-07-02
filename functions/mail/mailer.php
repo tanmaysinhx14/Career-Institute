@@ -24,7 +24,7 @@
     }
     catch (Exception $ex) {
       logAppError(
-        db: $db2,
+        db2: $db2,
         errorCode: ERR_FUNC_SV_001,
         usercode: $usercode,
         userRole: getUserRoleUsingUsercode(usercode: $usercode),
@@ -65,7 +65,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_FUNC_DB_W_001,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: getUserRoleUsingUsercode(usercode: $userCode) ?? null,
@@ -78,7 +78,7 @@
       }
       if ($currentAttemptForInsertingEmailRecords === $maxAttemptsForInsertingEmailRecords) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_FUNC_DB_W_002,
           usercode: $_SESSION['usercode'] ?? null,
           userRole: getUserRoleUsingUsercode(usercode: $userCode) ?? null,
@@ -360,7 +360,7 @@
   }
 
   # Email Body Constructor for Login Attempts
-  function buildNewLoginAttemptEmailBody(string $email, array $deviceDetails): string {
+  function buildLoginAttemptEmailBody(string $email, array $deviceDetails): string {
     $safeEmail = htmlspecialchars(string: $email, flags: ENT_QUOTES, encoding: 'UTF-8');
     $safeIpAddress = htmlspecialchars(string: (string)($deviceDetails['ip_address'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
     $safeBrowser = htmlspecialchars(string: (string)($deviceDetails['browser'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
@@ -456,13 +456,13 @@
             </html>';
   }
 
-  function queueNewLoginAttemptEmail(PDO $db2, string $userCode, string $email, array $deviceDetails): bool {
+  function queueLoginAttemptEmail(PDO $db2, string $userCode, string $email, array $deviceDetails): bool {
     return queueEmailRecord(
-      db2: $db2, userCode: $userCode, recipient: $email, subject: 'Login Attempt Notification | Career Institute', body: buildNewLoginAttemptEmailBody(email: $email, deviceDetails: $deviceDetails));
+      db2: $db2, userCode: $userCode, recipient: $email, subject: 'Login Attempt Notification | Career Institute', body: buildLoginAttemptEmailBody(email: $email, deviceDetails: $deviceDetails));
   }
 
   # Email Body Constructor for Deactivation Attempts
-  function buildNewDeactivationAttemptEmailBody(string $email): string {
+  function buildDeactivationAttemptEmailBody(string $email): string {
     $safeEmail = htmlspecialchars(string: $email, flags: ENT_QUOTES, encoding: 'UTF-8');
 
     return '<!DOCTYPE html>
@@ -543,13 +543,13 @@
             </html>';
   }
 
-  function queueNewDeactivationAttemptEmail(PDO $db2, string $userCode, string $email): bool {
+  function queueDeactivationAttemptEmail(PDO $db2, string $userCode, string $email): bool {
     return queueEmailRecord(
-      db2: $db2, userCode: $userCode, recipient: $email, subject: 'Deactivation Attempt Notification | Career Institute', body: buildNewDeactivationAttemptEmailBody(email: $email));
+      db2: $db2, userCode: $userCode, recipient: $email, subject: 'Deactivation Attempt Notification | Career Institute', body: buildDeactivationAttemptEmailBody(email: $email));
   }
 
   # Email Body Constructor for Reactivation Attempts
-  function buildNewReactivationAttemptEmailBody(string $email, array $deviceDetails): string {
+  function buildReactivationAttemptEmailBody(string $email, array $deviceDetails): string {
     $safeEmail = htmlspecialchars(string: $email, flags: ENT_QUOTES, encoding: 'UTF-8');
     $safeIpAddress = htmlspecialchars(string: (string)($deviceDetails['ip_address'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
     $safeBrowser = htmlspecialchars(string: (string)($deviceDetails['browser'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
@@ -645,9 +645,9 @@
             </html>';
   }
 
-  function queueNewReactivationAttemptEmail(PDO $db2, string $userCode, string $email, array $deviceDetails): bool {
+  function queueReactivationAttemptEmail(PDO $db2, string $userCode, string $email, array $deviceDetails): bool {
     return queueEmailRecord(
-      db2: $db2, userCode: $userCode, recipient: $email, subject: 'Account Reactivation Notification | Career Institute', body: buildNewReactivationAttemptEmailBody(email: $email, deviceDetails: $deviceDetails));
+      db2: $db2, userCode: $userCode, recipient: $email, subject: 'Account Reactivation Notification | Career Institute', body: buildReactivationAttemptEmailBody(email: $email, deviceDetails: $deviceDetails));
   }
 
   # Email Body Constructor for Faculty Registration
@@ -785,7 +785,7 @@
     }
     catch (Exception $ex) {
       logAppError(
-        db: $db2,
+        db2: $db2,
         errorCode: ERR_FUNC_ML_P_001,
         usercode: $usercode,
         userRole: getUserRoleUsingUsercode(usercode: $usercode),
@@ -803,7 +803,7 @@
     }
     catch (Exception $ex) {
       logAppError(
-        db: $db2,
+        db2: $db2,
         errorCode: ERR_FUNC_ML_S_001,
         usercode: $usercode,
         userRole: getUserRoleUsingUsercode(usercode: $usercode),

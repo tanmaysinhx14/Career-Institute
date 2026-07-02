@@ -208,22 +208,24 @@
   }
 
   /**
+   * Generate a cryptographically secure password-reset OTP.
+   *
+   * @param PDO $db2
    * @return int|null
    */
-  function generatePasswordResetOTP(): ?int {
+  function generatePasswordResetOTP(PDO $db2): ?int {
     try {
       return random_int(min: 100000, max: 999999);
     }
     catch (Exception $ex) {
       logAppError(
-        db: $db2,
-        errorCode: ERR_CPWD_SV_001,
-        usercode: $resetIdentity['usercode'],
-        userRole: $resetIdentity['role'],
+        db2: $db2,
+        errorCode: ERR_FUNC_SV_002,
+        usercode: $_SESSION['passwordResetUserCode'] ?? null,
+        userRole: $_SESSION['passwordResetUserRole'] ?? null,
         url: getCurrentURL(),
         detail: 'Error occurred while generating Password Change OTP: ' . $ex->getMessage()
       );
-      setToast(message: ERR_CPWD_SV_001['public_msg'], type: 'danger', errorCode: ERR_CPWD_SV_001['code']);
       return null;
     }
   }

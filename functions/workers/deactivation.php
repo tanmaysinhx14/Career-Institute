@@ -8,7 +8,7 @@
    * @return void
    */
   function queueDeactivationAttemptNotification(PDO $db2, string $role, array $userRecord): void {
-    $roleMap = getRoleDatabaseMap(role: $role);
+    $roleMap = getRoleDatabaseMap(userRole: $role);
 
     if (is_null(value: $roleMap)) {
       return;
@@ -22,9 +22,9 @@
     }
 
     try {
-      if (!queueNewDeactivationAttemptEmail(db: $db2, userCode: $currentUsercode, email: $currentUserEmail)) {
+      if (!queueDeactivationAttemptEmail(db2: $db2, userCode: $currentUsercode, email: $currentUserEmail)) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_DEAC_ML_S_001,
           usercode: $currentUsercode,
           userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
@@ -35,7 +35,7 @@
     }
     catch (Throwable $ex) {
       logAppError(
-        db: $db2,
+        db2: $db2,
         errorCode: ERR_DEAC_ML_S_002,
         usercode: $currentUsercode,
         userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
@@ -85,7 +85,7 @@
         queueDeactivationAttemptNotification(db2: $db2, role: $currentUserRole, userRecord: $userRecord);
         deleteRememberMeData(db1: $db1, db2: $db2, role: $currentUserRole, userCode: $currentUsercode, sessionID: $activeSessionID);
         clearAuthenticationSession(destroySession: true);
-        redirectTo(url: '../login/', timeout: 3);
+        redirectTo(url: '../login/', duration: 3);
         // Redirect To Function is equivalent of using return; statement
       }
       catch (PDOException $ex) {
@@ -95,7 +95,7 @@
 
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_DEAC_DB_W_001,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
@@ -109,7 +109,7 @@
 
       if ($currentAttemptForDeactivatingUser === $maxAttemptsForDeactivatingUser) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_DEAC_DB_W_002,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode($_SESSION['usercode']),

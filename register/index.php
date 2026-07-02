@@ -81,13 +81,13 @@
             else {
               registerDatabaseRateLimitFailure(db: $db2, actionKey: $registrationRateLimitKey, identityHash: $registrationRateLimitIdentity);
 
-              if (checkUserRecord(db: $db1, table: 'approval_users', conditions: ['approval_email' => $enteredEmail])) {
+              if (checkUserRecord(db1: $db1, tname: 'approval_users', conditions: ['approval_email' => $enteredEmail], db2: $db2)) {
                 setToast(message: 'This E-mail was recently used for account creation. Try another one.', type: 'danger');
 
                 $emailValidationStatus = 'is-invalid';
                 $emailHelpText = buildFieldError(message: 'This E-mail was recently used for account creation. Contact Office.');
               }
-              elseif (checkUserRecord(db: $db1, table: 'student_details', conditions: ['student_email' => $enteredEmail])) {
+              elseif (checkUserRecord(db1: $db1, tname: 'student_details', conditions: ['student_email' => $enteredEmail], db2: $db2)) {
                 setToast(message: 'The E-mail entered is already associated with another account. Try another one.', type: 'danger');
 
                 $emailValidationStatus = 'is-invalid';

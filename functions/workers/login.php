@@ -6,23 +6,32 @@
    * @param string $role
    * @param array $userRecord
    * @param string $rememberMe
+   * @param PDO $db2
    * @return bool
    */
-  function completeLogin(PDO $db1, string $role, array $userRecord, string $rememberMe): bool {
-    $roleMap = getRoleDatabaseMap(role: $role);
+  function completeLogin(PDO $db1, string $role, array $userRecord, string $rememberMe, PDO $db2): bool {
+    $roleMap = getRoleDatabaseMap(userRole: $role);
     if (is_null(value: $roleMap)) {
       return false;
     }
 
     $generatedSessionID = generateSessionID();
-    $success = setupUserSession(userRole: $role, userRecord: $userRecord, generatedSessionID: $generatedSessionID) && saveDeviceDetails(db: $db1, userType: $roleMap['prefix'], userData: [$userRecord[$roleMap['id_column']], $userRecord[$roleMap['usercode_column']], $userRecord[$roleMap['email_column']],], rememberMePreference: $rememberMe, generatedSessionID: $generatedSessionID);
+    $success = setupUserSession(userRole: $role, userRecord: $userRecord, generatedSessionID: $generatedSessionID)
+                 &&
+               saveDeviceDetails(
+                 db1: $db1,
+                 userType: $roleMap['prefix'],
+                 userData: [$userRecord[$roleMap['id_column']], $userRecord[$roleMap['usercode_column']], $userRecord[$roleMap['email_column']],],
+                 rememberMePreference: $rememberMe,
+                 generatedSessionID: $generatedSessionID,
+                 db2: $db2);
 
     if (!$success) {
       return false;
     }
 
     if (checkForEquality(value1: $rememberMe, value2: 'on', equalityType: 'strict')) {
-      rememberAuthenticatedSession(userCode: $userRecord[$roleMap['usercode_column']], sessionID: $generatedSessionID);
+      rememberAuthenticatedSession(db2: $db2, userCode: $userRecord[$roleMap['usercode_column']], sessionID: $generatedSessionID);
     }
 
     session_regenerate_id(delete_old_session: true);
@@ -70,7 +79,7 @@
 
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_AUTH_DB_W_001,
             usercode: $userRecord['student_usercode'],
             userRole: 'student',
@@ -84,7 +93,7 @@
 
       if ($currentAttemptForReactivatingStudentAccount === $maxAttemptsForReactivatingStudentAccount) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_AUTH_DB_W_002,
           usercode: $userRecord['student_usercode'],
           userRole: 'student',
@@ -109,7 +118,7 @@
    * @return void
    */
   function queueLoginAttemptNotification(PDO $db2, string $role, array $userRecord): void {
-    $roleMap = getRoleDatabaseMap(role: $role);
+    $roleMap = getRoleDatabaseMap(userRole: $role);
     if (is_null(value: $roleMap)) {
       return;
     }
@@ -120,27 +129,9 @@
       return;
     }
 
-    $maxRetriesForSendingLoginNotification = 3;
-    for($currentAttemptForSendingLoginNotification = 1; $currentAttemptForSendingLoginNotification <= $maxRetriesForSendingLoginNotification; $currentAttemptForSendingLoginNotification++) {
-      try {
-        queueNewLoginAttemptEmail(db: $db2, userCode: $usercode, email: $email, deviceDetails: getUserLoginEnvironment());
-        break;
-      }
-      catch (Throwable) {
-        // Do nothing.
-      }
-      if ($currentAttemptForSendingLoginNotification === $maxRetriesForSendingLoginNotification) {
-        logAppError(
-          db: $db2,
-          errorCode: ERR_AUTH_ML_S_001,
-          usercode: $usercode,
-          userRole: $role,
-          url: getCurrentURL(),
-          detail: 'Error queueing login email. Max retry attempts exhausted.'
-        );
-        setToast(message: ERR_AUTH_ML_S_001['public_msg'], type: 'danger', errorCode: ERR_AUTH_ML_S_001['code']);
-        break;
-      }
+    if (!queueLoginAttemptEmail(db2: $db2, userCode: $usercode, email: $email, deviceDetails: getUserLoginEnvironment())) {
+      logAppError(db2: $db2, errorCode: ERR_AUTH_ML_S_001, usercode: $usercode, userRole: $role, url: getCurrentURL(), detail: 'Error queueing login email.');
+      setToast(message: ERR_AUTH_ML_S_001['public_msg'], type: 'danger', errorCode: ERR_AUTH_ML_S_001['code']);
     }
   }
 
@@ -153,7 +144,7 @@
    * @return void
    */
   function queueReactivationAttemptNotification(PDO $db2, string $role, array $userRecord): void {
-    $roleMap = getRoleDatabaseMap(role: $role);
+    $roleMap = getRoleDatabaseMap(userRole: $role);
     if (is_null(value: $roleMap)) {
       return;
     }
@@ -164,27 +155,9 @@
       return;
     }
 
-    $maxRetriesForSendingReactivationNotification = 3;
-    for ($currentAttemptForSendingReactivationNotification = 1; $currentAttemptForSendingReactivationNotification <= $maxRetriesForSendingReactivationNotification; $currentAttemptForSendingReactivationNotification++) {
-      try {
-        queueNewReactivationAttemptEmail(db: $db2, userCode: $userCode, email: $email, deviceDetails: getUserLoginEnvironment());
-        break;
-      }
-      catch (Throwable) {
-        // Do Nothing
-      }
-      if($currentAttemptForSendingReactivationNotification === $maxRetriesForSendingReactivationNotification) {
-        logAppError(
-          db: $db2,
-          errorCode: ERR_AUTH_ML_S_002,
-          usercode: $userCode,
-          userRole: $role,
-          url: getCurrentURL(),
-          detail: 'Error queueing reactivation email: Max retry attempts exhausted.'
-        );
-        setToast(message: ERR_AUTH_ML_S_002['public_msg'], type: 'danger', errorCode: ERR_AUTH_ML_S_002['code']);
-        break;
-      }
+    if (!queueReactivationAttemptEmail(db2: $db2, userCode: $userCode, email: $email, deviceDetails: getUserLoginEnvironment())) {
+      logAppError(db2: $db2, errorCode: ERR_AUTH_ML_S_002, usercode: $userCode, userRole: $role, url: getCurrentURL(), detail: 'Error queueing reactivation email.');
+      setToast(message: ERR_AUTH_ML_S_002['public_msg'], type: 'danger', errorCode: ERR_AUTH_ML_S_002['code']);
     }
 
   }

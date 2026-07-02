@@ -18,7 +18,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_APPR_DB_R_001,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -31,7 +31,7 @@
       }
       if ($currentAttemptForRetrievingApprovalRecords === $maxRetriesForRetrieveApprovalRecords) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_APPR_DB_R_002,
           usercode: $currentUserCode,
           userRole: $currentUserRole,
@@ -122,7 +122,7 @@
 
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_APPR_DB_W_001,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -136,7 +136,7 @@
 
       if ($currentAttemptForApprovingUser === $maxAttemptsForApprovingUser) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_APPR_DB_W_002,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -180,7 +180,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_APPR_DB_W_003,
             usercode: $_SESSION['usercode'],
             userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
@@ -194,7 +194,7 @@
 
       if ($currentAttemptForDeletingApprovalUser === $maxAttemptsForDeletingApprovalUser) {
         logAppError(
-          db: $db2,
+          db2: $db2,
           errorCode: ERR_APPR_DB_W_004,
           usercode: $_SESSION['usercode'],
           userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),

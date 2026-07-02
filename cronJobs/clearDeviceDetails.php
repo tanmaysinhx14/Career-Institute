@@ -4,7 +4,6 @@
   require_once $functionsRoot . '/database/database.php';
 
   require_once $functionsRoot . '/security/encryption.php';
-  require_once $functionsRoot . '/security/envLoader.php';
   require_once $functionsRoot . '/security/keys.php';
   loadEnv(filePath: $functionsRoot . '/security/credentials.env');
 
@@ -22,7 +21,7 @@
 
   if ($db1 instanceof PDO) {
     foreach (['student', 'faculty', 'admin'] as $role) {
-      $roleMap = getRoleDatabaseMap(role: $role);
+      $roleMap = getRoleDatabaseMap(userRole: $role);
 
       if (is_null(value: $roleMap)) {
         continue;
@@ -57,7 +56,7 @@
         catch (Throwable $ex) {
           if ($db2 instanceof PDO) {
             logAppError(
-              db: $db2,
+              db2: $db2,
               errorCode: ERR_CRON_DB_W_001,
               usercode: 'SYSTEM',
               userRole: 'SYSTEM',
@@ -71,7 +70,7 @@
   }
 
   if ($db2 instanceof PDO) {
-    updateCronRunLog(db: $db2, cronName: 'clearDeviceDetails', status: 'OK', summary: "Sessions deleted: $deletedCount");
+    updateCronRunLog(db2: $db2, cronName: 'clearDeviceDetails', status: 'OK', summary: "Sessions deleted: $deletedCount");
   }
 
   echo "[END] Cron finished at " . date(format: 'Y-m-d H:i:s') .

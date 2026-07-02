@@ -25,7 +25,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_NOTF_DB_R_001,
             usercode: $currentUsercode,
             userRole: !is_null(value: $currentUsercode) ? getUserRoleUsingUsercode(usercode: $currentUsercode) : null,
@@ -80,7 +80,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           setToast(message: ERR_NOTF_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_W_001['code']);
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_NOTF_DB_W_001,
             usercode: null,
             userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
@@ -141,7 +141,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           setToast(message: ERR_NOTF_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_W_002['code']);
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_NOTF_DB_W_002,
             usercode: null,
             userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
@@ -185,7 +185,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           setToast(message: ERR_NOTF_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_W_003['code']);
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_NOTF_DB_W_003,
             usercode: null,
             userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,

@@ -7,13 +7,12 @@
     return match (strtoupper(string: trim(string: $type))) {
       'DATABASE' => ERR_ROUT_DB_W_004,
       'MAIL' => ERR_ROUT_ML_S_002,
-      'SERVER', 'ERROR' => ERR_ROUT_SV_002,
       default => ERR_ROUT_SV_002,
     };
   }
 
   /** Insert a structured application error log row with retry support.
-   * @param PDO $db
+   * @param PDO $db2
    * @param array $errorCode
    * @param string|null $usercode
    * @param string|null $userRole
@@ -21,7 +20,7 @@
    * @param string $detail
    * @return bool
    */
-  function logStructuredAppError(PDO $db, array $errorCode, ?string $usercode, ?string $userRole, string $url, string $detail): bool {
+  function logStructuredAppError(PDO $db2, array $errorCode, ?string $usercode, ?string $userRole, string $url, string $detail): bool {
     $maxRetriesForErrorInsertion = 3;
     $description = $errorCode['admin_msg'] . ': ' . $detail;
 
@@ -29,7 +28,7 @@
          $currentAttemptForErrorInsertion <= $maxRetriesForErrorInsertion;
          $currentAttemptForErrorInsertion++) {
       try {
-        $insertAppError = $db->prepare(
+        $insertAppError = $db2->prepare(
           query: 'INSERT INTO app_errorLog
                   (error_code, error_usercode, error_user_role, error_url, error_type, error_desc, error_severity)
                   VALUES
@@ -63,7 +62,7 @@
   }
 
   /** Log an application error using the structured registry, with deprecated legacy support.
-   * @param PDO $db
+   * @param PDO $db2
    * @param array|string|null $errorCode
    * @param string|null $usercode
    * @param string|null $userRole
@@ -71,9 +70,9 @@
    * @param string $detail
    * @return bool
    */
-  function logAppError(PDO $db, array|string|null $errorCode, ?string $usercode = null, ?string $userRole = null, string $url = '', string $detail = ''): bool {
+  function logAppError(PDO $db2, array|string|null $errorCode, ?string $usercode = null, ?string $userRole = null, string $url = '', string $detail = ''): bool {
     if (is_array(value: $errorCode)) {
-      return logStructuredAppError(db: $db, errorCode: $errorCode, usercode: $usercode, userRole: $userRole, url: $url, detail: $detail);
+      return logStructuredAppError(db2: $db2, errorCode: $errorCode, usercode: $usercode, userRole: $userRole, url: $url, detail: $detail);
     }
 
     $legacyUsercode = is_string(value: $errorCode) ? $errorCode : null;
@@ -83,7 +82,7 @@
     $legacyRole = !is_null(value: $legacyUsercode) ? getUserRoleUsingUsercode(usercode: $legacyUsercode) : null;
 
     return logStructuredAppError(
-      db: $db,
+      db2: $db2,
       errorCode: getLegacyErrorDefinition(type: $legacyType),
       usercode: $legacyUsercode,
       userRole: $legacyRole,

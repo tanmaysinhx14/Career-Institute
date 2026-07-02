@@ -103,13 +103,13 @@
   /**
    * @param PDO $db1
    * @param PDO $db2
-   * @param string $usertype
+   * @param string $userRole
    * @param string $usercode
    * @param string $timestamp
    * @return bool
    */
-  function updateOTPRequestTimestamp(PDO $db1, PDO $db2, string $usertype, string $usercode, string $timestamp): bool {
-    if (!isValidSqlIdentifier(identifier: $usertype)) {
+  function updateOTPRequestTimestamp(PDO $db1, PDO $db2, string $userRole, string $usercode, string $timestamp): bool {
+    if (!isValidSqlIdentifier(identifier: $userRole)) {
       return false;
     }
 
@@ -119,9 +119,9 @@
       $currentAttemptForUpdatingOTPRequestTimestamp <= $maxRetriesForUpdatingOTPRequestTimestamp;
       $currentAttemptForUpdatingOTPRequestTimestamp++) {
       try {
-        $STMT_updateOTPRequestTimestamp = "UPDATE {$usertype}_timestamps
-                                          SET {$usertype}_last_OTP_request_timestamp = :last_OTP_request_timestamp
-                                          WHERE {$usertype}_usercode = :usercode";
+        $STMT_updateOTPRequestTimestamp = "UPDATE {$userRole}_timestamps
+                                          SET {$userRole}_last_OTP_request_timestamp = :last_OTP_request_timestamp
+                                          WHERE {$userRole}_usercode = :usercode";
 
         $updateOTPRequestTimestamp = $db1->prepare(query: $STMT_updateOTPRequestTimestamp);
 
@@ -133,7 +133,7 @@
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_FUNC_DB_W_001,
             usercode: $usercode,
             userRole: getUserRoleUsingUsercode(usercode: $usercode),
@@ -145,7 +145,7 @@
 
         if ($currentAttemptForUpdatingOTPRequestTimestamp === $maxRetriesForUpdatingOTPRequestTimestamp) {
           logAppError(
-            db: $db2,
+            db2: $db2,
             errorCode: ERR_FUNC_DB_W_002,
             usercode: $usercode,
             userRole: getUserRoleUsingUsercode(usercode: $usercode),

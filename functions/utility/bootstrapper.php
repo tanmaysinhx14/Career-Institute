@@ -1,6 +1,8 @@
 <?php
 
   /**
+   * Determine whether the current request uses HTTPS.
+   *
    * @return bool
    */
   function isHttpsRequest(): bool {
@@ -8,6 +10,8 @@
   }
 
   /**
+   * Send baseline security headers for the current request.
+   *
    * @return void
    */
   function issueSecurityHeaders(): void {
@@ -27,6 +31,8 @@
   }
 
   /**
+   * Configure secure PHP session settings.
+   *
    * @return void
    */
   function initializeSecureSession(): void {
@@ -54,17 +60,19 @@
   }
 
   /**
-   * @param PDO $db
+   * Increment a student's malpractice counter.
+   *
+   * @param PDO $db1
    * @param string $usercode
    * @return int|null
    */
-  function incrementStudentMalpracticeCounter(PDO $db, string $usercode): ?int {
+  function incrementStudentMalpracticeCounter(PDO $db1, string $usercode): ?int {
     $maxRetriesForUpdatingMalpracticeCounter = 3;
     for ($currentAttemptForUpdatingMalpracticeCounter = 0;
       $currentAttemptForUpdatingMalpracticeCounter < $maxRetriesForUpdatingMalpracticeCounter;
       $currentAttemptForUpdatingMalpracticeCounter++) {
       try {
-        $incrementMalpracticeCounter = $db->prepare(
+        $incrementMalpracticeCounter = $db1->prepare(
           query: 'UPDATE student_configurations
                   SET student_malpractice_counter = LAST_INSERT_ID(student_malpractice_counter + 1)
                   WHERE student_usercode = :usercode'
@@ -72,7 +80,7 @@
         $incrementMalpracticeCounter->bindValue(param: ':usercode', value: $usercode);
         $incrementMalpracticeCounter->execute();
 
-        return (int) $db->lastInsertId();
+        return (int) $db1->lastInsertId();
       }
       catch (PDOException $ex) {
         if(!isRetryablePdoException(ex: $ex) || ($currentAttemptForUpdatingMalpracticeCounter === $maxRetriesForUpdatingMalpracticeCounter - 1)) {
