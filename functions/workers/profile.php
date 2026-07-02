@@ -94,15 +94,15 @@
       $isBatchEditable = isEligibleForBatchChange(lastUpdatedAt: $userRecord['student_batch_updating_timestamp']);
       $profileComplete = checkForEquality(value1: $userRecord['student_has_updated_username'], value2: 1, equalityType: 'strict');
 
-      function canSubmitStudentProfileForm(PDO $db, string $userCode): bool {
-        $rateLimit = getUserTimestampRateLimitStatus(db: $db, role: 'student', userCode: $userCode, cname: 'student_profile_rate_limit_timestamp', cooldownSeconds: 60);
+      function canSubmitStudentProfileForm(PDO $db1, PDO $db2, string $usercode): bool {
+        $rateLimit = getUserTimestampRateLimitStatus(db1: $db1, role: 'student', usercode: $usercode, cname: 'student_profile_rate_limit_timestamp', cooldownSeconds: 60, db2: $db2);
 
         if (($rateLimit['limited'] ?? false) === true) {
           setToast(message: 'Please wait ' . max(1, (int)($rateLimit['retry_after'] ?? 0)) . ' seconds before submitting another profile change.', type: 'danger');
           return false;
         }
 
-        touchUserRateLimitTimestamp(db: $db, role: 'student', userCode: $userCode, cname: 'student_profile_rate_limit_timestamp');
+        touchUserRateLimitTimestamp(db1: $db1, role: 'student', usercode: $usercode, cname: 'student_profile_rate_limit_timestamp', db2: $db2);
         return true;
       }
 
@@ -118,7 +118,7 @@
         if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
           unsetCsrfToken();
 
-          if (canSubmitStudentProfileForm(db: $db1, userCode: $_SESSION['usercode'])) {
+          if (canSubmitStudentProfileForm(db1: $db1, db2: $db2, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null)) {
             if (!$profileComplete && !validateUsername(username: $updatedUsername)) {
               setToast(message: 'Enter Username according to the Instructions provided.', type: 'danger');
             }
@@ -191,7 +191,7 @@
                       logAppError(
                         db2: $db2,
                         errorCode: ERR_PROF_DB_W_001,
-                        usercode: $_SESSION['usercode'],
+                        usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
                         userRole: 'student',
                         url: getCurrentURL(),
                         detail: 'Error occurred while Creating Student Profile: ' . $ex->getMessage()
@@ -271,7 +271,7 @@
                       logAppError(
                         db2: $db2,
                         errorCode: ERR_PROF_DB_W_002,
-                        usercode: $_SESSION['usercode'],
+                        usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
                         userRole: 'student',
                         url: getCurrentURL(),
                         detail: 'Error occurred while Updating Additional Details: ' . $ex->getMessage()
@@ -306,7 +306,7 @@
         if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
           unsetCsrfToken();
 
-          if (canSubmitStudentProfileForm(db: $db1, userCode: $_SESSION['usercode'])) {
+          if (canSubmitStudentProfileForm(db1: $db1, db2: $db2, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null)) {
             $maxAttemptsForUpdatingEmailPreference = 3;
 
             for ($currentAttemptForUpdatingEmailPreference = 1; $currentAttemptForUpdatingEmailPreference <= $maxAttemptsForUpdatingEmailPreference; $currentAttemptForUpdatingEmailPreference++) {
@@ -332,7 +332,7 @@
                   logAppError(
                     db2: $db2,
                     errorCode: ERR_PROF_DB_W_003,
-                    usercode: $_SESSION['usercode'],
+                    usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
                     userRole: 'student',
                     url: getCurrentURL(),
                     detail: 'Error occurred while updating Email Preference: ' . $ex->getMessage()
@@ -360,15 +360,15 @@
       $isUsernameEditable = checkForEquality(value1: $userRecord['faculty_has_updated_username'], value2: 0, equalityType: 'strict');
       $profileComplete = checkForEquality(value1: $userRecord['faculty_has_updated_username'], value2: 1, equalityType: 'strict');
 
-      function canSubmitFacultyProfileForm(PDO $db, string $userCode): bool {
-        $rateLimit = getUserTimestampRateLimitStatus(db: $db, role: 'faculty', userCode: $userCode, cname: 'faculty_profile_rate_limit_timestamp', cooldownSeconds: 60);
+      function canSubmitFacultyProfileForm(PDO $db1, PDO $db2, string $usercode): bool {
+        $rateLimit = getUserTimestampRateLimitStatus(db1: $db1, role: 'faculty', usercode: $usercode, cname: 'faculty_profile_rate_limit_timestamp', cooldownSeconds: 60, db2: $db2);
 
         if (($rateLimit['limited'] ?? false) === true) {
           setToast(message: 'Please wait ' . max(1, (int)($rateLimit['retry_after'] ?? 0)) . ' seconds before submitting another profile change.', type: 'danger');
           return false;
         }
 
-        touchUserRateLimitTimestamp(db: $db, role: 'faculty', userCode: $userCode, cname: 'faculty_profile_rate_limit_timestamp');
+        touchUserRateLimitTimestamp(db1: $db1, role: 'faculty', usercode: $usercode, cname: 'faculty_profile_rate_limit_timestamp', db2: $db2);
         return true;
       }
 
@@ -381,7 +381,7 @@
         if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
           unsetCsrfToken();
 
-          if (canSubmitFacultyProfileForm(db: $db1, userCode: $_SESSION['usercode'])) {
+          if (canSubmitFacultyProfileForm(db1: $db1, db2: $db2, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null)) {
             if (!$profileComplete && !validateUsername(username: $updatedUsername)) {
               setToast(message: 'Enter a valid Username (3–16 alphanumeric characters, must contain at least one letter and one number).', type: 'danger');
             }
@@ -434,7 +434,7 @@
                       logAppError(
                         db2: $db2,
                         errorCode: ERR_PROF_DB_W_004,
-                        usercode: $_SESSION['usercode'],
+                        usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
                         userRole: 'faculty',
                         url: getCurrentURL(),
                         detail: 'Faculty first-time profile save error: ' . $ex->getMessage()
@@ -498,7 +498,7 @@
                       logAppError(
                         db2: $db2,
                         errorCode: ERR_PROF_DB_W_005,
-                        usercode: $_SESSION['usercode'],
+                        usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
                         userRole: 'faculty',
                         url: getCurrentURL(),
                         detail: 'Faculty profile update error: ' . $ex->getMessage()
@@ -527,7 +527,7 @@
         if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
           unsetCsrfToken();
 
-          if (canSubmitFacultyProfileForm(db: $db1, userCode: $_SESSION['usercode'])) {
+          if (canSubmitFacultyProfileForm(db1: $db1, db2: $db2, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null)) {
             $emailOptIn = isset($_POST['emailConfiguration']) ? 1 : 0;
 
             $maxRetriesForUpdatingEmailPreference = 3;
@@ -549,7 +549,7 @@
                   logAppError(
                     db2: $db2,
                     errorCode: ERR_PROF_DB_W_006,
-                    usercode: $_SESSION['usercode'],
+                    usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
                     userRole: 'faculty',
                     url: getCurrentURL(),
                     detail: 'Faculty email preference error: ' . $ex->getMessage()
@@ -573,15 +573,15 @@
     }
 
     if ($currentUserRole === 'admin') { // For Admins
-      function canSubmitAdminPreferencesForm(PDO $db, string $userCode): bool {
-        $rateLimit = getUserTimestampRateLimitStatus(db: $db, role: 'admin', userCode: $userCode, cname: 'admin_password_change_rate_limit_timestamp', cooldownSeconds: 60);
+      function canSubmitAdminPreferencesForm(PDO $db1, PDO $db2, string $usercode): bool {
+        $rateLimit = getUserTimestampRateLimitStatus(db1: $db1, role: 'admin', usercode: $usercode, cname: 'admin_password_change_rate_limit_timestamp', cooldownSeconds: 60, db2: $db2);
 
         if (($rateLimit['limited'] ?? false) === true) {
           setToast(message: 'Please wait ' . max(1, (int)($rateLimit['retry_after'] ?? 0)) . ' seconds before submitting again.', type: 'danger');
           return false;
         }
 
-        touchUserRateLimitTimestamp(db: $db, role: 'admin', userCode: $userCode, cname: 'admin_password_change_rate_limit_timestamp');
+        touchUserRateLimitTimestamp(db1: $db1, role: 'admin', usercode: $usercode, cname: 'admin_password_change_rate_limit_timestamp', db2: $db2);
         return true;
       }
 
@@ -591,7 +591,7 @@
         if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
           unsetCsrfToken();
 
-          if (canSubmitAdminPreferencesForm(db: $db1, userCode: $_SESSION['usercode'])) {
+          if (canSubmitAdminPreferencesForm(db1: $db1, db2: $db2, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null)) {
             $emailOptIn = isset($_POST['emailConfiguration']) ? 1 : 0;
 
             $maxRetriesForUpdatingEmailPreference = 3;
@@ -614,7 +614,7 @@
                   logAppError(
                     db2: $db2,
                     errorCode: ERR_PROF_DB_W_007,
-                    usercode: $_SESSION['usercode'],
+                    usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
                     userRole: 'admin',
                     url: getCurrentURL(),
                     detail: 'Admin email preference error: ' . $ex->getMessage()
@@ -647,7 +647,7 @@
           setToast(message: 'Use the Logout page to end your current session.', type: 'danger');
         }
         else {
-          removeRememberMeDevice(db1: $db1, db2: $db2, role: $currentUserRole, userCode: $_SESSION['usercode'], sessionID: $targetSessionID);
+          removeRememberMeDevice(db1: $db1, db2: $db2, role: $currentUserRole, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, sessionID: $targetSessionID);
           setToast(message: 'Session revoked successfully.', type: 'success');
         }
         redirectTo(url: './');
@@ -655,7 +655,7 @@
       else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
 
-    $activeSessions = fetchActiveSessions(db: $db1, db2: $db2, role: $currentUserRole, usercode: $_SESSION['usercode']);
+    $activeSessions = fetchActiveSessions(db: $db1, db2: $db2, role: $currentUserRole, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null);
 
     function getDeviceIcon(string $deviceType): string {
       return match (strtolower(string: $deviceType)) {
@@ -709,9 +709,9 @@
       $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
       if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
         unsetCsrfToken();
-        foreach (fetchActiveSessions(db: $db1, db2: $db2, role: $currentUserRole, usercode: $_SESSION['usercode']) as $session) {
+        foreach (fetchActiveSessions(db: $db1, db2: $db2, role: $currentUserRole, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null) as $session) {
           if (!checkForEquality(value1: $session['session_id'], value2: $_SESSION['sessionID'] ?? null, equalityType: 'strict')) {
-            removeRememberMeDevice(db1: $db1, db2: $db2, role: $currentUserRole, userCode: $_SESSION['usercode'], sessionID: $session['session_id']);
+            removeRememberMeDevice(db1: $db1, db2: $db2, role: $currentUserRole, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, sessionID: $session['session_id']);
           }
         }
         setToast(message: 'Signed out of all other sessions.', type: 'success');

@@ -5,9 +5,9 @@
    **/
   function getLegacyErrorDefinition(string $type): array {
     return match (strtoupper(string: trim(string: $type))) {
-      'DATABASE' => ERR_ROUT_DB_W_004,
-      'MAIL' => ERR_ROUT_ML_S_002,
-      default => ERR_ROUT_SV_002,
+      'DATABASE' => ERR_ROUT_DB_W_001,
+      'MAIL' => ERR_ROUT_ML_S_001,
+      default => ERR_ROUT_SV_001,
     };
   }
 
@@ -72,7 +72,14 @@
    */
   function logAppError(PDO $db2, array|string|null $errorCode, ?string $usercode = null, ?string $userRole = null, string $url = '', string $detail = ''): bool {
     if (is_array(value: $errorCode)) {
-      return logStructuredAppError(db2: $db2, errorCode: $errorCode, usercode: $usercode, userRole: $userRole, url: $url, detail: $detail);
+      return logStructuredAppError(
+        db2: $db2,
+        errorCode: $errorCode,
+        usercode: !empty($usercode) ? $usercode : null,
+        userRole: !empty($userRole) ? $userRole : null,
+        url: $url,
+        detail: $detail
+      );
     }
 
     $legacyUsercode = is_string(value: $errorCode) ? $errorCode : null;

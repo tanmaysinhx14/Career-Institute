@@ -21,8 +21,9 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_DASH_DB_W_001,
-            usercode: $currentUserCode,
-            userRole: getUserRoleUsingUsercode(usercode: $currentUserCode),
+
+            usercode: !empty($currentUserCode) ? $currentUserCode : null,
+            userRole: !empty($currentUserCode) ? getUserRoleUsingUsercode(usercode: $currentUserCode) : null,
             url: getCurrentURL(),
             detail: 'Error updating page count: ' . $ex->getMessage()
           );

@@ -88,13 +88,13 @@
         }
         catch (PDOException $ex) {
           if (!isRetryablePdoException(ex: $ex)) {
-            logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_001, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching student records: ' . $ex->getMessage());
+            logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_001, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching student records: ' . $ex->getMessage());
             setToast(message: ERR_USRM_DB_R_001['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_R_001['code']);
             return [];
           }
         }
         if ($currentAttemptForFetchingStudentRecords === $maxRetriesForFetchingStudentRecords) {
-          logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_002, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching student records: Max retry attempts exhausted.');
+          logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_002, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching student records: Max retry attempts exhausted.');
           setToast(message: ERR_USRM_DB_R_002['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_R_002['code']);
           return [];
         }
@@ -143,13 +143,13 @@
         }
         catch (PDOException $ex) {
           if (!isRetryablePdoException(ex: $ex)) {
-            logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_003, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching faculty records: ' . $ex->getMessage());
+            logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_003, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching faculty records: ' . $ex->getMessage());
             setToast(message: ERR_USRM_DB_R_003['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_R_003['code']);
             return [];
           }
         }
         if ($currentAttemptForFetchingFacultyRecords === $maxRetriesForFetchingFacultyRecords) {
-          logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_004, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching faculty records: Max retry attempts exhausted.');
+          logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_004, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching faculty records: Max retry attempts exhausted.');
           setToast(message: ERR_USRM_DB_R_004['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_R_004['code']);
           return [];
         }
@@ -184,13 +184,13 @@
         }
         catch (PDOException $ex) {
           if (!isRetryablePdoException(ex: $ex)) {
-            logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_005, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching administrator records: ' . $ex->getMessage());
+            logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_005, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching administrator records: ' . $ex->getMessage());
             setToast(message: ERR_USRM_DB_R_005['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_R_005['code']);
             return [];
           }
         }
         if ($currentAttemptForFetchingAdminRecords === $maxRetriesForFetchingAdminRecords) {
-          logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_006, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching administrator records: Max retry attempts exhausted.');
+          logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_006, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching administrator records: Max retry attempts exhausted.');
           setToast(message: ERR_USRM_DB_R_006['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_R_006['code']);
           return [];
         }
@@ -287,7 +287,7 @@
         return is_string(value: $usercode) && $usercode !== '' ? $usercode : null;
       }
       catch (PDOException $ex) {
-        logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_007, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching a managed usercode: ' . $ex->getMessage());
+        logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_007, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching a managed usercode: ' . $ex->getMessage());
         return null;
       }
     }
@@ -367,7 +367,7 @@
             }
           }
           catch (PDOException $ex) {
-            logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_007, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error validating student duplicate fields: ' . $ex->getMessage());
+            logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_008, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, userRole: 'admin', url: getCurrentURL(), detail: 'Error validating student duplicate fields: ' . $ex->getMessage());
             setToast(message: 'Unable to validate the student record. Please try again.', type: 'danger');
             $isValid = false;
           }
@@ -452,8 +452,8 @@
                 logAppError(
                   db2: $db2,
                   errorCode: ERR_USRM_DB_W_001,
-                  usercode: $_SESSION['usercode'],
-                  userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+                  usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+                  userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
                   url: getCurrentURL(),
                   detail: 'Error updating student record: ' . $ex->getMessage()
                 );
@@ -537,7 +537,7 @@
             }
           }
           catch (PDOException $ex) {
-            logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_007, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error validating faculty duplicate fields: ' . $ex->getMessage());
+            logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_009, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, userRole: 'admin', url: getCurrentURL(), detail: 'Error validating faculty duplicate fields: ' . $ex->getMessage());
             setToast(message: 'Unable to validate the faculty record. Please try again.', type: 'danger');
             $isValid = false;
           }
@@ -611,8 +611,8 @@
                 logAppError(
                   db2: $db2,
                   errorCode: ERR_USRM_DB_W_002,
-                  usercode: $_SESSION['usercode'],
-                  userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+                  usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+                  userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
                   url: getCurrentURL(),
                   detail: 'Error updating faculty record: ' . $ex->getMessage()
                 );
@@ -703,7 +703,7 @@
                   db2: $db2,
                   errorCode: ERR_USRM_DB_W_003,
                   usercode: $studentUsercode,
-                  userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+                  userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null) : null,
                   url: getCurrentURL(),
                   detail: 'Error deleting student record: ' . $ex->getMessage()
                 );
@@ -788,7 +788,7 @@
                   db2: $db2,
                   errorCode: ERR_USRM_DB_W_004,
                   usercode: $facultyUsercode,
-                  userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+                  userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null) : null,
                   url: getCurrentURL(),
                   detail: 'Error deleting faculty record: ' . $ex->getMessage()
                 );

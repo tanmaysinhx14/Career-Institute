@@ -135,8 +135,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_W_001,
-            usercode: $usercode,
-            userRole: getUserRoleUsingUsercode(usercode: $usercode),
+            usercode: !empty($usercode) ? $usercode : null,
+            userRole: !empty($usercode) ? getUserRoleUsingUsercode(usercode: $usercode) : null,
             url: getCurrentURL(),
             detail: 'Error updating OTP request timestamp: ' . $ex->getMessage()
           );
@@ -147,8 +147,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_W_002,
-            usercode: $usercode,
-            userRole: getUserRoleUsingUsercode(usercode: $usercode),
+            usercode: !empty($usercode) ? $usercode : null,
+            userRole: !empty($usercode) ? getUserRoleUsingUsercode(usercode: $usercode) : null,
             url: getCurrentURL(),
             detail: 'Error updating OTP request timestamp: Max retry attempts exhausted.'
           );

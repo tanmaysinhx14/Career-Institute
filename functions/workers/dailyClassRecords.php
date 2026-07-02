@@ -81,8 +81,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_DCRS_DB_R_001,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentUrl(),
             detail: 'Error fetching Faculty Assigned Batch-Subject Pairs: ' . $ex->getMessage(),
           );
@@ -95,8 +95,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_DCRS_DB_R_002,
-          usercode: $_SESSION['usercode'],
-          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
           url: getCurrentUrl(),
           detail: 'Error fetching Faculty Assigned Batch-Subject Pairs: Max retry attempts exhausted.',
         );
@@ -147,8 +147,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_DCRS_DB_W_001,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentURL(),
             detail: 'Error inserting class_record: ' . $ex->getMessage()
           );
@@ -161,8 +161,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_DCRS_DB_W_002,
-          usercode: $_SESSION['usercode'],
-          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
           url: getCurrentURL(),
           detail: 'Error inserting class_record: Max retry attempts exhausted.',
         );
@@ -216,8 +216,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_DCRS_DB_W_003,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentURL(),
             detail: 'Error deleting class_record: ' . $ex->getMessage()
           );
@@ -230,8 +230,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_DCRS_DB_W_004,
-          usercode: $_SESSION['usercode'],
-          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
           url: getCurrentURL(),
           detail: 'Error deleting class_record: Max retry attempts exhausted.',
         );
@@ -314,8 +314,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_DCRS_SV_001,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentURL(),
             detail: 'Error generating Payment Reference Code: ' . $ex->getMessage()
           );
@@ -329,8 +329,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_DCRS_DB_T_001,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentURL(),
             detail: 'Error marking paid: ' . $ex->getMessage()
           );
@@ -343,8 +343,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_DCRS_DB_T_002,
-          usercode: $_SESSION['usercode'],
-          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
           url: getCurrentURL(),
           detail: 'Error marking paid: Max retry attempts exhausted.'
         );
@@ -385,8 +385,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_DCRS_DB_R_003,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentURL(),
             detail: 'Error fetching Faculty Class Records: ' . $ex->getMessage()
           );
@@ -399,8 +399,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_DCRS_DB_R_004,
-          usercode: $_SESSION['usercode'],
-          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
           url: getCurrentURL(),
           detail: 'Error fetching Faculty Class Records: Max retry attempts exhausted.'
         );
@@ -445,8 +445,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_DCRS_DB_R_005,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentURL(),
             detail: 'Error fetching Faculty DCR Stats: ' . $ex->getMessage()
           );
@@ -459,8 +459,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_DCRS_DB_R_006,
-          usercode: $_SESSION['usercode'],
-          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
           url: getCurrentURL(),
           detail: 'Error fetching Faculty DCR Stats: Max retry attempts exhausted.'
         );
@@ -505,8 +505,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_DCRS_DB_R_007,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentURL(),
             detail: 'Error fetching Faculty User Details: ' . $ex->getMessage()
           );
@@ -519,8 +519,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_DCRS_DB_R_008,
-          usercode: $_SESSION['usercode'],
-          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
           url: getCurrentURL(),
           detail: 'Error fetching Faculty User Details: Max retry attempts exhausted.'
         );
@@ -561,8 +561,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_DCRS_DB_R_009,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentURL(),
             detail: 'Error fetching Class Records: ' . $ex->getMessage()
           );
@@ -575,8 +575,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_DCRS_DB_R_010,
-          usercode: $_SESSION['usercode'],
-          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
           url: getCurrentURL(),
           detail: 'Error fetching Class Records: Max retry attempts exhausted.'
         );
@@ -625,8 +625,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_DCRS_DB_R_011,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentURL(),
             detail: 'Error fetching Payment Preview: ' . $ex->getMessage()
           );
@@ -639,8 +639,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_DCRS_DB_R_012,
-          usercode: $_SESSION['usercode'],
-          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
           url: getCurrentURL(),
           detail: 'Error fetching Payment Preview: Max retry attempts exhausted.'
         );

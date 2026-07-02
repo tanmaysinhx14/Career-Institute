@@ -22,7 +22,7 @@
     }
 
     try {
-      if (!queueDeactivationAttemptEmail(db2: $db2, userCode: $currentUsercode, email: $currentUserEmail)) {
+      if (!queueDeactivationAttemptEmail(db2: $db2, usercode: $currentUsercode, email: $currentUserEmail)) {
         logAppError(
           db2: $db2,
           errorCode: ERR_DEAC_ML_S_001,
@@ -83,7 +83,7 @@
 
         $currentUserRole = getUserRoleUsingUsercode(usercode: $currentUsercode);
         queueDeactivationAttemptNotification(db2: $db2, role: $currentUserRole, userRecord: $userRecord);
-        deleteRememberMeData(db1: $db1, db2: $db2, role: $currentUserRole, userCode: $currentUsercode, sessionID: $activeSessionID);
+        deleteRememberMeData(db1: $db1, db2: $db2, role: $currentUserRole, usercode: $currentUsercode, sessionID: $activeSessionID);
         clearAuthenticationSession(destroySession: true);
         redirectTo(url: '../login/', duration: 3);
         // Redirect To Function is equivalent of using return; statement
@@ -97,8 +97,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_DEAC_DB_W_001,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
             detail: 'Error occurred while Deactivating User: ' . $ex->getMessage()
           );
@@ -111,8 +111,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_DEAC_DB_W_002,
-          usercode: $_SESSION['usercode'],
-          userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
           url: getCurrentURL(),
           detail: 'Error occurred while Deactivating User: Max retry attempts exhausted.'
         );

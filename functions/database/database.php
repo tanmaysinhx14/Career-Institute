@@ -116,7 +116,7 @@
       return null;
     }
 
-    return array_values(array: array_filter(array: [$roleMap['config_table'], $roleMap['details_table'], $roleMap['timestamps_table'], $roleMap['url_table'],]));
+    return array_values(array: array_filter(array: [$roleMap['config_table'], $roleMap['details_table'], $roleMap['timestamps_table'], $roleMap['url_table']]));
   }
 
   /** Determines if a PDO exception is retryable based on its error code.

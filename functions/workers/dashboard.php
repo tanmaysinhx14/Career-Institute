@@ -46,8 +46,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_DASH_DB_R_001,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentURL(),
             detail: 'Error fetching Dashboard Notifications: ' . $ex->getMessage(),
           );
@@ -55,19 +55,20 @@
           return [];
         }
 
-        if ($currentAttemptForRetrievingNotifications === $maxRetriesForRetrievingNotifications) {
-          logAppError(
-            db2: $db2,
-            errorCode: ERR_DASH_DB_R_002,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
-            url: getCurrentURL(),
-            detail: 'Error fetching Dashboard Notifications: Max retry attempts exhausted.',
-          );
-          setToast(message: ERR_DASH_DB_R_002['public_msg'], type: 'danger', errorCode: ERR_DASH_DB_R_002['code']);
-          return [];
-        }
       }
+      if ($currentAttemptForRetrievingNotifications === $maxRetriesForRetrievingNotifications) {
+        logAppError(
+          db2: $db2,
+          errorCode: ERR_DASH_DB_R_002,
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
+          url: getCurrentURL(),
+          detail: 'Error fetching Dashboard Notifications: Max retry attempts exhausted.',
+        );
+        setToast(message: ERR_DASH_DB_R_002['public_msg'], type: 'danger', errorCode: ERR_DASH_DB_R_002['code']);
+        return [];
+      }
+      sleep(seconds: 2 ** $currentAttemptForRetrievingNotifications);
     }
 
     return [];

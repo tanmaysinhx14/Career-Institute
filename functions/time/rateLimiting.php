@@ -63,8 +63,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_R_013,
-            usercode: $_SESSION['usercode'] ?? null,
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
             detail: 'Error fetching Rate Limit Status: ' . $ex->getMessage(),
           );
@@ -75,8 +75,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_FUNC_DB_R_014,
-          usercode: $_SESSION['usercode'] ?? null,
-          userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
           url: getCurrentURL(),
           detail: 'Error fetching Rate Limit Status: Max retry attempts exhausted.',
         );
@@ -159,8 +159,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_R_015,
-            usercode: $_SESSION['usercode'] ?? null,
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
             detail: 'Error registering Rate Limit Failure: ' . $ex->getMessage(),
           );
@@ -171,8 +171,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_FUNC_DB_R_016,
-          usercode: $_SESSION['usercode'] ?? null,
-          userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
           url: getCurrentURL(),
           detail: 'Error registering Rate Limit Failure: Max retry attempts exhausted.',
         );
@@ -205,8 +205,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_R_017,
-            usercode: $_SESSION['usercode'] ?? null,
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
             detail: 'Error clearing Rate Limit: ' . $ex->getMessage(),
           );
@@ -217,8 +217,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_FUNC_DB_R_018,
-          usercode: $_SESSION['usercode'] ?? null,
-          userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
           url: getCurrentURL(),
           detail: 'Error clearing Rate Limit: Max retry attempts exhausted.',
         );
@@ -263,8 +263,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_R_019,
-            usercode: $_SESSION['usercode'] ?? null,
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
             detail: 'Error checking Database Column Exists: ' . $ex->getMessage(),
           );
@@ -276,8 +276,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_FUNC_DB_R_020,
-          usercode: $_SESSION['usercode'] ?? null,
-          userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
           url: getCurrentURL(),
           detail: 'Error checking Database Column Exists: Max retry attempts exhausted.',
         );
@@ -290,13 +290,13 @@
   /**
    * @param PDO $db1
    * @param string $role
-   * @param string $userCode
+   * @param string $usercode
    * @param string $cname
    * @param int $cooldownSeconds
    * @param PDO $db2
    * @return array
    */
-  function getUserTimestampRateLimitStatus(PDO $db1, string $role, string $userCode, string $cname, int $cooldownSeconds, PDO $db2): array {
+  function getUserTimestampRateLimitStatus(PDO $db1, string $role, string $usercode, string $cname, int $cooldownSeconds, PDO $db2): array {
     $roleMap = getRoleDatabaseMap(userRole: $role);
 
     if (is_null(value: $roleMap) || !isValidSqlIdentifier(identifier: $cname) || !databaseColumnExists(db1: $db1, table: $roleMap['timestamps_table'], cname: $cname, db2: $db2)) {
@@ -312,7 +312,7 @@
          FROM `' . $roleMap['timestamps_table'] . '`
          WHERE `' . $roleMap['usercode_column'] . '` = :usercode
          LIMIT 1');
-        $stmt->bindValue(param: ':usercode', value: $userCode);
+        $stmt->bindValue(param: ':usercode', value: $usercode);
         $stmt->execute();
         $timestamp = $stmt->fetchColumn();
         $parsed = is_string(value: $timestamp) ? parseStoredTimestamp(inputTimestamp: $timestamp) : null;
@@ -329,8 +329,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_R_021,
-            usercode: $_SESSION['usercode'] ?? null,
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
             detail: 'Error fetching User Timestamp Rate Limit Status: ' . $ex->getMessage(),
           );
@@ -341,8 +341,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_FUNC_DB_R_022,
-          usercode: $_SESSION['usercode'] ?? null,
-          userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
           url: getCurrentURL(),
           detail: 'Error fetching User Timestamp Rate Limit Status: Max retry attempts exhausted.',
         );
@@ -355,12 +355,12 @@
   /**
    * @param PDO $db1
    * @param string $role
-   * @param string $userCode
+   * @param string $usercode
    * @param string $cname
    * @param PDO $db2
    * @return bool
    */
-  function touchUserRateLimitTimestamp(PDO $db1, string $role, string $userCode, string $cname, PDO $db2): bool {
+  function touchUserRateLimitTimestamp(PDO $db1, string $role, string $usercode, string $cname, PDO $db2): bool {
     $roleMap = getRoleDatabaseMap(userRole: $role);
 
     if (is_null(value: $roleMap) || !isValidSqlIdentifier(identifier: $cname) || !databaseColumnExists(db1: $db1, table: $roleMap['timestamps_table'], cname: $cname, db2: $db2)) {
@@ -377,7 +377,7 @@
          WHERE `' . $roleMap['usercode_column'] . '` = :usercode
          LIMIT 1');
         $stmt->bindValue(param: ':timestamp', value: getCurrentTimestamp());
-        $stmt->bindValue(param: ':usercode', value: $userCode);
+        $stmt->bindValue(param: ':usercode', value: $usercode);
         return $stmt->execute();
       }
       catch (PDOException $ex) {
@@ -385,8 +385,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_R_023,
-            usercode: $_SESSION['usercode'] ?? null,
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
             detail: 'Error touching User Rate Limit Timestamp: ' . $ex->getMessage(),
           );
@@ -397,8 +397,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_FUNC_DB_R_024,
-          usercode: $_SESSION['usercode'] ?? null,
-          userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
           url: getCurrentURL(),
           detail: 'Error touching User Rate Limit Timestamp: Max retry attempts exhausted.',
         );

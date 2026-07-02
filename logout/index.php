@@ -15,7 +15,8 @@
 
   
   if (!is_null(value: $roleMap) && !is_null(value: $activeSessionID)) {
-    $deviceRecord = fetchUserRecordByRoleAndLookup(db1: $db1, role: $currentUserRole, lookupColumn: $roleMap['device_session_column'], lookupValue: $activeSessionID, db2: $db2);
+    $deviceRecord = fetchUserRecord(db1: $db1, tname: $currentUserRole.'_devicedetails', cname: $roleMap['device_session_column'], cvalue: $activeSessionID, db2: $db2);
+    var_dump($deviceRecord);
 
     $rememberMeEnabled = checkForEquality(value1: (int) ($deviceRecord[$roleMap['remember_me_column']] ?? 0), value2: 1, equalityType: 'strict');
   }
@@ -24,31 +25,30 @@
   if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
+    if (validateCSRFToken(token: $csrfToken)) {
       unsetCsrfToken();
-      
-      if (isset($_POST['logoutUser'])) { // Logout the User (Save the REMEMBER ME data)
-        $logoutSucceeded = true;
+
+      if (isset($_POST['logoutUser']) || isset($_POST['clearRememberMe'])) {
+
+        if (isset($_POST['clearRememberMe'])) {
+          if (!is_null(value: $currentUserRole) && !is_null(value: $activeSessionID)) {
+            removeRememberMeDevice(db1: $db1, db2: $db2, role: $currentUserRole, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, sessionID: $activeSessionID);
+            setToast(message: 'Saved login details cleared successfully.', type: 'success');
+          } else {
+            destroyCookie(cookieName: 'rememberMe');
+          }
+        }
 
         if (!is_null(value: $currentUserRole) && !is_null(value: $activeSessionID)) {
           clearAuthenticationSession(destroySession: true);
-          redirectTo(url: '../login/');
         }
-      }
 
-      elseif (isset($_POST['clearRememberMe'])) { // Clear REMEMBER ME data
-        if (!is_null(value: $currentUserRole) && !is_null(value: $activeSessionID)) {
-          removeRememberMeDevice(db1: $db1, db2: $db2, role: $currentUserRole, userCode: $_SESSION['usercode'], sessionID: $activeSessionID);
-
-          setToast(message: 'Saved login details cleared successfully.', type: 'success');
-          redirectTo(url: './');
-        } 
-        else {
-          destroyCookie(cookieName: 'rememberMe');
-        }
+        redirectTo(url: '../login/');
       }
-    } 
-    else setToast(message: 'Page reload activity detected. Please try again.', type: 'danger');
+    }
+    else {
+      setToast(message: 'Page reload activity detected. Please try again.', type: 'danger');
+    }
   }
 ?>
 

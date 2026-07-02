@@ -61,7 +61,14 @@
       createCookie(cookieName: 'rememberMe', cookieValue: $cookieValue, cookieExpiryInDays: 7);
       return;
     }
-    logAppError(db2: $db2, errorCode: ERR_FUNC_SC_001, usercode: $usercode, userRole: getUserRoleUsingUsercode(usercode: $usercode), url: getCurrentURL(), detail: 'Remember-me cookie encryption fails.');
+    logAppError(
+      db2: $db2,
+      errorCode: ERR_FUNC_SC_001,
+      usercode: !empty($usercode) ? $usercode : null,
+      userRole: !empty($usercode) ? getUserRoleUsingUsercode(usercode: $usercode) : null,
+      url: getCurrentURL(),
+      detail: 'Remember-me cookie encryption fails.'
+    );
   }
 
   /**
@@ -136,13 +143,13 @@
   /**
    * @param PDO $db1
    * @param string $role
-   * @param string $userCode
+   * @param string $usercode
    * @param string $oldSessionID
    * @param string $newSessionID
    * @param PDO $db2
    * @return bool
    */
-  function rotateRememberMeSession(PDO $db1, string $role, string $userCode, string $oldSessionID, string $newSessionID, PDO $db2): bool {
+  function rotateRememberMeSession(PDO $db1, string $role, string $usercode, string $oldSessionID, string $newSessionID, PDO $db2): bool {
     $roleMap = getRoleDatabaseMap(userRole: $role);
 
     if (is_null(value: $roleMap)) {
@@ -168,7 +175,7 @@
         $updateDevice->bindValue(param: ':createdAt', value: getCurrentTimestamp());
         $updateDevice->bindValue(param: ':expiresAt', value: getTimestampAfterSeconds(seconds: 7 * 86400));
         $updateDevice->bindValue(param: ':rememberMe', value: 1, type: PDO::PARAM_INT);
-        $updateDevice->bindValue(param: ':usercode', value: $userCode);
+        $updateDevice->bindValue(param: ':usercode', value: $usercode);
         $updateDevice->bindValue(param: ':oldSessionID', value: $oldSessionID);
         $updateDevice->execute();
 
@@ -188,7 +195,7 @@
          LIMIT 1'
           );
           $updateLastLogin->bindValue(param: ':lastLogin', value: getCurrentTimestamp());
-          $updateLastLogin->bindValue(param: ':usercode', value: $userCode);
+          $updateLastLogin->bindValue(param: ':usercode', value: $usercode);
           $updateLastLogin->execute();
         }
 
@@ -204,8 +211,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_T_001,
-            usercode: $_SESSION['usercode'] ?? null,
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
             detail: 'Error rotating Remember Me Session: ' . $ex->getMessage(),
           );
@@ -217,8 +224,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_FUNC_DB_T_002,
-          usercode: $_SESSION['usercode'] ?? null,
-          userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
           url: getCurrentURL(),
           detail: 'Error rotating Remember Me Session: Max retry attempts exhausted.',
         );
@@ -231,12 +238,12 @@
   /**
    * @param PDO $db1
    * @param string $role
-   * @param string $userCode
+   * @param string $usercode
    * @param string $sessionID
    * @param PDO $db2
    * @return array|null
    */
-  function fetchDeviceSessionRecord(PDO $db1, string $role, string $userCode, string $sessionID, PDO $db2): ?array {
+  function fetchDeviceSessionRecord(PDO $db1, string $role, string $usercode, string $sessionID, PDO $db2): ?array {
     $roleMap = getRoleDatabaseMap(userRole: $role);
 
     if (is_null(value: $roleMap)) {
@@ -254,7 +261,7 @@
          AND ' . $roleMap['device_session_column'] . ' = :sessionID
        LIMIT 1'
         );
-        $fetchDeviceSessionRecord->bindValue(param: ':usercode', value: $userCode);
+        $fetchDeviceSessionRecord->bindValue(param: ':usercode', value: $usercode);
         $fetchDeviceSessionRecord->bindValue(param: ':sessionID', value: $sessionID);
         $fetchDeviceSessionRecord->execute();
 
@@ -266,8 +273,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_R_025,
-            usercode: $_SESSION['usercode'] ?? null,
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
             detail: 'Error fetching Device Session Record: ' . $ex->getMessage(),
           );
@@ -278,8 +285,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_FUNC_DB_R_026,
-          usercode: $_SESSION['usercode'] ?? null,
-          userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
           url: getCurrentURL(),
           detail: 'Error fetching Device Session Record: Max retry attempts exhausted.',
         );
@@ -312,13 +319,13 @@
   /**
    * @param PDO $db1
    * @param string $role
-   * @param string $userCode
+   * @param string $usercode
    * @param string $sessionID
    * @param bool $isRememberMe
    * @param PDO $db2
    * @return void
    */
-  function touchSessionActivity(PDO $db1, string $role, string $userCode, string $sessionID, bool $isRememberMe, PDO $db2): void {
+  function touchSessionActivity(PDO $db1, string $role, string $usercode, string $sessionID, bool $isRememberMe, PDO $db2): void {
     $roleMap = getRoleDatabaseMap(userRole: $role);
     if (is_null(value: $roleMap)) return;
 
@@ -348,7 +355,7 @@
           $stmt->bindValue(param: ':expiry', value: getTimestampAfterSeconds(seconds: IDLE_SESSION_LIFETIME_SECONDS));
         }
         $stmt->bindValue(param: ':now', value: getCurrentTimestamp());
-        $stmt->bindValue(param: ':usercode', value: $userCode);
+        $stmt->bindValue(param: ':usercode', value: $usercode);
         $stmt->bindValue(param: ':sessionID', value: $sessionID);
 
         $stmt->execute();
@@ -359,8 +366,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_W_003,
-            usercode: $_SESSION['usercode'] ?? null,
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
             detail: 'Error touching Session Activity: ' . $ex->getMessage(),
           );
@@ -371,8 +378,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_FUNC_DB_W_004,
-          usercode: $_SESSION['usercode'] ?? null,
-          userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
           url: getCurrentURL(),
           detail: 'Error touching Session Activity: Max retry attempts exhausted.',
         );
@@ -406,14 +413,14 @@
       return false;
     }
 
-    $deviceRecord = fetchDeviceSessionRecord(db1: $db1, role: $role, userCode: $_SESSION['usercode'], sessionID: $_SESSION['sessionID'], db2: $db2);
+    $deviceRecord = fetchDeviceSessionRecord(db1: $db1, role: $role, usercode: $_SESSION['usercode'], sessionID: $_SESSION['sessionID'], db2: $db2);
 
     if (!isDeviceSessionRecordValid(role: $role, deviceRecord: $deviceRecord)) {
       return false;
     }
 
     $isRememberMe = (int) ($deviceRecord[$roleMap['remember_me_column']] ?? 0) === 1;
-    touchSessionActivity(db1: $db1, role: $role, userCode: $_SESSION['usercode'], sessionID: $_SESSION['sessionID'], isRememberMe: $isRememberMe, db2: $db2);
+    touchSessionActivity(db1: $db1, role: $role, usercode: $_SESSION['usercode'], sessionID: $_SESSION['sessionID'], isRememberMe: $isRememberMe, db2: $db2);
 
     return true;
   }
@@ -423,11 +430,11 @@
    * @param PDO $db1
    * @param PDO $db2
    * @param string $role
-   * @param string $userCode
+   * @param string $usercode
    * @param string $sessionID
    * @return void
    */
-  function deleteRememberMeData(PDO $db1, PDO $db2, string $role, string $userCode, string $sessionID): void {
+  function deleteRememberMeData(PDO $db1, PDO $db2, string $role, string $usercode, string $sessionID): void {
     $roleMap = getRoleDatabaseMap(userRole: $role);
 
     if (is_null(value: $roleMap)) {
@@ -444,7 +451,7 @@
                WHERE ' . $roleMap['usercode_column'] . ' = :usercode
                  AND ' . $roleMap['device_session_column'] . ' = :sessionID'
         );
-        $deleteDeviceDetails->bindValue(param: ':usercode', value: $userCode);
+        $deleteDeviceDetails->bindValue(param: ':usercode', value: $usercode);
         $deleteDeviceDetails->bindValue(param: ':sessionID', value: $sessionID);
         $deleteDeviceDetails->execute();
 
@@ -455,9 +462,9 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_W_005,
-            usercode: $userCode,
-            userRole: $role,
+            errorCode: ERR_FUNC_DB_W_007,
+            usercode: !empty($usercode) ? $usercode : null,
+            userRole: !empty($role) ? $role : null,
             url: getCurrentURL(),
             detail: ucfirst(string: $role) . ' Remember-me deletion failed: ' . $ex->getMessage()
           );
@@ -469,8 +476,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_FUNC_DB_W_006,
-          usercode: $userCode,
-          userRole: $role,
+          usercode: !empty($usercode) ? $usercode : null,
+          userRole: !empty($role) ? $role : null,
           url: getCurrentURL(),
           detail: ucfirst(string: $role) . ' Remember-me deletion failed: Max retry attempts exhausted.'
         );
@@ -529,12 +536,12 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_W_005,
-            usercode: $usercode,
-            userRole: $role,
+            usercode: !empty($usercode) ? $usercode : null,
+            userRole: !empty($role) ? $role : null,
             url: getCurrentURL(),
             detail: ucfirst(string: $role) . ' Remember-me device deletion failed: ' . $ex->getMessage()
           );
-          setToast(message: ERR_FUNC_DB_W_005['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_W_005['code']);
+          setToast(message: ERR_FUNC_DB_W_007['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_W_007['code']);
           return;
         }
       }
@@ -542,13 +549,13 @@
       if ($currentAttemptForRemovingRememberMeDevice === $maxRetriesForRemovingRememberMeDevice) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_FUNC_DB_W_006,
-          usercode: $usercode,
-          userRole: $role,
+          errorCode: ERR_FUNC_DB_W_008,
+          usercode: !empty($usercode) ? $usercode : null,
+          userRole: !empty($role) ? $role : null,
           url: getCurrentURL(),
           detail: ucfirst(string: $role) . ' Remember-me device deletion failed: Max retry attempts exhausted.'
         );
-        setToast(message: ERR_FUNC_DB_W_006['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_W_006['code']);
+        setToast(message: ERR_FUNC_DB_W_008['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_W_008['code']);
         return;
       }
 
@@ -707,8 +714,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_T_003,
-            usercode: $usercode,
-            userRole: $role,
+            usercode: !empty($usercode) ? $usercode : null,
+            userRole: !empty($role) ? $role : null,
             url: getCurrentURL(),
             detail: 'Error saving device details: ' . $ex->getMessage()
           );
@@ -720,8 +727,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_FUNC_DB_T_004,
-          usercode: $usercode,
-          userRole: $role,
+          usercode: !empty($usercode) ? $usercode : null,
+          userRole: !empty($role) ? $role : null,
           url: getCurrentURL(),
           detail: 'Error saving device details: Max retry attempts exhausted.'
         );
@@ -739,12 +746,12 @@
    * @param PDO $db1
    * @param PDO $db2
    * @param string $role
-   * @param string $userCode
+   * @param string $usercode
    * @param string $sessionID
    * @param array $userRecord
    * @return void
    */
-  function handleRememberMeAutoLogin(PDO $db1, PDO $db2, string $role, string $userCode, string $sessionID, array $userRecord): void {
+  function handleRememberMeAutoLogin(PDO $db1, PDO $db2, string $role, string $usercode, string $sessionID, array $userRecord): void {
     global $rememberMeEncryptionKey;
 
     $roleMap = getRoleDatabaseMap(userRole: $role);
@@ -752,26 +759,26 @@
       return;
     }
 
-    $deviceRecord = fetchDeviceSessionRecord(db1: $db1, role: $role, userCode: $userCode, sessionID: $sessionID, db2: $db2);
+    $deviceRecord = fetchDeviceSessionRecord(db1: $db1, role: $role, usercode: $usercode, sessionID: $sessionID, db2: $db2);
 
     if ($deviceRecord && isDeviceSessionRecordValid(role: $role, deviceRecord: $deviceRecord, requireRememberMe: true)) {
       $rotatedSessionID = generateSessionID();
 
-      if (!rotateRememberMeSession(db1: $db1, role: $role, userCode: $userCode, oldSessionID: $sessionID, newSessionID: $rotatedSessionID, db2: $db2)) {
-        deleteRememberMeData(db1: $db1, db2: $db2, role: $role, userCode: $userCode, sessionID: $sessionID);
+      if (!rotateRememberMeSession(db1: $db1, role: $role, usercode: $usercode, oldSessionID: $sessionID, newSessionID: $rotatedSessionID, db2: $db2)) {
+        deleteRememberMeData(db1: $db1, db2: $db2, role: $role, usercode: $usercode, sessionID: $sessionID);
         return;
       }
 
       if (!setupUserSession(userRole: $role, userRecord: $userRecord, generatedSessionID: $rotatedSessionID)) {
-        deleteRememberMeData(db1: $db1, db2: $db2, role: $role, userCode: $userCode, sessionID: $sessionID);
+        deleteRememberMeData(db1: $db1, db2: $db2, role: $role, usercode: $usercode, sessionID: $sessionID);
         return;
       }
 
-      $cookieValue = encryptTokenPayload(payload: ['purpose' => 'remember_me','usercode' => $userCode,'session_id' => $rotatedSessionID,'exp' => time() + (7 * 86400)], secretKey: $rememberMeEncryptionKey);
+      $cookieValue = encryptTokenPayload(payload: ['purpose' => 'remember_me','usercode' => $usercode,'session_id' => $rotatedSessionID,'exp' => time() + (7 * 86400)], secretKey: $rememberMeEncryptionKey);
 
       if (!is_string(value: $cookieValue) || $cookieValue === '') {
-        logAppError(db2: $db2, errorCode: ERR_FUNC_SC_001, usercode: $userCode, userRole: $role, url: getCurrentURL(), detail: 'Remember-me cookie encryption fails during automatic login.');
-        deleteRememberMeData(db1: $db1, db2: $db2, role: $role, userCode: $userCode, sessionID: $sessionID);
+        logAppError(db2: $db2, errorCode: ERR_FUNC_SC_001, usercode: $usercode, userRole: $role, url: getCurrentURL(), detail: 'Remember-me cookie encryption fails during automatic login.');
+        deleteRememberMeData(db1: $db1, db2: $db2, role: $role, usercode: $usercode, sessionID: $sessionID);
         return;
       }
 
@@ -780,6 +787,5 @@
       return;
     }
 
-    deleteRememberMeData(db1: $db1, db2: $db2, role: $role, userCode: $userCode, sessionID: $sessionID);
+    deleteRememberMeData(db1: $db1, db2: $db2, role: $role, usercode: $usercode, sessionID: $sessionID);
   }
-

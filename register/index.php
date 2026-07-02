@@ -30,7 +30,7 @@
       unsetCsrfToken();
 
       if (checkForEquality(value1: $agreeTermsAndConditions, value2: 'on', equalityType: 'strict')) {
-        $registrationRateLimitStatus = getDatabaseRateLimitStatus(db: $db2, actionKey: $registrationRateLimitKey, identityHash: $registrationRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
+        $registrationRateLimitStatus = getDatabaseRateLimitStatus(db2: $db2, actionKey: $registrationRateLimitKey, identityHash: $registrationRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
 
         if (($registrationRateLimitStatus['limited'] ?? false) === true) {
           $retryAfter = max(1, (int)($registrationRateLimitStatus['retry_after'] ?? 0));
@@ -52,7 +52,7 @@
                                                     enteredBatch: $enteredBatch, 
                                                     enteredName: $enteredName, 
                                                     enteredFatherName: $enteredFatherName)) { 
-            if (checkForDuplicateAccounts(db1: $db1, enteredEmail: $enteredEmail)) {
+            if (checkForDuplicateAccounts(db1: $db1, enteredEmail: $enteredEmail, db2: $db2)) {
               $hashedPassword = password_hash(password: $enteredNewPassword, algo: PASSWORD_DEFAULT);
               $approvalTimestamp = getCurrentTimestamp();
               $generatedCode = generateReferenceCode();
@@ -75,11 +75,11 @@
               $registrationSuccessData = ['email' => $enteredEmail, 'name' => $enteredName, 'batch' => $enteredBatch, 'generated_code' => $generatedCode, 'created_at' => $approvalTimestamp, // Stored in DB only for displaying purposes.
                 'email_sent' => $activationEmailSent];
 
-              clearDatabaseRateLimit(db: $db2, actionKey: $registrationRateLimitKey, identityHash: $registrationRateLimitIdentity);
+              clearDatabaseRateLimit(db2: $db2, actionKey: $registrationRateLimitKey, identityHash: $registrationRateLimitIdentity);
               setToast(message: 'Account Details Submitted Successfully. Waiting for Admin Approval.', type: 'success', duration: 15000);
             }
             else {
-              registerDatabaseRateLimitFailure(db: $db2, actionKey: $registrationRateLimitKey, identityHash: $registrationRateLimitIdentity);
+              registerDatabaseRateLimitFailure(db2: $db2, actionKey: $registrationRateLimitKey, identityHash: $registrationRateLimitIdentity);
 
               if (checkUserRecord(db1: $db1, tname: 'approval_users', conditions: ['approval_email' => $enteredEmail], db2: $db2)) {
                 setToast(message: 'This E-mail was recently used for account creation. Try another one.', type: 'danger');

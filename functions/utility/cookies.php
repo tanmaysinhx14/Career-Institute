@@ -36,18 +36,18 @@
     $payload = decryptTokenPayload(encryptedData: $cookieValue, secretKey: $secretKey);
 
     if (is_array(value: $payload)) {
-      $userCode = $payload['usercode'] ?? null;
+      $usercode = $payload['usercode'] ?? null;
       $sessionID = $payload['session_id'] ?? null;
       $expiresAt = isset($payload['exp']) ? (int) $payload['exp'] : 0;
 
       if (
         ($payload['purpose'] ?? null) === 'remember_me'
-        && is_string(value: $userCode) && $userCode !== ''
+        && is_string(value: $usercode) && $usercode !== ''
         && is_string(value: $sessionID) && $sessionID !== ''
         && $expiresAt > time()
       ) {
         return [
-          'usercode' => $userCode,
+          'usercode' => $usercode,
           'session_id' => $sessionID,
           'expires_at' => $expiresAt,
           'legacy' => false,
@@ -60,11 +60,11 @@
     $legacyPayload = decryptData(encryptedData: $cookieValue, secretKey: $secretKey);
 
     if (is_string(value: $legacyPayload) && str_contains(haystack: $legacyPayload, needle: '_')) {
-      [$userCode, $sessionID] = explode(separator: '_', string: $legacyPayload, limit: 2);
+      [$usercode, $sessionID] = explode(separator: '_', string: $legacyPayload, limit: 2);
 
-      if ($userCode !== '' && $sessionID !== '') {
+      if ($usercode !== '' && $sessionID !== '') {
         return [
-          'usercode' => $userCode,
+          'usercode' => $usercode,
           'session_id' => $sessionID,
           'expires_at' => 0,
           'legacy' => true,

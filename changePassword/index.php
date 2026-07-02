@@ -146,7 +146,7 @@
         elseif (is_string(value: $challengeRole) && $challengeRole !== '' && is_string(value: $challengeEmail) && $challengeEmail !== '') {
           storePasswordResetChallenge(
             challenge: buildPasswordResetChallenge(
-              role: $challengeRole, userCode: null, email: $challengeEmail, otp: $generatedOTP, knownIdentity: false));
+              role: $challengeRole, usercode: null, email: $challengeEmail, otp: $generatedOTP, knownIdentity: false));
           $_SESSION['changePasswordFormStatus'] = 'OTP_VERIFICATION_PENDING';
           clearDatabaseRateLimit(
             db2: $db2,
@@ -270,6 +270,9 @@
       $passwordResetChallenge = getPasswordResetChallenge();
       $resetIdentity = getPasswordResetIdentity(db1: $db1, db2: $db2, currentUserRecord: $userRecord ?? null);
 
+      // Ensure you use your actual database column key for the password hash here
+      $currentPasswordHash = $resetIdentity['record'][$resetIdentity['role'].'_password'] ?? '';
+
       if (!validatePassword(password: $updatedNewPassword) || !validatePassword(password: $updatedConfirmPassword)) {
         setToast(message: 'Password does not meet the required criteria. Please try again.', type: 'danger');
         $newPasswordValidationStatus = 'is-invalid';
@@ -279,6 +282,11 @@
         setToast(message: 'Passwords do not match. Please re-enter the same password.', type: 'danger');
         $confirmPasswordValidationStatus = 'is-invalid';
         $confirmPasswordHelpText = buildFieldError(message: 'Passwords do not match. Please re-enter the same password.');
+      }
+      elseif (password_verify(password: $updatedNewPassword, hash: $currentPasswordHash)) {
+        setToast(message: 'New password cannot be the same as the current password.', type: 'danger');
+        $newPasswordValidationStatus = 'is-invalid';
+        $newPasswordHelpText = buildFieldError(message: 'Cannot reuse the existing password.');
       }
       elseif (is_null(value: $passwordResetChallenge) || ($passwordResetChallenge['verified'] ?? false) !== true || ($passwordResetChallenge['known_identity'] ?? false) !== true || isPasswordResetChallengeExpired(challenge: $passwordResetChallenge)) {
         clearPasswordResetChallenge();

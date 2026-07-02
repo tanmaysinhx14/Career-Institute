@@ -11,7 +11,7 @@
 ?>
 
 <?php
-  switch (getUserRoleUsingUsercode(usercode: $_SESSION['usercode'])) {
+  switch (getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null)) {
     case 'faculty':
       $isFaculty = true;
       $isAdmin = false;

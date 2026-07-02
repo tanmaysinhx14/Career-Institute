@@ -31,7 +31,7 @@
     }
 
     if (checkForEquality(value1: $rememberMe, value2: 'on', equalityType: 'strict')) {
-      rememberAuthenticatedSession(db2: $db2, userCode: $userRecord[$roleMap['usercode_column']], sessionID: $generatedSessionID);
+      rememberAuthenticatedSession(db2: $db2, usercode: $userRecord[$roleMap['usercode_column']], sessionID: $generatedSessionID);
     }
 
     session_regenerate_id(delete_old_session: true);
@@ -129,7 +129,7 @@
       return;
     }
 
-    if (!queueLoginAttemptEmail(db2: $db2, userCode: $usercode, email: $email, deviceDetails: getUserLoginEnvironment())) {
+    if (!queueLoginAttemptEmail(db2: $db2, usercode: $usercode, email: $email, deviceDetails: getUserLoginEnvironment())) {
       logAppError(db2: $db2, errorCode: ERR_AUTH_ML_S_001, usercode: $usercode, userRole: $role, url: getCurrentURL(), detail: 'Error queueing login email.');
       setToast(message: ERR_AUTH_ML_S_001['public_msg'], type: 'danger', errorCode: ERR_AUTH_ML_S_001['code']);
     }
@@ -149,14 +149,14 @@
       return;
     }
 
-    $userCode = $userRecord[$roleMap['usercode_column']] ?? null;
+    $usercode = $userRecord[$roleMap['usercode_column']] ?? null;
     $email = $userRecord[$roleMap['email_column']] ?? null;
-    if (!is_string(value: $userCode) || $userCode === '' || !is_string(value: $email) || $email === '') {
+    if (!is_string(value: $usercode) || $usercode === '' || !is_string(value: $email) || $email === '') {
       return;
     }
 
-    if (!queueReactivationAttemptEmail(db2: $db2, userCode: $userCode, email: $email, deviceDetails: getUserLoginEnvironment())) {
-      logAppError(db2: $db2, errorCode: ERR_AUTH_ML_S_002, usercode: $userCode, userRole: $role, url: getCurrentURL(), detail: 'Error queueing reactivation email.');
+    if (!queueReactivationAttemptEmail(db2: $db2, usercode: $usercode, email: $email, deviceDetails: getUserLoginEnvironment())) {
+      logAppError(db2: $db2, errorCode: ERR_AUTH_ML_S_002, usercode: $usercode, userRole: $role, url: getCurrentURL(), detail: 'Error queueing reactivation email.');
       setToast(message: ERR_AUTH_ML_S_002['public_msg'], type: 'danger', errorCode: ERR_AUTH_ML_S_002['code']);
     }
 

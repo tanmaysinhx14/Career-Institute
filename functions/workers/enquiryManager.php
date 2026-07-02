@@ -31,8 +31,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_ENQR_DB_W_001,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentURL(),
             detail: 'Error inserting Enquiry Record: ' . $ex->getMessage()
           );
@@ -45,8 +45,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_ENQR_DB_W_002,
-          usercode: $_SESSION['usercode'],
-          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
           url: getCurrentURL(),
           detail: 'Error inserting Enquiry Record: Max retry attempts exhausted.'
         );
@@ -92,8 +92,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_ENQR_DB_W_003,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentURL(),
             detail: 'Error updating enquiry record: ' . $ex->getMessage()
           );
@@ -106,8 +106,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_ENQR_DB_W_004,
-          usercode: $_SESSION['usercode'],
-          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
           url: getCurrentURL(),
           detail: 'Error updating enquiry record: Max retry attempts exhausted.'
         );
@@ -147,8 +147,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_ENQR_DB_W_005,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentURL(),
             detail: 'Error deleting enquiry record: ' . $ex->getMessage()
           );
@@ -161,8 +161,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_ENQR_DB_W_006,
-          usercode: $_SESSION['usercode'],
-          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
           url: getCurrentURL(),
           detail: 'Error deleting enquiry record: Max retry attempts exhausted.'
         );
@@ -205,8 +205,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_ENQR_DB_W_007,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentURL(),
             detail: 'Error updating enquiry status: ' . $ex->getMessage()
           );
@@ -219,8 +219,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_ENQR_DB_W_008,
-          usercode: $_SESSION['usercode'],
-          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
           url: getCurrentURL(),
           detail: 'Error updating enquiry status: Max retry attempts exhausted.'
         );
@@ -256,8 +256,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_ENQR_DB_R_001,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentURL(),
             detail: 'Error fetching Enquiry Records: ' . $ex->getMessage()
           );
@@ -270,8 +270,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_ENQR_DB_R_002,
-          usercode: $_SESSION['usercode'],
-          userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+          userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
           url: getCurrentURL(),
           detail: 'Error fetching Enquiry Records: ' . $ex->getMessage()
         );

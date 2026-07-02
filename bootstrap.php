@@ -61,13 +61,13 @@
       if (!is_null(value: $staleUsercode) && !is_null(value: $staleSessionID)) {
         $staleRole = getUserRoleUsingUsercode(usercode: $staleUsercode);
         if (!is_null(value: $staleRole)) {
-          $staleDeviceRecord = fetchDeviceSessionRecord(db: $db1, role: $staleRole, userCode: $staleUsercode, sessionID: $staleSessionID);
+          $staleDeviceRecord = fetchDeviceSessionRecord(db1: $db1, role: $staleRole, usercode: $staleUsercode, sessionID: $staleSessionID, db2: $db2);
           if (is_null(value: $staleDeviceRecord)) {
             destroyCookie(cookieName: 'rememberMe');
           } else {
             $staleRoleMap = getRoleDatabaseMap(userRole: $staleRole);
             if ((int) ($staleDeviceRecord[$staleRoleMap['remember_me_column']] ?? 0) === 1) {
-              deleteRememberMeData(db1: $db1, db2: $db2, role: $staleRole, userCode: $staleUsercode, sessionID: $staleSessionID);
+              deleteRememberMeData(db1: $db1, db2: $db2, role: $staleRole, usercode: $staleUsercode, sessionID: $staleSessionID);
             }
           }
         }
@@ -79,7 +79,7 @@
       ? $_SESSION['usercode'] : null;
 
     $currentUserRole = $isLoggedIn && !empty($_SESSION['usercode'])
-      ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode'])
+      ? getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null)
       : null;
 
     if (checkForEquality(value1: $appStatus, value2: 'MAINTENANCE_MODE', equalityType: 'strict')
@@ -133,7 +133,7 @@
 
     if ($requiredRoles !== [] && !in_array(needle: $currentUserRole, haystack: $requiredRoles, strict: true)) {
       if (checkForEquality(value1: $currentUserRole, value2: 'student', equalityType: 'strict')) {
-        $newCount = incrementStudentMalpracticeCounter(db1: $db1, usercode: $_SESSION['usercode']);
+        $newCount = incrementStudentMalpracticeCounter(db1: $db1, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null);
 
         if ($newCount >= $malpracticeThreshold) {
           setToast(message: 'Your account has been restricted due to repeated unauthorized access attempts. Contact the administration.', type: 'danger', duration: 9000);

@@ -66,13 +66,13 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(db2: $db2, errorCode: ERR_FACM_DB_R_001, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching faculty records: ' . $ex->getMessage());
+          logAppError(db2: $db2, errorCode: ERR_FACM_DB_R_001, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching faculty records: ' . $ex->getMessage());
           setToast(message: ERR_FACM_DB_R_001['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_R_001['code']);
           return [];
         }
       }
       if ($currentAttemptForFetchingFacultyRecords === $maxRetriesForFetchingFacultyRecords) {
-        logAppError(db2: $db2, errorCode: ERR_FACM_DB_R_002, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching faculty records: Max retry attempts exhausted.');
+        logAppError(db2: $db2, errorCode: ERR_FACM_DB_R_002, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching faculty records: Max retry attempts exhausted.');
         setToast(message: ERR_FACM_DB_R_002['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_R_002['code']);
         return [];
       }
@@ -97,7 +97,7 @@
       return (bool)$stmt->fetchColumn();
     }
     catch (PDOException $ex) {
-      logAppError(db2: $db2, errorCode: ERR_FACM_DB_R_003, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error checking faculty email duplication: ' . $ex->getMessage());
+      logAppError(db2: $db2, errorCode: ERR_FACM_DB_R_003, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, userRole: 'admin', url: getCurrentURL(), detail: 'Error checking faculty email duplication: ' . $ex->getMessage());
       return false;
     }
   }
@@ -122,7 +122,7 @@
       return (bool)$stmt->fetchColumn();
     }
     catch (PDOException $ex) {
-      logAppError(db2: $db2, errorCode: ERR_FACM_DB_R_003, usercode: $_SESSION['usercode'] ?? null, userRole: 'admin', url: getCurrentURL(), detail: 'Error checking faculty username duplication: ' . $ex->getMessage());
+      logAppError(db2: $db2, errorCode: ERR_FACM_DB_R_003, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, userRole: 'admin', url: getCurrentURL(), detail: 'Error checking faculty username duplication: ' . $ex->getMessage());
       return false;
     }
   }
@@ -184,7 +184,7 @@
         $insertFacultyTimestamps->bindValue(param: ':faculty_account_creation_timestamp', value: $timestamp);
         $insertFacultyTimestamps->execute(); // DB Operations end.
 
-        $isRegistrationEmailQueued = queueFacultyRegistrationEmail(db2: $db2, userCode: $facultyUsercode, email: $email, refCode: $refCode);
+        $isRegistrationEmailQueued = queueFacultyRegistrationEmail(db2: $db2, usercode: $facultyUsercode, email: $email, refCode: $refCode);
 
         if (!$isRegistrationEmailQueued) {
           $db1->rollBack();
@@ -193,8 +193,8 @@
             logAppError(
               db2: $db2,
               errorCode: ERR_FACM_ML_S_001,
-              usercode: $_SESSION['usercode'],
-              userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+              usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+              userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
               url: getCurrentURL(),
               detail: 'Failed to queue faculty registration email.'
             );
@@ -217,8 +217,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FACM_DB_W_001,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentURL(),
             detail: 'Error creating faculty record: ' . $ex->getMessage()
           );
@@ -230,8 +230,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FACM_DB_W_002,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentURL(),
             detail: 'Error creating faculty record: Max retry attempts exhausted.'
           );
@@ -313,8 +313,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FACM_DB_W_003,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentURL(),
             detail: 'Error updating faculty record: ' . $ex->getMessage()
           );
@@ -326,8 +326,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FACM_DB_W_004,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentURL(),
             detail: 'Error updating faculty record: Max retry attempts exhausted.'
           );
@@ -379,8 +379,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FACM_DB_W_005,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentURL(),
             detail: 'Error deleting faculty record: ' . $ex->getMessage()
           );
@@ -392,8 +392,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FACM_DB_W_006,
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode(usercode: $_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
             url: getCurrentURL(),
             detail: 'Error deleting faculty record: Max retry attempts exhausted.'
           );

@@ -58,10 +58,10 @@
   $failedCount = 0;
 
   foreach ($records as $record) {
-    $userCode = isset($record['email_usercode']) ? (string) $record['email_usercode'] : null;
+    $usercode = isset($record['email_usercode']) ? (string) $record['email_usercode'] : null;
 
     try {
-      if (!sendQueuedEmailRecord(db2: $db2, record: $record, usercode: $userCode)) {
+      if (!sendQueuedEmailRecord(db2: $db2, record: $record, usercode: $usercode)) {
         $failedCount++;
         logQueuedEmailCronError(db2: $db2, description: 'Queued email send returned false.');
         continue;

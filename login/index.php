@@ -9,8 +9,6 @@
 ?>
 
 <?php
-  $loginRateLimitKey = 'accounts_login';
-
   if (isset($_POST['loginUserBtn'])) {
     $enteredEmail = normalizeInput(value: $_POST['email'] ?? null);
     $enteredPassword = readPasswordInput(value: $_POST['password'] ?? null);
@@ -45,6 +43,7 @@
         break;
       }
 
+      $loginRateLimitKey = 'accounts_login';
       $loginRateLimitIdentity = buildRequestRateLimitIdentity(extra: $loginRateLimitKey);
       $rateLimitStatus = getDatabaseRateLimitStatus(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
 
@@ -59,7 +58,7 @@
 
       if (is_null($userRecord)) {
         setToast(message: 'No user found for the provided email address.', type: 'danger');
-        registerDatabaseRateLimitFailure(db: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
+        registerDatabaseRateLimitFailure(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
         $emailValidationStatus = 'is-invalid';
         $emailHelpText = buildFieldError(message: 'No user exists for the provided email address.');
         break;
@@ -77,7 +76,7 @@
         elseif (!validatePassword(password: $enteredPassword)) {
           // Faculty with an updated password — validate format now (deferred from step 4)
           setToast(message: 'Please enter a valid password.', type: 'danger');
-          registerDatabaseRateLimitFailure(db: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
+          registerDatabaseRateLimitFailure(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
           $passwordValidationStatus = 'is-invalid';
           $passwordHelpText = buildFieldError(message: 'Invalid Password Entered.');
           break;
@@ -88,7 +87,7 @@
         $storedPassword = $userRecord[$roleMap['password_column']] ?? null;
         if (!password_verify(password: $enteredPassword, hash: $storedPassword)) {
           setToast(message: 'Invalid password. Check your credentials and try again.', type: 'danger');
-          registerDatabaseRateLimitFailure(db: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
+          registerDatabaseRateLimitFailure(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
           $passwordValidationStatus = 'is-invalid';
           $passwordHelpText = buildFieldError(message: 'Invalid Password Entered.');
           break;
@@ -102,6 +101,7 @@
           break;
         }
 
+        $studentReactivationRateLimitKey = 'accounts_reactivation';
         $reactivationRateLimitIdentity = buildRequestRateLimitIdentity(extra: $studentReactivationRateLimitKey . '|' . ($userRecord['student_usercode'] ?? ''));
         $reactivationRateLimit = getDatabaseRateLimitStatus(db2: $db2, actionKey: $studentReactivationRateLimitKey, identityHash: $reactivationRateLimitIdentity, maxAttempts: 3, windowSeconds: 3600, blockSeconds: 1800);
 
@@ -112,23 +112,23 @@
         }
 
         if (!reactivateStudentAccount(db1: $db1, db2: $db2, userRecord: $userRecord)) {
-          registerDatabaseRateLimitFailure(db: $db2, actionKey: $studentReactivationRateLimitKey, identityHash: $reactivationRateLimitIdentity, maxAttempts: 3, windowSeconds: 3600, blockSeconds: 1800);
+          registerDatabaseRateLimitFailure(db2: $db2, actionKey: $studentReactivationRateLimitKey, identityHash: $reactivationRateLimitIdentity, maxAttempts: 3, windowSeconds: 3600, blockSeconds: 1800);
           setToast(message: 'Failed to reactivate student account.', type: 'danger');
           break;
         }
 
-        touchUserRateLimitTimestamp(db: $db1, role: 'student', userCode: $userRecord['student_usercode'], cname: 'student_reactivation_rate_limit_timestamp');
+        touchUserRateLimitTimestamp(db1: $db1, role: 'student', usercode: $userRecord['student_usercode'], cname: 'student_reactivation_rate_limit_timestamp', db2: $db2);
 
         if (!completeLogin(db1: $db1, role: $userRole, userRecord: $userRecord, rememberMe: $rememberMe, db2: $db2)) {
           setToast(message: 'Error occurred while creating your login session. Contact Admin.', type: 'danger');
-          registerDatabaseRateLimitFailure(db: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
+          registerDatabaseRateLimitFailure(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
           break;
         }
 
         // Passed all checks. Reactivate the account.
         queueReactivationAttemptNotification(db2: $db2, role: $userRole, userRecord: $userRecord);
-        clearDatabaseRateLimit(db: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
-        clearDatabaseRateLimit(db: $db2, actionKey: $studentReactivationRateLimitKey, identityHash: $reactivationRateLimitIdentity);
+        clearDatabaseRateLimit(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
+        clearDatabaseRateLimit(db2: $db2, actionKey: $studentReactivationRateLimitKey, identityHash: $reactivationRateLimitIdentity);
         setToast(message: 'Account reactivated. Login successful. Taking you to Dashboard.', type: 'success');
 
         redirectTo(url: '../dashboard/', duration: 3);
@@ -137,12 +137,12 @@
 
       if (!completeLogin(db1: $db1, role: $userRole, userRecord: $userRecord, rememberMe: $rememberMe, db2: $db2)) {
         setToast(message: 'Error occurred while creating your login session. Contact Admin.', type: 'danger');
-        registerDatabaseRateLimitFailure(db: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
+        registerDatabaseRateLimitFailure(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
         break;
       }
       // Passed all checks. Login now.
       queueLoginAttemptNotification(db2: $db2, role: $userRole, userRecord: $userRecord);
-      clearDatabaseRateLimit(db: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
+      clearDatabaseRateLimit(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
       setToast(message: 'Login successful. Taking you to Dashboard.', type: 'success');
       redirectTo(url: '../dashboard/', duration: 1.5);
 
@@ -164,7 +164,7 @@
 
       if (is_null(value: $rememberMeUserRole) || is_null(value: $rememberMeSessionID) || is_null(value: $rememberMeUsercode)) {
         setToast(message: 'Corrupted Remember Me data cleared.', type: 'danger');
-        deleteRememberMeData(db1: $db1, db2: $db2, role: $rememberMeUserRole, userCode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
+        deleteRememberMeData(db1: $db1, db2: $db2, role: $rememberMeUserRole, usercode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
         redirectTo(url: './');
       }
       else {
@@ -174,15 +174,15 @@
 
         if (is_null(value: $rememberMeUserRecord) || is_null(value: $rememberMeEmail)) {
           setToast(message: 'Corrupted Remember Me data cleared.', type: 'danger');
-          deleteRememberMeData(db1: $db1, db2: $db2, role: $rememberMeUserRole, userCode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
+          deleteRememberMeData(db1: $db1, db2: $db2, role: $rememberMeUserRole, usercode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
           redirectTo(url: './');
         }
         else {
-          $rememberMeDeviceRecord = fetchDeviceSessionRecord(db: $db1, role: $rememberMeUserRole, userCode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
+          $rememberMeDeviceRecord = fetchDeviceSessionRecord(db1: $db1, role: $rememberMeUserRole, usercode: $rememberMeUsercode, sessionID: $rememberMeSessionID, db2: $db2);
 
           if (is_null(value: $rememberMeDeviceRecord) || !isDeviceSessionRecordValid(role: $rememberMeUserRole, deviceRecord: $rememberMeDeviceRecord, requireRememberMe: true)) {
             setToast(message: 'This account is already logged in elsewhere. Remember Me data cleared.', type: 'danger');
-            deleteRememberMeData(db1: $db1, db2: $db2, role: $rememberMeUserRole, userCode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
+            deleteRememberMeData(db1: $db1, db2: $db2, role: $rememberMeUserRole, usercode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
             redirectTo(url: './');
           }
           else {
@@ -196,14 +196,14 @@
             }
 
             if (isset($_POST['loginUsingSavedUserCookie'])) {
-              handleRememberMeAutoLogin(db1: $db1, db2: $db2, role: $rememberMeUserRole, userCode: $rememberMeUsercode, sessionID: $rememberMeSessionID, userRecord: $rememberMeUserRecord);
+              handleRememberMeAutoLogin(db1: $db1, db2: $db2, role: $rememberMeUserRole, usercode: $rememberMeUsercode, sessionID: $rememberMeSessionID, userRecord: $rememberMeUserRecord);
               setToast(message: 'Login successful. Taking you to Dashboard.', type: 'success');
               queueLoginAttemptNotification(db2: $db2, role: $rememberMeUserRole, userRecord: $rememberMeUserRecord);
-              clearDatabaseRateLimit(db: $db2, actionKey: $loginRateLimitKey, identityHash: buildRequestRateLimitIdentity(extra: $loginRateLimitKey));
+              clearDatabaseRateLimit(db2: $db2, actionKey: $loginRateLimitKey, identityHash: buildRequestRateLimitIdentity(extra: $loginRateLimitKey));
               redirectTo(url: '../dashboard/', duration: 3);
             }
             elseif (isset($_POST['deleteUserCookie'])) {
-              deleteRememberMeData(db1: $db1, db2: $db2, role: $rememberMeUserRole, userCode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
+              deleteRememberMeData(db1: $db1, db2: $db2, role: $rememberMeUserRole, usercode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
               setToast(message: $success ? 'Remember Me data cleared.' : 'Some error occurred. Remember Me data cleared.', type: 'danger');
               redirectTo(url: './');
             }

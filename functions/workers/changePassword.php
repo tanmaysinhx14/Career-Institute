@@ -52,17 +52,17 @@
 
   /**
    * @param string $role
-   * @param string|null $userCode
+   * @param string|null $usercode
    * @param string $email
    * @param int $otp
    * @param bool $knownIdentity
    * @param int $ttlSeconds
    * @return array
    */
-  function buildPasswordResetChallenge(string $role, ?string $userCode, string $email, int $otp, bool $knownIdentity, int $ttlSeconds = 600): array {
+  function buildPasswordResetChallenge(string $role, ?string $usercode, string $email, int $otp, bool $knownIdentity, int $ttlSeconds = 600): array {
     return [
       'role' => $role,
-      'usercode' => $userCode,
+      'usercode' => $usercode,
       'email' => $email,
       'known_identity' => $knownIdentity,
       'otp_hash' => password_hash(password: (string)$otp, algo: PASSWORD_DEFAULT),
@@ -81,7 +81,7 @@
    */
   function getPasswordResetIdentity(PDO $db1, PDO $db2, ?array $currentUserRecord = null): ?array {
     if (checkLoginStatus(db1: $db1, db2: $db2)) {
-      $role = getUserRoleUsingUsercode(usercode: $_SESSION['usercode'] ?? null);
+      $role = getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null);
 
       if (is_null(value: $role)) {
         return null;
@@ -135,7 +135,7 @@
         if ($isPasswordResetOTPEmailQueued && updateOTPRequestTimestamp(db1: $db1, db2: $db2, userRole: $userRole, usercode: $resetIdentity['usercode'], timestamp: $currentTimestamp)) {
           storePasswordResetChallenge(
             challenge: buildPasswordResetChallenge(
-              role: $resetIdentity['role'], userCode: $resetIdentity['usercode'], email: $resetIdentity['email'], otp: $generatedOTP, knownIdentity: true));
+              role: $resetIdentity['role'], usercode: $resetIdentity['usercode'], email: $resetIdentity['email'], otp: $generatedOTP, knownIdentity: true));
 
           $_SESSION['changePasswordFormStatus'] = 'OTP_VERIFICATION_PENDING';
 
@@ -220,15 +220,12 @@
 
         clearDatabaseRateLimit(db2: $db2, actionKey: $passwordResetVerifyRateLimitKey, identityHash: buildRequestRateLimitIdentity(extra: $passwordResetVerifyScope));
 
-        if (queuePasswordResetSuccessEmail(
+        if (!queuePasswordResetSuccessEmail(
           db2: $db2,
           usercode: $resetIdentity['usercode'],
           email: $resetIdentity['email'],
           deviceDetails: getUserLoginEnvironment()
         )) {
-          continue;
-        }
-        else {
           logAppError(
             db2: $db2,
             errorCode: ERR_CPWD_ML_S_003,

@@ -72,7 +72,7 @@
           $logApprovalUser->bindValue(param: ':approval_timestamp', value: $approvalTimestamp);
           $logApprovalUser->execute();
 
-          $isRegistrationEmailQueued = queueStudentRegistrationEmail(db2: $db2, userCode: $generatedCode, email: $enteredEmail, refCode: $generatedCode);
+          $isRegistrationEmailQueued = queueStudentRegistrationEmail(db2: $db2, usercode: $generatedCode, email: $enteredEmail, refCode: $generatedCode);
 
           if (!$isRegistrationEmailQueued) {
             $db1->rollBack();
@@ -81,8 +81,8 @@
               logAppError(
                 db2: $db2, 
                 errorCode: ERR_REGS_ML_S_001, 
-                usercode: $_SESSION['usercode'],
-                userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+                usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+                userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
                 url: getCurrentURL(), 
                 detail: 'Failed to queue student registration email.'
               );
@@ -106,8 +106,8 @@
             logAppError(
               db2: $db2,
               errorCode: ERR_REGS_DB_W_001,
-              usercode: $_SESSION['usercode'],
-              userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+              usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+              userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
               url: getCurrentURL(),
               detail: 'Error occurred while Registering Student: ' . $ex->getMessage())
             ;
@@ -120,8 +120,8 @@
           logAppError(
             db2: $db2, 
             errorCode: ERR_REGS_DB_W_002, 
-            usercode: $_SESSION['usercode'],
-            userRole: getUserRoleUsingUsercode($_SESSION['usercode']),
+            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(), 
             detail: 'Error occurred while Registering Student: Max retry attempts exhausted.'
           );

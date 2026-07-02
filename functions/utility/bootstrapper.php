@@ -68,8 +68,8 @@
    */
   function incrementStudentMalpracticeCounter(PDO $db1, string $usercode): ?int {
     $maxRetriesForUpdatingMalpracticeCounter = 3;
-    for ($currentAttemptForUpdatingMalpracticeCounter = 0;
-      $currentAttemptForUpdatingMalpracticeCounter < $maxRetriesForUpdatingMalpracticeCounter;
+    for ($currentAttemptForUpdatingMalpracticeCounter = 1;
+      $currentAttemptForUpdatingMalpracticeCounter <= $maxRetriesForUpdatingMalpracticeCounter;
       $currentAttemptForUpdatingMalpracticeCounter++) {
       try {
         $incrementMalpracticeCounter = $db1->prepare(
@@ -83,12 +83,14 @@
         return (int) $db1->lastInsertId();
       }
       catch (PDOException $ex) {
-        if(!isRetryablePdoException(ex: $ex) || ($currentAttemptForUpdatingMalpracticeCounter === $maxRetriesForUpdatingMalpracticeCounter - 1)) {
+        if (!isRetryablePdoException(ex: $ex)) {
           return null;
         }
-
-        sleep(seconds: 2 ** $currentAttemptForUpdatingMalpracticeCounter);
       }
+      if ($currentAttemptForUpdatingMalpracticeCounter === $maxRetriesForUpdatingMalpracticeCounter) {
+        return null;
+      }
+      sleep(seconds: 2 ** $currentAttemptForUpdatingMalpracticeCounter);
     }
     return null;
   }

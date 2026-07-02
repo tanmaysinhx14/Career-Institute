@@ -221,8 +221,8 @@
       logAppError(
         db2: $db2,
         errorCode: ERR_FUNC_SV_002,
-        usercode: $_SESSION['passwordResetUserCode'] ?? null,
-        userRole: $_SESSION['passwordResetUserRole'] ?? null,
+        usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+        userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
         url: getCurrentURL(),
         detail: 'Error occurred while generating Password Change OTP: ' . $ex->getMessage()
       );
