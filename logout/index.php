@@ -16,7 +16,6 @@
   
   if (!is_null(value: $roleMap) && !is_null(value: $activeSessionID)) {
     $deviceRecord = fetchUserRecord(db1: $db1, tname: $currentUserRole.'_devicedetails', cname: $roleMap['device_session_column'], cvalue: $activeSessionID, db2: $db2);
-    var_dump($deviceRecord);
 
     $rememberMeEnabled = checkForEquality(value1: (int) ($deviceRecord[$roleMap['remember_me_column']] ?? 0), value2: 1, equalityType: 'strict');
   }

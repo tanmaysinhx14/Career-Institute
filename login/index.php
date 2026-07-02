@@ -9,6 +9,8 @@
 ?>
 
 <?php
+  $loginRateLimitKey = 'accounts_login';
+
   if (isset($_POST['loginUserBtn'])) {
     $enteredEmail = normalizeInput(value: $_POST['email'] ?? null);
     $enteredPassword = readPasswordInput(value: $_POST['password'] ?? null);
@@ -43,7 +45,7 @@
         break;
       }
 
-      $loginRateLimitKey = 'accounts_login';
+
       $loginRateLimitIdentity = buildRequestRateLimitIdentity(extra: $loginRateLimitKey);
       $rateLimitStatus = getDatabaseRateLimitStatus(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
 

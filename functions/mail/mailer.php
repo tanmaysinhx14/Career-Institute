@@ -93,7 +93,7 @@
     return false;
   }
 
-  # Email Body Constructor for Student Registration
+  # Email Body Constructor for Student Registration (after registration only)
   function buildStudentRegistrationEmailBody(string $email, string $referenceCode): string {
     $safeEmail = htmlspecialchars(string: $email, flags: ENT_QUOTES, encoding: 'UTF-8');
     $safeReferenceCode = htmlspecialchars(string: $referenceCode, flags: ENT_QUOTES, encoding: 'UTF-8');
@@ -206,6 +206,115 @@
       recipient: $email,
       subject: 'Account Creation Successful | Career Institute',
       body: buildStudentRegistrationEmailBody(email: $email, referenceCode: $refCode)
+    );
+  }
+
+  # Email Body Constructor for Student Account Creation (after approving)
+  function buildStudentAccountCreationEmailBody(string $email): string {
+    $safeEmail = htmlspecialchars(string: $email, flags: ENT_QUOTES, encoding: 'UTF-8');
+
+    return '<!DOCTYPE html>
+          <html lang="en">
+            <head>
+              <meta charset="UTF-8">
+              <title>Account Approved</title>
+            </head>
+            <body style="margin:0; padding:0; background-color:#f4f4f4;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
+                    style="border-collapse:collapse; background-color:#f4f4f4;">
+                <tr>
+                  <td align="center" style="padding:20px 10px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
+                          style="max-width:600px; border-collapse:collapse; background-color:#ffffff;">
+
+                      <tr>
+                        <td align="center" style="background-color:#007BFF; padding:20px;">
+                          <h1 style="margin:0; font-family:Arial, sans-serif; font-size:24px; line-height:1.4; color:#ffffff;">
+                            Career Institute
+                          </h1>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td style="padding:25px 25px 10px 25px; font-family:Arial, sans-serif; color:#333333;">
+                          <h2 style="margin:0 0 15px 0; font-size:20px; color:#007BFF; line-height:1.4;">
+                            Welcome back, ' . $safeEmail . '!
+                          </h2>
+                          <p style="margin:0 0 12px 0; font-size:14px; line-height:1.6;">
+                            We are pleased to inform you that your account has been approved by the administrator.
+                          </p>
+                          <p style="margin:0 0 12px 0; font-size:14px; line-height:1.6;">
+                            You can now log in to the portal using your registered credentials.
+                          </p>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td align="center" style="padding:10px 25px 20px 25px;">
+                          <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                              <td align="center" bgcolor="#007BFF" style="border-radius:4px;">
+                                <a href="https://careerinstitute.co.in/" target="_blank"
+                                  style="display:inline-block; padding:10px 24px; font-family:Arial, sans-serif; font-size:14px; font-weight:bold; color:#ffffff; text-decoration:none; border-radius:4px;">
+                                  Log In Now
+                                </a>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td style="padding:0 25px 20px 25px; font-family:Arial, sans-serif; color:#333333;">
+                          <p style="margin:0 0 12px 0; font-size:14px; line-height:1.6;">
+                            If you have any questions, please contact us at
+                            <a href="mailto:careerinstitutepatna@gmail.com" style="color:#007BFF; text-decoration:none;">
+                              careerinstitutepatna@gmail.com
+                            </a>
+                            or visit our
+                            <a href="https://careerinstitute.co.in/contactUs/"
+                              style="color:#007BFF; text-decoration:none;">Contact Us</a> page.
+                          </p>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td style="padding:0 25px 25px 25px; font-family:Arial, sans-serif; color:#333333;">
+                          <p style="margin:0 0 4px 0; font-size:14px; line-height:1.6;">Best regards,</p>
+                          <p style="margin:0 0 4px 0; font-size:14px; line-height:1.6;"><strong>The Career Institute Team</strong></p>
+                          <p style="margin:0; font-size:13px; line-height:1.6;"><em>Your Future, Our Commitment.</em></p>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td align="center" style="background-color:#f4f4f4; padding:15px 20px;
+                                    font-family:Arial, sans-serif; color:#888888;">
+                          <p style="margin:0 0 6px 0; font-size:11px; line-height:1.6;">
+                            You are receiving this email because you have an active account at
+                            <a href="https://careerinstitute.co.in" style="color:#007BFF; text-decoration:none;">Career Institute</a>.
+                          </p>
+                          <p style="margin:0; font-size:11px; line-height:1.6;">
+                            K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020
+                          </p>
+                        </td>
+                      </tr>
+
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </body>
+          </html>
+        ';
+  }
+
+  function queueStudentAccountCreationEmail(PDO $db2, string $usercode, string $email): bool {
+    return queueEmailRecord(
+      db2: $db2,
+      usercode: $usercode,
+      recipient: $email,
+      subject: 'Account Approved | Career Institute',
+      body: buildStudentAccountCreationEmailBody(email: $email)
     );
   }
 

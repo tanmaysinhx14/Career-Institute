@@ -112,6 +112,25 @@
         $deleteApprovalRecord->bindValue(param: ':approval_email', value: $approvedEmail);
         $deleteApprovalRecord->execute();
 
+        if(!queueStudentAccountCreationEmail(db2: $db2, usercode: $generatedUserCode, email: $approvedEmail)) {
+          $db1->rollback();
+
+          if ($currentAttemptForApprovingUser === $maxAttemptsForApprovingUser) {
+            logAppError(
+              db2: $db2,
+              errorCode: ERR_APPR_ML_S_001,
+              usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+              userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+              url: getCurrentURL(),
+              detail: 'Approval success mail sent fails.'
+            );
+            setToast(message: ERR_APPR_ML_S_001['public_msg'], type: 'danger', errorCode: ERR_APPR_ML_S_001['code']);
+            return;
+          }
+          sleep(seconds: 2 ** $currentAttemptForApprovingUser);
+          continue;
+        }
+
         $db1->commit();
 
         setToast(message: 'Student approved successfully.', type: 'success');

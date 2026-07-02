@@ -44,6 +44,7 @@
    *
    * CI-APPR-DB_R-001   | Approval Manager    | functions/workers/approvalManager.php     | Approval list fetch fails.
    * CI-APPR-DB_R-002   | Approval Manager    | functions/workers/approvalManager.php     | Approval list fetch retries are exhausted.                     | error
+   * CI-APPR-ML_S-001   | Approval Manager    | functions/workers/approvalManager.php     | Approval success mail sent retries are exhausted.              | error
    * CI-APPR-DB_W-001   | Approval Manager    | functions/workers/approvalManager.php     | Student approval transaction fails.                            | error
    * CI-APPR-DB_W-002   | Approval Manager    | functions/workers/approvalManager.php     | Student approval retries are exhausted.                        | error
    * CI-APPR-DB_W-003   | Approval Manager    | functions/workers/approvalManager.php     | Approval record delete fails.                                  | error
@@ -279,6 +280,14 @@
     'admin_msg' => 'Approval list fetch retries are exhausted.',
     'public_msg' => 'We could not load approval records right now. Please try again.',
     'severity' => 'error'];
+  const ERR_APPR_ML_S_001 = [
+    'code' => 'CI-APPR-ML_S-001',
+    'module' => 'Approval Manager',
+    'type' => 'ML_S',
+    'admin_msg' => 'Approval success mail sent retries are exhausted.',
+    'public_msg' => 'We could not send approval mail right now. Please try again.',
+    'severity' => 'error'
+  ];
 
   const ERR_APPR_DB_W_001 = [
     'code' => 'CI-APPR-DB_W-001',
