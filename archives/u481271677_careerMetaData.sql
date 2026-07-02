@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Jun 27, 2026 at 12:57 PM
+-- Generation Time: Jul 02, 2026 at 04:45 AM
 -- Server version: 11.8.8-MariaDB-log
 -- PHP Version: 7.2.34
 
@@ -48,13 +48,15 @@ INSERT INTO `app_configurations` (`parameter`, `value`) VALUES
 --
 
 CREATE TABLE `app_errorLog` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `error_code` varchar(32) NOT NULL,
   `error_usercode` varchar(255) DEFAULT NULL,
-  `error_code` varchar(32) DEFAULT NULL,
   `error_user_role` varchar(16) DEFAULT NULL,
-  `error_url` varchar(255) DEFAULT NULL,
-  `error_type` varchar(255) DEFAULT NULL,
-  `error_desc` varchar(255) DEFAULT NULL,
-  `error_severity` varchar(16) DEFAULT NULL
+  `error_url` varchar(255) NOT NULL,
+  `error_type` varchar(32) NOT NULL,
+  `error_desc` text NOT NULL,
+  `error_severity` varchar(16) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -242,10 +244,10 @@ CREATE TABLE `cron_run_log` (
 --
 
 INSERT INTO `cron_run_log` (`cron_name`, `last_run_timestamp`, `last_status`, `last_summary`) VALUES
-('clearDeviceDetails', '2026-06-27 12:54:06', 'OK', 'Sessions deleted: 1'),
-('clearExpiredNotifications', '2026-06-27 02:09:04', 'OK', 'Notifications deleted: 0'),
-('deleteDeactivatedUsers', '2026-06-27 12:59:04', 'OK', 'Students deleted: 0'),
-('sendQueuedEmails', '2026-06-27 18:27:04', 'OK', 'Sent: 0, Failed: 0');
+('clearDeviceDetails', '2026-07-01 12:57:05', 'OK', 'Sessions deleted: 0'),
+('clearExpiredNotifications', '2026-07-02 02:11:05', 'OK', 'Notifications deleted: 0'),
+('deleteDeactivatedUsers', '2026-07-01 13:00:08', 'OK', 'Students deleted: 0'),
+('sendQueuedEmails', '2026-07-02 10:15:06', 'OK', 'Sent: 0, Failed: 0');
 
 -- --------------------------------------------------------
 
@@ -297,7 +299,10 @@ ALTER TABLE `app_configurations`
 -- Indexes for table `app_errorLog`
 --
 ALTER TABLE `app_errorLog`
-  ADD KEY `err_usercode` (`error_usercode`);
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_usercode` (`error_usercode`),
+  ADD KEY `idx_error_type` (`error_type`),
+  ADD KEY `idx_created_at` (`created_at`);
 
 --
 -- Indexes for table `app_rate_limits`
@@ -360,16 +365,22 @@ ALTER TABLE `notification_records`
 --
 
 --
+-- AUTO_INCREMENT for table `app_errorLog`
+--
+ALTER TABLE `app_errorLog`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `app_rate_limits`
 --
 ALTER TABLE `app_rate_limits`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=135;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=136;
 
 --
 -- AUTO_INCREMENT for table `attendance_records`
 --
 ALTER TABLE `attendance_records`
-  MODIFY `attendance_id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `attendance_id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `class_records`
