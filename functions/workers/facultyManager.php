@@ -120,7 +120,7 @@
         $insertFacultyDetails->execute();
 
         $facultyId = (int)$db1->lastInsertId();
-        $facultyUsercode = generateUserCode(userType: 'faculty', lastEnteredID: $facultyId);
+        $facultyUsercode = generateUserCode(userRole: 'faculty', id: $facultyId);
 
         $STMT_updateFacultyUsercode = 'UPDATE faculty_details 
                                      SET faculty_usercode = :faculty_usercode 
@@ -149,7 +149,7 @@
         $insertFacultyTimestamps->bindValue(param: ':faculty_account_creation_timestamp', value: $timestamp);
         $insertFacultyTimestamps->execute(); // DB Operations end.
 
-        $isRegistrationEmailQueued = queueFacultyRegistrationEmail(db: $db2, userCode: $facultyUsercode, email: $email, refCode: $refCode);
+        $isRegistrationEmailQueued = queueFacultyRegistrationEmail(db2: $db2, userCode: $facultyUsercode, email: $email, refCode: $refCode);
 
         if (!$isRegistrationEmailQueued) {
           $db1->rollBack();
@@ -318,7 +318,7 @@
       try {
         $db1->beginTransaction();
 
-        $generatedUsercode = generateUserCode(userType: 'faculty', lastEnteredID: $deleteId);
+        $generatedUsercode = generateUserCode(userRole: 'faculty', id: $deleteId);
 
         foreach (['faculty_configurations', 'faculty_timestamps', 'faculty_devicedetails'] as $table) {
           $stmt = $db1->prepare(query: "DELETE FROM $table WHERE faculty_usercode = :usercode");

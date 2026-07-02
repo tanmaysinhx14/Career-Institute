@@ -97,3 +97,67 @@
 
     return time() - $parsed->getTimestamp();
   }
+
+
+  /** Update the last OTP request timestamp for a user. */
+  /**
+   * @param PDO $db1
+   * @param PDO $db2
+   * @param string $usertype
+   * @param string $usercode
+   * @param string $timestamp
+   * @return bool
+   */
+  function updateOTPRequestTimestamp(PDO $db1, PDO $db2, string $usertype, string $usercode, string $timestamp): bool {
+    if (!isValidSqlIdentifier(identifier: $usertype)) {
+      return false;
+    }
+
+    $maxRetriesForUpdatingOTPRequestTimestamp = 3;
+
+    for ($currentAttemptForUpdatingOTPRequestTimestamp = 1;
+      $currentAttemptForUpdatingOTPRequestTimestamp <= $maxRetriesForUpdatingOTPRequestTimestamp;
+      $currentAttemptForUpdatingOTPRequestTimestamp++) {
+      try {
+        $STMT_updateOTPRequestTimestamp = "UPDATE {$usertype}_timestamps
+                                          SET {$usertype}_last_OTP_request_timestamp = :last_OTP_request_timestamp
+                                          WHERE {$usertype}_usercode = :usercode";
+
+        $updateOTPRequestTimestamp = $db1->prepare(query: $STMT_updateOTPRequestTimestamp);
+
+        $updateOTPRequestTimestamp->bindValue(param: ':last_OTP_request_timestamp', value: $timestamp);
+        $updateOTPRequestTimestamp->bindValue(param: ':usercode', value: $usercode);
+
+        return $updateOTPRequestTimestamp->execute();
+      }
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(
+            db: $db2,
+            errorCode: ERR_FUNC_DB_W_001,
+            usercode: $usercode,
+            userRole: getUserRoleUsingUsercode(usercode: $usercode),
+            url: getCurrentURL(),
+            detail: 'Error updating OTP request timestamp: ' . $ex->getMessage()
+          );
+          return false;
+        }
+
+        if ($currentAttemptForUpdatingOTPRequestTimestamp === $maxRetriesForUpdatingOTPRequestTimestamp) {
+          logAppError(
+            db: $db2,
+            errorCode: ERR_FUNC_DB_W_002,
+            usercode: $usercode,
+            userRole: getUserRoleUsingUsercode(usercode: $usercode),
+            url: getCurrentURL(),
+            detail: 'Error updating OTP request timestamp: Max retry attempts exhausted.'
+          );
+          break;
+        }
+
+        sleep(seconds: 2 ** $currentAttemptForUpdatingOTPRequestTimestamp);
+      }
+    }
+
+    return false;
+  }

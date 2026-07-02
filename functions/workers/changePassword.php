@@ -65,18 +65,19 @@
 
   /**
    * @param PDO $db1
+   * @param PDO $db2
    * @param array|null $currentUserRecord
    * @return array|null
    */
-  function getPasswordResetIdentity(PDO $db1, ?array $currentUserRecord = null): ?array {
-    if (checkLoginStatus(db: $db1)) {
+  function getPasswordResetIdentity(PDO $db1, PDO $db2, ?array $currentUserRecord = null): ?array {
+    if (checkLoginStatus(db1: $db1, db2: $db2)) {
       $role = getUserRoleUsingUsercode(usercode: $_SESSION['usercode'] ?? null);
 
       if (is_null(value: $role)) {
         return null;
       }
 
-      return ['role' => $role, 'usercode' => $_SESSION['usercode'], 'email' => $_SESSION['email'], 'record' => $currentUserRecord ?? getAuthenticatedUserRecord(db: $db1),];
+      return ['role' => $role, 'usercode' => $_SESSION['usercode'], 'email' => $_SESSION['email'], 'record' => $currentUserRecord ?? getAuthenticatedUserRecord(db1: $db1, db2: $db2),];
     }
 
     $challenge = getPasswordResetChallenge();
@@ -93,8 +94,7 @@
       return null;
     }
 
-    $record = fetchUserRecordByRoleAndLookup(
-      db: $db1, role: $role, lookupColumn: $roleMap['usercode_column'], lookupValue: $challenge['usercode']);
+    $record = fetchUserRecordByRoleAndLookup(db1: $db1, role: $role, lookupColumn: $roleMap['usercode_column'], lookupValue: $challenge['usercode'], db2: $db2);
 
     if (is_null(value: $record)) {
       clearPasswordResetChallenge();
@@ -105,41 +105,20 @@
   }
 
   /**
-   * @return int|null
-   */
-  function generatePasswordResetOTP(): ?int {
-    try {
-      return random_int(min: 100000, max: 999999);
-    }
-    catch (Exception $ex) {
-      logAppError(
-        db: $db2,
-        errorCode: ERR_CPWD_SV_001,
-        usercode: $resetIdentity['usercode'],
-        userRole: $resetIdentity['role'],
-        url: getCurrentURL(),
-        detail: 'Error occurred while generating Password Change OTP: ' . $ex->getMessage()
-      );
-      setToast(message: ERR_CPWD_SV_001['public_msg'], type: 'danger', errorCode: ERR_CPWD_SV_001['code']);
-      return null;
-    }
-  }
-
-  /**
-   * @param PDO $db
+   * @param PDO $db2
    * @param string $email
    * @param string $usercode
    * @param int $otp
    * @return bool
    */
-  function sendPasswordResetOtp(PDO $db, string $email, string $usercode, int $otp): bool {
-    $mail = createConfiguredMailer(db: $db, usercode: $usercode);
+  function sendPasswordResetOtp(PDO $db2, string $email, string $usercode, int $otp): bool {
+    $mail = createConfiguredMailer(db2: $db2, usercode: $usercode);
     try {
       $mail->addAddress(address: $email);
     }
     catch (Exception $ex) {
       logAppError(
-        db: $db,
+        db: $db2,
         errorCode: ERR_CPWD_ML_P_001,
         url: getCurrentURL(),
         detail: 'Error occurred while Changing Password: ' . $ex->getMessage()
@@ -159,7 +138,7 @@
     }
     catch (Exception $ex) {
       logAppError(
-        db: $db,
+        db: $db2,
         errorCode: ERR_CPWD_ML_S_001,
         url: getCurrentURL(),
         detail: 'Error occurred while Changing Password: ' . $ex->getMessage()
@@ -190,7 +169,7 @@
     }
 
     try {
-      if (!queuePasswordResetSuccessEmail(db: $db2, userCode: $userCode, email: $email, deviceDetails: getUserLoginEnvironment())) {
+      if (!queuePasswordResetSuccessEmail(db2: $db2, userCode: $userCode, email: $email, deviceDetails: getUserLoginEnvironment())) {
         logAppError(
           db: $db2,
           errorCode: ERR_CPWD_ML_S_002,
@@ -229,7 +208,7 @@
 
     for ($currentAttemptForSendingPasswordChangeEmail = 1; $currentAttemptForSendingPasswordChangeEmail <= $maxAttemptsForSendingPasswordChangeEmail; $currentAttemptForSendingPasswordChangeEmail++) {
       try {
-        if (sendPasswordResetOtp(db: $db2, email: $resetIdentity['email'], usercode: $resetIdentity['usercode'], otp: $generatedOTP) &&
+        if (sendPasswordResetOtp(db2: $db2, email: $resetIdentity['email'], usercode: $resetIdentity['usercode'], otp: $generatedOTP) &&
             updateOTPRequestTimestamp(db1: $db1, db2: $db2, usertype: $userRole, usercode: $resetIdentity['usercode'], timestamp: $currentTimestamp)) {
           storePasswordResetChallenge(
             challenge: buildPasswordResetChallenge(
@@ -240,7 +219,7 @@
           clearDatabaseRateLimit(
             db: $db2, actionKey: $passwordResetRequestRateLimitKey, identityHash: $passwordResetRequestRateLimitIdentity);
 
-          $message = checkLoginStatus(db: $db1) ? 'OTP has been sent to your registered email address.' : 'If the account details match our records, an OTP has been sent to the registered email address.';
+          $message = checkLoginStatus(db1: $db1, db2: $db2) ? 'OTP has been sent to your registered email address.' : 'If the account details match our records, an OTP has been sent to the registered email address.';
 
           setToast(message: $message, type: 'success');
 
@@ -323,7 +302,7 @@
         queuePasswordResetSuccessNotification(
           db2: $db2, role: $resetIdentity['role'], userRecord: $resetIdentity['record']);
 
-        if (!checkLoginStatus(db: $db1)) {
+        if (!checkLoginStatus(db1: $db1, db2: $db2)) {
           setToast(message: 'Your password has been updated successfully. You can now sign in.', type: 'success');
           redirectTo(url: '../login/');
         }
@@ -363,59 +342,4 @@
 
       sleep(seconds: 2 ** $currentAttemptForUpdatingUserPassword);
     }
-  }
-
-  /** Update the last OTP request timestamp for a user. */
-  /**
-   * @param PDO $db1
-   * @param PDO $db2
-   * @param string $usertype
-   * @param string $usercode
-   * @param string $timestamp
-   * @return bool
-   */
-  function updateOTPRequestTimestamp(PDO $db1, PDO $db2, string $usertype, string $usercode, string $timestamp): bool {
-    if (!isValidSqlIdentifier(identifier: $usertype)) {
-      return false;
-    }
-
-    $maxRetriesForUpdatingOTPRequestTimestamp = 3;
-
-    for ($currentAttemptForUpdatingOTPRequestTimestamp = 1;
-      $currentAttemptForUpdatingOTPRequestTimestamp <= $maxRetriesForUpdatingOTPRequestTimestamp;
-      $currentAttemptForUpdatingOTPRequestTimestamp++) {
-      try {
-        $STMT_updateOTPRequestTimestamp = "UPDATE {$usertype}_timestamps
-                                          SET {$usertype}_last_OTP_request_timestamp = :last_OTP_request_timestamp
-                                          WHERE {$usertype}_usercode = :usercode";
-
-        $updateOTPRequestTimestamp = $db1->prepare(query: $STMT_updateOTPRequestTimestamp);
-
-        $updateOTPRequestTimestamp->bindValue(param: ':last_OTP_request_timestamp', value: $timestamp);
-        $updateOTPRequestTimestamp->bindValue(param: ':usercode', value: $usercode);
-
-        return $updateOTPRequestTimestamp->execute();
-      }
-      catch (PDOException $ex) {
-        if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(
-            db: $db2,
-            errorCode: ERR_ROUT_DB_W_001,
-            usercode: $usercode,
-            userRole: getUserRoleUsingUsercode(usercode: $usercode),
-            url: getCurrentURL(),
-            detail: 'Error updating OTP request timestamp: ' . $ex->getMessage()
-          );
-          return false;
-        }
-
-        if ($currentAttemptForUpdatingOTPRequestTimestamp === $maxRetriesForUpdatingOTPRequestTimestamp) {
-          break;
-        }
-
-        sleep(seconds: 2 ** $currentAttemptForUpdatingOTPRequestTimestamp);
-      }
-    }
-
-    return false;
   }

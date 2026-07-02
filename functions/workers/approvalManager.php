@@ -74,7 +74,7 @@
         $insertStudentDetails->execute();
 
         $studentID = (int)$db1->lastInsertId();
-        $generatedUserCode = generateUserCode(userType: 'student', lastEnteredID: $studentID);
+        $generatedUserCode = generateUserCode(userRole: 'student', id: $studentID);
 
         $STMT_updateStudentDetails = 'UPDATE student_details
                                     SET student_usercode = :student_usercode

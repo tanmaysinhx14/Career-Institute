@@ -20,7 +20,7 @@
     return $gradeLabel . ' ' . $board . $streamLabel;
   }
 
-  $activeBatchesRaw  = retrieveActiveBatchlist(db: $db2);
+  $activeBatchesRaw  = retrieveActiveBatchlist(db2: $db2);
   $activeBatchList   = json_decode(json: $activeBatchesRaw['value'] ?? '[]', associative: true) ?: [];
 
   // Create Notifications

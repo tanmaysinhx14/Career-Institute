@@ -353,7 +353,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db: $db,
-            errorCode: ERR_FUNC_DB_W_001,
+            errorCode: ERR_FUNC_DB_W_003,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
             url: getCurrentURL(),
@@ -365,7 +365,7 @@
       if ($currentAttemptForTouchingSessionActivity === $maxRetriesForTouchingSessionActivity) {
         logAppError(
           db: $db,
-          errorCode: ERR_FUNC_DB_W_002,
+          errorCode: ERR_FUNC_DB_W_004,
           usercode: $_SESSION['usercode'] ?? null,
           userRole: getUserRoleUsingUsercode($_SESSION['usercode']) ?? null,
           url: getCurrentURL(),
@@ -450,13 +450,12 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db: $db2,
-            errorCode: ERR_FUNC_DB_W_003,
+            errorCode: ERR_FUNC_DB_W_005,
             usercode: $userCode,
             userRole: $role,
             url: getCurrentURL(),
             detail: ucfirst(string: $role) . ' Remember-me deletion failed: ' . $ex->getMessage()
           );
-          setToast(message: ERR_FUNC_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_W_003['code']);
           return;
         }
       }
@@ -464,13 +463,12 @@
       if ($currentAttemptForDeletingRememberMeData === $maxRetriesForDeletingRememberMeData) {
         logAppError(
           db: $db2,
-          errorCode: ERR_FUNC_DB_W_004,
+          errorCode: ERR_FUNC_DB_W_006,
           usercode: $userCode,
           userRole: $role,
           url: getCurrentURL(),
           detail: ucfirst(string: $role) . ' Remember-me deletion failed: Max retry attempts exhausted.'
         );
-        setToast(message: ERR_FUNC_DB_W_004['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_W_004['code']);
         return;
       }
 

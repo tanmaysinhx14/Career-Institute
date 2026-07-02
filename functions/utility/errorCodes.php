@@ -1,24 +1,24 @@
 <?php
   // Module Prefixes
   /* Module                       Prefix
-   * Authentication / Login       AUTH
-   * Registration                 REGS
-   * Change Password              CPWD
-   * Profile                      PROF
-   * Deactivation                 DEAC
-   * Logout                       LGOT
-   * Daily Class Records          DCRS
-   * Attendance                   ATTD
-   * Notifications                NOTF
+   * App Configurator             CFGR
    * Approval Manager             APPR
+   * Attendance                   ATTD
+   * Change Password              CPWD
+   * Cron Jobs                    CRON
+   * Daily Class Records          DCRS
+   * Dashboard                    DASH
+   * Deactivation                 DEAC
    * Enquiry Manager              ENQR
    * Faculty Manager              FACM
-   * User Manager                 USRM
-   * App Configurator             CFGR
-   * Cron Jobs                    CRON
-   * Dashboard                    DASH
-   * Routines                     ROUT
    * Functions                    FUNC
+   * Authentication / Login       AUTH
+   * Logout                       LGOT
+   * Notifications                NOTF
+   * Profile                      PROF
+   * Registration                 REGS
+   * Routines                     ROUT
+   * User Manager                 USRM
    */
 
   // Type Suffixes:
@@ -35,15 +35,34 @@
 
   /*
    * Code               | Module              | File/URL                                  | Trigger Condition                                              | Severity
-   * CI-AUTH-DB_W-001   | Authentication      | functions/workers/login.php               | Student account reactivation update fails.                     | error
-   * CI-AUTH-DB_W-002   | Authentication      | functions/workers/login.php               | Student account reactivation update retries are exhausted.     | error
-   * CI-AUTH-ML_S-001   | Authentication      | functions/workers/login.php               | Login attempt notification queuing retries are exhausted.      | error
-   * CI-AUTH-ML_S-002   | Authentication      | functions/workers/login.php               | Reactivation notification could not be queued.                 | warning
+   * CI-CFGR-DB_W-001   | App Configurator    | functions/workers/appConfigurator.php     | Active batch list update fails.
+   * CI-CFGR-DB_W-002   | App Configurator    | functions/workers/appConfigurator.php     | Active batch list update retries are exhausted.                | error
+   * CI-CFGR-DB_W-003   | App Configurator    | functions/workers/appConfigurator.php     | App status update fails.                                       | error
+   * CI-CFGR-DB_W-004   | App Configurator    | functions/workers/appConfigurator.php     | App status update retries are exhausted.                       | error
+   * CI-CFGR-DB_W-005   | App Configurator    | functions/workers/appConfigurator.php     | Subject list update fails.                                     | error
+   * CI-CFGR-DB_W-006   | App Configurator    | functions/workers/appConfigurator.php     | Subject list update retries are exhausted.                     | error
    *
-   * CI-REGS-DB_W-001   | Registration        | functions/workers/register.php            | Approval registration record insert fails.                     | error
-   * CI-REGS-DB_W-002   | Registration        | functions/workers/register.php            | Approval registration record insert retries are exhausted.     | error
-   * CI-REGS-ML_P-001   | Registration        | functions/workers/register.php            | Registration activation email address parsing fails.           | error
-   * CI-REGS-ML_S-001   | Registration        | functions/workers/register.php            | Registration activation mail send fails.                       | error
+   * CI-APPR-DB_R-001   | Approval Manager    | functions/workers/approvalManager.php     | Approval list fetch fails.
+   * CI-APPR-DB_R-002   | Approval Manager    | functions/workers/approvalManager.php     | Approval list fetch retries are exhausted.                     | error
+   * CI-APPR-DB_W-001   | Approval Manager    | functions/workers/approvalManager.php     | Student approval transaction fails.                            | error
+   * CI-APPR-DB_W-002   | Approval Manager    | functions/workers/approvalManager.php     | Student approval retries are exhausted.                        | error
+   * CI-APPR-DB_W-003   | Approval Manager    | functions/workers/approvalManager.php     | Approval record delete fails.                                  | error
+   * CI-APPR-DB_W-004   | Approval Manager    | functions/workers/approvalManager.php     | Approval record delete retries are exhausted.                  | error
+   *
+   * CI-ATTD-DB_R-001   | Attendance          | functions/workers/attendance.php          | Student List using batch code fetch fails.                     | error
+   * CI-ATTD-DB_R-002   | Attendance          | functions/workers/attendance.php          | Student List using batch code fetch retries are exhausted.     | error
+   * CI-ATTD-DB_R-003   | Attendance          | functions/workers/attendance.php          | Attendance using batch code fetch fails.                       | error
+   * CI-ATTD-DB_R-004   | Attendance          | functions/workers/attendance.php          | Attendance using batch code fetch retries are exhausted.       | error
+   * CI-ATTD-DB_R-005   | Attendance          | functions/workers/attendance.php          | Attendance record presence check fails.                        | error
+   * CI-ATTD-DB_R-006   | Attendance          | functions/workers/attendance.php          | Attendance record presence check retries are exhausted.        | error
+   * CI-ATTD-DB_R-007   | Attendance          | functions/workers/attendance.php          | Student attendance record fetch fails.                         | error
+   * CI-ATTD-DB_R-008   | Attendance          | functions/workers/attendance.php          | Student attendance record fetch retries are exhausted.         | error
+   * CI-ATTD-DB_W-001   | Attendance          | functions/workers/attendance.php          | Attendance insert fails.                                       | error
+   * CI-ATTD-DB_W-002   | Attendance          | functions/workers/attendance.php          | Attendance insert retries are exhausted.                       | error
+   * CI-ATTD-DB_W-003   | Attendance          | functions/workers/attendance.php          | Attendance update fails.                                       | error
+   * CI-ATTD-DB_W-004   | Attendance          | functions/workers/attendance.php          | Attendance update retries are exhausted.                       | error
+   * CI-ATTD-DB_W-005   | Attendance          | functions/workers/attendance.php          | Attendance delete fails.                                       | error
+   * CI-ATTD-DB_W-006   | Attendance          | functions/workers/attendance.php          | Attendance delete retries are exhausted.                       | error
    *
    * CI-CPWD-DB_W-001   | Change Password     | functions/workers/changePassword.php      | Password update query fails.                                   | error
    * CI-CPWD-DB_W-002   | Change Password     | functions/workers/changePassword.php      | Password update query retries are exhausted.                   | error
@@ -53,20 +72,11 @@
    * CI-CPWD-ML_S-003   | Change Password     | functions/workers/changePassword.php      | Exception thrown while queueing password reset success email.  | warning
    * CI-CPWD-ML_S-004   | Change Password     | functions/workers/changePassword.php      | Password reset OTP email send fails.                           | error
    * CI-CPWD-ML_S-005   | Change Password     | functions/workers/changePassword.php      | Password reset OTP email send retries are exhausted.           | error
-   * CI-CPWD-SV-001     | Change Password     | functions/workers/changePassword.php      | Password reset OTP generation fails.                           | error
    *
-   * CI-PROF-DB_W-001   | Profile             | functions/workers/profile.php             | Student first-time profile creation fails.                     | error
-   * CI-PROF-DB_W-002   | Profile             | functions/workers/profile.php             | Student profile detail update fails.                           | error
-   * CI-PROF-DB_W-003   | Profile             | functions/workers/profile.php             | Student email preference update fails.                         | error
-   * CI-PROF-DB_W-004   | Profile             | functions/workers/profile.php             | Faculty first-time profile save fails.                         | error
-   * CI-PROF-DB_W-005   | Profile             | functions/workers/profile.php             | Faculty profile update fails.                                  | error
-   * CI-PROF-DB_W-006   | Profile             | functions/workers/profile.php             | Faculty email preference update fails.                         | error
-   * CI-PROF-DB_W-007   | Profile             | functions/workers/profile.php             | Admin email preference update fails.                           | error
-   *
-   * CI-DEAC-ML_S-001   | Deactivation        | functions/workers/deactivation.php        | Deactivation attempt email could not be queued.                | warning
-   * CI-DEAC-ML_S-002   | Deactivation        | functions/workers/deactivation.php        | Exception thrown while queueing deactivation attempt email.    | warning
-   * CI-DEAC-DB_W-001   | Deactivation        | functions/workers/deactivation.php        | User deactivation update fails.                                | error
-   * CI-DEAC-DB_W-002   | Deactivation        | functions/workers/deactivation.php        | User deactivation update retries are exhausted.                | error
+   * CI-CRON-DB_W-001   | Cron Jobs           | cronJobs/clearDeviceDetails.php           | Device session cleanup delete fails.                           | warning
+   * CI-CRON-DB_W-002   | Cron Jobs           | cronJobs/clearExpiredNotifications.php    | Expired notification delete fails.                             | warning
+   * CI-CRON-DB_W-003   | Cron Jobs           | cronJobs/deleteDeactivatedUsers.php       | Deactivated student delete fails.                              | warning
+   * CI-CRON-ML_S-001   | Cron Jobs           | cronJobs/sendQueuedEmails.php             | Queued email cron records a mail processing failure.           | warning
    *
    * CI-DCRS-DB_R-001   | Daily Class Records | functions/workers/dailyClassRecords.php   | Faculty Batch-Subject Pair fetch fails.                        | error
    * CI-DCRS-DB_R-002   | Daily Class Records | functions/workers/dailyClassRecords.php   | Faculty Batch-Subject Pair fetch retries are exhausted.        | error
@@ -88,32 +98,14 @@
    * CI-DCRS-DB_W-004   | Daily Class Records | functions/workers/dailyClassRecords.php   | Daily class record delete retries are exhausted.               | error
    * CI-DCRS-SV-001     | Daily Class Records | functions/workers/dailyClassRecords.php   | Payment reference generation fails.                            | error
    *
-   * CI-ATTD-DB_R-001   | Attendance          | functions/workers/attendance.php          | Student List using batch code fetch fails.                     | error
-   * CI-ATTD-DB_R-002   | Attendance          | functions/workers/attendance.php          | Student List using batch code fetch retries are exhausted.     | error
-   * CI-ATTD-DB_R-003   | Attendance          | functions/workers/attendance.php          | Attendance using batch code fetch fails.                       | error
-   * CI-ATTD-DB_R-004   | Attendance          | functions/workers/attendance.php          | Attendance using batch code fetch retries are exhausted.       | error
-   * CI-ATTD-DB_R-005   | Attendance          | functions/workers/attendance.php          | Attendance record presence check fails.                        | error
-   * CI-ATTD-DB_R-006   | Attendance          | functions/workers/attendance.php          | Attendance record presence check retries are exhausted.        | error
-   * CI-ATTD-DB_R-007   | Attendance          | functions/workers/attendance.php          | Student attendance record fetch fails.                         | error
-   * CI-ATTD-DB_R-008   | Attendance          | functions/workers/attendance.php          | Student attendance record fetch retries are exhausted.         | error
-   * CI-ATTD-DB_W-001   | Attendance          | functions/workers/attendance.php          | Attendance insert fails.                                       | error
-   * CI-ATTD-DB_W-002   | Attendance          | functions/workers/attendance.php          | Attendance insert retries are exhausted.                       | error
-   * CI-ATTD-DB_W-003   | Attendance          | functions/workers/attendance.php          | Attendance update fails.                                       | error
-   * CI-ATTD-DB_W-004   | Attendance          | functions/workers/attendance.php          | Attendance update retries are exhausted.                       | error
-   * CI-ATTD-DB_W-005   | Attendance          | functions/workers/attendance.php          | Attendance delete fails.                                       | error
-   * CI-ATTD-DB_W-006   | Attendance          | functions/workers/attendance.php          | Attendance delete retries are exhausted.                       | error
+   * CI-DASH-DB_W-001   | Dashboard           | functions/analytics/analytics.php         | Page count update fails.                                       | warning
+   * CI-DASH-DB_R-001   | Dashboard           | functions/workers/dashboard.php           | Dashboard Notifications fetch fails.                           | error
+   * CI-DASH-DB_R-002   | Dashboard           | functions/workers/dashboard.php           | Dashboard Notifications fetch retries are exhausted.           | error
    *
-   * CI-NOTF-DB_R-001   | Notifications       | functions/workers/notifications.php       | Notification record fetch fails.                               | error
-   * CI-NOTF-DB_W-001   | Notifications       | functions/workers/notifications.php       | Notification create fails.                                     | error
-   * CI-NOTF-DB_W-002   | Notifications       | functions/workers/notifications.php       | Notification update fails.                                     | error
-   * CI-NOTF-DB_W-003   | Notifications       | functions/workers/notifications.php       | Notification delete fails.                                     | error
-   *
-   * CI-APPR-DB_R-001   | Approval Manager    | functions/workers/approvalManager.php     | Approval list fetch fails.
-   * CI-APPR-DB_R-002   | Approval Manager    | functions/workers/approvalManager.php     | Approval list fetch retries are exhausted.                     | error
-   * CI-APPR-DB_W-001   | Approval Manager    | functions/workers/approvalManager.php     | Student approval transaction fails.                            | error
-   * CI-APPR-DB_W-002   | Approval Manager    | functions/workers/approvalManager.php     | Student approval retries are exhausted.                        | error
-   * CI-APPR-DB_W-003   | Approval Manager    | functions/workers/approvalManager.php     | Approval record delete fails.                                  | error
-   * CI-APPR-DB_W-004   | Approval Manager    | functions/workers/approvalManager.php     | Approval record delete retries are exhausted.                  | error
+   * CI-DEAC-ML_S-001   | Deactivation        | functions/workers/deactivation.php        | Deactivation attempt email could not be queued.                | warning
+   * CI-DEAC-ML_S-002   | Deactivation        | functions/workers/deactivation.php        | Exception thrown while queueing deactivation attempt email.    | warning
+   * CI-DEAC-DB_W-001   | Deactivation        | functions/workers/deactivation.php        | User deactivation update fails.                                | error
+   * CI-DEAC-DB_W-002   | Deactivation        | functions/workers/deactivation.php        | User deactivation update retries are exhausted.                | error
    *
    * CI-ENQR-DB_W-001   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry create fails.                                          | error
    * CI-ENQR-DB_W-002   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry create retries are exhausted.                          | error
@@ -133,33 +125,6 @@
    * CI-FACM-DB_W-004   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty record update retries are exhausted.                   | error
    * CI-FACM-DB_W-005   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty record delete fails.                                   | error
    * CI-FACM-DB_W-006   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty record delete retries are exhausted.                   | error
-   *
-   * CI-USRM-DB_W-001   | User Manager        | functions/workers/userManager.php         | Student record update fails.                                   | error
-   * CI-USRM-DB_W-002   | User Manager        | functions/workers/userManager.php         | Faculty record update fails.                                   | error
-   * CI-USRM-DB_W-003   | User Manager        | functions/workers/userManager.php         | Student record delete fails.                                   | error
-   * CI-USRM-DB_W-004   | User Manager        | functions/workers/userManager.php         | Faculty record delete fails.                                   | error
-   *
-   * CI-CFGR-DB_W-001   | App Configurator    | functions/workers/appConfigurator.php     | Active batch list update fails.
-   * CI-CFGR-DB_W-002   | App Configurator    | functions/workers/appConfigurator.php     | Active batch list update retries are exhausted.                | error
-   * CI-CFGR-DB_W-003   | App Configurator    | functions/workers/appConfigurator.php     | App status update fails.                                       | error
-   * CI-CFGR-DB_W-004   | App Configurator    | functions/workers/appConfigurator.php     | App status update retries are exhausted.                       | error
-   * CI-CFGR-DB_W-005   | App Configurator    | functions/workers/appConfigurator.php     | Subject list update fails.                                     | error
-   * CI-CFGR-DB_W-006   | App Configurator    | functions/workers/appConfigurator.php     | Subject list update retries are exhausted.                     | error
-   *
-   * CI-CRON-DB_W-001   | Cron Jobs           | cronJobs/clearDeviceDetails.php           | Device session cleanup delete fails.                           | warning
-   * CI-CRON-DB_W-002   | Cron Jobs           | cronJobs/clearExpiredNotifications.php    | Expired notification delete fails.                             | warning
-   * CI-CRON-DB_W-003   | Cron Jobs           | cronJobs/deleteDeactivatedUsers.php       | Deactivated student delete fails.                              | warning
-   * CI-CRON-ML_S-001   | Cron Jobs           | cronJobs/sendQueuedEmails.php             | Queued email cron records a mail processing failure.           | warning
-   *
-   * CI-DASH-DB_W-001   | Dashboard           | functions/analytics/analytics.php         | Page count update fails.                                       | warning
-   * CI-DASH-DB_R-001   | Dashboard           | functions/workers/dashboard.php           | Dashboard Notifications fetch fails.                           | error
-   * CI-DASH-DB_R-002   | Dashboard           | functions/workers/dashboard.php           | Dashboard Notifications fetch retries are exhausted.           | error
-   *
-   * CI-ROUT-DB_W-001   | Routines            | functions/utility/utilities.php           | OTP request timestamp update fails.                            | error
-   * CI-ROUT-ML_S-001   | Routines            | functions/mail/mailer.php                 | Outgoing email send fails.                                     | error
-   * CI-ROUT-DB_W-004   | Routines            | functions/utility/errorLogger.php         | Deprecated legacy database logger fallback is used.            | error
-   * CI-ROUT-ML_S-002   | Routines            | functions/utility/errorLogger.php         | Deprecated legacy mail logger fallback is used.                | error
-   * CI-ROUT-SV-002     | Routines            | functions/utility/errorLogger.php         | Deprecated legacy server logger fallback is used.              | error
    *
    * CI-FUNC-DB_R-001   | Functions           | functions/database/dataRetrievers.php     | Check User Record fails.                                       | error
    * CI-FUNC-DB_R-002   | Functions           | functions/database/dataRetrievers.php     | Check User Record retries are exhausted.                       | error
@@ -185,27 +150,55 @@
    * CI-FUNC-DB_R-022   | Functions           | functions/time/rateLimiting.php           | User timestamp rate limit status fetch retries are exhausted.  | error
    * CI-FUNC-DB_R-023   | Functions           | functions/time/rateLimiting.php           | User rate limit timestamp update fails.                        | error
    * CI-FUNC-DB_R-024   | Functions           | functions/time/rateLimiting.php           | User rate limit timestamp update retries are exhausted.        | error
+   * CI-FUNC-DB_W-001   | Functions           | functions/time/timestamps.php           ` | OTP Request Timestamp update fails.                            | error
+   * CI-FUNC-DB_W-002   | Functions           | functions/time/timestamps.php           ` | OTP Request Timestamp update retries are exhausted.            | error
    * CI-FUNC-DB_T-001   | Functions           | functions/utility/sessionHandler.php      | Remember me session rotation fails.                            | error
    * CI-FUNC-DB_T-002   | Functions           | functions/utility/sessionHandler.php      | Remember me session rotation retries are exhausted.            | error
    * CI-FUNC-DB_R-025   | Functions           | functions/utility/sessionHandler.php      | Device session record fetch fails.                             | error
    * CI-FUNC-DB_R-026   | Functions           | functions/utility/sessionHandler.php      | Device session record fetch retries are exhausted.             | error
-   * CI-FUNC-DB_W-001   | Functions           | functions/utility/sessionHandler.php      | Session activity update fails.                                 | error
-   * CI-FUNC-DB_W-002   | Functions           | functions/utility/sessionHandler.php      | Session activity update retries are exhausted.                 | error
-   * CI-FUNC-DB_W-003   | Functions           | functions/utility/sessionHandler.php      | Remember-me data deletion fails.                               | error
-   * CI-FUNC-DB_W-004   | Functions           | functions/utility/sessionHandler.php      | Remember-me data deletion retries are exhausted.               | error
-   * CI-FUNC-DB_W-005   | Functions           | functions/utility/sessionHandler.php      | Remember-me device specific deletion fails.                    | error
-   * CI-FUNC-DB_W-006   | Functions           | functions/utility/sessionHandler.php      | Remember-me device specific deletion retries are exhausted.    | error
-   * CI-FUNC-DB_T-003   | Functions           | functions/utility/sessionHandler.php      | Device details save fails.                                     | error
-   * CI-FUNC-DB_T-004   | Functions           | functions/utility/sessionHandler.php      | Device details save retries are exhausted.                     | error
+   * CI-FUNC-DB_W-003   | Functions           | functions/utility/sessionHandler.php      | Session activity update fails.                                 | error
+   * CI-FUNC-DB_W-004   | Functions           | functions/utility/sessionHandler.php      | Session activity update retries are exhausted.                 | error
+   * CI-FUNC-DB_W-005   | Functions           | functions/utility/sessionHandler.php      | Remember-me data deletion fails.                               | error
+   * CI-FUNC-DB_W-006   | Functions           | functions/utility/sessionHandler.php      | Remember-me data deletion retries are exhausted.               | error
+   * CI-FUNC-DB_W-007   | Functions           | functions/utility/sessionHandler.php      | Remember-me device specific deletion fails.                    | error
+   * CI-FUNC-DB_W-008   | Functions           | functions/utility/sessionHandler.php      | Remember-me device specific deletion retries are exhausted.    | error
    * CI-FUNC-SV-001     | Routines            | functions/mail/mailer.php                 | Mailer bootstrap configuration fails.                          | error
-   * CI-FUNC-DB_W-003   | Functions           | functions/mail/mailer.php                 | Queuing email record fails.                                    | error
-   * CI-FUNC-DB_W-004   | Functions           | functions/mail/mailer.php                 | Queuing email record retries are exhausted.                    | error
-   * CI-FUNC-ML_P-001   | Routines            | functions/mail/mailer.php                 | Outgoing email recipient parsing fails.                        | error
-   * CI-FUNC-DB_W-005   | Functions           | functions/utility/cookies.php             | Remember-me data deletion fails.                               | error
-   * CI-FUNC-DB_W-006   | Functions           | functions/utility/cookies.php             | Remember-me data deletion retries are exhausted.               | error
-   * CI-FUNC-DB_W-007   | Functions           | functions/utility/cookies.php             | Remember-me device delete fails.                               | error
-   * CI-FUNC-DB_W-008   | Functions           | functions/utility/cookies.php             | Remember-me device delete retries are exhausted.               | error
-
+   * CI-FUNC-DB_W-009   | Functions           | functions/mail/mailer.php                 | Queuing email record fails.                                    | error
+   * CI-FUNC-DB_W-010   | Functions           | functions/mail/mailer.php                 | Queuing email record retries are exhausted.                    | error
+   * CI-FUNC-ML_P-001   | Functions           | functions/mail/mailer.php                 | Outgoing email recipient parsing fails.                        | error
+   *
+   * CI-AUTH-DB_W-001   | Authentication      | functions/workers/login.php               | Student account reactivation update fails.                     | error
+   * CI-AUTH-DB_W-002   | Authentication      | functions/workers/login.php               | Student account reactivation update retries are exhausted.     | error
+   * CI-AUTH-ML_S-001   | Authentication      | functions/workers/login.php               | Login attempt notification queuing retries are exhausted.      | error
+   * CI-AUTH-ML_S-002   | Authentication      | functions/workers/login.php               | Reactivation notification could not be queued.                 | warning
+   *
+   * CI-NOTF-DB_R-001   | Notifications       | functions/workers/notifications.php       | Notification record fetch fails.                               | error
+   * CI-NOTF-DB_W-001   | Notifications       | functions/workers/notifications.php       | Notification create fails.                                     | error
+   * CI-NOTF-DB_W-002   | Notifications       | functions/workers/notifications.php       | Notification update fails.                                     | error
+   * CI-NOTF-DB_W-003   | Notifications       | functions/workers/notifications.php       | Notification delete fails.                                     | error
+   *
+   * CI-PROF-DB_W-001   | Profile             | functions/workers/profile.php             | Student first-time profile creation fails.                     | error
+   * CI-PROF-DB_W-002   | Profile             | functions/workers/profile.php             | Student profile detail update fails.                           | error
+   * CI-PROF-DB_W-003   | Profile             | functions/workers/profile.php             | Student email preference update fails.                         | error
+   * CI-PROF-DB_W-004   | Profile             | functions/workers/profile.php             | Faculty first-time profile save fails.                         | error
+   * CI-PROF-DB_W-005   | Profile             | functions/workers/profile.php             | Faculty profile update fails.                                  | error
+   * CI-PROF-DB_W-006   | Profile             | functions/workers/profile.php             | Faculty email preference update fails.                         | error
+   * CI-PROF-DB_W-007   | Profile             | functions/workers/profile.php             | Admin email preference update fails.                           | error
+   *
+   * CI-REGS-DB_W-001   | Registration        | functions/workers/register.php            | Approval registration record insert fails.                     | error
+   * CI-REGS-DB_W-002   | Registration        | functions/workers/register.php            | Approval registration record insert retries are exhausted.     | error
+   * CI-REGS-ML_P-001   | Registration        | functions/workers/register.php            | Registration activation email address parsing fails.           | error
+   * CI-REGS-ML_S-001   | Registration        | functions/workers/register.php            | Registration activation mail send fails.                       | error
+   *
+   * CI-ROUT-ML_S-001   | Routines            | functions/mail/mailer.php                 | Outgoing email send fails.                                     | error
+   * CI-ROUT-DB_W-004   | Routines            | functions/utility/errorLogger.php         | Deprecated legacy database logger fallback is used.            | error
+   * CI-ROUT-ML_S-002   | Routines            | functions/utility/errorLogger.php         | Deprecated legacy mail logger fallback is used.                | error
+   * CI-ROUT-SV-002     | Routines            | functions/utility/errorLogger.php         | Deprecated legacy server logger fallback is used.              | error
+   *
+   * CI-USRM-DB_W-001   | User Manager        | functions/workers/userManager.php         | Student record update fails.                                   | error
+   * CI-USRM-DB_W-002   | User Manager        | functions/workers/userManager.php         | Faculty record update fails.                                   | error
+   * CI-USRM-DB_W-003   | User Manager        | functions/workers/userManager.php         | Student record delete fails.                                   | error
+   * CI-USRM-DB_W-004   | User Manager        | functions/workers/userManager.php         | Faculty record delete fails.                                   | error
    */
 
   const ERR_AUTH_DB_W_001 = [
@@ -953,13 +946,6 @@
     'severity' => 'error'
   ];
 
-  const ERR_ROUT_DB_W_001 = [
-    'code' => 'CI-ROUT-DB_W-001', 
-    'module' => 'Routines', 
-    'type' => 'DB_W', 
-    'admin_msg' => 'OTP request timestamp update fails.',
-    'public_msg' => 'We could not complete the request right now. Please try again.', 
-    'severity' => 'error'];
   const ERR_ROUT_DB_W_004 = [
     'code' => 'CI-ROUT-DB_W-004', 
     'module' => 'Routines', 
@@ -1166,6 +1152,22 @@
     'public_msg' => 'We encountered an error recording your request. Please try again.',
     'severity' => 'error'
   ];
+  const ERR_FUNC_DB_W_001 = [
+    'code' => 'CI-FUNC-DB_W-001',
+    'module' => 'Functions',
+    'type' => 'DB_W',
+    'admin_msg' => 'OTP Request Timestamp update fails.',
+    'public_msg' => 'We could not register OTP Request Timestamp. Please try again.',
+    'severity' => 'error'
+  ];
+  const ERR_FUNC_DB_W_002 = [
+    'code' => 'CI-FUNC-DB_W-001',
+    'module' => 'Functions',
+    'type' => 'DB_W',
+    'admin_msg' => 'OTP Request Timestamp update fails.',
+    'public_msg' => 'We could not register OTP Request Timestamp. Please try again.',
+    'severity' => 'error'
+  ];
   const ERR_FUNC_DB_T_001 = [
     'code' => 'CI-FUNC-DB_T-001',
     'module' => 'Functions',
@@ -1198,8 +1200,8 @@
     'public_msg' => 'We could not retrieve your session details. Please try again.',
     'severity' => 'error'
   ];
-  const ERR_FUNC_DB_W_001 = [
-    'code' => 'CI-FUNC-DB_W-001',
+  const ERR_FUNC_DB_W_003 = [
+    'code' => 'CI-FUNC-DB_W-003',
     'module' => 'Functions',
     'type' => 'DB_W',
     'admin_msg' => 'Session activity update fails.',
@@ -1207,40 +1209,40 @@
     'severity' => 'error'
   ];
 
-  const ERR_FUNC_DB_W_002 = [
-    'code' => 'CI-FUNC-DB_W-002',
+  const ERR_FUNC_DB_W_004 = [
+    'code' => 'CI-FUNC-DB_W-004',
     'module' => 'Functions',
     'type' => 'DB_W',
     'admin_msg' => 'Session activity update retries are exhausted.',
     'public_msg' => 'We encountered an error processing your session. Please try again.',
     'severity' => 'error'
   ];
-  const ERR_FUNC_DB_W_003 = [
-    'code' => 'CI-FUNC-DB_W-003',
+  const ERR_FUNC_DB_W_005 = [
+    'code' => 'CI-FUNC-DB_W-005',
     'module' => 'Functions',
     'type' => 'DB_W',
     'admin_msg' => 'Remember-me data deletion fails.',
     'public_msg' => 'We encountered an error removing your device session. Please try again.',
     'severity' => 'error'
   ];
-  const ERR_FUNC_DB_W_004 = [
-    'code' => 'CI-FUNC-DB_W-004',
+  const ERR_FUNC_DB_W_006 = [
+    'code' => 'CI-FUNC-DB_W-006',
     'module' => 'Functions',
     'type' => 'DB_W',
     'admin_msg' => 'Remember-me data deletion retries are exhausted.',
     'public_msg' => 'We encountered an error removing your device session. Please try again.',
     'severity' => 'error'
   ];
-  const ERR_FUNC_DB_W_005 = [
-    'code' => 'CI-FUNC-DB_W-005',
+  const ERR_FUNC_DB_W_007 = [
+    'code' => 'CI-FUNC-DB_W-007',
     'module' => 'Functions',
     'type' => 'DB_W',
     'admin_msg' => 'Remember-me device specific deletion fails.',
     'public_msg' => 'We encountered an error removing this device from your account. Please try again.',
     'severity' => 'error'
   ];
-  const ERR_FUNC_DB_W_006 = [
-    'code' => 'CI-FUNC-DB_W-006',
+  const ERR_FUNC_DB_W_008 = [
+    'code' => 'CI-FUNC-DB_W-008',
     'module' => 'Functions',
     'type' => 'DB_W',
     'admin_msg' => 'Remember-me device specific deletion retries are exhausted.',

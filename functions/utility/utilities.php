@@ -206,3 +206,24 @@
   function buildFieldError(string $message): string {
     return '<span class="text-danger d-flex my-3"><span class="material-symbols-outlined me-2">error</span>' . htmlspecialchars(string: $message, flags: ENT_QUOTES, encoding: 'UTF-8') . '</span>';
   }
+
+  /**
+   * @return int|null
+   */
+  function generatePasswordResetOTP(): ?int {
+    try {
+      return random_int(min: 100000, max: 999999);
+    }
+    catch (Exception $ex) {
+      logAppError(
+        db: $db2,
+        errorCode: ERR_CPWD_SV_001,
+        usercode: $resetIdentity['usercode'],
+        userRole: $resetIdentity['role'],
+        url: getCurrentURL(),
+        detail: 'Error occurred while generating Password Change OTP: ' . $ex->getMessage()
+      );
+      setToast(message: ERR_CPWD_SV_001['public_msg'], type: 'danger', errorCode: ERR_CPWD_SV_001['code']);
+      return null;
+    }
+  }

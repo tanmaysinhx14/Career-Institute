@@ -39,7 +39,7 @@
         $facultyEmailValidationStatus = 'is-invalid';
         $facultyEmailHelpText = buildFieldError(message: 'Please enter a valid email address.');
       }
-      elseif (checkUserRecord(db1: $db1, table: 'faculty_details', conditions: ['faculty_email' => $enteredEmail])) {
+      elseif (checkUserRecord(db1: $db1, tname: 'faculty_details', conditions: ['faculty_email' => $enteredEmail], db2: $db2)) {
         $facultyEmailValidationStatus = 'is-invalid';
         $facultyEmailHelpText = buildFieldError(message: 'This email address is already associated with another faculty member.');
       }
