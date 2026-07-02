@@ -5,7 +5,7 @@
   
   $functionsRoot = $root . '/../functions';
   require_once $functionsRoot . '/database/database.php';
-  require_once $functionsRoot . '/security/envLoader.php';
+  require_once $functionsRoot . '/security/encryption.php';
   require_once $functionsRoot . '/utility/errorLogger.php';
   require_once $functionsRoot . '/cron/cron.php';
   loadEnv($functionsRoot . '/security/credentials.env');
@@ -32,13 +32,13 @@
   runScript(path: $root . '/sendQueuedEmails.php', php: $php);
 
   if ($db2 instanceof PDO) {
-    if (shouldRunCron(db: $db2, cronName: 'clearDeviceDetails', minIntervalSeconds: 86400)) {
+    if (shouldRunCron(db2: $db2, cronName: 'clearDeviceDetails', minIntervalSeconds: 86400)) {
       runScript(path: $root . '/clearDeviceDetails.php', php: $php);
     }
-    if (shouldRunCron(db: $db2, cronName: 'clearExpiredNotifications', minIntervalSeconds: 86400)) {
+    if (shouldRunCron(db2: $db2, cronName: 'clearExpiredNotifications', minIntervalSeconds: 86400)) {
       runScript(path: $root . '/clearExpiredNotifications.php', php: $php);
     }
-    if (shouldRunCron(db: $db2, cronName: 'deleteDeactivatedUsers', minIntervalSeconds: 86400)) {
+    if (shouldRunCron(db2: $db2, cronName: 'deleteDeactivatedUsers', minIntervalSeconds: 86400)) {
       runScript(path: $root . '/deleteDeactivatedUsers.php', php: $php);
     }
   }

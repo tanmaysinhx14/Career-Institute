@@ -73,7 +73,7 @@
         $descValue = trim(string: $description) ?: null;
 
         // Inserts Daily Class Records
-        insertDailyClassRecord(db: $db2, currentUsercode: $currentUsercode, submittedBatch: $submittedBatch, submittedSubject: $submittedSubject, chapter: $chapter, topic: $topic, descValue: $descValue, wordCount: $wordCount);
+        insertDailyClassRecord(db2: $db2, currentUsercode: $currentUsercode, submittedBatch: $submittedBatch, submittedSubject: $submittedSubject, chapter: $chapter, topic: $topic, descValue: $descValue, wordCount: $wordCount);
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
@@ -94,7 +94,7 @@
       }
       else {
         // Deletes Class Records based on Admin and Faculty permissions.
-        deleteDailyClassRecord(db: $db2, isAdmin: $isadmin, isFaculty: $isFaculty, deleteId: $deleteId, currentUsercode: $currentUsercode);
+        deleteDailyClassRecord(db2: $db2, isAdmin: $isadmin, isFaculty: $isFaculty, deleteId: $deleteId, currentUsercode: $currentUsercode);
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');

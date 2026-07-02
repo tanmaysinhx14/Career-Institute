@@ -49,18 +49,13 @@
    *
    * CI-CPWD-DB_W-001   | Change Password     | functions/workers/changePassword.php      | Password update query fails.                                   | error
    * CI-CPWD-DB_W-002   | Change Password     | functions/workers/changePassword.php      | Password update query retries are exhausted.                   | error
-   * CI-CPWD-ML_P-001   | Change Password     | functions/workers/changePassword.php      | Password reset recipient email parsing fails.                  | error
-   * CI-CPWD-ML_S-001   | Change Password     | functions/workers/changePassword.php      | Password reset OTP mail send fails before queue flow.          | error
-   * CI-CPWD-ML_S-002   | Change Password     | functions/workers/changePassword.php      | Password reset success email could not be queued.              | warning
-   * CI-CPWD-ML_S-003   | Change Password     | functions/workers/changePassword.php      | Exception thrown while queueing password reset success email.  | warning
-   * CI-CPWD-ML_S-004   | Change Password     | functions/workers/changePassword.php      | Password reset OTP email send fails.                           | error
-   * CI-CPWD-ML_S-005   | Change Password     | functions/workers/changePassword.php      | Password reset OTP email send retries are exhausted.           | error
-   *
+   * CI-CPWD-ML_S-001   | Change Password     | functions/workers/changePassword.php      | Password reset OTP email queue fails.                          | error
+   * CI-CPWD-ML_S-002   | Change Password     | functions/workers/changePassword.php      | Password reset OTP email queue retries are exhausted.          | error
+   * CI-CPWD-ML_S-003   | Change Password     | functions/workers/changePassword.php      | Password reset success email could not be queued.              | warning
    *
    * CI-DASH-DB_W-001   | Dashboard           | functions/analytics/analytics.php         | Page count update fails.                                       | warning
    * CI-DASH-DB_R-001   | Dashboard           | functions/workers/dashboard.php           | Dashboard Notifications fetch fails.                           | error
    * CI-DASH-DB_R-002   | Dashboard           | functions/workers/dashboard.php           | Dashboard Notifications fetch retries are exhausted.           | error
-   *
    *
    * CI-PROF-DB_W-001   | Profile             | functions/workers/profile.php             | Student first-time profile creation fails.                     | error
    * CI-PROF-DB_W-002   | Profile             | functions/workers/profile.php             | Student profile detail update fails.                           | error
@@ -284,53 +279,28 @@
     'public_msg' => 'Your registration was saved, but we could not send the activation email right now.',
     'severity' => 'error'];
 
-  const ERR_CPWD_ML_P_001 = [
-    'code' => 'CI-CPWD-ML_P-001',
-    'module' => 'Change Password',
-    'type' => 'ML_P',
-    'admin_msg' => 'Password reset recipient email parsing fails.',
-    'public_msg' => 'We could not prepare the reset email. Please try again.',
-    'severity' => 'error'];
-
   const ERR_CPWD_ML_S_001 = [
     'code' => 'CI-CPWD-ML_S-001',
     'module' => 'Change Password',
     'type' => 'ML_S',
-    'admin_msg' => 'Password reset OTP email send fails.',
-    'public_msg' => 'We could not send the reset code right now. Please try again.',
+    'admin_msg' => 'Password reset OTP queue fails.',
+    'public_msg' => 'We could not send the password reset code right now. Please try again.',
     'severity' => 'error'];
 
   const ERR_CPWD_ML_S_002 = [
     'code' => 'CI-CPWD-ML_S-002',
     'module' => 'Change Password',
     'type' => 'ML_S',
-    'admin_msg' => 'Password reset success email could not be queued.',
-    'public_msg' => 'Your password was changed, but the confirmation email could not be queued.',
-    'severity' => 'warning'];
-
+    'admin_msg' => 'Password reset OTP queue retries are exhausted.',
+    'public_msg' => 'We could not send the password reset code right now. Please try again.',
+    'severity' => 'error'];
   const ERR_CPWD_ML_S_003 = [
     'code' => 'CI-CPWD-ML_S-003',
     'module' => 'Change Password',
     'type' => 'ML_S',
-    'admin_msg' => 'Password reset success email queueing threw an exception.',
+    'admin_msg' => 'Password reset success email could not be queued.',
     'public_msg' => 'Your password was changed, but the confirmation email could not be queued.',
     'severity' => 'warning'];
-
-  const ERR_CPWD_ML_S_004 = [
-    'code' => 'CI-CPWD-ML_S-004',
-    'module' => 'Change Password',
-    'type' => 'ML_S',
-    'admin_msg' => 'Password reset OTP send fails.',
-    'public_msg' => 'We could not send the password reset code right now. Please try again.',
-    'severity' => 'error'];
-
-  const ERR_CPWD_ML_S_005 = [
-    'code' => 'CI-CPWD-ML_S-005',
-    'module' => 'Change Password',
-    'type' => 'ML_S',
-    'admin_msg' => 'Password reset OTP send retries are exhausted.',
-    'public_msg' => 'We could not send the password reset code right now. Please try again.',
-    'severity' => 'error'];
 
   const ERR_CPWD_DB_W_001 = [
     'code' => 'CI-CPWD-DB_W-001',

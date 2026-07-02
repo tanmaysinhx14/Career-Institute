@@ -60,7 +60,17 @@
    * @return array
    */
   function buildPasswordResetChallenge(string $role, ?string $userCode, string $email, int $otp, bool $knownIdentity, int $ttlSeconds = 600): array {
-    return ['role' => $role, 'usercode' => $userCode, 'email' => $email, 'known_identity' => $knownIdentity, 'otp_hash' => password_hash(password: (string)$otp, algo: PASSWORD_DEFAULT), 'otp_expires_at' => time() + max(120, $ttlSeconds), 'attempts' => 0, 'max_attempts' => 5, 'verified' => false,];
+    return [
+      'role' => $role,
+      'usercode' => $userCode,
+      'email' => $email,
+      'known_identity' => $knownIdentity,
+      'otp_hash' => password_hash(password: (string)$otp, algo: PASSWORD_DEFAULT),
+      'otp_expires_at' => time() + max(120, $ttlSeconds),
+      'attempts' => 0,
+      'max_attempts' => 5,
+      'verified' => false,
+      ];
   }
 
   /**
@@ -106,94 +116,6 @@
 
   /**
    * @param PDO $db2
-   * @param string $email
-   * @param string $usercode
-   * @param int $otp
-   * @return bool
-   */
-  function sendPasswordResetOtp(PDO $db2, string $email, string $usercode, int $otp): bool {
-    $mail = createConfiguredMailer(db2: $db2, usercode: $usercode);
-    try {
-      $mail->addAddress(address: $email);
-    }
-    catch (Exception $ex) {
-      logAppError(
-        db2: $db2,
-        errorCode: ERR_CPWD_ML_P_001,
-        url: getCurrentURL(),
-        detail: 'Error occurred while Changing Password: ' . $ex->getMessage()
-      );
-      setToast(message: ERR_CPWD_ML_P_001['public_msg'], type: 'danger', errorCode: ERR_CPWD_ML_P_001['code']);
-      return false;
-    }
-
-    $mail->isHTML();
-    $mail->Subject = 'Password Change OTP | Career Institute';
-    $mail->Body = buildPasswordResetOtpEmailBody(email: $email, otp: $otp);
-    $mail->AltBody = 'Password reset OTP for Career Institute: ' . $otp;
-
-    try {
-      $mail->send();
-      return true;
-    }
-    catch (Exception $ex) {
-      logAppError(
-        db2: $db2,
-        errorCode: ERR_CPWD_ML_S_001,
-        url: getCurrentURL(),
-        detail: 'Error occurred while Changing Password: ' . $ex->getMessage()
-      );
-      setToast(message: ERR_CPWD_ML_S_001['public_msg'], type: 'danger', errorCode: ERR_CPWD_ML_S_001['code']);
-      return false;
-    }
-  }
-
-  /**
-   * @param PDO $db2
-   * @param string $role
-   * @param array $userRecord
-   * @return void
-   */
-  function queuePasswordResetSuccessNotification(PDO $db2, string $role, array $userRecord): void {
-    $roleMap = getRoleDatabaseMap(userRole: $role);
-
-    if (is_null(value: $roleMap)) {
-      return;
-    }
-
-    $userCode = $userRecord[$roleMap['usercode_column']] ?? null;
-    $email = $userRecord[$roleMap['email_column']] ?? null;
-
-    if (!is_string(value: $userCode) || $userCode === '' || !is_string(value: $email) || $email === '') {
-      return;
-    }
-
-    try {
-      if (!queuePasswordResetSuccessEmail(db2: $db2, userCode: $userCode, email: $email, deviceDetails: getUserLoginEnvironment())) {
-        logAppError(
-          db2: $db2,
-          errorCode: ERR_CPWD_ML_S_002,
-          usercode: $userCode,
-          userRole: getUserRoleUsingUsercode(usercode: $userCode),
-          url: getCurrentURL(),
-          detail: 'Unable to queue new password reset attempt email.'
-        );
-      }
-    }
-    catch (Throwable $ex) {
-      logAppError(
-        db2: $db2,
-        errorCode: ERR_CPWD_ML_S_003,
-        usercode: $userCode,
-        userRole: getUserRoleUsingUsercode(usercode: $userCode),
-        url: getCurrentURL(),
-        detail: 'Error occurred while queueing new password reset attempt email: ' . substr(string: $ex->getMessage(), offset: 0, length: 170)
-      );
-    }
-  }
-
-  /**
-   * @param PDO $db2
    * @param array $resetIdentity
    * @param int $generatedOTP
    * @param PDO $db1
@@ -208,8 +130,9 @@
 
     for ($currentAttemptForSendingPasswordChangeEmail = 1; $currentAttemptForSendingPasswordChangeEmail <= $maxAttemptsForSendingPasswordChangeEmail; $currentAttemptForSendingPasswordChangeEmail++) {
       try {
-        if (sendPasswordResetOtp(db2: $db2, email: $resetIdentity['email'], usercode: $resetIdentity['usercode'], otp: $generatedOTP) &&
-            updateOTPRequestTimestamp(db1: $db1, db2: $db2, userRole: $userRole, usercode: $resetIdentity['usercode'], timestamp: $currentTimestamp)) {
+        $isPasswordResetOTPEmailQueued = queuePasswordResetOTPEmail(db2: $db2, usercode: $resetIdentity['usercode'], email: $resetIdentity['email'], otp: $generatedOTP);
+
+        if ($isPasswordResetOTPEmailQueued && updateOTPRequestTimestamp(db1: $db1, db2: $db2, userRole: $userRole, usercode: $resetIdentity['usercode'], timestamp: $currentTimestamp)) {
           storePasswordResetChallenge(
             challenge: buildPasswordResetChallenge(
               role: $resetIdentity['role'], userCode: $resetIdentity['usercode'], email: $resetIdentity['email'], otp: $generatedOTP, knownIdentity: true));
@@ -228,25 +151,25 @@
       catch (Exception $ex) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_CPWD_ML_S_004,
+          errorCode: ERR_CPWD_ML_S_001,
           usercode: $resetIdentity['usercode'],
           userRole: $resetIdentity['role'],
           url: getCurrentURL(),
-          detail: 'Error sending OTP Email: ' . $ex->getMessage()
+          detail: 'Error queuing OTP Email: ' . $ex->getMessage()
         );
-        setToast(message: ERR_CPWD_ML_S_004['public_msg'], type: 'danger', errorCode: ERR_CPWD_ML_S_004['code']);
+        setToast(message: ERR_CPWD_ML_S_001['public_msg'], type: 'danger', errorCode: ERR_CPWD_ML_S_001['code']);
         return;
       }
       if ($currentAttemptForSendingPasswordChangeEmail === $maxAttemptsForSendingPasswordChangeEmail) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_CPWD_ML_S_005,
+          errorCode: ERR_CPWD_ML_S_002,
           usercode: $resetIdentity['usercode'],
           userRole: $resetIdentity['role'],
           url: getCurrentURL(),
-          detail: 'Error sending OTP Email: Max retry attempts exhausted.'
+          detail: 'Error queuing OTP Email: Max retry attempts exhausted.'
         );
-        setToast(message: ERR_CPWD_ML_S_005['public_msg'], type: 'danger', errorCode: ERR_CPWD_ML_S_005['code']);
+        setToast(message: ERR_CPWD_ML_S_002['public_msg'], type: 'danger', errorCode: ERR_CPWD_ML_S_002['code']);
         return;
       }
       sleep(seconds: 2 ** $currentAttemptForSendingPasswordChangeEmail);
@@ -297,8 +220,24 @@
 
         clearDatabaseRateLimit(db2: $db2, actionKey: $passwordResetVerifyRateLimitKey, identityHash: buildRequestRateLimitIdentity(extra: $passwordResetVerifyScope));
 
-        queuePasswordResetSuccessNotification(
-          db2: $db2, role: $resetIdentity['role'], userRecord: $resetIdentity['record']);
+        if (queuePasswordResetSuccessEmail(
+          db2: $db2,
+          usercode: $resetIdentity['usercode'],
+          email: $resetIdentity['email'],
+          deviceDetails: getUserLoginEnvironment()
+        )) {
+          continue;
+        }
+        else {
+          logAppError(
+            db2: $db2,
+            errorCode: ERR_CPWD_ML_S_003,
+            usercode: $resetIdentity['usercode'],
+            userRole: $resetIdentity['role'],
+            url: getCurrentURL(),
+            detail: 'Error queuing Password Reset Success Email.'
+          );
+        }
 
         if (!checkLoginStatus(db1: $db1, db2: $db2)) {
           setToast(message: 'Your password has been updated successfully. You can now sign in.', type: 'success');
