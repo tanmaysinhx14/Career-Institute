@@ -2,8 +2,7 @@
   require __DIR__ . '/../bootstrap.php';
 
   $bootstrapData = bootstrapAccounts(
-    options: ['require_login' => true, 'required_roles' => ['admin', 'faculty', 'student']]
-  );
+    options: ['require_login' => true, 'required_roles' => ['admin', 'faculty', 'student']]);
   extract(array: $bootstrapData);
 
   require __DIR__ . '/../functions/workers/testResults.php';
@@ -32,20 +31,26 @@
 
         $scores = [];
         foreach ($rawScores as $usercode => $marks) {
-          if ($marks === '' || $marks === null) continue;
+          if ($marks === '' || $marks === null)
+            continue;
           $scores[(string)$usercode] = max(0, (float)$marks);
         }
 
         if (!in_array(needle: $postBatch, haystack: $activeBatches, strict: true) || !in_array(needle: $postSubject, haystack: $activeSubjects, strict: true)) {
           setToast(message: 'Invalid batch or subject.', type: 'danger');
-        } elseif ($postFullMarks <= 0 || strlen(string: trim(string: $postChapter)) < 2 || !preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $postDate)) {
-          setToast(message: 'Please fill all fields correctly.', type: 'danger');
-        } elseif (empty($scores)) {
-          setToast(message: 'Enter at least one student\'s marks.', type: 'danger');
-        } else {
-          insertTestDefinition(db2: $db2, adminUsercode: $currentUsercode, batchCode: $postBatch, subject: $postSubject, chapter: $postChapter, fullMarks: $postFullMarks, testDate: $postDate, scores: $scores);
         }
-      } else setToast(message: 'Page Reload Activity detected.', type: 'danger');
+        elseif ($postFullMarks <= 0 || strlen(string: trim(string: $postChapter)) < 2 || !preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $postDate)) {
+          setToast(message: 'Please fill all fields correctly.', type: 'danger');
+        }
+        elseif (empty($scores)) {
+          setToast(message: 'Enter at least one student\'s marks.', type: 'danger');
+        }
+        else {
+          $rosterUsercodes = array_column(array: $studentsInBatch, column_key: 'student_usercode');
+          insertTestDefinition(db2: $db2, adminUsercode: $currentUsercode, batchCode: $postBatch, subject: $postSubject, chapter: $postChapter, fullMarks: $postFullMarks, testDate: $postDate, scores: $scores, allRosterUsercodes: $rosterUsercodes);
+        }
+      }
+      else setToast(message: 'Page Reload Activity detected.', type: 'danger');
     }
 
     if (isset($_POST['updateTest'])) {
@@ -60,14 +65,17 @@
 
         $scores = [];
         foreach ($rawScores as $usercode => $marks) {
-          if ($marks === '' || $marks === null) continue;
+          if ($marks === '' || $marks === null)
+            continue;
           $scores[(string)$usercode] = max(0, (float)$marks);
         }
 
         if ($testId > 0 && $postFullMarks > 0 && strlen(string: trim(string: $postChapter)) >= 2) {
           updateTestMetadata(db2: $db2, testId: $testId, chapter: $postChapter, fullMarks: $postFullMarks, testDate: $postDate);
-        } else setToast(message: 'Invalid test data.', type: 'danger');
-      } else setToast(message: 'Page Reload Activity detected.', type: 'danger');
+        }
+        else setToast(message: 'Invalid test data.', type: 'danger');
+      }
+      else setToast(message: 'Page Reload Activity detected.', type: 'danger');
     }
 
     if (isset($_POST['deleteTest'])) {
@@ -75,8 +83,10 @@
       if (validateCSRFToken(token: $csrfToken)) {
         unsetCsrfToken();
         $deleteId = (int)($_POST['delete_test_id'] ?? 0);
-        if ($deleteId > 0) deleteTestDefinition(db2: $db2, testId: $deleteId);
-      } else setToast(message: 'Page Reload Activity detected.', type: 'danger');
+        if ($deleteId > 0)
+          deleteTestDefinition(db2: $db2, testId: $deleteId);
+      }
+      else setToast(message: 'Page Reload Activity detected.', type: 'danger');
     }
 
     $selectedBatch = isset($_GET['batch']) ? escapeOutput(value: $_GET['batch']) : null;
@@ -93,7 +103,7 @@
 
   elseif ($currentUserRole === 'student') {
     $roleMap = getRoleDatabaseMap(userRole: $currentUserRole);
-    $userRecord = fetchUserRecord(db1: $db1, tname: $roleMap['details_table'],cname: $roleMap['email_column'], cvalue: $_SESSION['email'], db2: $db2);
+    $userRecord = fetchUserRecord(db1: $db1, tname: $roleMap['details_table'], cname: $roleMap['email_column'], cvalue: $_SESSION['email'], db2: $db2);
 
     $studentBatch = $userRecord[$roleMap['batch_details']]; // Fallback to session if $userRecord array is undefined
     $month = (int)date(format: 'n');
@@ -103,7 +113,7 @@
     $monthlyTrend = fetchStudentMonthlyTrend(db2: $db2, studentUsercode: $_SESSION['usercode'], academicYearStart: $academicYearStart);
     $subjectTrend = fetchStudentSubjectTrend(db2: $db2, studentUsercode: $_SESSION['usercode'], academicYearStart: $academicYearStart);
     $classComparison = $studentBatch ? fetchSubjectWiseClassComparison(db2: $db2, studentUsercode: $_SESSION['usercode'], batchCode: $studentBatch, academicYearStart: $academicYearStart) : [];
-    $rankTable = $studentBatch ? computeBatchRankTable(db2: $db2, batchCode: $studentBatch, academicYearStart: $academicYearStart) : [];
+    $rankTable = $studentBatch ? getCachedBatchRankTable(db2: $db2, batchCode: $studentBatch, academicYearStart: $academicYearStart) : [];
     $myRank = $rankTable[$_SESSION['usercode']] ?? null;
     $classSize = count(value: $rankTable);
   }
@@ -227,11 +237,12 @@
               <h5 class="mb-0 fw-semibold">Batch Selection</h5>
               <form method="GET" action="./" class="d-flex gap-2 m-0">
                 <label for="batchSelector" class="col-auto">
-                  <select name="batch"
-                          class="form-select form-select-sm"
-                          id="batchSelector"
-                          style="min-width: 250px;"
-                          onchange="this.form.submit()">
+                  <select
+                    name="batch"
+                    class="form-select form-select-sm"
+                    id="batchSelector"
+                    style="min-width: 250px;"
+                    onchange="this.form.submit()">
                     <option value="">Select a batch...</option>
                     <?php
                       $loopBatches = $currentUserRole === 'faculty' ? $facultyBatches : $activeBatches;
@@ -294,13 +305,9 @@
                               <div class="text-body-secondary fs-xs"><?php echo $dChapter; ?></div>
                             </td>
                             <td class="pe-4 py-3 text-end">
-                              <button type="button" class="btn btn-sm btn-outline-secondary px-2 py-1 me-1"
-                                      onclick='openEditTestModal(<?php echo json_encode(value: [
-                                        "id" => $test["test_id"],
-                                        "chapter" => $test["chapter"],
-                                        "full_marks" => (int)$test["full_marks"],
-                                        "test_date" => $test["test_date"]
-                                      ]); ?>)' title="Edit test">
+                              <button
+                                type="button" class="btn btn-sm btn-outline-secondary px-2 py-1 me-1"
+                                onclick='openEditTestModal(<?php echo json_encode(value: ["id" => $test["test_id"], "chapter" => $test["chapter"], "full_marks" => (int)$test["full_marks"], "test_date" => $test["test_date"]]); ?>)' title="Edit test">
                                 <span class="material-symbols-outlined" style="font-size: 1rem; vertical-align: middle;">edit</span>
                               </button>
                               <button type="button" class="btn btn-sm btn-outline-danger px-2 py-1" onclick="openDeleteTestModal(<?php echo $test['test_id']; ?>, '<?php echo $dChapter; ?>')" title="Delete test">
@@ -512,7 +519,7 @@
     <?php
     $mLabels = array_keys(array: $monthlyTrend);
     $mData = array_column(array: $monthlyTrend, column_key: 'pct');
-    $mSafeData = array_map(callback: function($v) { return $v === null ? 'null' : $v; }, array: $mData);
+    $mSafeData = array_map(callback: function ($v) { return $v === null ? 'null' : $v; }, array: $mData);
     ?>
     new Chart(document.getElementById('monthlyTrendChart'), {
       type: 'line',
@@ -526,7 +533,7 @@
           borderWidth: 2, pointRadius: 4, fill: true, tension: 0.3, spanGaps: true
         }]
       },
-      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+      options: {responsive: true, maintainAspectRatio: false, scales: {y: {beginAtZero: true, max: 100}}}
     });
 
     // 2. Class Comparison (Horizontal Bar Chart)[cite: 4]
@@ -534,26 +541,29 @@
     $cSubjects = array_keys(array: $classComparison);
     $cSelf = array_column(array: array_values(array: $classComparison), column_key: 'self');
     $cClass = array_column(array: array_values(array: $classComparison), column_key: 'class');
-    $cSafeSelf = array_map(callback: function($v) { return $v === null ? 0 : $v; }, array: $cSelf);
-    $cSafeClass = array_map(callback: function($v) { return $v === null ? 0 : $v; }, array: $cClass);
+    $cSafeSelf = array_map(callback: function ($v) { return $v === null ? 0 : $v; }, array: $cSelf);
+    $cSafeClass = array_map(callback: function ($v) { return $v === null ? 0 : $v; }, array: $cClass);
     ?>
     new Chart(document.getElementById('classComparisonChart'), {
       type: 'bar',
       data: {
         labels: <?php echo json_encode(value: $cSubjects); ?>,
         datasets: [
-          { label: 'You', data: [<?php echo implode(separator: ',', array: $cSafeSelf); ?>], backgroundColor: p[0] },
-          { label: 'Class Avg', data: [<?php echo implode(separator: ',', array: $cSafeClass); ?>], backgroundColor: p[2] }
+          {label: 'You', data: [<?php echo implode(separator: ',', array: $cSafeSelf); ?>], backgroundColor: p[0]},
+          {label: 'Class Avg', data: [<?php echo implode(separator: ',', array: $cSafeClass); ?>], backgroundColor: p[2]}
         ]
       },
-      options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { max: 100 } } }
+      options: {indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: {x: {max: 100}}}
     });
 
     // 3. Subject Trend (Multi-series Line Chart)[cite: 4]
     <?php
     $sLabels = []; // aggregate unique Y-m across all subjects
-    foreach($subjectTrend as $subj => $data) {
-      foreach(array_keys($data) as $ym) { if(!in_array($ym, $sLabels)) $sLabels[] = $ym; }
+    foreach ($subjectTrend as $subj => $data) {
+      foreach (array_keys($data) as $ym) {
+        if (!in_array($ym, $sLabels))
+          $sLabels[] = $ym;
+      }
     }
     sort($sLabels);
     ?>
@@ -563,7 +573,9 @@
     $cIdx = 0;
     foreach($subjectTrend as $subj => $data):
     $dArr = [];
-    foreach($sLabels as $ym) { $dArr[] = isset($data[$ym]) ? $data[$ym] : 'null'; }
+    foreach ($sLabels as $ym) {
+      $dArr[] = isset($data[$ym]) ? $data[$ym] : 'null';
+    }
     ?>
     datasets.push({
       label: '<?php echo htmlspecialchars(string: $subj, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>',
@@ -575,8 +587,8 @@
 
     new Chart(document.getElementById('subjectTrendChart'), {
       type: 'line',
-      data: { labels: subjLabels, datasets: datasets },
-      options: { responsive: true, maintainAspectRatio: false, scales: { y: { max: 100 } } }
+      data: {labels: subjLabels, datasets: datasets},
+      options: {responsive: true, maintainAspectRatio: false, scales: {y: {max: 100}}}
     });
     <?php endif; ?>
   </script>

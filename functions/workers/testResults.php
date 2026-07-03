@@ -86,17 +86,9 @@
   }
 
   /**
-   * @param PDO $db2
-   * @param string $adminUsercode
-   * @param string $batchCode
-   * @param string $subject
-   * @param string $chapter
-   * @param int $fullMarks
-   * @param string $testDate
    * @param array $scores usercode => marks
-   * @return void
    */
-  function insertTestDefinition(PDO $db2, string $adminUsercode, string $batchCode, string $subject, string $chapter, int $fullMarks, string $testDate, array $scores): void {
+  function insertTestDefinition(PDO $db2, string $adminUsercode, string $batchCode, string $subject, string $chapter, int $fullMarks, string $testDate, array $scores, array $allRosterUsercodes): void {
     $maxAttempts = 3;
     for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
       try {
@@ -115,11 +107,15 @@
 
         $testId = (int)$db2->lastInsertId();
 
-        $insertScore = $db2->prepare(query: 'INSERT INTO test_scores (test_id, student_usercode, marks_obtained) VALUES (:tid, :uc, :marks)');
-        foreach ($scores as $studentUsercode => $marks) {
+        $insertScore = $db2->prepare(
+          query: 'INSERT INTO test_scores (test_id, student_usercode, marks_obtained, status) VALUES (:tid, :uc, :marks, :status)');
+
+        foreach ($allRosterUsercodes as $studentUsercode) {
+          $hasMark = array_key_exists(key: $studentUsercode, array: $scores);
           $insertScore->bindValue(param: ':tid', value: $testId, type: PDO::PARAM_INT);
           $insertScore->bindValue(param: ':uc', value: $studentUsercode);
-          $insertScore->bindValue(param: ':marks', value: min((float)$marks, (float)$fullMarks));
+          $insertScore->bindValue(param: ':marks', value: $hasMark ? min((float)$scores[$studentUsercode], (float)$fullMarks) : null, type: $hasMark ? PDO::PARAM_STR : PDO::PARAM_NULL);
+          $insertScore->bindValue(param: ':status', value: $hasMark ? 'present' : 'absent');
           $insertScore->execute();
         }
 
@@ -208,6 +204,14 @@
     }
   }
 
+  function invalidateBatchRankCache(PDO $db2, string $batchCode): void {
+    try {
+      $stmt = $db2->prepare(query: 'DELETE FROM class_rank_cache WHERE batch_code = :b');
+      $stmt->bindValue(param: ':b', value: $batchCode);
+      $stmt->execute();
+    } catch (PDOException) {}
+    // deletes all academic-year rows for that batch — cheap since batch count is small
+  }
 
   /**
    * @return int academic year start (April..March cycle, mirrors attendance module)
@@ -375,50 +379,27 @@
     }
   }
 
-  /**
-   * Overall class rank for the academic year (ties share rank, next rank skips — standard competition ranking).
-   *
-   * @param PDO $db2
-   * @param string $batchCode
-   * @param int $academicYearStart
-   * @return array ['CI-ST20260001' => ['avg_pct'=>82.4,'rank'=>1], ...]
-   */
-  function computeBatchRankTable(PDO $db2, string $batchCode, int $academicYearStart): array {
-    [$start, $end] = trAcademicYearBounds(academicYearStart: $academicYearStart);
+  function getCachedBatchRankTable(PDO $db2, string $batchCode, int $academicYearStart): array {
+    try {
+      $stmt = $db2->prepare(query: 'SELECT rank_data FROM class_rank_cache WHERE batch_code = :b AND academic_year_start = :y LIMIT 1');
+      $stmt->bindValue(param: ':b', value: $batchCode);
+      $stmt->bindValue(param: ':y', value: $academicYearStart, type: PDO::PARAM_INT);
+      $stmt->execute();
+      $row = $stmt->fetch(mode: PDO::FETCH_ASSOC);
+      if ($row) return json_decode(json: $row['rank_data'], associative: true) ?: [];
+    } catch (PDOException) {}
 
+    $computed = computeBatchRankTable(db2: $db2, batchCode: $batchCode, academicYearStart: $academicYearStart);
     try {
       $stmt = $db2->prepare(
-        query: "SELECT ts.student_usercode, AVG(ts.marks_obtained / td.full_marks * 100) AS avg_pct
-                 FROM test_scores ts
-                 JOIN test_definitions td ON td.test_id = ts.test_id
-                 WHERE td.batch_code = :batch
-                   AND td.test_date BETWEEN :start AND :end
-                 GROUP BY ts.student_usercode
-                 ORDER BY avg_pct DESC");
-      $stmt->bindValue(param: ':batch', value: $batchCode);
-      $stmt->bindValue(param: ':start', value: $start);
-      $stmt->bindValue(param: ':end', value: $end);
+        query: 'INSERT INTO class_rank_cache (batch_code, academic_year_start, rank_data)
+              VALUES (:b, :y, :data)
+              ON DUPLICATE KEY UPDATE rank_data = VALUES(rank_data), computed_at = CURRENT_TIMESTAMP');
+      $stmt->bindValue(param: ':b', value: $batchCode);
+      $stmt->bindValue(param: ':y', value: $academicYearStart, type: PDO::PARAM_INT);
+      $stmt->bindValue(param: ':data', value: json_encode(value: $computed));
       $stmt->execute();
-      $rows = $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
-    }
-    catch (PDOException $ex) {
-      logAppError(db2: $db2, errorCode: ERR_TSTR_DB_R_003, url: getCurrentURL(), detail: 'Error computing rank table: ' . $ex->getMessage());
-      return [];
-    }
+    } catch (PDOException) {}
 
-    $ranked = [];
-    $rank = 0;
-    $lastPct = null;
-    $position = 0;
-    foreach ($rows as $row) {
-      $position++;
-      $pct = round(num: (float)$row['avg_pct'], precision: 2);
-      if ($pct !== $lastPct) {
-        $rank = $position;
-        $lastPct = $pct;
-      }
-      $ranked[$row['student_usercode']] = ['avg_pct' => $pct, 'rank' => $rank];
-    }
-
-    return $ranked;
+    return $computed;
   }
