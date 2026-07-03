@@ -2,8 +2,8 @@
 -- version 5.2.2
 -- https://www.phpmyadmin.net/
 --
--- Host: 127.0.0.1:3306
--- Generation Time: Jul 03, 2026 at 12:06 PM
+-- Host: 127.0.0.1
+-- Generation Time: Jul 03, 2026 at 06:00 PM
 -- Server version: 11.8.8-MariaDB-log
 -- PHP Version: 7.2.34
 
@@ -20,6 +20,8 @@ SET time_zone = "+00:00";
 --
 -- Database: `u481271677_careerUser`
 --
+CREATE DATABASE IF NOT EXISTS `u481271677_careerUser` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `u481271677_careerUser`;
 
 -- --------------------------------------------------------
 
@@ -93,6 +95,13 @@ CREATE TABLE `admin_devicedetails` (
   `admin_session_token_hash` char(64) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `admin_devicedetails`
+--
+
+INSERT INTO `admin_devicedetails` (`entry_id`, `admin_id`, `admin_usercode`, `admin_email`, `admin_IP_address`, `admin_browser`, `admin_browser_version`, `admin_platform`, `admin_device_type`, `admin_user_agent`, `admin_session_ID`, `admin_session_creation_timestamp`, `admin_session_expire_timestamp`, `admin_opted_for_remember_me`, `admin_last_activity_timestamp`, `admin_session_token_hash`) VALUES
+(9, 1, 'CI-AD20250001', 'careerinstitutepatna@gmail.com', '::1', 'Microsoft Edge', '150.0.0.0', 'Windows', 'Desktop', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36 Edg/150.0.0.0', 'ii8ohrWF7XgPZGwviMWN1iS6jw5CtW1J', '2026-07-03 20:51:25', '2026-07-10 20:51:25', 1, '2026-07-03 23:27:05', NULL);
+
 -- --------------------------------------------------------
 
 --
@@ -114,7 +123,7 @@ CREATE TABLE `admin_timestamps` (
 --
 
 INSERT INTO `admin_timestamps` (`admin_id`, `admin_usercode`, `admin_email`, `admin_last_login_timestamp`, `admin_last_OTP_request_timestamp`, `admin_last_email_request_timestamp`, `admin_password_change_rate_limit_timestamp`) VALUES
-(1, 'CI-AD20250001', 'careerinstitutepatna@gmail.com', '2026-07-02 20:58:57', '2026-06-15 13:36:41', '01/01/2000 00:00:00', NULL);
+(1, 'CI-AD20250001', 'careerinstitutepatna@gmail.com', '2026-07-03 20:51:25', '2026-06-15 13:36:41', '01/01/2000 00:00:00', NULL);
 
 -- --------------------------------------------------------
 
@@ -360,8 +369,7 @@ CREATE TABLE `student_devicedetails` (
 --
 
 INSERT INTO `student_devicedetails` (`entry_id`, `student_id`, `student_usercode`, `student_email`, `student_IP_address`, `student_browser`, `student_browser_version`, `student_platform`, `student_device_type`, `student_user_agent`, `student_session_ID`, `student_session_creation_timestamp`, `student_session_expire_timestamp`, `student_opted_for_remember_me`, `student_last_activity_timestamp`, `student_session_token_hash`) VALUES
-(52, 1, 'CI-ST20260001', 'mail.tanmaysinha@gmail.com', '::1', 'Microsoft Edge', '150.0.0.0', 'Windows', 'Desktop', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36 Edg/150.0.0.0', 'l8ExpahQx4iv2KwGwVnBBWTCMk4jvQFm', '2026-07-03 00:24:51', '2026-07-10 00:24:51', 1, '2026-07-03 00:25:34', NULL),
-(53, 1, 'CI-ST20260001', 'mail.tanmaysinha@gmail.com', '::1', 'Google Chrome', '149.0.0.0', 'Windows', 'Desktop', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36', 'WfpHMq8GSeZyb7r8rGgI6S2FKnkTYWNL', '2026-07-03 14:55:25', '2026-07-10 14:55:25', 1, '2026-07-03 16:58:39', NULL);
+(53, 1, 'CI-ST20260001', 'mail.tanmaysinha@gmail.com', '::1', 'Google Chrome', '149.0.0.0', 'Windows', 'Desktop', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36', 'WfpHMq8GSeZyb7r8rGgI6S2FKnkTYWNL', '2026-07-03 14:55:25', '2026-07-10 14:55:25', 1, '2026-07-03 23:27:33', NULL);
 
 -- --------------------------------------------------------
 
@@ -537,7 +545,7 @@ ALTER TABLE `admin_details`
 -- AUTO_INCREMENT for table `admin_devicedetails`
 --
 ALTER TABLE `admin_devicedetails`
-  MODIFY `entry_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `entry_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `approval_users`

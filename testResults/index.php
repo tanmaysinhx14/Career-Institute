@@ -2,7 +2,11 @@
   require __DIR__ . '/../bootstrap.php';
 
   $bootstrapData = bootstrapAccounts(
-    options: ['require_login' => true, 'required_roles' => ['admin', 'faculty', 'student']]);
+    options: [
+      'require_login' => true,
+      'required_roles' => ['admin', 'faculty', 'student']
+    ]
+  );
   extract(array: $bootstrapData);
 
   require __DIR__ . '/../functions/workers/testResults.php';
@@ -14,8 +18,6 @@
 
   $activeSubjectsRaw = retrieveActiveSubjectlist(db2: $db2);
   $activeSubjects = json_decode(json: $activeSubjectsRaw['value'] ?? '[]', associative: true) ?: [];
-
-  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 
   if ($currentUserRole === 'admin') {
     if (isset($_POST['createTest'])) {
@@ -46,8 +48,9 @@
           setToast(message: 'Enter at least one student\'s marks.', type: 'danger');
         }
         else {
+          $studentsInBatch = getStudentsUsingBatchcode(db1: $db1, selectedBatch: $postBatch, db2: $db2);
           $rosterUsercodes = array_column(array: $studentsInBatch, column_key: 'student_usercode');
-          insertTestDefinition(db2: $db2, adminUsercode: $currentUsercode, batchCode: $postBatch, subject: $postSubject, chapter: $postChapter, fullMarks: $postFullMarks, testDate: $postDate, scores: $scores, allRosterUsercodes: $rosterUsercodes);
+          insertTestDefinition(db2: $db2, adminUsercode: $_SESSION['usercode'], batchCode: $postBatch, subject: $postSubject, chapter: $postChapter, fullMarks: $postFullMarks, testDate: $postDate, scores: $scores, allRosterUsercodes: $rosterUsercodes);
         }
       }
       else setToast(message: 'Page Reload Activity detected.', type: 'danger');
@@ -61,6 +64,7 @@
         $postChapter = escapeOutput(value: $_POST['edit_test_chapter'] ?? '') ?? '';
         $postFullMarks = (int)($_POST['edit_test_full_marks'] ?? 0);
         $postDate = escapeOutput(value: $_POST['edit_test_date'] ?? '') ?? '';
+        $batchCode = escapeOutput(value: $_GET['batch'] ?? '') ?? '';
         $rawScores = (array)($_POST['edit_student_marks'] ?? []);
 
         $scores = [];
@@ -70,8 +74,8 @@
           $scores[(string)$usercode] = max(0, (float)$marks);
         }
 
-        if ($testId > 0 && $postFullMarks > 0 && strlen(string: trim(string: $postChapter)) >= 2) {
-          updateTestMetadata(db2: $db2, testId: $testId, chapter: $postChapter, fullMarks: $postFullMarks, testDate: $postDate);
+        if ($testId > 0 && $postFullMarks > 0 && strlen(string: trim(string: $postChapter)) >= 2 && $batchCode !== '') {
+          updateTestMetadata(db2: $db2, testId: $testId, batchCode: $batchCode, chapter: $postChapter, fullMarks: $postFullMarks, testDate: $postDate);
         }
         else setToast(message: 'Invalid test data.', type: 'danger');
       }
@@ -83,8 +87,10 @@
       if (validateCSRFToken(token: $csrfToken)) {
         unsetCsrfToken();
         $deleteId = (int)($_POST['delete_test_id'] ?? 0);
-        if ($deleteId > 0)
-          deleteTestDefinition(db2: $db2, testId: $deleteId);
+        $batchCode = escapeOutput(value: $_GET['batch'] ?? '') ?? '';
+
+        if ($deleteId > 0 && $batchCode !== '')
+          deleteTestDefinition(db2: $db2, testId: $deleteId, batchCode: $batchCode);
       }
       else setToast(message: 'Page Reload Activity detected.', type: 'danger');
     }
@@ -104,8 +110,8 @@
   elseif ($currentUserRole === 'student') {
     $roleMap = getRoleDatabaseMap(userRole: $currentUserRole);
     $userRecord = fetchUserRecord(db1: $db1, tname: $roleMap['details_table'], cname: $roleMap['email_column'], cvalue: $_SESSION['email'], db2: $db2);
+    $studentBatch = $userRecord[$roleMap['batch_details']] ?? $_SESSION['batch'] ?? null;
 
-    $studentBatch = $userRecord[$roleMap['batch_details']]; // Fallback to session if $userRecord array is undefined
     $month = (int)date(format: 'n');
     $year = (int)date(format: 'Y');
     $academicYearStart = isset($_GET['year']) ? (int)$_GET['year'] : trResolveAcademicYearStart(month: $month, year: $year);
@@ -117,6 +123,9 @@
     $myRank = $rankTable[$_SESSION['usercode']] ?? null;
     $classSize = count(value: $rankTable);
   }
+
+  // Generate token AFTER processing POST actions so fresh form instances get valid tokens
+  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 ?>
 
 <?php
@@ -140,7 +149,7 @@
             <p class="text-body-secondary mb-0">Track your academic progress and test scores.</p>
           </div>
 
-          <!-- Stat Cards[cite: 4] -->
+          <!-- Stat Cards -->
           <div class="row g-4 mb-6">
             <div class="col-6 col-md-4">
               <div class="card border shadow-sm h-100">
@@ -170,7 +179,7 @@
             </div>
           </div>
 
-          <!-- Charts[cite: 4] -->
+          <!-- Charts -->
           <div class="row g-4">
             <div class="col-12 col-lg-8">
               <div class="card border shadow-lg h-100">
@@ -262,7 +271,10 @@
             <div class="card border shadow-lg">
               <div class="card-header py-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
                 <div>
-                  <h5 class="mb-0 fw-semibold">Tests for <?php echo htmlspecialchars(string: trFormatBatchLabel(code: $selectedBatch), flags: ENT_QUOTES, encoding: 'UTF-8'); ?></h5>
+                  <h5 class="mb-0 fw-semibold">
+                    Tests for
+                    <?php echo htmlspecialchars(string: trFormatBatchLabel(code: $selectedBatch), flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                  </h5>
                 </div>
                 <div class="position-relative">
                   <span class="material-symbols-outlined position-absolute text-body-tertiary" style="top:50%;right:1rem;transform:translateY(-50%);font-size:1.1rem;pointer-events:none;">search</span>
@@ -298,26 +310,30 @@
                           $dSubject = htmlspecialchars(string: $test['subject'], flags: ENT_QUOTES, encoding: 'UTF-8');
                           $dChapter = htmlspecialchars(string: $test['chapter'], flags: ENT_QUOTES, encoding: 'UTF-8');
                           ?>
-                          <tr data-search-subject="<?php echo strtolower(string: $dSubject); ?>" data-search-chapter="<?php echo strtolower(string: $dChapter); ?>">
+                          <tr data-search-subject="<?php echo strtolower(string: $dSubject); ?>"
+                              data-search-chapter="<?php echo strtolower(string: $dChapter); ?>">
                             <td class="ps-4 py-3 fs-sm"><?php echo date(format: 'd M Y', timestamp: strtotime(datetime: $test['test_date'])); ?></td>
                             <td class="py-3">
                               <div class="fw-semibold lh-sm"><?php echo $dSubject; ?></div>
                               <div class="text-body-secondary fs-xs"><?php echo $dChapter; ?></div>
                             </td>
-                            <td class="pe-4 py-3 text-end">
-                              <button
-                                type="button" class="btn btn-sm btn-outline-secondary px-2 py-1 me-1"
-                                onclick='openEditTestModal(<?php echo json_encode(value: ["id" => $test["test_id"], "chapter" => $test["chapter"], "full_marks" => (int)$test["full_marks"], "test_date" => $test["test_date"]]); ?>)' title="Edit test">
-                                <span class="material-symbols-outlined" style="font-size: 1rem; vertical-align: middle;">edit</span>
-                              </button>
-                              <button type="button" class="btn btn-sm btn-outline-danger px-2 py-1" onclick="openDeleteTestModal(<?php echo $test['test_id']; ?>, '<?php echo $dChapter; ?>')" title="Delete test">
-                                <span class="material-symbols-outlined" style="font-size: 1rem; vertical-align: middle;">delete</span>
-                              </button>
-                            </td>
                             <td class="py-3 text-center fw-medium"><?php echo (int)$test['full_marks']; ?></td>
                             <?php if ($currentUserRole === 'admin'): ?>
                               <td class="pe-4 py-3 text-end">
-                                <button type="button" class="btn btn-sm btn-outline-danger px-2 py-1" onclick="openDeleteTestModal(<?php echo $test['test_id']; ?>, '<?php echo $dChapter; ?>')" title="Delete test">
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary px-2 py-1 me-1"
+                                        onclick='openEditTestModal(<?php echo json_encode(value: [
+                                          "id" => $test["test_id"],
+                                          "chapter" => $test["chapter"],
+                                          "full_marks" => (int)$test["full_marks"],
+                                          "test_date" => $test["test_date"]]); ?>)'
+                                        title="Edit test">
+                                  <span class="material-symbols-outlined" style="font-size: 1rem; vertical-align: middle;">edit</span>
+                                </button>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger px-2 py-1"
+                                        onclick="openDeleteTestModal(<?php echo $test['test_id']; ?>, '<?php echo $dChapter; ?>')"
+                                        title="Delete test">
                                   <span class="material-symbols-outlined" style="font-size: 1rem; vertical-align: middle;">delete</span>
                                 </button>
                               </td>
@@ -341,7 +357,6 @@
   </section>
 
   <?php if ($currentUserRole === 'admin'): ?>
-    <!-- Create Test Dialog[cite: 3] -->
     <dialog class="ci-dialog" id="createTestDialog" aria-labelledby="createTestTitle">
       <form method="POST" action="./?batch=<?php echo urlencode(string: $selectedBatch); ?>">
         <div class="ci-dialog__header">
@@ -356,8 +371,11 @@
 
           <div class="row g-3 mb-4">
             <div class="col-12 col-md-6">
-              <label class="form-label fw-semibold fs-sm mb-1">Subject</label>
-              <select class="form-select form-select-sm" name="test_subject" required>
+              <label class="form-label fw-semibold fs-sm mb-1" for="test_subject">Subject</label>
+              <select class="form-select form-select-sm"
+                      name="test_subject"
+                      id="test_subject"
+                      required>
                 <option value="">Select subject...</option>
                 <?php foreach ($activeSubjects as $subj): ?>
                   <option value="<?php echo htmlspecialchars(string: $subj, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
@@ -367,16 +385,31 @@
               </select>
             </div>
             <div class="col-12 col-md-6">
-              <label class="form-label fw-semibold fs-sm mb-1">Test Date</label>
-              <input type="date" class="form-control form-control-sm" name="test_date" required>
+              <label class="form-label fw-semibold fs-sm mb-1" for="test_date">Test Date</label>
+              <input type="date"
+                     class="form-control form-control-sm"
+                     name="test_date"
+                     id="test_date"
+                     required>
             </div>
             <div class="col-12 col-md-8">
-              <label class="form-label fw-semibold fs-sm mb-1">Chapter / Topic</label>
-              <input type="text" class="form-control form-control-sm" name="test_chapter" placeholder="e.g. Kinematics" required>
+              <label class="form-label fw-semibold fs-sm mb-1"
+                     for="test_chapter">Chapter / Topic</label>
+              <input type="text"
+                     class="form-control form-control-sm"
+                     name="test_chapter"
+                     id="test_chapter"
+                     placeholder="e.g. Kinematics" required>
             </div>
             <div class="col-12 col-md-4">
-              <label class="form-label fw-semibold fs-sm mb-1">Full Marks</label>
-              <input type="number" class="form-control form-control-sm" name="test_full_marks" min="1" required>
+              <label class="form-label fw-semibold fs-sm mb-1"
+                     for="test_full_marks">Full Marks</label>
+              <input type="number"
+                     class="form-control form-control-sm"
+                     name="test_full_marks"
+                     min="1"
+                     id="test_full_marks"
+                     required>
             </div>
           </div>
 
@@ -388,11 +421,22 @@
               <?php foreach ($studentsInBatch as $student): ?>
                 <div class="d-flex align-items-center justify-content-between border rounded p-2">
                   <div>
-                    <div class="fw-medium fs-sm"><?php echo htmlspecialchars(string: $student['student_name'] ?? 'Unknown', flags: ENT_QUOTES, encoding: 'UTF-8'); ?></div>
-                    <code class="text-body-secondary fs-xs"><?php echo htmlspecialchars(string: $student['student_usercode'], flags: ENT_QUOTES, encoding: 'UTF-8'); ?></code>
+                    <div class="fw-medium fs-sm">
+                      <?php echo htmlspecialchars(string: $student['student_name'] ?? 'Unknown', flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                    </div>
+                    <code class="text-body-secondary fs-xs">
+                      <?php echo htmlspecialchars(string: $student['student_usercode'], flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                    </code>
                   </div>
                   <div style="width: 100px;">
-                    <input type="number" step="0.5" min="0" class="form-control form-control-sm text-center" name="student_marks[<?php echo $student['student_usercode']; ?>]" placeholder="Absent">
+                    <label for="student_marks"></label>
+                    <input type="number"
+                           step="0.5"
+                           min="0"
+                           class="form-control form-control-sm text-center"
+                           name="student_marks[<?php echo $student['student_usercode']; ?>]"
+                           id="student_marks"
+                           placeholder="Absent">
                   </div>
                 </div>
               <?php endforeach; ?>
@@ -407,7 +451,6 @@
       </form>
     </dialog>
 
-    <!-- Delete Confirm Dialog[cite: 3] -->
     <dialog class="ci-dialog ci-dialog--sm" id="deleteTestDialog" aria-labelledby="deleteTestTitle">
       <form method="POST" action="./?batch=<?php echo urlencode(string: $selectedBatch); ?>">
         <div class="ci-dialog__header">
@@ -431,7 +474,6 @@
       </form>
     </dialog>
 
-    <!-- Edit Test Dialog -->
     <dialog class="ci-dialog" id="editTestDialog" aria-labelledby="editTestTitle">
       <form method="POST" action="./?batch=<?php echo urlencode(string: $selectedBatch); ?>">
         <div class="ci-dialog__header">
@@ -442,16 +484,26 @@
           <input type="hidden" name="edit_test_id" id="editTestIdInput">
           <div class="row g-3 mb-4">
             <div class="col-12 col-md-6">
-              <label class="form-label fw-semibold fs-sm mb-1">Test Date</label>
-              <input type="date" class="form-control form-control-sm" name="edit_test_date" id="editTestDateInput" required>
+              <label class="form-label fw-semibold fs-sm mb-1" for="editTestDateInput">Test Date</label>
+              <input type="date" class="form-control form-control-sm"
+                     name="edit_test_date"
+                     id="editTestDateInput"
+                     required>
             </div>
             <div class="col-12 col-md-6">
-              <label class="form-label fw-semibold fs-sm mb-1">Full Marks</label>
-              <input type="number" class="form-control form-control-sm" name="edit_test_full_marks" id="editTestFullMarksInput" min="1" required>
+              <label class="form-label fw-semibold fs-sm mb-1" for="editTestFullMarksInput">Full Marks</label>
+              <input type="number" class="form-control form-control-sm"
+                     name="edit_test_full_marks"
+                     id="editTestFullMarksInput"
+                     min="1"
+                     required>
             </div>
             <div class="col-12">
-              <label class="form-label fw-semibold fs-sm mb-1">Chapter / Topic</label>
-              <input type="text" class="form-control form-control-sm" name="edit_test_chapter" id="editTestChapterInput" required>
+              <label class="form-label fw-semibold fs-sm mb-1" for="editTestChapterInput">Chapter / Topic</label>
+              <input type="text" class="form-control form-control-sm"
+                     name="edit_test_chapter"
+                     id="editTestChapterInput"
+                     required>
             </div>
           </div>
           <p class="text-body-secondary fs-sm fst-italic mb-0">
@@ -469,7 +521,7 @@
 
 <?php endif; ?>
 
-  <script src="/library/js/chart.js" type="text/javascript"></script>
+  <script src="../library/js/chart.js" type="text/javascript"></script>
   <script src="../library/js/utils.js" type="text/javascript"></script>
   <script type="text/javascript">
     /* global Chart, openDialog, closeDialog */
@@ -477,7 +529,7 @@
     Chart.defaults.color = '#6c757d';
 
     <?php if ($currentUserRole === 'admin' || $currentUserRole === 'faculty'): ?>
-    // Live search logic[cite: 4]
+    // Live search logic
     const searchInput = document.getElementById('testSearchInput');
     const tableBody = document.getElementById('testTableBody');
     const noResults = document.getElementById('noSearchResults');
@@ -515,7 +567,7 @@
     <?php if ($currentUserRole === 'student'): ?>
     const p = ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6f42c1'];
 
-    // 1. Monthly Trend (Line Chart)[cite: 4]
+    // 1. Monthly Trend (Line Chart)
     <?php
     $mLabels = array_keys(array: $monthlyTrend);
     $mData = array_column(array: $monthlyTrend, column_key: 'pct');
@@ -536,7 +588,7 @@
       options: {responsive: true, maintainAspectRatio: false, scales: {y: {beginAtZero: true, max: 100}}}
     });
 
-    // 2. Class Comparison (Horizontal Bar Chart)[cite: 4]
+    // 2. Class Comparison (Horizontal Bar Chart)
     <?php
     $cSubjects = array_keys(array: $classComparison);
     $cSelf = array_column(array: array_values(array: $classComparison), column_key: 'self');
@@ -556,34 +608,45 @@
       options: {indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: {x: {max: 100}}}
     });
 
-    // 3. Subject Trend (Multi-series Line Chart)[cite: 4]
+    // 3. Subject Trend (Multi-series Line Chart)
     <?php
-    $sLabels = []; // aggregate unique Y-m across all subjects
+    $sLabels = [];
     foreach ($subjectTrend as $subj => $data) {
-      foreach (array_keys($data) as $ym) {
-        if (!in_array($ym, $sLabels))
+      foreach (array_keys(array: $data) as $ym) {
+        if (!in_array(needle: $ym, haystack: $sLabels)) {
           $sLabels[] = $ym;
+        }
       }
     }
-    sort($sLabels);
-    ?>
-    const subjLabels = <?php echo json_encode(value: $sLabels); ?>;
-    const datasets = [];
-    <?php
+    sort(array: $sLabels);
+
+    $chartDatasets = [];
     $cIdx = 0;
-    foreach($subjectTrend as $subj => $data):
-    $dArr = [];
-    foreach ($sLabels as $ym) {
-      $dArr[] = isset($data[$ym]) ? $data[$ym] : 'null';
+    foreach($subjectTrend as $subj => $data) {
+      $dArr = [];
+      foreach ($sLabels as $ym) {
+        $dArr[] = $data[$ym] ?? null;
+      }
+      $chartDatasets[] = [
+        'label' => htmlspecialchars(string: $subj, flags: ENT_QUOTES, encoding: 'UTF-8'),
+        'data' => $dArr,
+        'borderWidth' => 2,
+        'tension' => 0.3,
+        'spanGaps' => true,
+        'colorIndex' => $cIdx
+      ];
+      $cIdx++;
     }
     ?>
-    datasets.push({
-      label: '<?php echo htmlspecialchars(string: $subj, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>',
-      data: [<?php echo implode(separator: ',', array: $dArr); ?>],
-      borderColor: p[<?php echo $cIdx % count(value: p); ?>],
-      borderWidth: 2, tension: 0.3, spanGaps: true
+
+    const subjLabels = <?php echo json_encode(value: $sLabels); ?>;
+    const baseDatasets = <?php echo json_encode(value: $chartDatasets); ?>;
+
+    const datasets = baseDatasets.map(ds => {
+      ds.borderColor = p[ds.colorIndex % p.length];
+      delete ds.colorIndex;
+      return ds;
     });
-    <?php $cIdx++; endforeach; ?>
 
     new Chart(document.getElementById('subjectTrendChart'), {
       type: 'line',
