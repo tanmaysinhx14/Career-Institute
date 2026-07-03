@@ -79,7 +79,7 @@
       ? $_SESSION['usercode'] : null;
 
     $currentUserRole = $isLoggedIn && !empty($_SESSION['usercode'])
-      ? getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null)
+      ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode'])
       : null;
 
     if (checkForEquality(value1: $appStatus, value2: 'MAINTENANCE_MODE', equalityType: 'strict')

@@ -7,10 +7,9 @@
   extract(array: $bootstrapData);
 
   require __DIR__ . '/../functions/workers/testResults.php';
+?>
 
-  $currentUserRole = getUserRoleUsingUsercode(usercode: $_SESSION['usercode']);
-  $currentUsercode = $_SESSION['usercode'];
-
+<?php
   $activeBatchesRaw = retrieveActiveBatchlist(db2: $db2);
   $activeBatches = json_decode(json: $activeBatchesRaw['value'] ?? '[]', associative: true) ?: [];
 
@@ -19,7 +18,6 @@
 
   $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 
-  // --- ADMIN LOGIC ---
   if ($currentUserRole === 'admin') {
     if (isset($_POST['createTest'])) {
       $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
@@ -67,7 +65,7 @@
         }
 
         if ($testId > 0 && $postFullMarks > 0 && strlen(string: trim(string: $postChapter)) >= 2) {
-          updateTestDefinition(db2: $db2, testId: $testId, chapter: $postChapter, fullMarks: $postFullMarks, testDate: $postDate, scores: $scores);
+          updateTestMetadata(db2: $db2, testId: $testId, chapter: $postChapter, fullMarks: $postFullMarks, testDate: $postDate);
         } else setToast(message: 'Invalid test data.', type: 'danger');
       } else setToast(message: 'Page Reload Activity detected.', type: 'danger');
     }
@@ -84,33 +82,29 @@
     $selectedBatch = isset($_GET['batch']) ? escapeOutput(value: $_GET['batch']) : null;
     $testsForBatch = $selectedBatch ? fetchTestsForBatch(db2: $db2, batchCode: $selectedBatch) : [];
 
-    // Fallback stub for getStudentsUsingBatchcode if it is strictly located in attendance.php
-    $studentsInBatch = [];
-    if ($selectedBatch && function_exists(function: 'getStudentsUsingBatchcode')) {
-      $studentsInBatch = getStudentsUsingBatchcode(db1: $db1, selectedBatch: $selectedBatch, db2: $db2);
-    }
+    $studentsInBatch = $selectedBatch ? getStudentsUsingBatchcode(db1: $db1, selectedBatch: $selectedBatch, db2: $db2) : [];
   }
 
-  // --- FACULTY LOGIC ---
   elseif ($currentUserRole === 'faculty') {
-    $facultyBatches = getFacultyTaughtBatches(db1: $db1, currentUsercode: $currentUsercode, activeBatches: $activeBatches, db2: $db2);
+    $facultyBatches = getFacultyTaughtBatches(db1: $db1, currentUsercode: $_SESSION['usercode'], activeBatches: $activeBatches);
     $selectedBatch = (isset($_GET['batch']) && in_array(needle: $_GET['batch'], haystack: $facultyBatches, strict: true)) ? escapeOutput(value: $_GET['batch']) : null;
     $testsForBatch = $selectedBatch ? fetchTestsForBatch(db2: $db2, batchCode: $selectedBatch) : [];
   }
 
-  // --- STUDENT LOGIC ---
   elseif ($currentUserRole === 'student') {
-    // Assuming a standard user fetching function exists in bootstrap/utility context
-    $studentBatch = $_SESSION['student_batch_details'] ?? null; // Fallback to session if $userRecord array is undefined
+    $roleMap = getRoleDatabaseMap(userRole: $currentUserRole);
+    $userRecord = fetchUserRecord(db1: $db1, tname: $roleMap['details_table'],cname: $roleMap['email_column'], cvalue: $_SESSION['email'], db2: $db2);
+
+    $studentBatch = $userRecord[$roleMap['batch_details']]; // Fallback to session if $userRecord array is undefined
     $month = (int)date(format: 'n');
     $year = (int)date(format: 'Y');
     $academicYearStart = isset($_GET['year']) ? (int)$_GET['year'] : trResolveAcademicYearStart(month: $month, year: $year);
 
-    $monthlyTrend = fetchStudentMonthlyTrend(db2: $db2, studentUsercode: $currentUsercode, academicYearStart: $academicYearStart);
-    $subjectTrend = fetchStudentSubjectTrend(db2: $db2, studentUsercode: $currentUsercode, academicYearStart: $academicYearStart);
-    $classComparison = $studentBatch ? fetchSubjectWiseClassComparison(db2: $db2, studentUsercode: $currentUsercode, batchCode: $studentBatch, academicYearStart: $academicYearStart) : [];
+    $monthlyTrend = fetchStudentMonthlyTrend(db2: $db2, studentUsercode: $_SESSION['usercode'], academicYearStart: $academicYearStart);
+    $subjectTrend = fetchStudentSubjectTrend(db2: $db2, studentUsercode: $_SESSION['usercode'], academicYearStart: $academicYearStart);
+    $classComparison = $studentBatch ? fetchSubjectWiseClassComparison(db2: $db2, studentUsercode: $_SESSION['usercode'], batchCode: $studentBatch, academicYearStart: $academicYearStart) : [];
     $rankTable = $studentBatch ? computeBatchRankTable(db2: $db2, batchCode: $studentBatch, academicYearStart: $academicYearStart) : [];
-    $myRank = $rankTable[$currentUsercode] ?? null;
+    $myRank = $rankTable[$_SESSION['usercode']] ?? null;
     $classSize = count(value: $rankTable);
   }
 ?>
@@ -299,6 +293,20 @@
                               <div class="fw-semibold lh-sm"><?php echo $dSubject; ?></div>
                               <div class="text-body-secondary fs-xs"><?php echo $dChapter; ?></div>
                             </td>
+                            <td class="pe-4 py-3 text-end">
+                              <button type="button" class="btn btn-sm btn-outline-secondary px-2 py-1 me-1"
+                                      onclick='openEditTestModal(<?php echo json_encode(value: [
+                                        "id" => $test["test_id"],
+                                        "chapter" => $test["chapter"],
+                                        "full_marks" => (int)$test["full_marks"],
+                                        "test_date" => $test["test_date"]
+                                      ]); ?>)' title="Edit test">
+                                <span class="material-symbols-outlined" style="font-size: 1rem; vertical-align: middle;">edit</span>
+                              </button>
+                              <button type="button" class="btn btn-sm btn-outline-danger px-2 py-1" onclick="openDeleteTestModal(<?php echo $test['test_id']; ?>, '<?php echo $dChapter; ?>')" title="Delete test">
+                                <span class="material-symbols-outlined" style="font-size: 1rem; vertical-align: middle;">delete</span>
+                              </button>
+                            </td>
                             <td class="py-3 text-center fw-medium"><?php echo (int)$test['full_marks']; ?></td>
                             <?php if ($currentUserRole === 'admin'): ?>
                               <td class="pe-4 py-3 text-end">
@@ -415,6 +423,41 @@
         </div>
       </form>
     </dialog>
+
+    <!-- Edit Test Dialog -->
+    <dialog class="ci-dialog" id="editTestDialog" aria-labelledby="editTestTitle">
+      <form method="POST" action="./?batch=<?php echo urlencode(string: $selectedBatch); ?>">
+        <div class="ci-dialog__header">
+          <h5 class="fw-semibold mb-0" id="editTestTitle">Edit Test</h5>
+          <button type="button" class="ci-dialog__close" onclick="closeDialog('editTestDialog')" aria-label="Close"></button>
+        </div>
+        <div class="ci-dialog__body" style="max-height: 60vh; overflow-y: auto;">
+          <input type="hidden" name="edit_test_id" id="editTestIdInput">
+          <div class="row g-3 mb-4">
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold fs-sm mb-1">Test Date</label>
+              <input type="date" class="form-control form-control-sm" name="edit_test_date" id="editTestDateInput" required>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label fw-semibold fs-sm mb-1">Full Marks</label>
+              <input type="number" class="form-control form-control-sm" name="edit_test_full_marks" id="editTestFullMarksInput" min="1" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold fs-sm mb-1">Chapter / Topic</label>
+              <input type="text" class="form-control form-control-sm" name="edit_test_chapter" id="editTestChapterInput" required>
+            </div>
+          </div>
+          <p class="text-body-secondary fs-sm fst-italic mb-0">
+            Score editing per student isn't supported from this dialog yet — deleting and recreating the test is the current workaround if scores need correction.
+          </p>
+        </div>
+        <div class="ci-dialog__footer">
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('editTestDialog')">Cancel</button>
+          <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+          <button type="submit" name="updateTest" class="btn btn-primary rounded-pill px-4">Save Changes</button>
+        </div>
+      </form>
+    </dialog>
   <?php endif; ?>
 
 <?php endif; ?>
@@ -451,6 +494,14 @@
       document.getElementById('deleteTestIdInput').value = id;
       document.getElementById('deleteTestChapterDisplay').textContent = chapter + '?';
       openDialog('deleteTestDialog');
+    }
+
+    function openEditTestModal(test) {
+      document.getElementById('editTestIdInput').value = test.id;
+      document.getElementById('editTestDateInput').value = test.test_date;
+      document.getElementById('editTestFullMarksInput').value = test.full_marks;
+      document.getElementById('editTestChapterInput').value = test.chapter;
+      openDialog('editTestDialog');
     }
     <?php endif; ?>
 

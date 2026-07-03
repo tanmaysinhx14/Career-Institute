@@ -59,6 +59,7 @@
         'usercode_column' => 'student_usercode',
         'email_column' => 'student_email',
         'password_column' => 'student_password',
+        'batch_details' => 'student_batch_details',
         'current_session_column' => 'student_current_active_session',
         'device_session_column' => 'student_session_ID',
         'password_updated_column' => 'student_has_updated_password',

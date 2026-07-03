@@ -18,10 +18,9 @@
    * @param PDO $db1
    * @param string $currentUsercode
    * @param array $activeBatches
-   * @param PDO $db2
    * @return array
    */
-  function getFacultyTaughtBatches(PDO $db1, string $currentUsercode, array $activeBatches, PDO $db2): array {
+  function getFacultyTaughtBatches(PDO $db1, string $currentUsercode, array $activeBatches): array {
     try {
       $stmt = $db1->prepare(query: 'SELECT faculty_batch_subject_map FROM faculty_configurations WHERE faculty_usercode = :uc LIMIT 1');
       $stmt->bindValue(param: ':uc', value: $currentUsercode);
@@ -88,27 +87,6 @@
 
   /**
    * @param PDO $db2
-   * @param int $testId
-   * @return array
-   */
-  function fetchScoresForTest(PDO $db2, int $testId): array {
-    try {
-      $stmt = $db2->prepare(query: 'SELECT student_usercode, marks_obtained FROM test_scores WHERE test_id = :id');
-      $stmt->bindValue(param: ':id', value: $testId, type: PDO::PARAM_INT);
-      $stmt->execute();
-      $out = [];
-      foreach ($stmt->fetchAll(mode: PDO::FETCH_ASSOC) as $row) {
-        $out[$row['student_usercode']] = (float)$row['marks_obtained'];
-      }
-      return $out;
-    }
-    catch (PDOException) {
-      return [];
-    }
-  }
-
-  /**
-   * @param PDO $db2
    * @param string $adminUsercode
    * @param string $batchCode
    * @param string $subject
@@ -168,50 +146,21 @@
     }
   }
 
-  /**
-   * Replaces chapter/full_marks/date and overwrites all scores for a test.
-   *
-   * @param PDO $db2
-   * @param int $testId
-   * @param string $chapter
-   * @param int $fullMarks
-   * @param string $testDate
-   * @param array $scores usercode => marks
-   * @return void
-   */
-  function updateTestDefinition(PDO $db2, int $testId, string $chapter, int $fullMarks, string $testDate, array $scores): void {
+  function updateTestMetadata(PDO $db2, int $testId, string $chapter, int $fullMarks, string $testDate): void {
     $maxAttempts = 3;
     for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
       try {
-        $db2->beginTransaction();
+        $stmt = $db2->prepare(query: 'UPDATE test_definitions SET chapter = :chap, full_marks = :full, test_date = :date WHERE test_id = :id LIMIT 1');
+        $stmt->bindValue(param: ':chap', value: $chapter);
+        $stmt->bindValue(param: ':full', value: $fullMarks, type: PDO::PARAM_INT);
+        $stmt->bindValue(param: ':date', value: $testDate);
+        $stmt->bindValue(param: ':id', value: $testId, type: PDO::PARAM_INT);
+        $stmt->execute();
 
-        $updateTest = $db2->prepare(query: 'UPDATE test_definitions SET chapter = :chap, full_marks = :full, test_date = :date WHERE test_id = :id LIMIT 1');
-        $updateTest->bindValue(param: ':chap', value: $chapter);
-        $updateTest->bindValue(param: ':full', value: $fullMarks, type: PDO::PARAM_INT);
-        $updateTest->bindValue(param: ':date', value: $testDate);
-        $updateTest->bindValue(param: ':id', value: $testId, type: PDO::PARAM_INT);
-        $updateTest->execute();
-
-        $deleteOldScores = $db2->prepare(query: 'DELETE FROM test_scores WHERE test_id = :id');
-        $deleteOldScores->bindValue(param: ':id', value: $testId, type: PDO::PARAM_INT);
-        $deleteOldScores->execute();
-
-        $insertScore = $db2->prepare(query: 'INSERT INTO test_scores (test_id, student_usercode, marks_obtained) VALUES (:tid, :uc, :marks)');
-        foreach ($scores as $studentUsercode => $marks) {
-          $insertScore->bindValue(param: ':tid', value: $testId, type: PDO::PARAM_INT);
-          $insertScore->bindValue(param: ':uc', value: $studentUsercode);
-          $insertScore->bindValue(param: ':marks', value: min((float)$marks, (float)$fullMarks));
-          $insertScore->execute();
-        }
-
-        $db2->commit();
-        setToast(message: 'Test record updated successfully.', type: 'success');
+        setToast(message: 'Test updated successfully.', type: 'success');
         return;
       }
       catch (PDOException $ex) {
-        if ($db2->inTransaction())
-          $db2->rollBack();
-
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(db2: $db2, errorCode: ERR_TSTR_DB_T_003, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, userRole: 'admin', url: getCurrentURL(), detail: 'Error updating test: ' . $ex->getMessage());
           setToast(message: ERR_TSTR_DB_T_003['public_msg'], type: 'danger', errorCode: ERR_TSTR_DB_T_003['code']);
@@ -226,7 +175,6 @@
       sleep(seconds: 2 ** $attempt);
     }
   }
-
   /**
    * @param PDO $db2
    * @param int $testId
@@ -262,7 +210,6 @@
 
 
   /**
-   * @param int $month
    * @return int academic year start (April..March cycle, mirrors attendance module)
    */
   function trResolveAcademicYearStart(int $month, int $year): int {
@@ -285,6 +232,7 @@
    * @param string $studentUsercode
    * @param int $academicYearStart
    * @return array
+   * @throws Exception
    */
   function fetchStudentMonthlyTrend(PDO $db2, string $studentUsercode, int $academicYearStart): array {
     [$start, $end] = trAcademicYearBounds(academicYearStart: $academicYearStart);
@@ -454,7 +402,7 @@
       $rows = $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
     }
     catch (PDOException $ex) {
-      logAppError(db2: $db2, errorCode: ERR_TSTR_DB_R_003, usercode: null, userRole: null, url: getCurrentURL(), detail: 'Error computing rank table: ' . $ex->getMessage());
+      logAppError(db2: $db2, errorCode: ERR_TSTR_DB_R_003, url: getCurrentURL(), detail: 'Error computing rank table: ' . $ex->getMessage());
       return [];
     }
 
