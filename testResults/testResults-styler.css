@@ -1,0 +1,50 @@
+.tr-matrix-table {
+    width: max-content;
+    font-size: 14px;
+}
+
+.tr-matrix-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+
+.tr-name-cell {
+    position: sticky;
+    left: 0;
+    background: #f8f9fa;
+    font-weight: 600;
+    white-space: nowrap;
+    z-index: 4;
+}
+
+.tr-matrix-table td:nth-child(2).tr-name-cell,
+.tr-matrix-table th:nth-child(2).tr-name-cell {
+    left: 90px;
+}
+
+.tr-test-head {
+    min-width: 90px;
+}
+
+.tr-test-head-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.3;
+}
+
+.tr-test-subject {
+    font-weight: 700;
+    font-size: 0.75rem;
+}
+
+.tr-test-date {
+    font-size: 0.65rem;
+    opacity: 0.85;
+}
+
+.tr-test-full {
+    font-size: 0.65rem;
+    opacity: 0.7;
+}
