@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Jul 02, 2026 at 04:45 AM
+-- Generation Time: Jul 03, 2026 at 11:40 AM
 -- Server version: 11.8.8-MariaDB-log
 -- PHP Version: 7.2.34
 
@@ -93,13 +93,6 @@ CREATE TABLE `admin_devicedetails` (
   `admin_session_token_hash` char(64) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Dumping data for table `admin_devicedetails`
---
-
-INSERT INTO `admin_devicedetails` (`entry_id`, `admin_id`, `admin_usercode`, `admin_email`, `admin_IP_address`, `admin_browser`, `admin_browser_version`, `admin_platform`, `admin_device_type`, `admin_user_agent`, `admin_session_ID`, `admin_session_creation_timestamp`, `admin_session_expire_timestamp`, `admin_opted_for_remember_me`, `admin_last_activity_timestamp`, `admin_session_token_hash`) VALUES
-(6, 1, 'CI-AD20250001', 'careerinstitutepatna@gmail.com', '::1', 'Google Chrome', '149.0.0.0', 'Windows', 'Desktop', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36', 'ZYIiXCfW7IFe4bDYH47zRqmBcX9YmO3U', '2026-06-30 18:23:07', '2026-07-07 18:23:07', 1, '2026-06-30 19:33:27', NULL);
-
 -- --------------------------------------------------------
 
 --
@@ -121,7 +114,7 @@ CREATE TABLE `admin_timestamps` (
 --
 
 INSERT INTO `admin_timestamps` (`admin_id`, `admin_usercode`, `admin_email`, `admin_last_login_timestamp`, `admin_last_OTP_request_timestamp`, `admin_last_email_request_timestamp`, `admin_password_change_rate_limit_timestamp`) VALUES
-(1, 'CI-AD20250001', 'careerinstitutepatna@gmail.com', '2026-06-30 18:23:07', '2026-06-15 13:36:41', '01/01/2000 00:00:00', NULL);
+(1, 'CI-AD20250001', 'careerinstitutepatna@gmail.com', '2026-07-02 20:58:57', '2026-06-15 13:36:41', '01/01/2000 00:00:00', NULL);
 
 -- --------------------------------------------------------
 
@@ -335,7 +328,7 @@ CREATE TABLE `student_details` (
 --
 
 INSERT INTO `student_details` (`student_id`, `student_usercode`, `student_email`, `student_username`, `student_name`, `student_password`, `student_father_name`, `student_guardian_name`, `student_batch_details`, `student_school_name`, `student_bio`) VALUES
-(1, 'CI-ST20260001', 'mail.tanmaysinha@gmail.com', 'tanmaysinhx14', 'Tanmay', '$2y$10$J1qCdTVQJVtOZAiQZi6.VuHsZjUkwnZKbatghnGBot44PmIfPYJgS', 'Navin Kumar Sinha', 'Navin Kumar Sinha', '12-CBSE-Science', 'Open Minds - A Birla School', 'Hey! I\'m a student of Career Institute.');
+(1, 'CI-ST20260001', 'mail.tanmaysinha@gmail.com', 'tanmaysinhx14', 'Tanmay', '$2y$10$1djjyX3CE3XifvzN0zprVeVp1SVfyw3gn0kXEwWNgjSE5EzmiIUrm', 'Navin Kumar Sinha', 'Navin Kumar Sinha', '12-CBSE-Science', 'Open Minds - A Birla School', 'Hey! I\'m a student of Career Institute.');
 
 -- --------------------------------------------------------
 
@@ -361,6 +354,14 @@ CREATE TABLE `student_devicedetails` (
   `student_last_activity_timestamp` datetime DEFAULT NULL,
   `student_session_token_hash` char(64) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `student_devicedetails`
+--
+
+INSERT INTO `student_devicedetails` (`entry_id`, `student_id`, `student_usercode`, `student_email`, `student_IP_address`, `student_browser`, `student_browser_version`, `student_platform`, `student_device_type`, `student_user_agent`, `student_session_ID`, `student_session_creation_timestamp`, `student_session_expire_timestamp`, `student_opted_for_remember_me`, `student_last_activity_timestamp`, `student_session_token_hash`) VALUES
+(52, 1, 'CI-ST20260001', 'mail.tanmaysinha@gmail.com', '::1', 'Microsoft Edge', '150.0.0.0', 'Windows', 'Desktop', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36 Edg/150.0.0.0', 'l8ExpahQx4iv2KwGwVnBBWTCMk4jvQFm', '2026-07-03 00:24:51', '2026-07-10 00:24:51', 1, '2026-07-03 00:25:34', NULL),
+(53, 1, 'CI-ST20260001', 'mail.tanmaysinha@gmail.com', '::1', 'Google Chrome', '149.0.0.0', 'Windows', 'Desktop', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36', 'WfpHMq8GSeZyb7r8rGgI6S2FKnkTYWNL', '2026-07-03 14:55:25', '2026-07-10 14:55:25', 1, '2026-07-03 16:58:39', NULL);
 
 -- --------------------------------------------------------
 
@@ -390,7 +391,7 @@ CREATE TABLE `student_timestamps` (
 --
 
 INSERT INTO `student_timestamps` (`student_id`, `student_usercode`, `student_email`, `student_account_creation_timestamp`, `student_last_login_timestamp`, `student_last_OTP_request_timestamp`, `student_last_email_request_timestamp`, `student_batch_updating_timestamp`, `student_profile_updating_timestamp`, `student_account_deactivation_timestamp`, `student_profile_rate_limit_timestamp`, `student_deactivation_rate_limit_timestamp`, `student_reactivation_rate_limit_timestamp`, `student_password_change_rate_limit_timestamp`) VALUES
-(1, 'CI-ST20260001', 'mail.tanmaysinha@gmail.com', '2026-06-12 21:11:21', '2026-06-27 19:59:53', '2026-06-26 20:38:16', '01/01/2000 00:00:00', '2026-06-12 21:11:21', '2026-06-27 19:28:08', '01/01/2000 00:00:00', NULL, NULL, NULL, NULL);
+(1, 'CI-ST20260001', 'mail.tanmaysinha@gmail.com', '2026-06-12 21:11:21', '2026-07-03 14:55:25', '2026-07-02 15:46:30', '01/01/2000 00:00:00', '2026-06-12 21:11:21', '2026-07-02 16:45:31', '2000-01-01 00:00:00', NULL, NULL, NULL, NULL);
 
 --
 -- Indexes for dumped tables
@@ -536,7 +537,7 @@ ALTER TABLE `admin_details`
 -- AUTO_INCREMENT for table `admin_devicedetails`
 --
 ALTER TABLE `admin_devicedetails`
-  MODIFY `entry_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `entry_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `approval_users`
@@ -572,7 +573,7 @@ ALTER TABLE `student_details`
 -- AUTO_INCREMENT for table `student_devicedetails`
 --
 ALTER TABLE `student_devicedetails`
-  MODIFY `entry_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=35;
+  MODIFY `entry_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=54;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
