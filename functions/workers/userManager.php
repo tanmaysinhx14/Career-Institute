@@ -657,7 +657,11 @@
                 $db2->beginTransaction();
                 $db2TransactionStarted = true;
 
-                foreach (['DELETE FROM email_records WHERE email_usercode = :usercode', 'DELETE FROM app_errorLog WHERE error_usercode = :usercode'] as $sql) {
+                foreach ([
+                  'DELETE FROM email_records WHERE email_usercode = :usercode',
+                  'DELETE FROM app_errorLog WHERE error_usercode = :usercode',
+                  'DELETE FROM test_scores WHERE student_usercode = :usercode'
+                ] as $sql) {
                   $stmt = $db2->prepare(query: $sql);
                   $stmt->bindValue(param: ':usercode', value: $studentUsercode);
                   $stmt->execute();
