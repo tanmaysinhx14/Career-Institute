@@ -106,9 +106,11 @@
   }
 
   elseif ($currentUserRole === 'faculty') {
-    $facultyBatches = getFacultyTaughtBatches(db1: $db1, currentUsercode: $_SESSION['usercode'], activeBatches: $activeBatches);
+    $facultyBatches = getFacultyTaughtBatches(db1: $db1, currentUsercode: $_SESSION['usercode'], activeBatches: $activeBatches, db2: $db2);
     $selectedBatch = (isset($_GET['batch']) && in_array(needle: $_GET['batch'], haystack: $facultyBatches, strict: true)) ? escapeOutput(value: $_GET['batch']) : null;
     $testsForBatch = $selectedBatch ? fetchTestsForBatch(db2: $db2, batchCode: $selectedBatch) : [];
+    $studentsInBatch = $selectedBatch ? getStudentsUsingBatchcode(db1: $db1, selectedBatch: $selectedBatch, db2: $db2) : [];
+    $testScoresMap = ($selectedBatch && !empty($testsForBatch)) ? fetchScoresForTests(db2: $db2, testIds: array_column(array: $testsForBatch, column_key: 'test_id')) : [];
   }
 
   elseif ($currentUserRole === 'student') {
@@ -128,6 +130,13 @@
     $classSize = count(value: $rankTable);
 
     $batchTests = $studentBatch ? fetchBatchTestsWithinYear(db2: $db2, batchCode: $studentBatch, academicYearStart: $academicYearStart) : [];
+    foreach ($batchTests as &$bt) {
+      $bt['subject_abbr'] = trSubjectAbbreviation(subject: $bt['subject']);
+    }
+    unset($bt);
+
+    $batchScoreMatrix = $batchTests ? fetchScoresForTests(db2: $db2, testIds: array_column(array: $batchTests, column_key: 'test_id')) : [];
+    $batchRoster = $studentBatch ? getStudentsUsingBatchcode(db1: $db1, selectedBatch: $studentBatch, db2: $db2) : [];
     $batchScoreMatrix = $batchTests ? fetchScoresForTests(db2: $db2, testIds: array_column(array: $batchTests, column_key: 'test_id')) : [];
     $batchRoster = $studentBatch ? getStudentsUsingBatchcode(db1: $db1, selectedBatch: $studentBatch, db2: $db2) : [];
   }
@@ -234,10 +243,17 @@
                 <div class="card-header py-3">
                   <h5 class="mb-0 fw-semibold">Class Comparison — Test Scores</h5>
                   <small class="text-body-secondary">View-only. Marks obtained by your batch across all recorded tests this academic year.</small>
+                  <div class="d-flex align-items-center gap-2">
+                    <label class="form-check-label fs-sm mb-0" for="matrixScopeToggle">Show whole class</label>
+                    <div class="form-check form-switch mb-0">
+                      <input class="form-check-input" type="checkbox" role="switch" id="matrixScopeToggle">
+                    </div>
+                  </div>
                 </div>
                 <div class="card-body p-0">
                   <?php if (empty($batchTests) || empty($batchRoster)): ?>
                     <div class="alert alert-light border m-4">No test records available for comparison yet.</div>
+
                   <?php else: ?>
                     <div class="table-responsive">
                       <table class="table table-bordered table-sm text-center align-middle mb-0 tr-matrix-table" id="scoreMatrixTable">
@@ -245,6 +261,7 @@
                         <tbody></tbody>
                       </table>
                     </div>
+
                   <?php endif; ?>
                 </div>
               </div>
@@ -333,7 +350,7 @@
                           <th class="ps-4 py-3 fw-semibold text-body-secondary text-uppercase fs-xs">Date</th>
                           <th class="py-3 fw-semibold text-body-secondary text-uppercase fs-xs">Subject / Chapter</th>
                           <th class="py-3 fw-semibold text-body-secondary text-uppercase fs-xs text-center">Full Marks</th>
-                          <?php if ($currentUserRole === 'admin'): ?>
+                          <?php if ($currentUserRole === 'admin' || $currentUserRole === 'faculty'): ?>
                             <th class="pe-4 py-3 fw-semibold text-body-secondary text-uppercase fs-xs text-end">Actions</th>
                           <?php endif; ?>
                         </tr>
@@ -351,6 +368,7 @@
                               <div class="text-body-secondary fs-xs"><?php echo $dChapter; ?></div>
                             </td>
                             <td class="py-3 text-center fw-medium"><?php echo (int)$test['full_marks']; ?></td>
+
                             <?php if ($currentUserRole === 'admin'): ?>
                               <td class="pe-4 py-3 text-end">
                                 <button type="button"
@@ -370,6 +388,14 @@
                                   <span class="material-symbols-outlined" style="font-size: 1rem; vertical-align: middle;">delete</span>
                                 </button>
                               </td>
+
+                            <?php elseif ($currentUserRole === 'faculty'): ?>
+                              <td class="pe-4 py-3 text-end">
+                                <button type="button" class="btn btn-sm btn-outline-secondary px-2 py-1" onclick="renderFacultyScoreView(<?php echo $test['test_id']; ?>)" title="View scores">
+                                  <span class="material-symbols-outlined" style="font-size:1rem;vertical-align:middle;">visibility</span>
+                                </button>
+                              </td>
+
                             <?php endif; ?>
                           </tr>
                         <?php endforeach; ?>
@@ -388,6 +414,22 @@
       </div>
     </div>
   </section>
+
+  <?php if ($currentUserRole === 'admin' || $currentUserRole === 'faculty'): ?>
+    <dialog class="ci-dialog" id="facultyScoreDialog" aria-labelledby="facultyScoreTitle">
+      <div class="ci-dialog__header">
+        <h5 class="fw-semibold mb-0" id="facultyScoreTitle">Student Scores</h5>
+        <button type="button" class="ci-dialog__close" onclick="closeDialog('facultyScoreDialog')" aria-label="Close"></button>
+      </div>
+      <div class="ci-dialog__body" style="max-height:60vh;overflow-y:auto;">
+        <div id="facultyScoreList" class="d-flex flex-column gap-2"></div>
+      </div>
+      <div class="ci-dialog__footer">
+        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('facultyScoreDialog')">Close</button>
+      </div>
+    </dialog>
+
+  <?php endif; ?>
 
   <?php if ($currentUserRole === 'admin'): ?>
     <dialog class="ci-dialog" id="createTestDialog" aria-labelledby="createTestTitle">
@@ -557,6 +599,9 @@
     Chart.defaults.color = '#6c757d';
 
     <?php if ($currentUserRole === 'admin' || $currentUserRole === 'faculty'): ?>
+      const STUDENTS_IN_BATCH = <?php echo json_encode(value: array_values(array: $studentsInBatch), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+      const TEST_SCORES = <?php echo json_encode(value: $testScoresMap, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+
       // Live search logic
       const searchInput = document.getElementById('testSearchInput');
       const tableBody = document.getElementById('testTableBody');
@@ -583,13 +628,6 @@
         openDialog('deleteTestDialog');
       }
 
-      const STUDENTS_IN_BATCH = <?php echo json_encode(value: array_values(array: $studentsInBatch), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
-      const TEST_SCORES = <?php echo json_encode(value: $testScoresMap, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
-
-      function escT(str) {
-        return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
-      }
-
       function openEditTestModal(test) {
         document.getElementById('editTestIdInput').value = test.id;
         document.getElementById('editTestDateInput').value = test.test_date;
@@ -606,13 +644,13 @@
           wrapper.className = 'd-flex align-items-center justify-content-between border rounded p-2';
           wrapper.innerHTML =
             `<div>
-           <div class="fw-medium fs-sm">${escT(s.student_name || 'Unknown')}</div>
-           <code class="text-body-secondary fs-xs">${escT(s.student_usercode)}</code>
-         </div>
-         <div style="width:100px;">
-           <input type="number" step="0.5" min="0" class="form-control form-control-sm text-center edit-mark-input"
-                  name="edit_student_marks[${escT(s.student_usercode)}]" value="${val}" placeholder="Absent">
-         </div>`;
+             <div class="fw-medium fs-sm">${escT(s.student_name || 'Unknown')}</div>
+             <code class="text-body-secondary fs-xs">${escT(s.student_usercode)}</code>
+           </div>
+           <div style="width:100px;">
+             <input type="number" step="0.5" min="0" class="form-control form-control-sm text-center edit-mark-input"
+                    name="edit_student_marks[${escT(s.student_usercode)}]" value="${val}" placeholder="Absent">
+           </div>`;
           list.appendChild(wrapper);
         });
 
@@ -622,17 +660,42 @@
       function clearEditMarks() {
         document.querySelectorAll('#editStudentMarksList .edit-mark-input').forEach(inp => inp.value = '');
       }
+
+      function escT(str) {
+        return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+      }
+
+      function renderFacultyScoreView(testId) {
+        const scores = TEST_SCORES[testId] || {};
+        const list = document.getElementById('facultyScoreList');
+        if (!list) return;
+        list.innerHTML = '';
+        STUDENTS_IN_BATCH.forEach(s => {
+          const mark = scores[s.student_usercode];
+          const display = (mark === null || mark === undefined) ? 'Absent' : mark;
+          const row = document.createElement('div');
+          row.className = 'd-flex align-items-center justify-content-between border rounded p-2';
+          row.innerHTML = `<div>
+           <div class="fw-medium fs-sm">${escT(s.student_name || 'Unknown')}</div>
+           <code class="text-body-secondary fs-xs">${escT(s.student_usercode)}</code>
+         </div>
+         <div class="fw-semibold">${escT(display)}</div>`;
+          list.appendChild(row);
+        });
+        openDialog('facultyScoreDialog');
+      }
     <?php endif; ?>
 
     <?php if ($currentUserRole === 'student'): ?>
       const p = ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6f42c1'];
 
       // 1. Monthly Trend (Line Chart)
-      <?php
-        $mLabels = array_keys(array: $monthlyTrend);
-        $mData = array_column(array: $monthlyTrend, column_key: 'pct');
-        $mSafeData = array_map(callback: function ($v) { return $v === null ? 'null' : $v; }, array: $mData);
-      ?>
+    <?php
+      $mLabels = array_keys(array: $monthlyTrend);
+      $mData = array_column(array: $monthlyTrend, column_key: 'pct');
+      $mSafeData = array_map(callback: function ($v) { return $v === null ? 'null' : $v; }, array: $mData);
+    ?>
+
       new Chart(document.getElementById('monthlyTrendChart'), {
         type: 'line',
         data: {
@@ -677,31 +740,36 @@
         return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
       }
 
-      function deriveIndex(usercode) {
-        const digits = usercode.replace(/\D/g, '');
-        return digits.slice(-4) || usercode;
+      function formatShortDate(ymd) {
+        const [, m, d] = ymd.split('-');
+        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        return `${d} ${months[parseInt(m, 10) - 1]}`;
       }
 
       function renderScoreMatrix() {
         const table = document.getElementById('scoreMatrixTable');
         if (!table || BATCH_TESTS.length === 0 || BATCH_ROSTER.length === 0) return;
 
-        let theadRow = '<tr><th class="tr-name-cell text-start px-3">Index</th><th class="tr-name-cell text-start px-3">Student</th>';
+        const showAll = document.getElementById('matrixScopeToggle')?.checked ?? false;
+
+        let theadRow = '<tr><th class="text-start px-3"></th><th class="tr-name-cell text-start px-3">Student Details</th>';
         BATCH_TESTS.forEach(t => {
           theadRow += `<th class="tr-test-head">
-                      <div class="tr-test-head-stack">
-                        <span class="tr-test-subject">${escM(t.subject)}</span>
-                        <span class="tr-test-date">${escM(t.test_date)}</span>
-                        <span class="tr-test-full">/${escM(t.full_marks)}</span>
-                      </div>
-                    </th>`;
+            <div class="tr-test-head-stack">
+              <span class="tr-test-subject">${escM(t.subject_abbr)}</span>
+              <span class="tr-test-date">${formatShortDate(t.test_date)}</span>
+              <span class="tr-test-full mt-2">${escM(t.full_marks)}</span>
+            </div>
+          </th>`;
         });
         theadRow += '</tr>';
 
-        const sortedRoster = [...BATCH_ROSTER].sort((a, b) => a.student_usercode.localeCompare(b.student_usercode));
+        const roster = showAll
+          ? [...BATCH_ROSTER].sort((a, b) => a.student_usercode.localeCompare(b.student_usercode))
+          : BATCH_ROSTER.filter(s => s.student_usercode === CURRENT_USERCODE);
 
         let tbodyHtml = '';
-        sortedRoster.forEach(s => {
+        roster.forEach(s => {
           const isSelf = s.student_usercode === CURRENT_USERCODE;
           let cells = '';
           BATCH_TESTS.forEach(t => {
@@ -712,16 +780,21 @@
             cells += `<td class="${cellClass}">${cellText}</td>`;
           });
           tbodyHtml += `<tr${isSelf ? ' class="table-primary"' : ''}>
-                      <td class="tr-name-cell text-start px-3">${escM(deriveIndex(s.student_usercode))}</td>
-                      <td class="tr-name-cell text-start px-3">${escM(s.student_name)}${isSelf ? ' <span class="badge bg-primary-subtle text-primary rounded-pill fs-xs">You</span>' : ''}</td>
-                      ${cells}
-                    </tr>`;
+              <td class="text-start px-3">
+                <div class="text-body-secondary fs-xs">${escM(s.student_id)}</div>
+              </td>
+              <td class="tr-name-cell text-start px-3">
+                <div class="fw-semibold">${escM(s.student_name)}${isSelf ? ' <span class="badge bg-primary-subtle text-primary rounded-pill fs-xs ms-1">You</span>' : ''}</div>
+              </td>
+              ${cells}
+            </tr>`;
         });
 
         table.querySelector('thead').innerHTML = theadRow;
         table.querySelector('tbody').innerHTML = tbodyHtml;
       }
 
+      document.getElementById('matrixScopeToggle')?.addEventListener('change', renderScoreMatrix);
       renderScoreMatrix();
 
     // 3. Subject Trend (Multi-series Line Chart)

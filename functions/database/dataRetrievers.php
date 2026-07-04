@@ -418,7 +418,7 @@
       $currentAttemptForFetchingStudentsList++) {
       try {
         $STMT_fetchStudentListUsingBatchCode = $db1->prepare(
-          query: 'SELECT student_usercode, student_name 
+          query: 'SELECT student_id, student_usercode, student_name 
                 FROM student_details 
                 WHERE student_batch_details = :b 
                 ORDER BY student_name'

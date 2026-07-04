@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jul 03, 2026 at 05:59 PM
+-- Generation Time: Jul 04, 2026 at 12:21 PM
 -- Server version: 11.8.8-MariaDB-log
 -- PHP Version: 7.2.34
 
@@ -89,6 +89,14 @@ CREATE TABLE `app_rate_limits` (
   `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `app_rate_limits`
+--
+
+INSERT INTO `app_rate_limits` (`id`, `limiter_key`, `action_key`, `identity_hash`, `attempts`, `window_started_at`, `blocked_until`, `last_attempt_at`, `created_at`, `updated_at`) VALUES
+(1, '0e7d370b7112b872a1801783370354048c210e155024d3cabe38410f3db7306a', 'accounts_student_registration', '220f7de81e41cc9087932f84add8240edabe286ad8610c62d63057496786b585', 3, '2026-07-04 14:50:34', NULL, '2026-07-04 14:56:31', '2026-07-04 09:20:34', '2026-07-04 14:56:31'),
+(2, '7c9a6ce7b38b173a2602fbf45d253b54df0be3370099650e1bf0600f49a72596', 'accounts_login', '933144432418b6b19bffdb5b12ff41029ca565eecce38c91f8690772863953da', 0, '2026-07-04 14:57:40', '2026-07-04 15:02:40', '2026-07-04 14:57:40', '2026-07-04 09:21:03', '2026-07-04 14:57:40');
+
 -- --------------------------------------------------------
 
 --
@@ -154,6 +162,13 @@ CREATE TABLE `class_rank_cache` (
   `computed_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `class_rank_cache`
+--
+
+INSERT INTO `class_rank_cache` (`batch_code`, `academic_year_start`, `rank_data`, `computed_at`) VALUES
+('12-CBSE-Science', 2026, '{\"CI-ST20260001\":{\"avg_pct\":81.82,\"rank\":1}}', '2026-07-03 18:07:19');
+
 -- --------------------------------------------------------
 
 --
@@ -218,9 +233,9 @@ CREATE TABLE `cron_run_log` (
 
 INSERT INTO `cron_run_log` (`cron_name`, `last_run_timestamp`, `last_status`, `last_summary`) VALUES
 ('clearDeviceDetails', '2026-07-02 12:57:05', 'OK', 'Sessions deleted: 0'),
-('clearExpiredNotifications', '2026-07-03 17:12:13', 'OK', 'Notifications deleted: 0'),
-('deleteDeactivatedUsers', '2026-07-03 17:12:13', 'OK', 'Students deleted: 0'),
-('sendQueuedEmails', '2026-07-03 17:41:06', 'OK', 'Sent: 0, Failed: 0');
+('clearExpiredNotifications', '2026-07-04 17:13:06', 'OK', 'Notifications deleted: 0'),
+('deleteDeactivatedUsers', '2026-07-04 17:13:06', 'OK', 'Students deleted: 0'),
+('sendQueuedEmails', '2026-07-04 17:51:04', 'OK', 'Sent: 0, Failed: 0');
 
 -- --------------------------------------------------------
 
@@ -234,13 +249,6 @@ CREATE TABLE `email_records` (
   `email_body` longtext NOT NULL,
   `email_recipient` varchar(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `email_records`
---
-
-INSERT INTO `email_records` (`email_usercode`, `email_subject`, `email_body`, `email_recipient`) VALUES
-('CI-AD20250001', 'Login Attempt Notification | Career Institute', '<!DOCTYPE html>\n          <html lang=\"en\">\n          <head>\n            <meta charset=\"UTF-8\">\n            <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n            <title>New Login Detected</title>\n          </head>\n          <body style=\"margin:0; padding:0; background-color:#f4f7f9; font-family:-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif;\">\n            <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#f4f7f9; padding:20px 0;\">\n              <tr>\n                <td align=\"center\" style=\"padding:40px 16px;\">\n                  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px; background-color:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.05);\">\n\n                    <tr>\n                      <td align=\"center\" style=\"background-color:#007BFF; padding:15px 24px;\">\n                        <h1 style=\"margin:0; font-size:28px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;\">Career Institute</h1>\n                      </td>\n                    </tr>\n\n                    <tr>\n                      <td style=\"padding:36px 32px 24px;\">\n                        <h2 style=\"margin:0 0 16px; font-size:20px; font-weight:600; color:#111827;\">New Login Detected</h2>\n                        <p style=\"margin:0 0 24px; font-size:15px; color:#4b5563; line-height:1.6;\">\n                          A successful login was recorded for <strong style=\"color:#111827;\">careerinstitutepatna@gmail.com</strong>.\n                          Here are the details of the session:\n                        </p>\n\n                        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-collapse:collapse; border-radius:8px; overflow:hidden; border:1px solid #e5e7eb;\">\n                          \n    <tr>\n      <td style=\"padding:14px 16px; font-size:13px; color:#6b7280; background-color:#f9fafb; width:120px; font-weight:600; border-bottom:1px solid #f3f4f6;\">Time</td>\n      <td style=\"padding:14px 16px; font-size:13px; color:#111827; background-color:#f9fafb; font-weight:500; border-bottom:1px solid #f3f4f6;\">2026-07-03 20:51:25</td>\n    </tr>\n    <tr>\n      <td style=\"padding:14px 16px; font-size:13px; color:#6b7280; background-color:#ffffff; width:120px; font-weight:600; border-bottom:1px solid #f3f4f6;\">IP Address</td>\n      <td style=\"padding:14px 16px; font-size:13px; color:#111827; background-color:#ffffff; font-weight:500; border-bottom:1px solid #f3f4f6;\">::1</td>\n    </tr>\n    <tr>\n      <td style=\"padding:14px 16px; font-size:13px; color:#6b7280; background-color:#f9fafb; width:120px; font-weight:600; border-bottom:1px solid #f3f4f6;\">Browser</td>\n      <td style=\"padding:14px 16px; font-size:13px; color:#111827; background-color:#f9fafb; font-weight:500; border-bottom:1px solid #f3f4f6;\">Microsoft Edge 150.0.0.0</td>\n    </tr>\n    <tr>\n      <td style=\"padding:14px 16px; font-size:13px; color:#6b7280; background-color:#ffffff; width:120px; font-weight:600; border-bottom:1px solid #f3f4f6;\">Platform</td>\n      <td style=\"padding:14px 16px; font-size:13px; color:#111827; background-color:#ffffff; font-weight:500; border-bottom:1px solid #f3f4f6;\">Windows</td>\n    </tr>\n    <tr>\n      <td style=\"padding:14px 16px; font-size:13px; color:#6b7280; background-color:#f9fafb; width:120px; font-weight:600; border-bottom:1px solid #f3f4f6;\">Device Type</td>\n      <td style=\"padding:14px 16px; font-size:13px; color:#111827; background-color:#f9fafb; font-weight:500; border-bottom:1px solid #f3f4f6;\">Desktop</td>\n    </tr>\n                        </table>\n\n                        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:28px 0 0; background-color:#fffbeb; border-left:4px solid #f59e0b; border-radius:4px;\">\n                          <tr>\n                            <td style=\"padding:16px;\">\n                              <p style=\"margin:0; font-size:14px; color:#92400e; line-height:1.6;\">\n                                <strong>Don\'t recognize this activity?</strong> Change your password immediately or contact\n                                <a href=\"mailto:careerinstitutepatna@gmail.com\" style=\"color:#d97706; text-decoration:underline; font-weight:500;\">Career Institute support</a>.\n                              </p>\n                            </td>\n                          </tr>\n                        </table>\n                      </td>\n                    </tr>\n\n                    <tr>\n                      <td style=\"padding:0 32px 32px;\">\n                        <hr style=\"border:none; border-top:1px solid #e5e7eb; margin:0 0 20px;\">\n                        <p style=\"margin:0 0 4px; font-size:14px; color:#4b5563;\">Best regards,</p>\n                        <p style=\"margin:0 0 4px; font-size:14px; font-weight:600; color:#111827;\">The Career Institute Team</p>\n                        <p style=\"margin:0; font-size:13px; color:#9ca3af; font-style:italic;\">Your Future, Our Commitment.</p>\n                      </td>\n                    </tr>\n\n                  </table>\n                  \n                  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;\">\n                    <tr>\n                      <td align=\"center\" style=\"padding:24px 20px; color:#9ca3af;\">\n                        <p style=\"margin:0 0 8px; font-size:12px; line-height:1.6;\">\n                          You received this because a login was detected on your\n                          <a href=\"https://careerinstitute.co.in\" style=\"color:#9ca3af; text-decoration:underline;\">Career Institute</a> account.\n                        </p>\n                        <p style=\"margin:0; font-size:12px;\">\n                          K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020\n                        </p>\n                      </td>\n                    </tr>\n                  </table>\n\n                </td>\n              </tr>\n            </table>\n          </body>\n          </html>', 'careerinstitutepatna@gmail.com');
 
 -- --------------------------------------------------------
 
@@ -274,6 +282,30 @@ CREATE TABLE `test_definitions` (
   `created_timestamp` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `test_definitions`
+--
+
+INSERT INTO `test_definitions` (`test_id`, `admin_usercode`, `batch_code`, `subject`, `chapter`, `full_marks`, `test_date`, `created_timestamp`) VALUES
+(1, 'CI-AD20250001', '12-CBSE-Science', 'Physics', 'Electrostatics', 100, '2026-04-06', '2026-07-03 18:05:40'),
+(2, 'CI-AD20250001', '12-CBSE-Science', 'Chemistry', 'Solid State', 50, '2026-04-09', '2026-07-03 18:05:40'),
+(3, 'CI-AD20250001', '12-CBSE-Science', 'Mathematics', 'Relations and Functions', 80, '2026-04-14', '2026-07-03 18:05:40'),
+(4, 'CI-AD20250001', '12-CBSE-Science', 'English', 'Prose Unit 1', 30, '2026-04-20', '2026-07-03 18:05:40'),
+(5, 'CI-AD20250001', '12-CBSE-Science', 'Physics', 'Current Electricity', 60, '2026-04-27', '2026-07-03 18:05:40'),
+(6, 'CI-AD20250001', '12-CBSE-Science', 'Chemistry', 'Solutions', 50, '2026-05-04', '2026-07-03 18:05:40'),
+(7, 'CI-AD20250001', '12-CBSE-Science', 'Mathematics', 'Inverse Trigonometric Functions', 25, '2026-05-08', '2026-07-03 18:05:40'),
+(8, 'CI-AD20250001', '12-CBSE-Science', 'Physics', 'Magnetic Effects of Current', 100, '2026-05-13', '2026-07-03 18:05:40'),
+(9, 'CI-AD20250001', '12-CBSE-Science', 'Biology', 'Reproduction in Organisms', 40, '2026-05-18', '2026-07-03 18:05:40'),
+(10, 'CI-AD20250001', '12-CBSE-Science', 'Mathematics', 'Matrices', 80, '2026-05-25', '2026-07-03 18:05:40'),
+(11, 'CI-AD20250001', '12-CBSE-Science', 'Chemistry', 'Electrochemistry', 60, '2026-05-29', '2026-07-03 18:05:40'),
+(12, 'CI-AD20250001', '12-CBSE-Science', 'Physics', 'Electromagnetic Induction', 50, '2026-06-03', '2026-07-03 18:05:40'),
+(13, 'CI-AD20250001', '12-CBSE-Science', 'English', 'Poetry Unit 1', 20, '2026-06-08', '2026-07-03 18:05:40'),
+(14, 'CI-AD20250001', '12-CBSE-Science', 'Mathematics', 'Determinants', 100, '2026-06-12', '2026-07-03 18:05:40'),
+(15, 'CI-AD20250001', '12-CBSE-Science', 'Chemistry', 'Chemical Kinetics', 50, '2026-06-17', '2026-07-03 18:05:40'),
+(16, 'CI-AD20250001', '12-CBSE-Science', 'Physics', 'Electromagnetic Waves', 30, '2026-06-22', '2026-07-03 18:05:40'),
+(17, 'CI-AD20250001', '12-CBSE-Science', 'Biology', 'Genetics and Evolution', 60, '2026-06-27', '2026-07-03 18:05:40'),
+(18, 'CI-AD20250001', '12-CBSE-Science', 'Mathematics', 'Continuity and Differentiability', 80, '2026-07-01', '2026-07-03 18:05:40');
+
 -- --------------------------------------------------------
 
 --
@@ -287,6 +319,30 @@ CREATE TABLE `test_scores` (
   `marks_obtained` decimal(6,2) DEFAULT NULL,
   `status` enum('present','absent') NOT NULL DEFAULT 'present'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `test_scores`
+--
+
+INSERT INTO `test_scores` (`score_id`, `test_id`, `student_usercode`, `marks_obtained`, `status`) VALUES
+(1, 1, 'CI-ST20260001', 82.00, 'present'),
+(2, 2, 'CI-ST20260001', 41.50, 'present'),
+(3, 3, 'CI-ST20260001', 65.00, 'present'),
+(4, 4, 'CI-ST20260001', 24.00, 'present'),
+(5, 5, 'CI-ST20260001', NULL, 'absent'),
+(6, 6, 'CI-ST20260001', 38.00, 'present'),
+(7, 7, 'CI-ST20260001', 19.50, 'present'),
+(8, 8, 'CI-ST20260001', 91.00, 'present'),
+(9, 9, 'CI-ST20260001', 33.00, 'present'),
+(10, 10, 'CI-ST20260001', 70.00, 'present'),
+(11, 11, 'CI-ST20260001', NULL, 'absent'),
+(12, 12, 'CI-ST20260001', 44.00, 'present'),
+(13, 13, 'CI-ST20260001', 16.00, 'present'),
+(14, 14, 'CI-ST20260001', 88.00, 'present'),
+(15, 15, 'CI-ST20260001', 29.50, 'present'),
+(16, 16, 'CI-ST20260001', 27.00, 'present'),
+(17, 17, 'CI-ST20260001', 52.00, 'present'),
+(18, 18, 'CI-ST20260001', 61.00, 'present');
 
 --
 -- Indexes for dumped tables
@@ -401,7 +457,7 @@ ALTER TABLE `app_errorLog`
 -- AUTO_INCREMENT for table `app_rate_limits`
 --
 ALTER TABLE `app_rate_limits`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `attendance_records`
@@ -431,13 +487,13 @@ ALTER TABLE `notification_records`
 -- AUTO_INCREMENT for table `test_definitions`
 --
 ALTER TABLE `test_definitions`
-  MODIFY `test_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `test_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- AUTO_INCREMENT for table `test_scores`
 --
 ALTER TABLE `test_scores`
-  MODIFY `score_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `score_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- Constraints for dumped tables

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jul 03, 2026 at 06:00 PM
+-- Generation Time: Jul 04, 2026 at 12:19 PM
 -- Server version: 11.8.8-MariaDB-log
 -- PHP Version: 7.2.34
 
@@ -100,7 +100,7 @@ CREATE TABLE `admin_devicedetails` (
 --
 
 INSERT INTO `admin_devicedetails` (`entry_id`, `admin_id`, `admin_usercode`, `admin_email`, `admin_IP_address`, `admin_browser`, `admin_browser_version`, `admin_platform`, `admin_device_type`, `admin_user_agent`, `admin_session_ID`, `admin_session_creation_timestamp`, `admin_session_expire_timestamp`, `admin_opted_for_remember_me`, `admin_last_activity_timestamp`, `admin_session_token_hash`) VALUES
-(9, 1, 'CI-AD20250001', 'careerinstitutepatna@gmail.com', '::1', 'Microsoft Edge', '150.0.0.0', 'Windows', 'Desktop', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36 Edg/150.0.0.0', 'ii8ohrWF7XgPZGwviMWN1iS6jw5CtW1J', '2026-07-03 20:51:25', '2026-07-10 20:51:25', 1, '2026-07-03 23:27:05', NULL);
+(9, 1, 'CI-AD20250001', 'careerinstitutepatna@gmail.com', '::1', 'Microsoft Edge', '150.0.0.0', 'Windows', 'Desktop', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36 Edg/150.0.0.0', 'ii8ohrWF7XgPZGwviMWN1iS6jw5CtW1J', '2026-07-03 20:51:25', '2026-07-10 20:51:25', 1, '2026-07-03 23:37:12', NULL);
 
 -- --------------------------------------------------------
 
@@ -167,7 +167,9 @@ INSERT INTO `approval_users` (`approval_id`, `approval_email`, `approval_passwor
 (18, 'blacksagexgamer777@gmail.com', '$2y$10$Pa.mDxgDr4a3u8rsnMCxwOatm.hN.HnESkwYJ/vDvtK8XfTq0gNPC', 'QWB6SPX8', 'Aaryan kumar', 'Amit ranjan patel', '10-CBSE-NULL', '152.59.146.26', '2026-06-19 13:00:38', '2026-06-19 07:30:38'),
 (19, 'amiy93805@gmail.com', '$2y$10$9z074M2YJkQN1Wgdgjp49eeWTuLYJ.4zCsTw.WBW4sayIN3HDO9KK', 'X2A4J3VC', 'Amit', 'Manoj Kumar', '11-BSEB-Science', '157.42.207.235', '2026-06-19 13:46:19', '2026-06-19 08:16:19'),
 (20, 'n3936160@gmail.com', '$2y$10$0RJn1hLZgic22k9Tw2hm9unmyQPzk7C3ivhYGMZEX6FH3pCYEWTna', 'PQ2BQQBO', 'Mayank Bachhan', 'Sudhir Kumar', '10-CBSE-NULL', '157.35.60.125', '2026-06-19 14:26:28', '2026-06-19 08:56:28'),
-(21, 'chiragraj355@gmail.com', '$2y$10$77wIoFPOlTd8T0rB6FqosOZpAVC6VQbhfllvD6bTwlBGNJyJiUJP6', 'XEPMF8AZ', 'Chirag raj', 'Rakesh Kumar', '12-BSEB-Science', '2401:4900:b550:f147:a3dd:4013:3a1f:86c4', '2026-06-19 21:58:10', '2026-06-19 16:28:10');
+(21, 'chiragraj355@gmail.com', '$2y$10$77wIoFPOlTd8T0rB6FqosOZpAVC6VQbhfllvD6bTwlBGNJyJiUJP6', 'XEPMF8AZ', 'Chirag raj', 'Rakesh Kumar', '12-BSEB-Science', '2401:4900:b550:f147:a3dd:4013:3a1f:86c4', '2026-06-19 21:58:10', '2026-06-19 16:28:10'),
+(22, 'ramesh070220@gmail.com', '$2y$10$2W2/gD9J2pbhMiICBy58Ee1tew17dH/vUMcJVqgtfBaoRCpnccxme', '1NH2B0FW', 'RAMESH', 'MOOL CHANDRA', '', '42.107.217.148', '2026-07-04 14:50:34', '2026-07-04 09:20:34'),
+(23, 'rameshtyagi070220@gmail.com', '$2y$10$jtEHz0QjnHXYvRUTLfAG9eXyruwE.zyvAYQnatkfwjij3yeI3Lr.i', 'G6HOMI51', 'RAMESH', 'MOOL CHANDRA', '', '42.107.217.148', '2026-07-04 14:56:31', '2026-07-04 09:26:31');
 
 -- --------------------------------------------------------
 
@@ -369,7 +371,7 @@ CREATE TABLE `student_devicedetails` (
 --
 
 INSERT INTO `student_devicedetails` (`entry_id`, `student_id`, `student_usercode`, `student_email`, `student_IP_address`, `student_browser`, `student_browser_version`, `student_platform`, `student_device_type`, `student_user_agent`, `student_session_ID`, `student_session_creation_timestamp`, `student_session_expire_timestamp`, `student_opted_for_remember_me`, `student_last_activity_timestamp`, `student_session_token_hash`) VALUES
-(53, 1, 'CI-ST20260001', 'mail.tanmaysinha@gmail.com', '::1', 'Google Chrome', '149.0.0.0', 'Windows', 'Desktop', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36', 'WfpHMq8GSeZyb7r8rGgI6S2FKnkTYWNL', '2026-07-03 14:55:25', '2026-07-10 14:55:25', 1, '2026-07-03 23:27:33', NULL);
+(53, 1, 'CI-ST20260001', 'mail.tanmaysinha@gmail.com', '::1', 'Google Chrome', '149.0.0.0', 'Windows', 'Desktop', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36', 'WfpHMq8GSeZyb7r8rGgI6S2FKnkTYWNL', '2026-07-03 14:55:25', '2026-07-10 14:55:25', 1, '2026-07-04 00:08:05', NULL);
 
 -- --------------------------------------------------------
 
@@ -551,7 +553,7 @@ ALTER TABLE `admin_devicedetails`
 -- AUTO_INCREMENT for table `approval_users`
 --
 ALTER TABLE `approval_users`
-  MODIFY `approval_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
+  MODIFY `approval_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
 
 --
 -- AUTO_INCREMENT for table `enquiry_details`

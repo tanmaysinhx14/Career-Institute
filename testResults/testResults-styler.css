@@ -13,18 +13,21 @@
     position: sticky;
     left: 0;
     background: #f8f9fa;
-    font-weight: 600;
     white-space: nowrap;
     z-index: 4;
+    width: min-content;
 }
 
-.tr-matrix-table td:nth-child(2).tr-name-cell,
-.tr-matrix-table th:nth-child(2).tr-name-cell {
-    left: 90px;
+.tr-matrix-table thead th.tr-name-cell {
+    z-index: 6;
+}
+
+.table-primary .tr-name-cell {
+    background: #cfe2ff;
 }
 
 .tr-test-head {
-    min-width: 90px;
+    min-width: fit-content;
 }
 
 .tr-test-head-stack {

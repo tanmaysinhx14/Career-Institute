@@ -2,7 +2,11 @@
   require __DIR__ . '/../bootstrap.php';
 
   $bootstrapData = bootstrapAccounts(
-    options: ['require_login' => true, 'required_roles' => ['admin', 'student']]);
+    options: [
+      'require_login' => true,
+      'required_roles' => ['admin', 'student']
+    ]
+  );
 
   extract(array: $bootstrapData);
 

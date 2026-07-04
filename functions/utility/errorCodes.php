@@ -35,189 +35,213 @@
    */
 
   /*
-   * Code               | Module              | File/URL                                  | Trigger Condition                                              | Severity
-   * CI-CFGR-DB_W-001   | App Configurator    | functions/workers/appConfigurator.php     | Active batch list update fails.
-   * CI-CFGR-DB_W-002   | App Configurator    | functions/workers/appConfigurator.php     | Active batch list update retries are exhausted.                | error
-   * CI-CFGR-DB_W-003   | App Configurator    | functions/workers/appConfigurator.php     | App status update fails.                                       | error
-   * CI-CFGR-DB_W-004   | App Configurator    | functions/workers/appConfigurator.php     | App status update retries are exhausted.                       | error
-   * CI-CFGR-DB_W-005   | App Configurator    | functions/workers/appConfigurator.php     | Subject list update fails.                                     | error
-   * CI-CFGR-DB_W-006   | App Configurator    | functions/workers/appConfigurator.php     | Subject list update retries are exhausted.                     | error
+   * Code               | Module                | File/URL                                  | Trigger Condition                                              | Severity
+   * CI-CFGR-DB_W-001   | App Configurator      | functions/workers/appConfigurator.php     | Active batch list update fails.
+   * CI-CFGR-DB_W-002   | App Configurator      | functions/workers/appConfigurator.php     | Active batch list update retries are exhausted.                | error
+   * CI-CFGR-DB_W-003   | App Configurator      | functions/workers/appConfigurator.php     | App status update fails.                                       | error
+   * CI-CFGR-DB_W-004   | App Configurator      | functions/workers/appConfigurator.php     | App status update retries are exhausted.                       | error
+   * CI-CFGR-DB_W-005   | App Configurator      | functions/workers/appConfigurator.php     | Subject list update fails.                                     | error
+   * CI-CFGR-DB_W-006   | App Configurator      | functions/workers/appConfigurator.php     | Subject list update retries are exhausted.                     | error
    *
-   * CI-APPR-DB_R-001   | Approval Manager    | functions/workers/approvalManager.php     | Approval list fetch fails.
-   * CI-APPR-DB_R-002   | Approval Manager    | functions/workers/approvalManager.php     | Approval list fetch retries are exhausted.                     | error
-   * CI-APPR-ML_S-001   | Approval Manager    | functions/workers/approvalManager.php     | Approval success mail sent retries are exhausted.              | error
-   * CI-APPR-DB_W-001   | Approval Manager    | functions/workers/approvalManager.php     | Student approval transaction fails.                            | error
-   * CI-APPR-DB_W-002   | Approval Manager    | functions/workers/approvalManager.php     | Student approval retries are exhausted.                        | error
-   * CI-APPR-DB_W-003   | Approval Manager    | functions/workers/approvalManager.php     | Approval record delete fails.                                  | error
-   * CI-APPR-DB_W-004   | Approval Manager    | functions/workers/approvalManager.php     | Approval record delete retries are exhausted.                  | error
+   * CI-APPR-DB_R-001   | Approval Manager      | functions/workers/approvalManager.php     | Approval list fetch fails.
+   * CI-APPR-DB_R-002   | Approval Manager      | functions/workers/approvalManager.php     | Approval list fetch retries are exhausted.                     | error
+   * CI-APPR-ML_S-001   | Approval Manager      | functions/workers/approvalManager.php     | Approval success mail sent retries are exhausted.              | error
+   * CI-APPR-DB_W-001   | Approval Manager      | functions/workers/approvalManager.php     | Student approval transaction fails.                            | error
+   * CI-APPR-DB_W-002   | Approval Manager      | functions/workers/approvalManager.php     | Student approval retries are exhausted.                        | error
+   * CI-APPR-DB_W-003   | Approval Manager      | functions/workers/approvalManager.php     | Approval record delete fails.                                  | error
+   * CI-APPR-DB_W-004   | Approval Manager      | functions/workers/approvalManager.php     | Approval record delete retries are exhausted.                  | error
    *
-   * CI-ATTD-DB_R-001   | Attendance          | functions/workers/attendance.php          | Attendance using batch code fetch fails.                       | error
-   * CI-ATTD-DB_R-002   | Attendance          | functions/workers/attendance.php          | Attendance using batch code fetch retries are exhausted.       | error
-   * CI-ATTD-DB_R-003   | Attendance          | functions/workers/attendance.php          | Attendance record presence check fails.                        | error
-   * CI-ATTD-DB_R-004   | Attendance          | functions/workers/attendance.php          | Attendance record presence check retries are exhausted.        | error
-   * CI-ATTD-DB_R-005   | Attendance          | functions/workers/attendance.php          | Student attendance record fetch fails.                         | error
-   * CI-ATTD-DB_R-006   | Attendance          | functions/workers/attendance.php          | Student attendance record fetch retries are exhausted.         | error
-   * CI-ATTD-DB_W-001   | Attendance          | functions/workers/attendance.php          | Attendance insert fails.                                       | error
-   * CI-ATTD-DB_W-002   | Attendance          | functions/workers/attendance.php          | Attendance insert retries are exhausted.                       | error
-   * CI-ATTD-DB_W-003   | Attendance          | functions/workers/attendance.php          | Attendance update fails.                                       | error
-   * CI-ATTD-DB_W-004   | Attendance          | functions/workers/attendance.php          | Attendance update retries are exhausted.                       | error
-   * CI-ATTD-DB_W-005   | Attendance          | functions/workers/attendance.php          | Attendance delete fails.                                       | error
-   * CI-ATTD-DB_W-006   | Attendance          | functions/workers/attendance.php          | Attendance delete retries are exhausted.                       | error
+   * CI-ATTD-DB_R-001   | Attendance            | functions/workers/attendance.php          | Attendance using batch code fetch fails.                       | error
+   * CI-ATTD-DB_R-002   | Attendance            | functions/workers/attendance.php          | Attendance using batch code fetch retries are exhausted.       | error
+   * CI-ATTD-DB_R-003   | Attendance            | functions/workers/attendance.php          | Attendance record presence check fails.                        | error
+   * CI-ATTD-DB_R-004   | Attendance            | functions/workers/attendance.php          | Attendance record presence check retries are exhausted.        | error
+   * CI-ATTD-DB_R-005   | Attendance            | functions/workers/attendance.php          | Student attendance record fetch fails.                         | error
+   * CI-ATTD-DB_R-006   | Attendance            | functions/workers/attendance.php          | Student attendance record fetch retries are exhausted.         | error
+   * CI-ATTD-DB_W-001   | Attendance            | functions/workers/attendance.php          | Attendance insert fails.                                       | error
+   * CI-ATTD-DB_W-002   | Attendance            | functions/workers/attendance.php          | Attendance insert retries are exhausted.                       | error
+   * CI-ATTD-DB_W-003   | Attendance            | functions/workers/attendance.php          | Attendance update fails.                                       | error
+   * CI-ATTD-DB_W-004   | Attendance            | functions/workers/attendance.php          | Attendance update retries are exhausted.                       | error
+   * CI-ATTD-DB_W-005   | Attendance            | functions/workers/attendance.php          | Attendance delete fails.                                       | error
+   * CI-ATTD-DB_W-006   | Attendance            | functions/workers/attendance.php          | Attendance delete retries are exhausted.                       | error
    *
-   * CI-CPWD-DB_W-001   | Change Password     | functions/workers/changePassword.php      | Password update query fails.                                   | error
-   * CI-CPWD-DB_W-002   | Change Password     | functions/workers/changePassword.php      | Password update query retries are exhausted.                   | error
-   * CI-CPWD-ML_S-001   | Change Password     | functions/workers/changePassword.php      | Password reset OTP email queue fails.                          | error
-   * CI-CPWD-ML_S-002   | Change Password     | functions/workers/changePassword.php      | Password reset OTP email queue retries are exhausted.          | error
-   * CI-CPWD-ML_S-003   | Change Password     | functions/workers/changePassword.php      | Password reset success email could not be queued.              | warning
+   * CI-CPWD-DB_W-001   | Change Password       | functions/workers/changePassword.php      | Password update query fails.                                   | error
+   * CI-CPWD-DB_W-002   | Change Password       | functions/workers/changePassword.php      | Password update query retries are exhausted.                   | error
+   * CI-CPWD-ML_S-001   | Change Password       | functions/workers/changePassword.php      | Password reset OTP email queue fails.                          | error
+   * CI-CPWD-ML_S-002   | Change Password       | functions/workers/changePassword.php      | Password reset OTP email queue retries are exhausted.          | error
+   * CI-CPWD-ML_S-003   | Change Password       | functions/workers/changePassword.php      | Password reset success email could not be queued.              | warning
    *
-   * CI-CRON-DB_W-001   | Cron Jobs           | cronJobs/clearDeviceDetails.php           | Device session cleanup delete fails.                           | warning
-   * CI-CRON-DB_W-002   | Cron Jobs           | cronJobs/clearExpiredNotifications.php    | Expired notification delete fails.                             | warning
-   * CI-CRON-DB_W-003   | Cron Jobs           | cronJobs/deleteDeactivatedUsers.php       | Deactivated student delete fails.                              | warning
-   * CI-CRON-ML_S-001   | Cron Jobs           | cronJobs/sendQueuedEmails.php             | Queued email cron records a mail processing failure.           | warning
+   * CI-CRON-DB_W-001   | Cron Jobs             | cronJobs/clearDeviceDetails.php           | Device session cleanup delete fails.                           | warning
+   * CI-CRON-DB_W-002   | Cron Jobs             | cronJobs/clearExpiredNotifications.php    | Expired notification delete fails.                             | warning
+   * CI-CRON-DB_W-003   | Cron Jobs             | cronJobs/deleteDeactivatedUsers.php       | Deactivated student delete fails.                              | warning
+   * CI-CRON-ML_S-001   | Cron Jobs             | cronJobs/sendQueuedEmails.php             | Queued email cron records a mail processing failure.           | warning
    *
-   * CI-DCRS-DB_R-001   | Daily Class Records | functions/workers/dailyClassRecords.php   | Faculty Batch-Subject Pair fetch fails.                        | error
-   * CI-DCRS-DB_R-002   | Daily Class Records | functions/workers/dailyClassRecords.php   | Faculty Batch-Subject Pair fetch retries are exhausted.        | error
-   * CI-DCRS-DB_R-003   | Daily Class Records | functions/workers/dailyClassRecords.php   | Faculty Class Records fetch fails.                             | error
-   * CI-DCRS-DB_R-004   | Daily Class Records | functions/workers/dailyClassRecords.php   | Faculty Class Records fetch retries are exhausted.             | error
-   * CI-DCRS-DB_R-005   | Daily Class Records | functions/workers/dailyClassRecords.php   | Faculty DCR Stats fetch fails.                                 | error
-   * CI-DCRS-DB_R-006   | Daily Class Records | functions/workers/dailyClassRecords.php   | Faculty DCR Stats fetch retries are exhausted.                 | error
-   * CI-DCRS-DB_R-007   | Daily Class Records | functions/workers/dailyClassRecords.php   | Faculty User Details fetch fails.                              | error
-   * CI-DCRS-DB_R-008   | Daily Class Records | functions/workers/dailyClassRecords.php   | Faculty User Details fetch retries are exhausted.              | error
-   * CI-DCRS-DB_R-009   | Daily Class Records | functions/workers/dailyClassRecords.php   | DCR Records fetch fails.                                       | error
-   * CI-DCRS-DB_R-010   | Daily Class Records | functions/workers/dailyClassRecords.php   | DCR Records fetch retries are exhausted.                       | error
-   * CI-DCRS-DB_R-011   | Daily Class Records | functions/workers/dailyClassRecords.php   | Payment Preview fetch fails.                                   | error
-   * CI-DCRS-DB_R-012   | Daily Class Records | functions/workers/dailyClassRecords.php   | Payment Preview fetch retries are exhausted.                   | error
-   * CI-DCRS-DB_T-001   | Daily Class Records | functions/workers/dailyClassRecords.php   | Payment marking transaction fails.                             | error
-   * CI-DCRS-DB_T-002   | Daily Class Records | functions/workers/dailyClassRecords.php   | Payment marking transaction retries are exhausted.             | error
-   * CI-DCRS-DB_W-001   | Daily Class Records | functions/workers/dailyClassRecords.php   | Daily class record insert fails.                               | error
-   * CI-DCRS-DB_W-002   | Daily Class Records | functions/workers/dailyClassRecords.php   | Daily class record insert retries are exhausted.               | error
-   * CI-DCRS-DB_W-003   | Daily Class Records | functions/workers/dailyClassRecords.php   | Daily class record delete fails.                               | error
-   * CI-DCRS-DB_W-004   | Daily Class Records | functions/workers/dailyClassRecords.php   | Daily class record delete retries are exhausted.               | error
-   * CI-DCRS-SV-001     | Daily Class Records | functions/workers/dailyClassRecords.php   | Payment reference generation fails.                            | error
+   * CI-DCRS-DB_R-001   | Daily Class Records   | functions/workers/dailyClassRecords.php   | Faculty Batch-Subject Pair fetch fails.                        | error
+   * CI-DCRS-DB_R-002   | Daily Class Records   | functions/workers/dailyClassRecords.php   | Faculty Batch-Subject Pair fetch retries are exhausted.        | error
+   * CI-DCRS-DB_R-003   | Daily Class Records   | functions/workers/dailyClassRecords.php   | Faculty Class Records fetch fails.                             | error
+   * CI-DCRS-DB_R-004   | Daily Class Records   | functions/workers/dailyClassRecords.php   | Faculty Class Records fetch retries are exhausted.             | error
+   * CI-DCRS-DB_R-005   | Daily Class Records   | functions/workers/dailyClassRecords.php   | Faculty DCR Stats fetch fails.                                 | error
+   * CI-DCRS-DB_R-006   | Daily Class Records   | functions/workers/dailyClassRecords.php   | Faculty DCR Stats fetch retries are exhausted.                 | error
+   * CI-DCRS-DB_R-007   | Daily Class Records   | functions/workers/dailyClassRecords.php   | Faculty User Details fetch fails.                              | error
+   * CI-DCRS-DB_R-008   | Daily Class Records   | functions/workers/dailyClassRecords.php   | Faculty User Details fetch retries are exhausted.              | error
+   * CI-DCRS-DB_R-009   | Daily Class Records   | functions/workers/dailyClassRecords.php   | DCR Records fetch fails.                                       | error
+   * CI-DCRS-DB_R-010   | Daily Class Records   | functions/workers/dailyClassRecords.php   | DCR Records fetch retries are exhausted.                       | error
+   * CI-DCRS-DB_R-011   | Daily Class Records   | functions/workers/dailyClassRecords.php   | Payment Preview fetch fails.                                   | error
+   * CI-DCRS-DB_R-012   | Daily Class Records   | functions/workers/dailyClassRecords.php   | Payment Preview fetch retries are exhausted.                   | error
+   * CI-DCRS-DB_T-001   | Daily Class Records   | functions/workers/dailyClassRecords.php   | Payment marking transaction fails.                             | error
+   * CI-DCRS-DB_T-002   | Daily Class Records   | functions/workers/dailyClassRecords.php   | Payment marking transaction retries are exhausted.             | error
+   * CI-DCRS-DB_W-001   | Daily Class Records   | functions/workers/dailyClassRecords.php   | Daily class record insert fails.                               | error
+   * CI-DCRS-DB_W-002   | Daily Class Records   | functions/workers/dailyClassRecords.php   | Daily class record insert retries are exhausted.               | error
+   * CI-DCRS-DB_W-003   | Daily Class Records   | functions/workers/dailyClassRecords.php   | Daily class record delete fails.                               | error
+   * CI-DCRS-DB_W-004   | Daily Class Records   | functions/workers/dailyClassRecords.php   | Daily class record delete retries are exhausted.               | error
+   * CI-DCRS-SV-001     | Daily Class Records   | functions/workers/dailyClassRecords.php   | Payment reference generation fails.                            | error
    *
-   * CI-DASH-DB_W-001   | Dashboard           | functions/analytics/analytics.php         | Page count update fails.                                       | warning
-   * CI-DASH-DB_R-001   | Dashboard           | functions/workers/dashboard.php           | Dashboard Notifications fetch fails.                           | error
-   * CI-DASH-DB_R-002   | Dashboard           | functions/workers/dashboard.php           | Dashboard Notifications fetch retries are exhausted.           | error
+   * CI-DASH-DB_W-001   | Dashboard             | functions/analytics/analytics.php         | Page count update fails.                                       | warning
+   * CI-DASH-DB_R-001   | Dashboard             | functions/workers/dashboard.php           | Dashboard Notifications fetch fails.                           | error
+   * CI-DASH-DB_R-002   | Dashboard             | functions/workers/dashboard.php           | Dashboard Notifications fetch retries are exhausted.           | error
    *
-   * CI-DEAC-ML_S-001   | Deactivation        | functions/workers/deactivation.php        | Deactivation attempt email could not be queued.                | warning
-   * CI-DEAC-ML_S-002   | Deactivation        | functions/workers/deactivation.php        | Exception thrown while queueing deactivation attempt email.    | warning
-   * CI-DEAC-DB_W-001   | Deactivation        | functions/workers/deactivation.php        | User deactivation update fails.                                | error
-   * CI-DEAC-DB_W-002   | Deactivation        | functions/workers/deactivation.php        | User deactivation update retries are exhausted.                | error
+   * CI-DEAC-ML_S-001   | Deactivation          | functions/workers/deactivation.php        | Deactivation attempt email could not be queued.                | warning
+   * CI-DEAC-ML_S-002   | Deactivation          | functions/workers/deactivation.php        | Exception thrown while queueing deactivation attempt email.    | warning
+   * CI-DEAC-DB_W-001   | Deactivation          | functions/workers/deactivation.php        | User deactivation update fails.                                | error
+   * CI-DEAC-DB_W-002   | Deactivation          | functions/workers/deactivation.php        | User deactivation update retries are exhausted.                | error
    *
-   * CI-ENQR-DB_W-001   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry create fails.                                          | error
-   * CI-ENQR-DB_W-002   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry create retries are exhausted.                          | error
-   * CI-ENQR-DB_W-003   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry update fails.                                          | error
-   * CI-ENQR-DB_W-004   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry update retries are exhausted.                          | error
-   * CI-ENQR-DB_W-005   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry delete fails.                                          | error
-   * CI-ENQR-DB_W-006   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry delete retries are exhausted.                          | error
-   * CI-ENQR-DB_W-007   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry status update fails.                                   | error
-   * CI-ENQR-DB_W-008   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry status update retries are exhausted.                   | error
-   * CI-ENQR-DB_R-001   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry list fetch fails.                                      | error
-   * CI-ENQR-DB_R-002   | Enquiry Manager     | functions/workers/enquiryManager.php      | Enquiry list fetch retries are exhausted.                      | error
+   * CI-ENQR-DB_W-001   | Enquiry Manager       | functions/workers/enquiryManager.php      | Enquiry create fails.                                          | error
+   * CI-ENQR-DB_W-002   | Enquiry Manager       | functions/workers/enquiryManager.php      | Enquiry create retries are exhausted.                          | error
+   * CI-ENQR-DB_W-003   | Enquiry Manager       | functions/workers/enquiryManager.php      | Enquiry update fails.                                          | error
+   * CI-ENQR-DB_W-004   | Enquiry Manager       | functions/workers/enquiryManager.php      | Enquiry update retries are exhausted.                          | error
+   * CI-ENQR-DB_W-005   | Enquiry Manager       | functions/workers/enquiryManager.php      | Enquiry delete fails.                                          | error
+   * CI-ENQR-DB_W-006   | Enquiry Manager       | functions/workers/enquiryManager.php      | Enquiry delete retries are exhausted.                          | error
+   * CI-ENQR-DB_W-007   | Enquiry Manager       | functions/workers/enquiryManager.php      | Enquiry status update fails.                                   | error
+   * CI-ENQR-DB_W-008   | Enquiry Manager       | functions/workers/enquiryManager.php      | Enquiry status update retries are exhausted.                   | error
+   * CI-ENQR-DB_R-001   | Enquiry Manager       | functions/workers/enquiryManager.php      | Enquiry list fetch fails.                                      | error
+   * CI-ENQR-DB_R-002   | Enquiry Manager       | functions/workers/enquiryManager.php      | Enquiry list fetch retries are exhausted.                      | error
    *
-   * CI-FACM-ML_S-001   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty activation email send retries are exhausted.           | error
-   * CI-FACM-DB_W-001   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty account create fails.                                  | error
-   * CI-FACM-DB_W-002   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty account create retries are exhausted.                  | error
-   * CI-FACM-DB_W-003   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty record update fails.                                   | error
-   * CI-FACM-DB_W-004   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty record update retries are exhausted.                   | error
-   * CI-FACM-DB_W-005   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty record delete fails.                                   | error
-   * CI-FACM-DB_W-006   | Faculty Manager     | functions/workers/facultyManager.php      | Faculty record delete retries are exhausted.                   | error
-   * CI-FACM-DB_R-001   | Faculty Manager     | functions/workers/facultyManager.php     | Faculty record fetch fails.                                   | error
-   * CI-FACM-DB_R-002   | Faculty Manager     | functions/workers/facultyManager.php     | Faculty record fetch retries are exhausted.                    | error
-   * CI-FACM-DB_R-003   | Faculty Manager     | functions/workers/facultyManager.php     | Faculty duplicate check fails.                                 | error
+   * CI-FACM-ML_S-001   | Faculty Manager       | functions/workers/facultyManager.php      | Faculty activation email send retries are exhausted.           | error
+   * CI-FACM-DB_W-001   | Faculty Manager       | functions/workers/facultyManager.php      | Faculty account create fails.                                  | error
+   * CI-FACM-DB_W-002   | Faculty Manager       | functions/workers/facultyManager.php      | Faculty account create retries are exhausted.                  | error
+   * CI-FACM-DB_W-003   | Faculty Manager       | functions/workers/facultyManager.php      | Faculty record update fails.                                   | error
+   * CI-FACM-DB_W-004   | Faculty Manager       | functions/workers/facultyManager.php      | Faculty record update retries are exhausted.                   | error
+   * CI-FACM-DB_W-005   | Faculty Manager       | functions/workers/facultyManager.php      | Faculty record delete fails.                                   | error
+   * CI-FACM-DB_W-006   | Faculty Manager       | functions/workers/facultyManager.php      | Faculty record delete retries are exhausted.                   | error
+   * CI-FACM-DB_R-001   | Faculty Manager       | functions/workers/facultyManager.php      | Faculty record fetch fails.                                    | error
+   * CI-FACM-DB_R-002   | Faculty Manager       | functions/workers/facultyManager.php      | Faculty record fetch retries are exhausted.                    | error
+   * CI-FACM-DB_R-003   | Faculty Manager       | functions/workers/facultyManager.php      | Faculty duplicate check fails.                                 | error
    *
-   * CI-FUNC-DB_R-001   | Functions           | functions/database/dataRetrievers.php     | Check User Record fails.                                       | error
-   * CI-FUNC-DB_R-002   | Functions           | functions/database/dataRetrievers.php     | Check User Record retries are exhausted.                       | error
-   * CI-FUNC-DB_R-003   | Functions           | functions/database/dataRetrievers.php     | Fetch User Record fails.                                       | error
-   * CI-FUNC-DB_R-004   | Functions           | functions/database/dataRetrievers.php     | Fetch User Record retries are exhausted.                       | error
-   * CI-FUNC-DB_R-005   | Functions           | functions/database/dataRetrievers.php     | Fetch Multiple User Record fails.                              | error
-   * CI-FUNC-DB_R-006   | Functions           | functions/database/dataRetrievers.php     | Fetch Multiple User Record retries are exhausted.              | error
-   * CI-FUNC-DB_R-007   | Functions           | functions/database/dataRetrievers.php     | App status availability check fails.                           | error
-   * CI-FUNC-DB_R-008   | Functions           | functions/database/dataRetrievers.php     | App status availability check retries are exhausted.           | error
-   * CI-FUNC-DB_R-009   | Functions           | functions/database/dataRetrievers.php     | Active batch list fetch fails.                                 | error
-   * CI-FUNC-DB_R-010   | Functions           | functions/database/dataRetrievers.php     | Active batch list fetch retries are exhausted.                 | error
-   * CI-FUNC-DB_R-011   | Functions           | functions/database/dataRetrievers.php     | Active subject list fetch fails.                               | error
-   * CI-FUNC-DB_R-012   | Functions           | functions/database/dataRetrievers.php     | Active subject list fetch retries are exhausted.               | error
-   * CI-ATTD-DB_R-013   | Attendance          | functions/workers/attendance.php          | Student List using batch code fetch fails.                     | error
-   * CI-ATTD-DB_R-014   | Attendance          | functions/workers/attendance.php          | Student List using batch code fetch retries are exhausted.     | error
-   * CI-FUNC-DB_R-013   | Functions           | functions/time/rateLimiting.php           | Database rate limit status fetch fails.                        | error
-   * CI-FUNC-DB_R-014   | Functions           | functions/time/rateLimiting.php           | Database rate limit status fetch retries are exhausted.        | error
-   * CI-FUNC-DB_R-015   | Functions           | functions/time/rateLimiting.php           | Database rate limit failure registration fails.                | error
-   * CI-FUNC-DB_R-016   | Functions           | functions/time/rateLimiting.php           | Database rate limit failure registration retries are exhausted.| error
-   * CI-FUNC-DB_R-017   | Functions           | functions/time/rateLimiting.php           | Database rate limit clearance fails.                           | error
-   * CI-FUNC-DB_R-018   | Functions           | functions/time/rateLimiting.php           | Database rate limit clearance retries are exhausted.           | error
-   * CI-FUNC-DB_R-019   | Functions           | functions/time/rateLimiting.php           | Database column existence check fails.                         | error
-   * CI-FUNC-DB_R-020   | Functions           | functions/time/rateLimiting.php           | Database column existence check retries are exhausted.         | error
-   * CI-FUNC-DB_R-021   | Functions           | functions/time/rateLimiting.php           | User timestamp rate limit status fetch fails.                  | error
-   * CI-FUNC-DB_R-022   | Functions           | functions/time/rateLimiting.php           | User timestamp rate limit status fetch retries are exhausted.  | error
-   * CI-FUNC-DB_R-023   | Functions           | functions/time/rateLimiting.php           | User rate limit timestamp update fails.                        | error
-   * CI-FUNC-DB_R-024   | Functions           | functions/time/rateLimiting.php           | User rate limit timestamp update retries are exhausted.        | error
-   * CI-FUNC-DB_W-001   | Functions           | functions/time/timestamps.php             | OTP Request Timestamp update fails.                            | error
-   * CI-FUNC-DB_W-002   | Functions           | functions/time/timestamps.php             | OTP Request Timestamp update retries are exhausted.            | error
-   * CI-FUNC-DB_T-001   | Functions           | functions/utility/sessionHandler.php      | Remember me session rotation fails.                            | error
-   * CI-FUNC-DB_T-002   | Functions           | functions/utility/sessionHandler.php      | Remember me session rotation retries are exhausted.            | error
-   * CI-FUNC-DB_R-025   | Functions           | functions/utility/sessionHandler.php      | Device session record fetch fails.                             | error
-   * CI-FUNC-DB_R-026   | Functions           | functions/utility/sessionHandler.php      | Device session record fetch retries are exhausted.             | error
-   * CI-FUNC-DB_W-003   | Functions           | functions/utility/sessionHandler.php      | Session activity update fails.                                 | error
-   * CI-FUNC-DB_W-004   | Functions           | functions/utility/sessionHandler.php      | Session activity update retries are exhausted.                 | error
-   * CI-FUNC-DB_W-005   | Functions           | functions/utility/sessionHandler.php      | Remember-me data deletion fails.                               | error
-   * CI-FUNC-DB_W-006   | Functions           | functions/utility/sessionHandler.php      | Remember-me data deletion retries are exhausted.               | error
-   * CI-FUNC-DB_W-007   | Functions           | functions/utility/sessionHandler.php      | Remember-me device specific deletion fails.                    | error
-   * CI-FUNC-DB_W-008   | Functions           | functions/utility/sessionHandler.php      | Remember-me device specific deletion retries are exhausted.    | error
-   * CI-FUNC-SV-001     | Routines            | functions/mail/mailer.php                 | Mailer bootstrap configuration fails.                          | error
-   * CI-FUNC-DB_W-009   | Functions           | functions/mail/mailer.php                 | Queuing email record fails.                                    | error
-   * CI-FUNC-DB_W-010   | Functions           | functions/mail/mailer.php                 | Queuing email record retries are exhausted.                    | error
-   * CI-FUNC-ML_P-001   | Functions           | functions/mail/mailer.php                 | Outgoing email recipient parsing fails.                        | error
-   * CI-FUNC-SV-002     | Functions           | functions/utility/utilities.php           | Password-reset OTP generation fails.                           | error
-   * CI-FUNC-SC-001     | Functions           | functions/utility/sessionHandler.php      | Remember-me token encryption fails.                            | error
-   * CI-FUNC-DB_W-009   | Functions           | functions/mail/mailer.php                | Queued email record insert fails.                              | error
-   * CI-FUNC-DB_W-010   | Functions           | functions/mail/mailer.php                | Queued email record insert retries are exhausted.              | error
+   * CI-FUNC-DB_R-001   | Functions             | functions/database/dataRetrievers.php     | Check User Record fails.                                       | error
+   * CI-FUNC-DB_R-002   | Functions             | functions/database/dataRetrievers.php     | Check User Record retries are exhausted.                       | error
+   * CI-FUNC-DB_R-003   | Functions             | functions/database/dataRetrievers.php     | Fetch User Record fails.                                       | error
+   * CI-FUNC-DB_R-004   | Functions             | functions/database/dataRetrievers.php     | Fetch User Record retries are exhausted.                       | error
+   * CI-FUNC-DB_R-005   | Functions             | functions/database/dataRetrievers.php     | Fetch Multiple User Record fails.                              | error
+   * CI-FUNC-DB_R-006   | Functions             | functions/database/dataRetrievers.php     | Fetch Multiple User Record retries are exhausted.              | error
+   * CI-FUNC-DB_R-007   | Functions             | functions/database/dataRetrievers.php     | App status availability check fails.                           | error
+   * CI-FUNC-DB_R-008   | Functions             | functions/database/dataRetrievers.php     | App status availability check retries are exhausted.           | error
+   * CI-FUNC-DB_R-009   | Functions             | functions/database/dataRetrievers.php     | Active batch list fetch fails.                                 | error
+   * CI-FUNC-DB_R-010   | Functions             | functions/database/dataRetrievers.php     | Active batch list fetch retries are exhausted.                 | error
+   * CI-FUNC-DB_R-011   | Functions             | functions/database/dataRetrievers.php     | Active subject list fetch fails.                               | error
+   * CI-FUNC-DB_R-012   | Functions             | functions/database/dataRetrievers.php     | Active subject list fetch retries are exhausted.               | error
+   * CI-ATTD-DB_R-013   | Attendance            | functions/workers/attendance.php          | Student List using batch code fetch fails.                     | error
+   * CI-ATTD-DB_R-014   | Attendance            | functions/workers/attendance.php          | Student List using batch code fetch retries are exhausted.     | error
+   * CI-FUNC-DB_R-013   | Functions             | functions/time/rateLimiting.php           | Database rate limit status fetch fails.                        | error
+   * CI-FUNC-DB_R-014   | Functions             | functions/time/rateLimiting.php           | Database rate limit status fetch retries are exhausted.        | error
+   * CI-FUNC-DB_R-015   | Functions             | functions/time/rateLimiting.php           | Database rate limit failure registration fails.                | error
+   * CI-FUNC-DB_R-016   | Functions             | functions/time/rateLimiting.php           | Database rate limit failure registration retries are exhausted.| error
+   * CI-FUNC-DB_R-017   | Functions             | functions/time/rateLimiting.php           | Database rate limit clearance fails.                           | error
+   * CI-FUNC-DB_R-018   | Functions             | functions/time/rateLimiting.php           | Database rate limit clearance retries are exhausted.           | error
+   * CI-FUNC-DB_R-019   | Functions             | functions/time/rateLimiting.php           | Database column existence check fails.                         | error
+   * CI-FUNC-DB_R-020   | Functions             | functions/time/rateLimiting.php           | Database column existence check retries are exhausted.         | error
+   * CI-FUNC-DB_R-021   | Functions             | functions/time/rateLimiting.php           | User timestamp rate limit status fetch fails.                  | error
+   * CI-FUNC-DB_R-022   | Functions             | functions/time/rateLimiting.php           | User timestamp rate limit status fetch retries are exhausted.  | error
+   * CI-FUNC-DB_R-023   | Functions             | functions/time/rateLimiting.php           | User rate limit timestamp update fails.                        | error
+   * CI-FUNC-DB_R-024   | Functions             | functions/time/rateLimiting.php           | User rate limit timestamp update retries are exhausted.        | error
+   * CI-FUNC-DB_W-001   | Functions             | functions/time/timestamps.php             | OTP Request Timestamp update fails.                            | error
+   * CI-FUNC-DB_W-002   | Functions             | functions/time/timestamps.php             | OTP Request Timestamp update retries are exhausted.            | error
+   * CI-FUNC-DB_T-001   | Functions             | functions/utility/sessionHandler.php      | Remember me session rotation fails.                            | error
+   * CI-FUNC-DB_T-002   | Functions             | functions/utility/sessionHandler.php      | Remember me session rotation retries are exhausted.            | error
+   * CI-FUNC-DB_R-025   | Functions             | functions/utility/sessionHandler.php      | Device session record fetch fails.                             | error
+   * CI-FUNC-DB_R-026   | Functions             | functions/utility/sessionHandler.php      | Device session record fetch retries are exhausted.             | error
+   * CI-FUNC-DB_W-003   | Functions             | functions/utility/sessionHandler.php      | Session activity update fails.                                 | error
+   * CI-FUNC-DB_W-004   | Functions             | functions/utility/sessionHandler.php      | Session activity update retries are exhausted.                 | error
+   * CI-FUNC-DB_W-005   | Functions             | functions/utility/sessionHandler.php      | Remember-me data deletion fails.                               | error
+   * CI-FUNC-DB_W-006   | Functions             | functions/utility/sessionHandler.php      | Remember-me data deletion retries are exhausted.               | error
+   * CI-FUNC-DB_W-007   | Functions             | functions/utility/sessionHandler.php      | Remember-me device specific deletion fails.                    | error
+   * CI-FUNC-DB_W-008   | Functions             | functions/utility/sessionHandler.php      | Remember-me device specific deletion retries are exhausted.    | error
+   * CI-FUNC-SV-001     | Routines              | functions/mail/mailer.php                 | Mailer bootstrap configuration fails.                          | error
+   * CI-FUNC-DB_W-009   | Functions             | functions/mail/mailer.php                 | Queuing email record fails.                                    | error
+   * CI-FUNC-DB_W-010   | Functions             | functions/mail/mailer.php                 | Queuing email record retries are exhausted.                    | error
+   * CI-FUNC-ML_P-001   | Functions             | functions/mail/mailer.php                 | Outgoing email recipient parsing fails.                        | error
+   * CI-FUNC-SV-002     | Functions             | functions/utility/utilities.php           | Password-reset OTP generation fails.                           | error
+   * CI-FUNC-SC-001     | Functions             | functions/utility/sessionHandler.php      | Remember-me token encryption fails.                            | error
+   * CI-FUNC-DB_W-009   | Functions             | functions/mail/mailer.php                 | Queued email record insert fails.                              | error
+   * CI-FUNC-DB_W-010   | Functions             | functions/mail/mailer.php                 | Queued email record insert retries are exhausted.              | error
    *
-   * CI-AUTH-DB_W-001   | Authentication      | functions/workers/login.php               | Student account reactivation update fails.                     | error
-   * CI-AUTH-DB_W-002   | Authentication      | functions/workers/login.php               | Student account reactivation update retries are exhausted.     | error
-   * CI-AUTH-ML_S-001   | Authentication      | functions/workers/login.php               | Login attempt notification queuing retries are exhausted.      | error
-   * CI-AUTH-ML_S-002   | Authentication      | functions/workers/login.php               | Reactivation notification could not be queued.                 | warning
+   * CI-AUTH-DB_W-001   | Authentication        | functions/workers/login.php               | Student account reactivation update fails.                     | error
+   * CI-AUTH-DB_W-002   | Authentication        | functions/workers/login.php               | Student account reactivation update retries are exhausted.     | error
+   * CI-AUTH-ML_S-001   | Authentication        | functions/workers/login.php               | Login attempt notification queuing retries are exhausted.      | error
+   * CI-AUTH-ML_S-002   | Authentication        | functions/workers/login.php               | Reactivation notification could not be queued.                 | warning
    *
-   * CI-NOTF-DB_R-001   | Notifications       | functions/workers/notifications.php       | Notification record fetch fails.                               | error
-   * CI-NOTF-DB_W-001   | Notifications       | functions/workers/notifications.php       | Notification create fails.                                     | error
-   * CI-NOTF-DB_W-002   | Notifications       | functions/workers/notifications.php       | Notification update fails.                                     | error
-   * CI-NOTF-DB_W-003   | Notifications       | functions/workers/notifications.php       | Notification delete fails.                                     | error
+   * CI-NOTF-DB_R-001   | Notifications         | functions/workers/notifications.php       | Notification record fetch fails.                               | error
+   * CI-NOTF-DB_W-001   | Notifications         | functions/workers/notifications.php       | Notification create fails.                                     | error
+   * CI-NOTF-DB_W-002   | Notifications         | functions/workers/notifications.php       | Notification update fails.                                     | error
+   * CI-NOTF-DB_W-003   | Notifications         | functions/workers/notifications.php       | Notification delete fails.                                     | error
    *
-   * CI-PROF-DB_W-001   | Profile             | functions/workers/profile.php             | Student first-time profile creation fails.                     | error
-   * CI-PROF-DB_W-002   | Profile             | functions/workers/profile.php             | Student profile detail update fails.                           | error
-   * CI-PROF-DB_W-003   | Profile             | functions/workers/profile.php             | Student email preference update fails.                         | error
-   * CI-PROF-DB_W-004   | Profile             | functions/workers/profile.php             | Faculty first-time profile save fails.                         | error
-   * CI-PROF-DB_W-005   | Profile             | functions/workers/profile.php             | Faculty profile update fails.                                  | error
-   * CI-PROF-DB_W-006   | Profile             | functions/workers/profile.php             | Faculty email preference update fails.                         | error
-   * CI-PROF-DB_W-007   | Profile             | functions/workers/profile.php             | Admin email preference update fails.                           | error
-   * CI-PROF-DB_R-001   | Profile             | functions/workers/profile.php            | Active session fetch fails.                                    | error
-   * CI-PROF-DB_R-002   | Profile             | functions/workers/profile.php            | Active session fetch retries are exhausted.                    | error
+   * CI-PROF-DB_W-001   | Profile               | functions/workers/profile.php             | Student first-time profile creation fails.                     | error
+   * CI-PROF-DB_W-002   | Profile               | functions/workers/profile.php             | Student profile detail update fails.                           | error
+   * CI-PROF-DB_W-003   | Profile               | functions/workers/profile.php             | Student email preference update fails.                         | error
+   * CI-PROF-DB_W-004   | Profile               | functions/workers/profile.php             | Faculty first-time profile save fails.                         | error
+   * CI-PROF-DB_W-005   | Profile               | functions/workers/profile.php             | Faculty profile update fails.                                  | error
+   * CI-PROF-DB_W-006   | Profile               | functions/workers/profile.php             | Faculty email preference update fails.                         | error
+   * CI-PROF-DB_W-007   | Profile               | functions/workers/profile.php             | Admin email preference update fails.                           | error
+   * CI-PROF-DB_R-001   | Profile               | functions/workers/profile.php             | Active session fetch fails.                                    | error
+   * CI-PROF-DB_R-002   | Profile               | functions/workers/profile.php             | Active session fetch retries are exhausted.                    | error
    *
-   * CI-REGS-DB_W-001   | Registration        | functions/workers/register.php            | Approval registration record insert fails.                     | error
-   * CI-REGS-DB_W-002   | Registration        | functions/workers/register.php            | Approval registration record insert retries are exhausted.     | error
-   * CI-REGS-ML_P-001   | Registration        | functions/workers/register.php            | Registration activation email address parsing fails.           | error
-   * CI-REGS-ML_S-001   | Registration        | functions/workers/register.php            | Registration activation mail send fails.                       | error
+   * CI-REGS-DB_W-001   | Registration          | functions/workers/register.php            | Approval registration record insert fails.                     | error
+   * CI-REGS-DB_W-002   | Registration          | functions/workers/register.php            | Approval registration record insert retries are exhausted.     | error
+   * CI-REGS-ML_P-001   | Registration          | functions/workers/register.php            | Registration activation email address parsing fails.           | error
+   * CI-REGS-ML_S-001   | Registration          | functions/workers/register.php            | Registration activation mail send fails.                       | error
    *
-   * CI-ROUT-ML_S-001   | Routines            | functions/mail/mailer.php                 | Outgoing email send fails.                                     | error
-   * CI-ROUT-DB_W-001   | Routines            | functions/utility/errorLogger.php         | Deprecated legacy database logger fallback is used.            | error
-   * CI-ROUT-ML_S-001   | Routines            | functions/utility/errorLogger.php         | Deprecated legacy mail logger fallback is used.                | error
-   * CI-ROUT-SV-001     | Routines            | functions/utility/errorLogger.php         | Deprecated legacy server logger fallback is used.              | error
+   * CI-ROUT-ML_S-001   | Routines              | functions/mail/mailer.php                 | Outgoing email send fails.                                     | error
+   * CI-ROUT-DB_W-001   | Routines              | functions/utility/errorLogger.php         | Deprecated legacy database logger fallback is used.            | error
+   * CI-ROUT-ML_S-001   | Routines              | functions/utility/errorLogger.php         | Deprecated legacy mail logger fallback is used.                | error
+   * CI-ROUT-SV-001     | Routines              | functions/utility/errorLogger.php         | Deprecated legacy server logger fallback is used.              | error
    *
-   * CI-TSTR-DB_R-001   | Test Results        | functions/
+   * CI-TSTR-DB_W-001   | Test Results          | functions/workers/testResults.php         | Batch Rank Cache invalidation fails.                           | error
+   * CI-TSTR-DB_W-002   | Test Results          | functions/workers/testResults.php         | Batch Rank Cache invalidation retries are exhausted.           | error
+   * CI-TSTR-DB_R-001   | Test Results          | functions/workers/testResults.php         | Rank Table computation fails.                                  | error
+   * CI-TSTR-DB_R-002   | Test Results          | functions/workers/testResults.php         | Rank Table computation retries are exhausted.                  | error
+   * CI-TSTR-DB_T-001   | Test Results          | functions/workers/testResults.php         | Test Definition insertion fails.                               | error
+   * CI-TSTR-DB_T-002   | Test Results          | functions/workers/testResults.php         | Test Definition insertion retries are exhausted.               | error
+   * CI-TSTR-DB_T-003   | Test Results          | functions/workers/testResults.php         | Test Definition update fails.                                  | error
+   * CI-TSTR-DB_T-004   | Test Results          | functions/workers/testResults.php         | Test Definition update retries are exhausted.                  | error
+   * CI-TSTR-DB_W-003   | Test Results          | functions/workers/testResults.php         | Test Definition deletion fails.                                | error
+   * CI-TSTR-DB_W-004   | Test Results          | functions/workers/testResults.php         | Test Definition deletion retries are exhausted.                | error
+   * CI-TSTR-DB_R-003   | Test Results          | functions/workers/testResults.php         | Batch Test Definition fetch fails.                             | error
+   * CI-TSTR-DB_R-004   | Test Results          | functions/workers/testResults.php         | Batch Test Definition fetch retries are exhausted.             | error
+   * CI-TSTR-DB_R-005   | Test Results          | functions/workers/testResults.php         | Batch Test Scores fetch fails.                                 | error
+   * CI-TSTR-DB_R-006   | Test Results          | functions/workers/testResults.php         | Batch Test Scores fetch retries are exhausted.                 | error
+   * CI-TSTR-DB_R-007   | Test Results          | functions/workers/testResults.php         | Faculty Batch-Subject map fetch fails.                         | error
+   * CI-TSTR-DB_R-008   | Test Results          | functions/workers/testResults.php         | Faculty Batch-Subject map fetch retries are exhausted.         | error
+   * CI-TSTR-SV-001     | Test Results          | functions/workers/testResults.php         | Datetime for Student Monthly Trends generation fails.          | error
+   * CI-TSTR-DB_R-009   | Test Results          | functions/workers/testResults.php         | Student monthly trend fetch fails.                             | error
+   * CI-TSTR-DB_R-010   | Test Results          | functions/workers/testResults.php         | Student monthly trend fetch retries are exhausted.             | error
+   * CI-TSTR-DB_R-011   | Test Results          | functions/workers/testResults.php         | Student subject trend fetch fails.                             | error
+   * CI-TSTR-DB_R-012   | Test Results          | functions/workers/testResults.php         | Student subject trend fetch retries are exhausted.             | error
+   * CI-TSTR-DB_R-013   | Test Results          | functions/workers/testResults.php         | Cached Batch Rank Table fetch fails.                          | error
+   * CI-TSTR-DB_R-014   | Test Results          | functions/workers/testResults.php         | Cached Batch Rank Table fetch retries are exhausted.          | error
+   * CI-TSTR-DB_R-015   | Test Results          | functions/workers/testResults.php         | Yearly Batch Test record fetch fails.                          | error
+   * CI-TSTR-DB_R-016   | Test Results          | functions/workers/testResults.php         | Yearly Batch Test record fetch retries are exhausted.          | error
    *
-   * CI-USRM-DB_W-001   | User Manager        | functions/workers/userManager.php         | Student record update fails.                                   | error
-   * CI-USRM-DB_W-002   | User Manager        | functions/workers/userManager.php         | Faculty record update fails.                                   | error
-   * CI-USRM-DB_W-003   | User Manager        | functions/workers/userManager.php         | Student record delete fails.                                   | error
-   * CI-USRM-DB_W-004   | User Manager        | functions/workers/userManager.php         | Faculty record delete fails.                                   | error
-   * CI-USRM-DB_R-001   | User Manager        | functions/workers/userManager.php        | Student record fetch fails.
-   * CI-USRM-DB_R-002   | User Manager        | functions/workers/userManager.php        | Student record fetch retries are exhausted.
-   * CI-USRM-DB_R-003   | User Manager        | functions/workers/userManager.php        | Faculty record fetch fails.
-   * CI-USRM-DB_R-004   | User Manager        | functions/workers/userManager.php        | Faculty record fetch retries are exhausted.
-   * CI-USRM-DB_R-005   | User Manager        | functions/workers/userManager.php        | Administrator record fetch fails.
-   * CI-USRM-DB_R-006   | User Manager        | functions/workers/userManager.php        | Administrator record fetch retries are exhausted.
-   * CI-USRM-DB_R-007   | User Manager        | functions/workers/userManager.php        | Managed user lookup or duplicate check fails.
-   * CI-USRM-DB_R-008   | User Manager        | functions/workers/userManager.php        | Student duplicate-field validation fails.                     | error
-   * CI-USRM-DB_R-009   | User Manager        | functions/workers/userManager.php        | Faculty duplicate-field validation fails.                     | error
+   * CI-USRM-DB_W-001   | User Manager          | functions/workers/userManager.php         | Student record update fails.                                   | error
+   * CI-USRM-DB_W-002   | User Manager          | functions/workers/userManager.php         | Faculty record update fails.                                   | error
+   * CI-USRM-DB_W-003   | User Manager          | functions/workers/userManager.php         | Student record delete fails.                                   | error
+   * CI-USRM-DB_W-004   | User Manager          | functions/workers/userManager.php         | Faculty record delete fails.                                   | error
+   * CI-USRM-DB_R-001   | User Manager          | functions/workers/userManager.php         | Student record fetch fails.
+   * CI-USRM-DB_R-002   | User Manager          | functions/workers/userManager.php         | Student record fetch retries are exhausted.                    | error
+   * CI-USRM-DB_R-003   | User Manager          | functions/workers/userManager.php         | Faculty record fetch fails.                                    | error
+   * CI-USRM-DB_R-004   | User Manager          | functions/workers/userManager.php         | Faculty record fetch retries are exhausted.                    | error
+   * CI-USRM-DB_R-005   | User Manager          | functions/workers/userManager.php         | Administrator record fetch fails.                              | error
+   * CI-USRM-DB_R-006   | User Manager          | functions/workers/userManager.php         | Administrator record fetch retries are exhausted.              | error
+   * CI-USRM-DB_R-007   | User Manager          | functions/workers/userManager.php         | Managed user lookup or duplicate check fails.                  | error
+   * CI-USRM-DB_R-008   | User Manager          | functions/workers/userManager.php         | Student duplicate-field validation fails.                      | error
+   * CI-USRM-DB_R-009   | User Manager          | functions/workers/userManager.php         | Faculty duplicate-field validation fails.                      | error
    */
 
   const ERR_CFGR_DB_W_001 = [
@@ -1452,76 +1476,230 @@
     'public_msg' => 'We could not complete the request right now. Please try again.',
     'severity' => 'error'];
 
-  const ERR_TSTR_DB_R_001 = [
-    'code' => 'CI-TSTR-DB_R-001',
-    'module' => 'Test Records',
-    'type' => 'DB_R',
-    'admin_msg' => 'Test definitions fetch fails.',
-    'public_msg' => 'We could not load test records right now. Please try again.',
-    'severity' => 'error'];
-  const ERR_TSTR_DB_R_002 = [
-    'code' => 'CI-TSTR-DB_R-002',
-    'module' => 'Test Records',
-    'type' => 'DB_R',
-    'admin_msg' => 'Test definitions fetch retries are exhausted.',
-    'public_msg' => 'We could not load test records right now. Please try again.',
-    'severity' => 'error'];
-  const ERR_TSTR_DB_R_003 = [
-    'code' => 'CI-TSTR-DB_R-003',
-    'module' => 'Test Records',
-    'type' => 'DB_R',
-    'admin_msg' => 'Performance stats fetch fails.',
-    'public_msg' => 'We could not load performance stats right now. Please try again.',
-    'severity' => 'error'];
-  const ERR_TSTR_DB_R_004 = [
-    'code' => 'CI-TSTR-DB_R-004',
-    'module' => 'Test Records',
-    'type' => 'DB_R',
-    'admin_msg' => 'Performance stats fetch retries are exhausted.',
-    'public_msg' => 'We could not load performance stats right now. Please try again.',
-    'severity' => 'error'];
-  const ERR_TSTR_DB_T_001 = [
-    'code' => 'CI-TSTR-DB_T-001',
-    'module' => 'Test Records',
-    'type' => 'DB_T',
-    'admin_msg' => 'Test creation transaction fails.',
-    'public_msg' => 'We could not save the test right now. Please try again.',
-    'severity' => 'error'];
-  const ERR_TSTR_DB_T_002 = [
-    'code' => 'CI-TSTR-DB_T-002',
-    'module' => 'Test Records',
-    'type' => 'DB_T',
-    'admin_msg' => 'Test creation transaction retries are exhausted.',
-    'public_msg' => 'We could not save the test right now. Please try again.',
-    'severity' => 'error'];
-  const ERR_TSTR_DB_T_003 = [
-    'code' => 'CI-TSTR-DB_T-003',
-    'module' => 'Test Records',
-    'type' => 'DB_T',
-    'admin_msg' => 'Test update transaction fails.',
-    'public_msg' => 'We could not update the test right now. Please try again.',
-    'severity' => 'error'];
-  const ERR_TSTR_DB_T_004 = [
-    'code' => 'CI-TSTR-DB_T-004',
-    'module' => 'Test Records',
-    'type' => 'DB_T',
-    'admin_msg' => 'Test update transaction retries are exhausted.',
-    'public_msg' => 'We could not update the test right now. Please try again.',
-    'severity' => 'error'];
   const ERR_TSTR_DB_W_001 = [
     'code' => 'CI-TSTR-DB_W-001',
-    'module' => 'Test Records',
+    'module' => 'Test Results',
     'type' => 'DB_W',
-    'admin_msg' => 'Test deletion fails.',
-    'public_msg' => 'We could not delete the test right now. Please try again.',
-    'severity' => 'error'];
+    'admin_msg' => 'Batch Rank Cache invalidation fails.',
+    'public_msg' => 'We could not process your request right now. Please try again.',
+    'severity' => 'error'
+  ];
+
   const ERR_TSTR_DB_W_002 = [
     'code' => 'CI-TSTR-DB_W-002',
-    'module' => 'Test Records',
+    'module' => 'Test Results',
     'type' => 'DB_W',
-    'admin_msg' => 'Test deletion retries are exhausted.',
+    'admin_msg' => 'Batch Rank Cache invalidation retries are exhausted.',
+    'public_msg' => 'We could not process your request right now. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_DB_R_001 = [
+    'code' => 'CI-TSTR-DB_R-001',
+    'module' => 'Test Results',
+    'type' => 'DB_R',
+    'admin_msg' => 'Rank Table computation fails.',
+    'public_msg' => 'We could not load performance stats right now. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_DB_R_002 = [
+    'code' => 'CI-TSTR-DB_R-002',
+    'module' => 'Test Results',
+    'type' => 'DB_R',
+    'admin_msg' => 'Rank Table computation retries are exhausted.',
+    'public_msg' => 'We could not load performance stats right now. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_DB_T_001 = [
+    'code' => 'CI-TSTR-DB_T-001',
+    'module' => 'Test Results',
+    'type' => 'DB_T',
+    'admin_msg' => 'Test Definition insertion fails.',
+    'public_msg' => 'We could not save the test right now. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_DB_T_002 = [
+    'code' => 'CI-TSTR-DB_T-002',
+    'module' => 'Test Results',
+    'type' => 'DB_T',
+    'admin_msg' => 'Test Definition insertion retries are exhausted.',
+    'public_msg' => 'We could not save the test right now. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_DB_T_003 = [
+    'code' => 'CI-TSTR-DB_T-003',
+    'module' => 'Test Results',
+    'type' => 'DB_T',
+    'admin_msg' => 'Test Definition update fails.',
+    'public_msg' => 'We could not update the test right now. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_DB_T_004 = [
+    'code' => 'CI-TSTR-DB_T-004',
+    'module' => 'Test Results',
+    'type' => 'DB_T',
+    'admin_msg' => 'Test Definition update retries are exhausted.',
+    'public_msg' => 'We could not update the test right now. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_DB_W_003 = [
+    'code' => 'CI-TSTR-DB_W-003',
+    'module' => 'Test Results',
+    'type' => 'DB_W',
+    'admin_msg' => 'Test Definition deletion fails.',
     'public_msg' => 'We could not delete the test right now. Please try again.',
-    'severity' => 'error'];
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_DB_W_004 = [
+    'code' => 'CI-TSTR-DB_W-004',
+    'module' => 'Test Results',
+    'type' => 'DB_W',
+    'admin_msg' => 'Test Definition deletion retries are exhausted.',
+    'public_msg' => 'We could not delete the test right now. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_DB_R_003 = [
+    'code' => 'CI-TSTR-DB_R-003',
+    'module' => 'Test Results',
+    'type' => 'DB_R',
+    'admin_msg' => 'Batch Test Definition fetch fails.',
+    'public_msg' => 'We could not load test records right now. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_DB_R_004 = [
+    'code' => 'CI-TSTR-DB_R-004',
+    'module' => 'Test Results',
+    'type' => 'DB_R',
+    'admin_msg' => 'Batch Test Definition fetch retries are exhausted.',
+    'public_msg' => 'We could not load test records right now. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_DB_R_005 = [
+    'code' => 'CI-TSTR-DB_R-005',
+    'module' => 'Test Results',
+    'type' => 'DB_R',
+    'admin_msg' => 'Batch Test Scores fetch fails.',
+    'public_msg' => 'We could not load test scores right now. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_DB_R_006 = [
+    'code' => 'CI-TSTR-DB_R-006',
+    'module' => 'Test Results',
+    'type' => 'DB_R',
+    'admin_msg' => 'Batch Test Scores fetch retries are exhausted.',
+    'public_msg' => 'We could not load test scores right now. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_DB_R_007 = [
+    'code' => 'CI-TSTR-DB_R-007',
+    'module' => 'Test Results',
+    'type' => 'DB_R',
+    'admin_msg' => 'Faculty Batch-Subject map fetch fails.',
+    'public_msg' => 'We could not load faculty assignments right now. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_DB_R_008 = [
+    'code' => 'CI-TSTR-DB_R-008',
+    'module' => 'Test Results',
+    'type' => 'DB_R',
+    'admin_msg' => 'Faculty Batch-Subject map fetch retries are exhausted.',
+    'public_msg' => 'We could not load faculty assignments right now. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_SV_001 = [
+    'code' => 'CI-TSTR-SV-001',
+    'module' => 'Test Results',
+    'type' => 'SV',
+    'admin_msg' => 'Datetime for Student Monthly Trends generation fails.',
+    'public_msg' => 'We encountered an unexpected error processing this request. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_DB_R_009 = [
+    'code' => 'CI-TSTR-DB_R-009',
+    'module' => 'Test Results',
+    'type' => 'DB_R',
+    'admin_msg' => 'Student monthly trend fetch fails.',
+    'public_msg' => 'We could not load your monthly trend data right now. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_DB_R_010 = [
+    'code' => 'CI-TSTR-DB_R-010',
+    'module' => 'Test Results',
+    'type' => 'DB_R',
+    'admin_msg' => 'Student monthly trend fetch retries are exhausted.',
+    'public_msg' => 'We could not load your monthly trend data right now. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_DB_R_011 = [
+    'code' => 'CI-TSTR-DB_R-011',
+    'module' => 'Test Results',
+    'type' => 'DB_R',
+    'admin_msg' => 'Student subject trend fetch fails.',
+    'public_msg' => 'We could not load your subject trend data right now. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_DB_R_012 = [
+    'code' => 'CI-TSTR-DB_R-012',
+    'module' => 'Test Results',
+    'type' => 'DB_R',
+    'admin_msg' => 'Student subject trend fetch retries are exhausted.',
+    'public_msg' => 'We could not load your subject trend data right now. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_DB_R_013 = [
+    'code' => 'CI-TSTR-DB_R-013',
+    'module' => 'Test Results',
+    'type' => 'DB_R',
+    'admin_msg' => 'Cached Batch Rank Table fetch fails.',
+    'public_msg' => 'We could not load performance stats right now. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_DB_R_014 = [
+    'code' => 'CI-TSTR-DB_R-014',
+    'module' => 'Test Results',
+    'type' => 'DB_R',
+    'admin_msg' => 'Cached Batch Rank Table fetch retries are exhausted.',
+    'public_msg' => 'We could not load performance stats right now. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_DB_R_015 = [
+    'code' => 'CI-TSTR-DB_R-015',
+    'module' => 'Test Results',
+    'type' => 'DB_R',
+    'admin_msg' => 'Yearly Batch Test record fetch fails.',
+    'public_msg' => 'We could not load test records right now. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_TSTR_DB_R_016 = [
+    'code' => 'CI-TSTR-DB_R-016',
+    'module' => 'Test Results',
+    'type' => 'DB_R',
+    'admin_msg' => 'Yearly Batch Test record fetch retries are exhausted.',
+    'public_msg' => 'We could not load test records right now. Please try again.',
+    'severity' => 'error'
+  ];
 
   const ERR_USRM_DB_W_001 = [
     'code' => 'CI-USRM-DB_W-001',

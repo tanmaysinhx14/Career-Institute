@@ -311,7 +311,7 @@
                       </g>
                     </svg>
                   </div>
-                  <a class="text-decoration-none text-dark lead" href="/attendance/">Batch Attendance Viewer</a>
+                  <a class="text-decoration-none text-dark lead" href="/dailyClassRecords/">Daily Class Records</a>
                 </div>
                 <div class="d-flex my-5">
                   <div class="badge badge-rounded-circle text-bg-success-subtle mt-1 me-4">
@@ -335,7 +335,7 @@
                       </g>
                     </svg>
                   </div>
-                  <a class="text-decoration-none text-dark lead" href="/dailyClassRecords/">Daily Class Records</a>
+                  <a class="text-decoration-none text-dark lead" href="/testResults/">Test Results</a>
                 </div>
               </div>
             </div>
