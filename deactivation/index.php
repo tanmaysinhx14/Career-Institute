@@ -15,8 +15,7 @@
   if (isset($_POST['deactivateUserBtn'])) {
     $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null) ?? null;
 
-    $roleMap = !is_null(value: $currentUserRole) ? getRoleDatabaseMap(userRole: $currentUserRole) : null;
-    $activeSessionID = !is_null(value: $roleMap) ? ($userRecord[$roleMap['current_session_column']] ?? ($_SESSION['session_ID'] ?? null)) : ($_SESSION['session_ID'] ?? null);
+    $activeSessionID = $_SESSION['sessionID'] ?? null;
 
     if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
       unsetCsrfToken();

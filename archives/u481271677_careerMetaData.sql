@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jul 04, 2026 at 12:21 PM
+-- Generation Time: Jul 04, 2026 at 09:35 PM
 -- Server version: 11.8.8-MariaDB-log
 -- PHP Version: 7.2.34
 
@@ -68,7 +68,8 @@ CREATE TABLE `app_errorLog` (
 INSERT INTO `app_errorLog` (`id`, `error_code`, `error_usercode`, `error_user_role`, `error_url`, `error_type`, `error_desc`, `error_severity`, `created_at`) VALUES
 (1, 'CI-FUNC-DB_R-019', NULL, NULL, 'https://localhost/login/', 'DB_R', 'Database column existence check fails.: Error checking Database Column Exists: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near \'?\' at line 1', 'error', '2026-07-02 11:06:14'),
 (2, 'CI-FUNC-DB_R-019', 'CI-ST20260001', 'student', 'https://localhost/profile/', 'DB_R', 'Database column existence check fails.: Error checking Database Column Exists: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near \'?\' at line 1', 'error', '2026-07-02 11:15:30'),
-(3, 'CI-FUNC-DB_R-019', 'CI-AD20250001', 'admin', 'https://localhost/profile/', 'DB_R', 'Database column existence check fails.: Error checking Database Column Exists: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near \'?\' at line 1', 'error', '2026-07-02 11:19:47');
+(3, 'CI-FUNC-DB_R-019', 'CI-AD20250001', 'admin', 'https://localhost/profile/', 'DB_R', 'Database column existence check fails.: Error checking Database Column Exists: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near \'?\' at line 1', 'error', '2026-07-02 11:19:47'),
+(4, 'CI-FUNC-DB_R-021', NULL, NULL, 'https://localhost/login/', 'DB_R', 'Database column existence check fails.: Error checking Database Column Exists: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near \'?\' at line 1', 'error', '2026-07-04 20:09:51');
 
 -- --------------------------------------------------------
 
@@ -235,7 +236,7 @@ INSERT INTO `cron_run_log` (`cron_name`, `last_run_timestamp`, `last_status`, `l
 ('clearDeviceDetails', '2026-07-02 12:57:05', 'OK', 'Sessions deleted: 0'),
 ('clearExpiredNotifications', '2026-07-04 17:13:06', 'OK', 'Notifications deleted: 0'),
 ('deleteDeactivatedUsers', '2026-07-04 17:13:06', 'OK', 'Students deleted: 0'),
-('sendQueuedEmails', '2026-07-04 17:51:04', 'OK', 'Sent: 0, Failed: 0');
+('sendQueuedEmails', '2026-07-05 03:04:06', 'OK', 'Sent: 0, Failed: 0');
 
 -- --------------------------------------------------------
 
@@ -451,13 +452,13 @@ ALTER TABLE `test_scores`
 -- AUTO_INCREMENT for table `app_errorLog`
 --
 ALTER TABLE `app_errorLog`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `app_rate_limits`
 --
 ALTER TABLE `app_rate_limits`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT for table `attendance_records`

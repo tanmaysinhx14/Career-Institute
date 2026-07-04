@@ -13,7 +13,6 @@
   $roleMap = !is_null(value: $currentUserRole) ? getRoleDatabaseMap(userRole: $currentUserRole) : null;
   $activeSessionID = $_SESSION['sessionID'] ?? null;
 
-  
   if (!is_null(value: $roleMap) && !is_null(value: $activeSessionID)) {
     $deviceRecord = fetchUserRecord(db1: $db1, tname: $currentUserRole.'_devicedetails', cname: $roleMap['device_session_column'], cvalue: $activeSessionID, db2: $db2);
 

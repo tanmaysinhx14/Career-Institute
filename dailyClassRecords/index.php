@@ -94,7 +94,7 @@
       }
       else {
         // Deletes Class Records based on Admin and Faculty permissions.
-        deleteDailyClassRecord(db2: $db2, isAdmin: $isadmin, isFaculty: $isFaculty, deleteId: $deleteId, currentUsercode: $currentUsercode);
+        deleteDailyClassRecord(db2: $db2, isAdmin: $isAdmin, isFaculty: $isFaculty, deleteId: $deleteId, currentUsercode: $currentUsercode);
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');

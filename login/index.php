@@ -67,16 +67,11 @@
       }
 
       # Determine Password Validation Requirement for Faculty Members
-      # Bypass the check if Faculty member has never changed their password.
-      $verifyPassword = true;
-
+      # Only validate password format if the faculty member has updated their default password.
       if (checkForEquality(value1: $userRole, value2: 'faculty', equalityType: 'strict')) {
         $hasUpdatedPassword = (bool)($userRecord[$roleMap['password_updated_column']] ?? false);
-        if (!$hasUpdatedPassword) {
-          $verifyPassword = false;
-        }
-        elseif (!validatePassword(password: $enteredPassword)) {
-          // Faculty with an updated password — validate format now (deferred from step 4)
+
+        if ($hasUpdatedPassword && !validatePassword(password: $enteredPassword)) {
           setToast(message: 'Please enter a valid password.', type: 'danger');
           registerDatabaseRateLimitFailure(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
           $passwordValidationStatus = 'is-invalid';
@@ -85,15 +80,14 @@
         }
       }
 
-      if ($verifyPassword) { // Verify Password
-        $storedPassword = $userRecord[$roleMap['password_column']] ?? null;
-        if (!password_verify(password: $enteredPassword, hash: $storedPassword)) {
-          setToast(message: 'Invalid password. Check your credentials and try again.', type: 'danger');
-          registerDatabaseRateLimitFailure(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
-          $passwordValidationStatus = 'is-invalid';
-          $passwordHelpText = buildFieldError(message: 'Invalid Password Entered.');
-          break;
-        }
+      // ALWAYS verify the password hash, regardless of role or password update status.
+      $storedPassword = $userRecord[$roleMap['password_column']] ?? null;
+      if (!password_verify(password: $enteredPassword, hash: $storedPassword)) {
+        setToast(message: 'Invalid password. Check your credentials and try again.', type: 'danger');
+        registerDatabaseRateLimitFailure(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
+        $passwordValidationStatus = 'is-invalid';
+        $passwordHelpText = buildFieldError(message: 'Invalid Password Entered.');
+        break;
       }
 
       // Student Account Reactivation Logic

@@ -138,8 +138,8 @@
    * CI-FUNC-DB_R-010   | Functions             | functions/database/dataRetrievers.php     | Active batch list fetch retries are exhausted.                 | error
    * CI-FUNC-DB_R-011   | Functions             | functions/database/dataRetrievers.php     | Active subject list fetch fails.                               | error
    * CI-FUNC-DB_R-012   | Functions             | functions/database/dataRetrievers.php     | Active subject list fetch retries are exhausted.               | error
-   * CI-ATTD-DB_R-013   | Attendance            | functions/workers/attendance.php          | Student List using batch code fetch fails.                     | error
-   * CI-ATTD-DB_R-014   | Attendance            | functions/workers/attendance.php          | Student List using batch code fetch retries are exhausted.     | error
+   * CI-FUNC-DB_T-001   | Functions             | functions/database/userLifecycle.php      | User Record deletion fails.                                    | error
+   * CI-FUNC-DB_T-002   | Functions             | functions/database/userLifecycle.php      | User Record deletion retries are exhausted.                    | error
    * CI-FUNC-DB_R-013   | Functions             | functions/time/rateLimiting.php           | Database rate limit status fetch fails.                        | error
    * CI-FUNC-DB_R-014   | Functions             | functions/time/rateLimiting.php           | Database rate limit status fetch retries are exhausted.        | error
    * CI-FUNC-DB_R-015   | Functions             | functions/time/rateLimiting.php           | Database rate limit failure registration fails.                | error
@@ -154,10 +154,12 @@
    * CI-FUNC-DB_R-024   | Functions             | functions/time/rateLimiting.php           | User rate limit timestamp update retries are exhausted.        | error
    * CI-FUNC-DB_W-001   | Functions             | functions/time/timestamps.php             | OTP Request Timestamp update fails.                            | error
    * CI-FUNC-DB_W-002   | Functions             | functions/time/timestamps.php             | OTP Request Timestamp update retries are exhausted.            | error
-   * CI-FUNC-DB_T-001   | Functions             | functions/utility/sessionHandler.php      | Remember me session rotation fails.                            | error
-   * CI-FUNC-DB_T-002   | Functions             | functions/utility/sessionHandler.php      | Remember me session rotation retries are exhausted.            | error
-   * CI-FUNC-DB_R-025   | Functions             | functions/utility/sessionHandler.php      | Device session record fetch fails.                             | error
-   * CI-FUNC-DB_R-026   | Functions             | functions/utility/sessionHandler.php      | Device session record fetch retries are exhausted.             | error
+   * CI-FUNC-DB_T-003   | Functions             | functions/utility/sessionHandler.php      | Remember me session rotation fails.                            | error
+   * CI-FUNC-DB_T-004   | Functions             | functions/utility/sessionHandler.php      | Remember me session rotation retries are exhausted.            | error
+   * CI-FUNC-DB_R-025   | Functions             | functions/utility/sessionHandler.php      | Touching User Rate Limit timestamp fails.                      | error
+   * CI-FUNC-DB_R-026   | Functions             | functions/utility/sessionHandler.php      | Touching User Rate Limit timestamp retries are exhausted.      | error
+   * CI-FUNC-DB_R-027   | Functions             | functions/utility/sessionHandler.php      | Device session record fetch fails.                             | error
+   * CI-FUNC-DB_R-028   | Functions             | functions/utility/sessionHandler.php      | Device session record fetch retries are exhausted.             | error
    * CI-FUNC-DB_W-003   | Functions             | functions/utility/sessionHandler.php      | Session activity update fails.                                 | error
    * CI-FUNC-DB_W-004   | Functions             | functions/utility/sessionHandler.php      | Session activity update retries are exhausted.                 | error
    * CI-FUNC-DB_W-005   | Functions             | functions/utility/sessionHandler.php      | Remember-me data deletion fails.                               | error
@@ -987,9 +989,25 @@
     'admin_msg' => 'Active subject list fetch retries are exhausted.',
     'public_msg' => 'We could not load the subject list right now. Please try again.',
     'severity' => 'error'];
+
+  const ERR_FUNC_DB_T_001 = [
+    'code' => 'CI-FUNC-DB_T-001',
+    'module' => 'Functions',
+    'type' => 'DB_T',
+    'admin_msg' => 'User Record cleanup fails.',
+    'public_msg' => 'We could not perform user cleanup operation. Please try again.',
+    'severity' => 'error'];
+  const ERR_FUNC_DB_T_002 = [
+    'code' => 'CI-FUNC-DB_T-001',
+    'module' => 'Functions',
+    'type' => 'DB_T',
+    'admin_msg' => 'User Record cleanup retries are exhausted.',
+    'public_msg' => 'We could not perform user cleanup operation. Please try again.',
+    'severity' => 'error'];
+
   const ERR_FUNC_DB_R_013 = [
     'code' => 'CI-FUNC-DB_R-013',
-    'module' => 'Attendance',
+    'module' => 'Functions',
     'type' => 'DB_R',
     'admin_msg' => 'Student List using batch code fetch fails.',
     'public_msg' => 'We could not load student list right now. Please try again.',
@@ -997,11 +1015,12 @@
 
   const ERR_FUNC_DB_R_014 = [
     'code' => 'CI-FUNC-DB_R-014',
-    'module' => 'Attendance',
+    'module' => 'Functions',
     'type' => 'DB_R',
     'admin_msg' => 'Student List using batch code fetch retries are exhausted.',
     'public_msg' => 'We could not load student list right now. Please try again.',
     'severity' => 'error'];
+
   const ERR_FUNC_DB_R_015 = [
     'code' => 'CI-FUNC-DB_R-015',
     'module' => 'Functions',
@@ -1105,6 +1124,24 @@
     'type' => 'DB_R',
     'admin_msg' => 'User rate limit timestamp update retries are exhausted.',
     'public_msg' => 'We encountered an error recording your request. Please try again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_FUNC_DB_T_003 = [
+    'code' => 'CI-FUNC-DB_T-003',
+    'module' => 'Functions',
+    'type' => 'DB_T',
+    'admin_msg' => 'Remember me session rotation fails.',
+    'public_msg' => 'We encountered an error updating your session. Please log in again.',
+    'severity' => 'error'
+  ];
+
+  const ERR_FUNC_DB_T_004 = [
+    'code' => 'CI-FUNC-DB_T-004',
+    'module' => 'Functions',
+    'type' => 'DB_T',
+    'admin_msg' => 'Remember me session rotation retries are exhausted.',
+    'public_msg' => 'We encountered an error updating your session. Please log in again.',
     'severity' => 'error'
   ];
 
@@ -1213,42 +1250,6 @@
     'type' => 'DB_W',
     'admin_msg' => 'Queued email record insert retries are exhausted.',
     'public_msg' => 'We could not queue the email right now. Please try again.',
-    'severity' => 'error'
-  ];
-
-  const ERR_FUNC_DB_T_001 = [
-    'code' => 'CI-FUNC-DB_T-001',
-    'module' => 'Functions',
-    'type' => 'DB_T',
-    'admin_msg' => 'Remember me session rotation fails.',
-    'public_msg' => 'We encountered an error updating your session. Please log in again.',
-    'severity' => 'error'
-  ];
-
-  const ERR_FUNC_DB_T_002 = [
-    'code' => 'CI-FUNC-DB_T-002',
-    'module' => 'Functions',
-    'type' => 'DB_T',
-    'admin_msg' => 'Remember me session rotation retries are exhausted.',
-    'public_msg' => 'We encountered an error updating your session. Please log in again.',
-    'severity' => 'error'
-  ];
-
-  const ERR_FUNC_DB_T_003 = [
-    'code' => 'CI-FUNC-DB_T-003',
-    'module' => 'Functions',
-    'type' => 'DB_T',
-    'admin_msg' => 'Device details save fails.',
-    'public_msg' => 'We encountered an error saving your login details. Please try again.',
-    'severity' => 'error'
-  ];
-
-  const ERR_FUNC_DB_T_004 = [
-    'code' => 'CI-FUNC-DB_T-004',
-    'module' => 'Functions',
-    'type' => 'DB_T',
-    'admin_msg' => 'Device details save retries are exhausted.',
-    'public_msg' => 'We encountered an error saving your login details. Please try again.',
     'severity' => 'error'
   ];
 

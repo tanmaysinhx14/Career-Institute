@@ -43,7 +43,7 @@
     }
   }
 
-  function computeBatchRankTable(PDO $db2, string $batchCode, int $academicYearStart): array {
+  function computeBatchRankTable(PDO $db2, string $batchCode, int $academicYearStart, float $minAttendanceRatio = 0.5): array {
     [$start, $end] = trAcademicYearBounds(academicYearStart: $academicYearStart);
 
     $maxRetriesForComputingBatchRankTable = 3;
@@ -52,7 +52,10 @@
       $currentAttemptForComputingBatchRankTable++) {
       try {
         $stmt = $db2->prepare(
-          query: "SELECT ts.student_usercode, AVG(ts.marks_obtained / td.full_marks * 100) AS avg_pct
+          query: "SELECT ts.student_usercode,
+                         AVG(COALESCE(ts.marks_obtained, 0) / td.full_marks * 100) AS avg_pct,
+                         COUNT(*) AS total_tests,
+                         SUM(IF(ts.status = 'present', 1, 0)) AS attempted_tests
                  FROM test_scores ts
                  JOIN test_definitions td ON td.test_id = ts.test_id
                  WHERE td.batch_code = :batch
@@ -65,18 +68,40 @@
         $stmt->execute();
         $rows = $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
 
-        $ranked = [];
-        $rank = 0;
-        $lastPct = null;
-        $position = 0;
+        // Split into eligible (met minimum attendance) and ineligible pools.
+        // Ineligible students are ranked below all eligible ones, ordered
+        // among themselves by the same pct — visible but not competitive.
+        $eligible = [];
+        $ineligible = [];
         foreach ($rows as $row) {
-          $position++;
-          $pct = round(num: (float)$row['avg_pct'], precision: 2);
-          if ($pct !== $lastPct) {
-            $rank = $position;
-            $lastPct = $pct;
+          $ratio = $row['total_tests'] > 0 ? $row['attempted_tests'] / $row['total_tests'] : 0;
+          if ($ratio >= $minAttendanceRatio) {
+            $eligible[] = $row;
+          } else {
+            $ineligible[] = $row;
           }
-          $ranked[$row['student_usercode']] = ['avg_pct' => $pct, 'rank' => $rank];
+        }
+
+        $ranked = [];
+        foreach ([$eligible, $ineligible] as $pool) {
+          $rank = 0;
+          $lastPct = null;
+          $position = count(value: $ranked);
+          foreach ($pool as $row) {
+            $position++;
+            $pct = round(num: (float)$row['avg_pct'], precision: 2);
+            if ($pct !== $lastPct) {
+              $rank = $position;
+              $lastPct = $pct;
+            }
+            $ranked[$row['student_usercode']] = [
+              'avg_pct' => $pct,
+              'rank' => $rank,
+              'attempted_tests' => (int)$row['attempted_tests'],
+              'total_tests' => (int)$row['total_tests'],
+              'eligible' => $pool === $eligible,
+            ];
+          }
         }
 
         return $ranked;
@@ -578,11 +603,9 @@
       try {
         // Class average per subject (average of per-test percentages across all students in batch)
         $classStmt = $db2->prepare(
-          query: "SELECT td.subject, AVG(ts.marks_obtained / td.full_marks * 100) AS avg_pct
-                 FROM test_scores ts
-                 JOIN test_definitions td ON td.test_id = ts.test_id
-                 WHERE td.batch_code = :batch
-                   AND td.test_date BETWEEN :start AND :end
+          query: "SELECT td.subject, AVG(COALESCE(ts.marks_obtained,0) / td.full_marks * 100) AS avg_pct
+                 FROM test_scores ts JOIN test_definitions td ON td.test_id = ts.test_id
+                 WHERE td.batch_code = :batch AND td.test_date BETWEEN :start AND :end
                  GROUP BY td.subject");
         $classStmt->bindValue(param: ':batch', value: $batchCode);
         $classStmt->bindValue(param: ':start', value: $start);

@@ -9,6 +9,7 @@
   function runUserManagerBackend(PDO $db1, PDO $db2): array {
     $batchListConfig = retrieveActiveBatchlist(db2: $db2);
     $activeBatchList = json_decode(json: (string)($batchListConfig['value'] ?? '[]'), associative: true);
+
     if (!is_array(value: $activeBatchList)) {
       $activeBatchList = [];
     }
@@ -645,82 +646,11 @@
           setToast(message: 'Invalid student record. Please try again.', type: 'danger');
         }
         else {
-          $maxRetriesForDeletingStudentRecord = 3;
-
-          for ($currentAttemptForDeletingStudentRecord = 1; $currentAttemptForDeletingStudentRecord <= $maxRetriesForDeletingStudentRecord; $currentAttemptForDeletingStudentRecord++) {
-            $db2TransactionStarted = false;
-
-            try {
-              $db1->beginTransaction();
-
-              if ($db2 instanceof PDO) {
-                $db2->beginTransaction();
-                $db2TransactionStarted = true;
-
-                foreach ([
-                  'DELETE FROM email_records WHERE email_usercode = :usercode',
-                  'DELETE FROM app_errorLog WHERE error_usercode = :usercode',
-                  'DELETE FROM test_scores WHERE student_usercode = :usercode'
-                ] as $sql) {
-                  $stmt = $db2->prepare(query: $sql);
-                  $stmt->bindValue(param: ':usercode', value: $studentUsercode);
-                  $stmt->execute();
-                }
-              }
-
-              foreach (['student_devicedetails', 'student_configurations', 'student_timestamps'] as $table) {
-                $stmt = $db1->prepare(
-                  query: "DELETE FROM $table
-                WHERE student_usercode = :usercode");
-                $stmt->bindValue(param: ':usercode', value: $studentUsercode);
-                $stmt->execute();
-              }
-
-              $deleteDetails = $db1->prepare(
-                query: 'DELETE FROM student_details 
-              WHERE student_usercode = :usercode 
-              LIMIT 1');
-              $deleteDetails->bindValue(param: ':usercode', value: $studentUsercode);
-              $deleteDetails->execute();
-
-              if ($db2TransactionStarted) {
-                $db2->commit();
-              }
-
-              $db1->commit();
-              setToast(message: 'Student record deleted successfully.', type: 'success');
-              redirectTo(url: './?view=students');
-
-              // Redirect To Function is equivalent of using break; statement
-            }
-            catch (PDOException $ex) {
-              if ($db1->inTransaction()) {
-                $db1->rollBack();
-              }
-              if ($db2TransactionStarted && $db2 instanceof PDO && $db2->inTransaction()) {
-                $db2->rollBack();
-              }
-
-              if (!isRetryablePdoException(ex: $ex)) {
-                setToast(message: ERR_USRM_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_003['code']);
-                logAppError(
-                  db2: $db2,
-                  errorCode: ERR_USRM_DB_W_003,
-                  usercode: $studentUsercode,
-                  userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null) : null,
-                  url: getCurrentURL(),
-                  detail: 'Error deleting student record: ' . $ex->getMessage()
-                );
-                break;
-              }
-
-              if ($currentAttemptForDeletingStudentRecord === $maxRetriesForDeletingStudentRecord) {
-                setToast(message: ERR_USRM_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_003['code']);
-                break;
-              }
-
-              sleep(seconds: 2 ** $currentAttemptForDeletingStudentRecord);
-            }
+          if (purgeUserEverywhere(db1: $db1, db2: $db2, role: 'student', usercode: $studentUsercode)) {
+            setToast(message: 'Student record deleted successfully.', type: 'success');
+            redirectTo(url: './?view=students');
+          } else {
+            setToast(message: ERR_USRM_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_003['code']);
           }
         }
       }
@@ -792,7 +722,7 @@
                   db2: $db2,
                   errorCode: ERR_USRM_DB_W_004,
                   usercode: $facultyUsercode,
-                  userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null) : null,
+                  userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
                   url: getCurrentURL(),
                   detail: 'Error deleting faculty record: ' . $ex->getMessage()
                 );

@@ -1,14 +1,19 @@
 <?php
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts(options: ['require_login' => true, 'required_roles' => ['admin'],]);
+  $bootstrapData = bootstrapAccounts(
+    options: [
+      'require_login' => true,
+      'required_roles' => ['admin']
+    ]
+  );
 
   extract(array: $bootstrapData);
+
+  require __DIR__ . '/../functions/workers/userManager.php';
 ?>
 
 <?php
-  require __DIR__ . '/../functions/workers/userManager.php';
-
   // Runs user manager backend actions and fetches render data.
   extract(array: runUserManagerBackend(db1: $db1, db2: $db2));
 ?>

@@ -54,19 +54,7 @@
       try {
         $db1->beginTransaction();
 
-        foreach ([
-          'student_devicedetails',
-          'student_timestamps',
-          'student_configurations',
-          'student_details',
-        ] as $table) {
-          $stmt = $db1->prepare(
-            query: 'DELETE FROM ' . $table . '
-             WHERE student_usercode = :usercode'
-          );
-          $stmt->bindValue(param: ':usercode', value: $usercode);
-          $stmt->execute();
-        }
+        purgeUserEverywhere(db1: $db1, db2: $db2, role: 'student', usercode: $usercode);
 
         $db1->commit();
         $deletedCount++;

@@ -704,11 +704,11 @@
             $notificationHeading = escapeOutput(value: decodeOutput(value: $notif['notification_heading'] ?? ''));
             $notificationSubject = escapeOutput(value: decodeOutput(value: $notif['notification_subheading'] ?? ''));
             $notificationExpiry = $notif['notification_expire_timestamp'] ?? '';
-            $notificationExpiresIn = $nExpiry ? ceil(num: (strtotime(datetime: $nExpiry) - time()) / 86400) : null;
+            $notificationExpiresIn = $notificationExpiry ? ceil(num: (strtotime(datetime: $nExpiry) - time()) / 86400) : null;
             ?>
 
             <div class="border rounded-3 p-3">
-              <div class="fw-semibold"><?php echo $notificationHeadingHeading; ?></div>
+              <div class="fw-semibold"><?php echo $notificationHeading; ?></div>
               <div class="text-body-secondary fs-sm mt-1"><?php echo $notificationSubject; ?></div>
             </div>
 

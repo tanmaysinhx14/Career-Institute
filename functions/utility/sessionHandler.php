@@ -83,7 +83,6 @@
       'usercode',
       'email',
       'sessionID',
-      'session_ID',
       'passwordResetUserRole',
       'passwordResetUserCode',
       'passwordResetEmail',
@@ -210,7 +209,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_T_001,
+            errorCode: ERR_FUNC_DB_T_003,
             usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
             userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
             url: getCurrentURL(),
@@ -223,7 +222,7 @@
       if ($currentRetriesForRotatingRememberMeSession === $maxRetriesForRotatingRememberMeSession) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_FUNC_DB_T_002,
+          errorCode: ERR_FUNC_DB_T_004,
           usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
           userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
           url: getCurrentURL(),
@@ -462,7 +461,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_W_007,
+            errorCode: ERR_FUNC_DB_W_005,
             usercode: !empty($usercode) ? $usercode : null,
             userRole: !empty($role) ? $role : null,
             url: getCurrentURL(),
@@ -535,7 +534,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_W_005,
+            errorCode: ERR_FUNC_DB_W_007,
             usercode: !empty($usercode) ? $usercode : null,
             userRole: !empty($role) ? $role : null,
             url: getCurrentURL(),
@@ -713,7 +712,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_T_003,
+            errorCode: ERR_FUNC_DB_T_005,
             usercode: !empty($usercode) ? $usercode : null,
             userRole: !empty($role) ? $role : null,
             url: getCurrentURL(),
@@ -726,7 +725,7 @@
       if ($currentAttemptForUpdatingLoginDetails === $maxRetriesForUpdatingLoginDetails) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_FUNC_DB_T_004,
+          errorCode: ERR_FUNC_DB_T_006,
           usercode: !empty($usercode) ? $usercode : null,
           userRole: !empty($role) ? $role : null,
           url: getCurrentURL(),

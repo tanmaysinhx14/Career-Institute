@@ -1,6 +1,7 @@
 <?php
   require_once __DIR__ . '/functions/database/database.php';
   require_once __DIR__ . '/functions/database/dataRetrievers.php';
+  require_once __DIR__ . '/functions/database/userLifecycle.php';
 
   require_once __DIR__ . '/functions/mail/Exception.php';
   require_once __DIR__ . '/functions/mail/PHPMailer.php';
