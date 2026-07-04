@@ -24,7 +24,7 @@
 ?>
 
 <!-- ACCESS DENIED: PAGE UNDER DEVELOPMENT -->
-<section class="flex-grow-1 justify-content-start">
+<section class="flex-grow-1 justify-content-center">
   <div class="container-lg">
     <div class="d-flex flex-column align-items-center justify-content-center">
       <svg height="100" width="100" version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 490 490" xml:space="preserve" fill="#000000">

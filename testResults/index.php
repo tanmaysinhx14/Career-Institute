@@ -224,7 +224,7 @@
               </div>
             </div>
 
-            <div class="col-12">
+            <div class="col-12 col-lg-8 col-xl-6">
               <div class="card border shadow-lg">
                 <div class="card-header py-3">
                   <h5 class="mb-0 fw-semibold">Subject Timeline</h5>
