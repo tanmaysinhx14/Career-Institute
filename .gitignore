@@ -1,9 +1,3 @@
-# Secrets and Environment Variables
-.env
-.env.*
-!.env.example
-credentials.env
-
 # Dependencies
 vendor/
 node_modules/
