@@ -79,7 +79,7 @@
               setToast(message: 'Account Details Submitted Successfully. Waiting for Admin Approval.', type: 'success', duration: 15000);
             }
             else {
-              registerDatabaseRateLimitFailure(db2: $db2, actionKey: $registrationRateLimitKey, identityHash: $registrationRateLimitIdentity);
+              registerDatabaseRateLimitFailure(db2: $db2, actionKey: $registrationRateLimitKey, identityHash: $registrationRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
 
               if (checkUserRecord(db1: $db1, tname: 'approval_users', conditions: ['approval_email' => $enteredEmail], db2: $db2)) {
                 setToast(message: 'This E-mail was recently used for account creation. Try another one.', type: 'danger');

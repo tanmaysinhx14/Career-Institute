@@ -1,7 +1,11 @@
 <?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts(options: ['require_login' => false,]);
+  $bootstrapData = bootstrapAccounts(
+    options: [
+      'require_login' => false
+    ]
+  );
 
   extract(array: $bootstrapData);
 
@@ -63,7 +67,7 @@
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
     if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken();
+      unsetCsrfToken(token: $csrfToken);
 
       $requestRateLimit = getDatabaseRateLimitStatus(
         db2: $db2,
@@ -167,7 +171,7 @@
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
     if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken();
+      unsetCsrfToken(token: $csrfToken);
 
       $passwordResetChallenge = getPasswordResetChallenge();
       $passwordResetVerifyScope = getRateLimitRecordKey(
@@ -265,7 +269,7 @@
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
     if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken();
+      unsetCsrfToken(token: $csrfToken);
 
       $passwordResetChallenge = getPasswordResetChallenge();
       $resetIdentity = getPasswordResetIdentity(db1: $db1, db2: $db2, currentUserRecord: $userRecord ?? null);

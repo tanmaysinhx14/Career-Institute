@@ -38,7 +38,7 @@
       $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
       if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-        unsetCsrfToken();
+        unsetCsrfToken(token: $csrfToken);
 
         $postBatch = escapeOutput(value: $_POST['attendance_batch'] ?? '');
         $postDate = escapeOutput(value: $_POST['attendance_date'] ?? '');
@@ -71,7 +71,7 @@
       $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
       if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-        unsetCsrfToken();
+        unsetCsrfToken(token: $csrfToken);
 
         $postBatch = escapeOutput(value: $_POST['attendance_batch'] ?? '');
         $postId = isset($_POST['attendance_id']) ? (int)$_POST['attendance_id'] : 0;
@@ -88,7 +88,7 @@
       $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
       if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-        unsetCsrfToken();
+        unsetCsrfToken(token: $csrfToken);
 
         $postBatch = escapeOutput(value: $_POST['attendance_batch'] ?? '');
         $postId = (int)($_POST['attendance_id'] ?? 0);

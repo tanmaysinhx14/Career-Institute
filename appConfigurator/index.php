@@ -1,7 +1,12 @@
 <?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts(options: ['require_login' => true, 'required_roles' => ['admin'],]);
+  $bootstrapData = bootstrapAccounts(
+    options: [
+      'require_login' => true,
+      'required_roles' => ['admin']
+    ]
+  );
 
   extract(array: $bootstrapData);
 
@@ -17,7 +22,7 @@
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
     if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken();
+      unsetCsrfToken($csrfToken);
 
       $activeBatchlist = [];
 
@@ -48,7 +53,7 @@
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
     if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken();
+      unsetCsrfToken($csrfToken);
 
       $newStatus = isset($_POST['appStatusToggle']) ? 'MAINTENANCE_MODE' : 'DEPLOYED_MODE';
 
@@ -62,7 +67,7 @@
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
     if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken();
+      unsetCsrfToken($csrfToken);
 
       $activeSubjectlist = [];
       if (isset($_POST['SubjectOptions'])) {

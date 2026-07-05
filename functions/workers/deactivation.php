@@ -81,7 +81,6 @@
 
         $db1->commit();
 
-        $currentUserRole = getUserRoleUsingUsercode(usercode: $currentUsercode);
         queueDeactivationAttemptNotification(db2: $db2, role: $currentUserRole, userRecord: $userRecord);
         deleteRememberMeData(db1: $db1, db2: $db2, role: $currentUserRole, usercode: $currentUsercode, sessionID: $activeSessionID);
         clearAuthenticationSession(destroySession: true);

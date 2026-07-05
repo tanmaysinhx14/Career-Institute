@@ -1,15 +1,21 @@
 <?php
   use donatj\UserAgent\UserAgentParser;
 
-  function getUserLoginEnvironment(): array {
-    $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
+  // Pass your trusted proxy IPs or Cloudflare IPs to this function
+  function getUserLoginEnvironment(array $trustedProxies = []): array {
+    $userAgent  = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
+    $remoteAddr = $_SERVER['REMOTE_ADDR'] ?? 'Unknown';
 
-    if (!empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
-      $ipAddress = $_SERVER['HTTP_CF_CONNECTING_IP'];
-    } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-      $ipAddress = trim(string: explode(separator: ',', string: $_SERVER['HTTP_X_FORWARDED_FOR'])[0]);
-    } else {
-      $ipAddress = $_SERVER['REMOTE_ADDR'] ?? 'Unknown';
+    // Default to the actual socket connection IP (cannot be spoofed)
+    $ipAddress = $remoteAddr;
+
+    // Only parse forwarded headers if the request came from a trusted proxy server
+    if (in_array(needle: $remoteAddr, haystack: $trustedProxies, strict: true)) {
+      if (!empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
+        $ipAddress = $_SERVER['HTTP_CF_CONNECTING_IP'];
+      } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+        $ipAddress = trim(string: explode(separator: ',', string: $_SERVER['HTTP_X_FORWARDED_FOR'])[0]);
+      }
     }
 
     $parser = new UserAgentParser();
@@ -22,7 +28,7 @@
       stripos(haystack: $browserRaw, needle: 'Chrome') !== false  => 'Google Chrome',
       stripos(haystack: $browserRaw, needle: 'Firefox') !== false => 'Mozilla Firefox',
       stripos(haystack: $browserRaw, needle: 'Edg') !== false,
-      stripos(haystack: $browserRaw, needle: 'Edge') !== false    => 'Microsoft Edge',
+        stripos(haystack: $browserRaw, needle: 'Edge') !== false    => 'Microsoft Edge',
       stripos(haystack: $browserRaw, needle: 'Safari') !== false  => 'Apple Safari',
       stripos(haystack: $browserRaw, needle: 'OPR') !== false     => 'Opera',
       default                                   => $browserRaw

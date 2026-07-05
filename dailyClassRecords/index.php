@@ -11,7 +11,7 @@
 ?>
 
 <?php
-  switch (getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null)) {
+  switch ($currentUserRole) {
     case 'faculty':
       $isFaculty = true;
       $isAdmin = false;
@@ -43,7 +43,7 @@
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
     if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken();
+      unsetCsrfToken(token: $csrfToken);
 
       $submittedBatch = escapeOutput(value: $_POST['batch_code'] ?? '') ?? '';
       $submittedSubject = escapeOutput(value: $_POST['subject'] ?? '') ?? '';
@@ -85,7 +85,7 @@
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
     if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken();
+      unsetCsrfToken(token: $csrfToken);
 
       $deleteId = (int)(escapeOutput(value: $_POST['record_id']) ?? 0);
 
@@ -106,7 +106,7 @@
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
     if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken();
+      unsetCsrfToken(token: $csrfToken);
 
       $payFacUc = escapeOutput(value: $_POST['pay_faculty_uc'] ?? '') ?? '';
       $payFrom = escapeOutput(value: $_POST['pay_from'] ?? '') ?? '';
@@ -1025,386 +1025,208 @@
       </div>
     </div>
   </section>
+
 <?php endif; ?>
 
+<!-- Shared Description View Dialog -->
+<dialog class="ci-dialog" id="descViewDialog" aria-labelledby="descViewTitle">
+  <div class="ci-dialog__header">
+    <div>
+      <h5 class="fw-semibold mb-0" id="descViewTitle">Class Description</h5>
+      <small class="text-body-secondary" id="descViewSubtitle"></small>
+    </div>
+    <button type="button" class="ci-dialog__close" onclick="closeDialog('descViewDialog')" aria-label="Close"></button>
+  </div>
+  <div class="ci-dialog__body">
+    <p class="mb-0" id="descViewBody" style="white-space:pre-wrap;line-height:1.7;"></p>
+  </div>
+  <div class="ci-dialog__footer">
+    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('descViewDialog')">Close</button>
+  </div>
+</dialog>
 
-  <!-- Shared Description View Dialog -->
-  <dialog class="ci-dialog" id="descViewDialog" aria-labelledby="descViewTitle">
+<!-- Shared Delete Confirm Dialog -->
+<dialog class="ci-dialog ci-dialog--sm" id="deleteRecordDialog" aria-labelledby="deleteRecordTitle">
+  <form method="POST" action="./">
     <div class="ci-dialog__header">
-      <div>
-        <h5 class="fw-semibold mb-0" id="descViewTitle">Class Description</h5>
-        <small class="text-body-secondary" id="descViewSubtitle"></small>
-      </div>
-      <button type="button" class="ci-dialog__close" onclick="closeDialog('descViewDialog')" aria-label="Close"></button>
+      <h5 class="fw-semibold mb-0" id="deleteRecordTitle">Delete Record</h5>
+      <button type="button" class="ci-dialog__close" onclick="closeDialog('deleteRecordDialog')" aria-label="Close"></button>
     </div>
     <div class="ci-dialog__body">
-      <p class="mb-0" id="descViewBody" style="white-space:pre-wrap;line-height:1.7;"></p>
+      <p class="mb-1">Are you sure you want to delete the record for</p>
+      <p class="fw-semibold mb-3" id="deleteRecordChapterDisplay">—</p>
+      <p class="text-danger fs-sm mb-0 d-flex align-items-start gap-1">
+        <span class="material-symbols-outlined mt-1" style="font-size:1rem;">warning</span>
+        This action is permanent and cannot be undone.
+      </p>
+      <input type="hidden" name="record_id" id="deleteRecordIdInput">
     </div>
     <div class="ci-dialog__footer">
-      <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('descViewDialog')">Close</button>
+      <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('deleteRecordDialog')">Cancel</button>
+      <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+      <button type="submit" name="deleteClassRecord" class="btn btn-danger rounded-pill px-4">Delete</button>
     </div>
-  </dialog>
+  </form>
+</dialog>
 
-  <!-- Shared Delete Confirm Dialog -->
-  <dialog class="ci-dialog ci-dialog--sm" id="deleteRecordDialog" aria-labelledby="deleteRecordTitle">
-    <form method="POST" action="./">
-      <div class="ci-dialog__header">
-        <h5 class="fw-semibold mb-0" id="deleteRecordTitle">Delete Record</h5>
-        <button type="button" class="ci-dialog__close" onclick="closeDialog('deleteRecordDialog')" aria-label="Close"></button>
-      </div>
-      <div class="ci-dialog__body">
-        <p class="mb-1">Are you sure you want to delete the record for</p>
-        <p class="fw-semibold mb-3" id="deleteRecordChapterDisplay">—</p>
-        <p class="text-danger fs-sm mb-0 d-flex align-items-start gap-1">
-          <span class="material-symbols-outlined mt-1" style="font-size:1rem;">warning</span>
-          This action is permanent and cannot be undone.
-        </p>
-        <input type="hidden" name="record_id" id="deleteRecordIdInput">
-      </div>
-      <div class="ci-dialog__footer">
-        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('deleteRecordDialog')">Cancel</button>
-        <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
-        <button type="submit" name="deleteClassRecord" class="btn btn-danger rounded-pill px-4">Delete</button>
-      </div>
-    </form>
-  </dialog>
+<script src="/library/js/chart.js" type="text/javascript"></script>
+<script src="../library/js/utils.js" type="text/javascript"></script>
 
-  <script src="/library/js/chart.js" type="text/javascript"></script>
-  <script src="../library/js/utils.js" type="text/javascript"></script>
+<script type="text/javascript">
+  /* eslint-disable */
+  // noinspection JSUnresolvedFunction
 
-  <script type="text/javascript">
-    /* eslint-disable */
-    // noinspection JSUnresolvedFunction
+  /* global openDialog, closeDialog, toggleFacultyCharts, toggleAdminCharts */
 
-    /* global openDialog, closeDialog, toggleFacultyCharts, toggleAdminCharts */
+  // Shared Functions
+  function openDescModal(desc, chapter, topic) {
+    document.getElementById('descViewTitle').textContent = chapter;
+    document.getElementById('descViewSubtitle').textContent = topic;
+    document.getElementById('descViewBody').textContent = desc;
+    openDialog('descViewDialog');
+  }
 
-    // Shared Functions
-    function openDescModal(desc, chapter, topic) {
-      document.getElementById('descViewTitle').textContent = chapter;
-      document.getElementById('descViewSubtitle').textContent = topic;
-      document.getElementById('descViewBody').textContent = desc;
-      openDialog('descViewDialog');
-    }
+  function openDeleteModal(id, chapter) {
+    document.getElementById('deleteRecordIdInput').value = id;
+    document.getElementById('deleteRecordChapterDisplay').textContent = chapter + '?';
+    openDialog('deleteRecordDialog');
+  }
 
-    function openDeleteModal(id, chapter) {
-      document.getElementById('deleteRecordIdInput').value = id;
-      document.getElementById('deleteRecordChapterDisplay').textContent = chapter + '?';
-      openDialog('deleteRecordDialog');
-    }
+  <?php if ($isFaculty): // Faculty Charts ?>
+  /** @type {HTMLInputElement|null} */
+  const batchInput = document.getElementById('batch_code_input');
+  /** @type {HTMLInputElement|null} */
+  const subjectInput = document.getElementById('subject_input');
+  /** @type {HTMLSelectElement|null} */
+  const pairSelect = document.getElementById('pair_select');
+  /** @type {HTMLInputElement|null} */
+  const chapterInput = document.getElementById('chapter_input');
+  /** @type {HTMLInputElement|null} */
+  const topicInput = document.getElementById('topic_input');
+  /** @type {HTMLDataListElement|HTMLInputElement} */
+  const chapterList = document.getElementById('chapter_datalist');
+  /** @type {HTMLDataListElement|HTMLInputElement} */
+  const topicList = document.getElementById('topic_datalist');
 
-    <?php if ($isFaculty): // Faculty Charts ?>
-    /** @type {HTMLInputElement|null} */
-    const batchInput = document.getElementById('batch_code_input');
-    /** @type {HTMLInputElement|null} */
-    const subjectInput = document.getElementById('subject_input');
-    /** @type {HTMLSelectElement|null} */
-    const pairSelect = document.getElementById('pair_select');
-    /** @type {HTMLInputElement|null} */
-    const chapterInput = document.getElementById('chapter_input');
-    /** @type {HTMLInputElement|null} */
-    const topicInput = document.getElementById('topic_input');
-    /** @type {HTMLDataListElement|HTMLInputElement} */
-    const chapterList = document.getElementById('chapter_datalist');
-    /** @type {HTMLDataListElement|HTMLInputElement} */
-    const topicList = document.getElementById('topic_datalist');
-
-    function populateDatalist(datalist, items) {
-      datalist.innerHTML = '';
-      items.forEach(item => {
-        const opt = document.createElement('option');
-        opt.value = item;
-        datalist.appendChild(opt);
-      });
-    }
-
-    // AJAX for Chapter + Topic Datalists
-    async function fetchChapters(batchCode, subject) {
-      if (!batchCode || !subject) return;
-      try {
-        const params = new URLSearchParams({batch_code: batchCode, subject});
-        const res = await fetch(`./ajax/getChapters.php?${params}`);
-        if (res.ok) populateDatalist(chapterList, await res.json());
-      } catch {
-      }
-    }
-
-    async function fetchTopics(batchCode, subject, chapter) {
-      if (!batchCode || !subject || !chapter) return;
-      try {
-        const params = new URLSearchParams({batch_code: batchCode, subject, chapter});
-        const res = await fetch(`./ajax/getTopics.php?${params}`);
-        if (res.ok) populateDatalist(topicList, await res.json());
-      } catch {
-      }
-    }
-
-    pairSelect.addEventListener('change', () => {
-      const [batch, subject] = pairSelect.value.split('||');
-      batchInput.value = batch || '';
-      subjectInput.value = subject || '';
-      chapterInput.value = '';
-      topicInput.value = '';
-      chapterList.innerHTML = '';
-      topicList.innerHTML = '';
-      if (batch && subject) fetchChapters(batch, subject);
+  function populateDatalist(datalist, items) {
+    datalist.innerHTML = '';
+    items.forEach(item => {
+      const opt = document.createElement('option');
+      opt.value = item;
+      datalist.appendChild(opt);
     });
+  }
 
-    chapterInput.addEventListener('change', () => {
-      const [batch, subject] = pairSelect.value.split('||');
-      topicInput.value = '';
-      topicList.innerHTML = '';
-      if (chapterInput.value.trim()) fetchTopics(batch, subject, chapterInput.value.trim());
-    });
+  // AJAX for Chapter + Topic Datalists
+  async function fetchChapters(batchCode, subject) {
+    if (!batchCode || !subject) return;
+    try {
+      const params = new URLSearchParams({batch_code: batchCode, subject});
+      const res = await fetch(`./ajax/getChapters.php?${params}`);
+      if (res.ok) populateDatalist(chapterList, await res.json());
+    } catch {
+    }
+  }
 
-    // Word counter for DCR Description Textarea
+  async function fetchTopics(batchCode, subject, chapter) {
+    if (!batchCode || !subject || !chapter) return;
+    try {
+      const params = new URLSearchParams({batch_code: batchCode, subject, chapter});
+      const res = await fetch(`./ajax/getTopics.php?${params}`);
+      if (res.ok) populateDatalist(topicList, await res.json());
+    } catch {
+    }
+  }
+
+  pairSelect.addEventListener('change', () => {
+    const [batch, subject] = pairSelect.value.split('||');
+    batchInput.value = batch || '';
+    subjectInput.value = subject || '';
+    chapterInput.value = '';
+    topicInput.value = '';
+    chapterList.innerHTML = '';
+    topicList.innerHTML = '';
+    if (batch && subject) fetchChapters(batch, subject);
+  });
+
+  chapterInput.addEventListener('change', () => {
+    const [batch, subject] = pairSelect.value.split('||');
+    topicInput.value = '';
+    topicList.innerHTML = '';
+    if (chapterInput.value.trim()) fetchTopics(batch, subject, chapterInput.value.trim());
+  });
+
+  // Word counter for DCR Description Textarea
+  /** @type {HTMLInputElement} */
+  const descTextarea = document.getElementById('description_input');
+  const wordCounter = document.getElementById('wordCounter');
+  descTextarea.addEventListener('input', () => {
+    const words = descTextarea.value.trim() ? descTextarea.value.trim().split(/\s+/).length : 0;
+    wordCounter.textContent = `${words} word${words !== 1 ? 's' : ''}`;
+  });
+
+  // Faculty Table: Live Search + Batch Filter
+  (function initFacultyFilter() {
     /** @type {HTMLInputElement} */
-    const descTextarea = document.getElementById('description_input');
-    const wordCounter = document.getElementById('wordCounter');
-    descTextarea.addEventListener('input', () => {
-      const words = descTextarea.value.trim() ? descTextarea.value.trim().split(/\s+/).length : 0;
-      wordCounter.textContent = `${words} word${words !== 1 ? 's' : ''}`;
-    });
+    const searchInput = document.getElementById('recordSearchInput');
+    /** @type {HTMLSelectElement} */
+    const batchFilter = document.getElementById('recordBatchFilter');
+    const tableBody = document.getElementById('recordsTableBody');
+    /** @type{HTMLDivElement} */
+    const noResults = document.getElementById('noRecordResults');
+    const badge = document.getElementById('recordCountBadge');
+    if (!tableBody) return;
 
-    // Faculty Table: Live Search + Batch Filter
-    (function initFacultyFilter() {
-      /** @type {HTMLInputElement} */
-      const searchInput = document.getElementById('recordSearchInput');
-      /** @type {HTMLSelectElement} */
-      const batchFilter = document.getElementById('recordBatchFilter');
-      const tableBody = document.getElementById('recordsTableBody');
-      /** @type{HTMLDivElement} */
-      const noResults = document.getElementById('noRecordResults');
-      const badge = document.getElementById('recordCountBadge');
-      if (!tableBody) return;
+    function applyFilters() {
+      const query = (searchInput?.value || '').toLowerCase();
+      const batchVal = batchFilter?.value || '';
+      const rows = tableBody.querySelectorAll('tr');
+      let visible = 0;
 
-      function applyFilters() {
-        const query = (searchInput?.value || '').toLowerCase();
-        const batchVal = batchFilter?.value || '';
-        const rows = tableBody.querySelectorAll('tr');
-        let visible = 0;
-
-        rows.forEach(row => {
-          const matchSearch = !query ||
-            (row.dataset.searchChapter || '').includes(query) ||
-            (row.dataset.searchTopic || '').includes(query) ||
-            (row.dataset.searchBatch || '').includes(query);
-          const matchBatch = !batchVal || row.dataset.batchCode === batchVal;
-          const show = matchSearch && matchBatch;
-          row.classList.toggle('d-none', !show);
-          if (show) visible++;
-        });
-
-        noResults?.classList.toggle('d-none', visible > 0);
-        if (badge) badge.textContent = `${visible} ${visible === 1 ? 'Entry' : 'Entries'}`;
-      }
-
-      searchInput?.addEventListener('input', applyFilters);
-      batchFilter?.addEventListener('change', applyFilters);
-    })();
-
-    // Faculty Charts Initializer
-    (function initFacultyCharts() {
-      const p = ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#0dcaf0', '#6f42c1', '#fd7e14'];
-      Chart.defaults.font = {family: "'Inter', sans-serif", size: 11};
-      Chart.defaults.color = '#6c757d';
-
-      <?php if (!empty($facultyDailyClassRecords)): ?>
-      new Chart(document.getElementById('fChartTimeline'), {
-        type: 'line',
-        data: {
-          labels: <?php echo json_encode(value: array_keys(array: $fChartTimeline)); ?>,
-          datasets: [{
-            label: 'Classes',
-            data:            <?php echo json_encode(value: array_values(array: $fChartTimeline)); ?>,
-            borderColor: p[0], backgroundColor: p[0] + '1a',
-            borderWidth: 2, pointRadius: 2, fill: true, tension: 0.35
-          }]
-        },
-        options: {
-          responsive: true, plugins: {legend: {display: false}},
-          scales: {
-            x: {
-              grid: {display: false}, ticks: {
-                maxTicksLimit: 6, callback(v) {
-                  return this.getLabelForValue(v).slice(5);
-                }
-              }
-            },
-            y: {beginAtZero: true, ticks: {stepSize: 1}, grid: {color: '#f1f3f5'}}
-          }
-        }
+      rows.forEach(row => {
+        const matchSearch = !query ||
+          (row.dataset.searchChapter || '').includes(query) ||
+          (row.dataset.searchTopic || '').includes(query) ||
+          (row.dataset.searchBatch || '').includes(query);
+        const matchBatch = !batchVal || row.dataset.batchCode === batchVal;
+        const show = matchSearch && matchBatch;
+        row.classList.toggle('d-none', !show);
+        if (show) visible++;
       });
 
-      <?php if (!empty($fChartSubject)): ?>
-      new Chart(document.getElementById('fChartSubjectBar'), {
-        type: 'bar',
-        data: {
-          labels: <?php echo json_encode(value: array_keys(array: $fChartSubject)); ?>,
-          datasets: [{
-            data: <?php echo json_encode(value: array_values(array: $fChartSubject)); ?>,
-            backgroundColor: p.map(c => c + '44'), borderColor: p, borderWidth: 2, borderRadius: 5
-          }]
-        },
-        options: {
-          indexAxis: 'y', responsive: true, plugins: {legend: {display: false}},
-          scales: {x: {beginAtZero: true, ticks: {stepSize: 1}, grid: {color: '#f1f3f5'}}, y: {grid: {display: false}}}
-        }
-      });
-      <?php endif; ?>
-
-      <?php if (!empty($fChartBatch)): ?>
-      new Chart(document.getElementById('fChartBatchBar'), {
-        type: 'bar',
-        data: {
-          labels: <?php echo json_encode(value: array_keys(array: $fChartBatch)); ?>,
-          datasets: [{
-            data: <?php echo json_encode(value: array_values(array: $fChartBatch)); ?>,
-            backgroundColor: p.map(c => c + '44'), borderColor: p, borderWidth: 2, borderRadius: 5
-          }]
-        },
-        options: {
-          indexAxis: 'y', responsive: true, plugins: {legend: {display: false}},
-          scales: {x: {beginAtZero: true, ticks: {stepSize: 1}, grid: {color: '#f1f3f5'}}, y: {grid: {display: false}}}
-        }
-      });
-      <?php endif; ?>
-
-      new Chart(document.getElementById('fChartQuality'), {
-        type: 'bar',
-        data: {
-          labels: <?php echo json_encode(value: array_keys(array: $fChartQuality)); ?>,
-          datasets: [{
-            data: <?php echo json_encode(value: array_values(array: $fChartQuality)); ?>,
-            backgroundColor: [p[3] + 'cc', p[2] + 'cc', p[0] + 'cc', p[1] + 'cc', p[1]], borderRadius: 5
-          }]
-        },
-        options: {
-          responsive: true, plugins: {legend: {display: false}},
-          scales: {x: {grid: {display: false}}, y: {beginAtZero: true, ticks: {stepSize: 1}, grid: {color: '#f1f3f5'}}}
-        }
-      });
-      <?php endif; ?>
-    })();
-
-    function toggleFacultyCharts(btn) {
-      const section = document.getElementById('fChartsSection');
-      if (!section) return;
-      let hidden;
-      if (section.classList.contains('d-none')) {
-        section.classList.remove('d-none');
-        hidden = false;
-      } else {
-        section.classList.add('d-none');
-        hidden = true;
-      }
-      document.getElementById('fChartToggleLbl').textContent = hidden ? 'Charts' : 'Hide';
-      btn.classList.toggle('btn-outline-primary', hidden);
-      btn.classList.toggle('btn-primary', !hidden);
+      noResults?.classList.toggle('d-none', visible > 0);
+      if (badge) badge.textContent = `${visible} ${visible === 1 ? 'Entry' : 'Entries'}`;
     }
 
-    <?php elseif ($isAdmin): // Admin Charts ?>
-    function toggleAdminCharts(btn) {
-      const section = document.getElementById('adminChartsSection');
-      if (!section) return;
-      let hidden;
-      if (section.classList.contains('d-none')) {
-        section.classList.remove('d-none');
-        hidden = false;
-      } else {
-        section.classList.add('d-none');
-        hidden = true;
-      }
-      document.getElementById('adminChartToggleLbl').textContent = hidden ? 'Charts' : 'Hide Charts';
-      btn.classList.toggle('btn-outline-primary', hidden);
-      btn.classList.toggle('btn-primary', !hidden);
-    }
+    searchInput?.addEventListener('input', applyFilters);
+    batchFilter?.addEventListener('change', applyFilters);
+  })();
 
-    const chartDefaults = {
-      font: {family: "'Inter', sans-serif", size: 12},
-      color: '#6c757d',
-    };
-    Chart.defaults.font = chartDefaults.font;
-    Chart.defaults.color = chartDefaults.color;
+  // Faculty Charts Initializer
+  (function initFacultyCharts() {
+    const p = ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#0dcaf0', '#6f42c1', '#fd7e14'];
+    Chart.defaults.font = {family: "'Inter', sans-serif", size: 11};
+    Chart.defaults.color = '#6c757d';
 
-    const palette = [
-      '#0d6efd', '#198754', '#ffc107', '#dc3545', '#0dcaf0',
-      '#6f42c1', '#fd7e14', '#20c997', '#6610f2', '#d63384',
-    ];
-
-    <?php if (!empty($chartFaculty)): // Bar Chart: Classes per Faculty ?>
-    new Chart(document.getElementById('chartFacultyBar'), {
-      type: 'bar',
-      data: {
-        labels: <?php echo json_encode(value: array_keys(array: $chartFaculty)); ?>,
-        datasets: [{
-          label: 'Classes',
-          data:  <?php echo json_encode(value: array_values(array: $chartFaculty)); ?>,
-          backgroundColor: palette[0] + '33',
-          borderColor: palette[0],
-          borderWidth: 2,
-          borderRadius: 6,
-        }]
-      },
-      options: {
-        indexAxis: 'y',
-        responsive: true,
-        plugins: {legend: {display: false}},
-        scales: {
-          x: {beginAtZero: true, ticks: {stepSize: 1}, grid: {color: '#f1f3f5'}},
-          y: {grid: {display: false}},
-        }
-      }
-    });
-    <?php endif; ?>
-
-    <?php if (!empty($chartBatch)): // Donut Chart: Classes per Batch ──?>
-    new Chart(document.getElementById('chartBatchDonut'), {
-      type: 'doughnut',
-      data: {
-        labels: <?php echo json_encode(value: array_keys(array: $chartBatch)); ?>,
-        datasets: [{
-          data:            <?php echo json_encode(value: array_values(array: $chartBatch)); ?>,
-          backgroundColor: palette.map(c => c + 'cc'),
-          borderColor: palette,
-          borderWidth: 2,
-        }]
-      },
-      options: {
-        responsive: true,
-        cutout: '65%',
-        plugins: {
-          legend: {position: 'bottom', labels: {boxWidth: 12, padding: 16}}
-        }
-      }
-    });
-    <?php endif; ?>
-
-    new Chart(document.getElementById('chartTimeline'), { // Line Chart: Timeline
+    <?php if (!empty($facultyDailyClassRecords)): ?>
+    new Chart(document.getElementById('fChartTimeline'), {
       type: 'line',
       data: {
-        labels: <?php echo json_encode(value: array_keys(array: $chartTimeline)); ?>,
+        labels: <?php echo json_encode(value: array_keys(array: $fChartTimeline)); ?>,
         datasets: [{
-          label: 'Classes Logged',
-          data:  <?php echo json_encode(value: array_values(array: $chartTimeline)); ?>,
-          borderColor: palette[0],
-          backgroundColor: palette[0] + '1a',
-          borderWidth: 2,
-          pointRadius: 3,
-          pointHoverRadius: 5,
-          fill: true,
-          tension: 0.35,
+          label: 'Classes',
+          data:            <?php echo json_encode(value: array_values(array: $fChartTimeline)); ?>,
+          borderColor: p[0], backgroundColor: p[0] + '1a',
+          borderWidth: 2, pointRadius: 2, fill: true, tension: 0.35
         }]
       },
       options: {
-        responsive: true,
-        plugins: {legend: {display: false}},
+        responsive: true, plugins: {legend: {display: false}},
         scales: {
           x: {
-            grid: {display: false},
-            ticks: {
-              maxTicksLimit: 7,
-              callback: function (val) {
-                return this.getLabelForValue(val).slice(5); // show MM-DD
+            grid: {display: false}, ticks: {
+              maxTicksLimit: 6, callback(v) {
+                return this.getLabelForValue(v).slice(5);
               }
             }
           },
@@ -1413,77 +1235,255 @@
       }
     });
 
-    <?php if ($adminStats['total_classes'] > 0): // Bar: Quality Distribution ?>
-    new Chart(document.getElementById('chartQuality'), {
+    <?php if (!empty($fChartSubject)): ?>
+    new Chart(document.getElementById('fChartSubjectBar'), {
       type: 'bar',
       data: {
-        labels: <?php echo json_encode(value: array_keys(array: $chartQuality)); ?>,
+        labels: <?php echo json_encode(value: array_keys(array: $fChartSubject)); ?>,
         datasets: [{
-          label: 'Entries',
-          data:  <?php echo json_encode(value: array_values(array: $chartQuality)); ?>,
-          backgroundColor: [
-            palette[3] + 'cc',   // <10   — Danger
-            palette[2] + 'cc',   // 10-29 — Warning
-            palette[0] + 'cc',   // 30-59 — Primary
-            palette[1] + 'cc',   // 60-99 — Success
-            palette[1],          // 100+  — Success Solid
-          ],
-          borderRadius: 6,
+          data: <?php echo json_encode(value: array_values(array: $fChartSubject)); ?>,
+          backgroundColor: p.map(c => c + '44'), borderColor: p, borderWidth: 2, borderRadius: 5
         }]
       },
       options: {
-        responsive: true,
-        plugins: {legend: {display: false}},
-        scales: {
-          x: {grid: {display: false}},
-          y: {beginAtZero: true, ticks: {stepSize: 1}, grid: {color: '#f1f3f5'}}
-        }
+        indexAxis: 'y', responsive: true, plugins: {legend: {display: false}},
+        scales: {x: {beginAtZero: true, ticks: {stepSize: 1}, grid: {color: '#f1f3f5'}}, y: {grid: {display: false}}}
       }
     });
     <?php endif; ?>
 
-    (function initAdminFilter() { // Admin Table: Multi Filter
-      /** @type {HTMLInputElement} */
-      const searchInput = document.getElementById('adminSearchInput');
-      /** @type {HTMLSelectElement} */
-      const facultyFilter = document.getElementById('adminFacultyFilter');
-      /** @type {HTMLSelectElement} */
-      const qualityFilter = document.getElementById('adminQualityFilter');
-      const tableBody = document.getElementById('adminRecordsTableBody');
-      const noResults = document.getElementById('adminNoResults');
-      const badge = document.getElementById('adminRecordCountBadge');
-      if (!tableBody) return;
-
-      function applyFilters() {
-        const query = (searchInput?.value || '').toLowerCase();
-        const faculty = facultyFilter?.value || '';
-        const quality = qualityFilter?.value || '';
-        const rows = tableBody.querySelectorAll('tr');
-        let visible = 0;
-
-        rows.forEach(row => {
-          const matchSearch = !query ||
-            (row.dataset.searchFaculty || '').includes(query) ||
-            (row.dataset.searchChapter || '').includes(query) ||
-            (row.dataset.searchTopic || '').includes(query) ||
-            (row.dataset.searchBatch || '').includes(query);
-          const matchFaculty = !faculty || row.dataset.facultyUc === faculty;
-          const matchQuality = !quality || row.dataset.quality === quality;
-          const show = matchSearch && matchFaculty && matchQuality;
-          row.classList.toggle('d-none', !show);
-          if (show) visible++;
-        });
-
-        noResults?.classList.toggle('d-none', visible > 0);
-        if (badge) badge.textContent = `${visible} ${visible === 1 ? 'Entry' : 'Entries'}`;
+    <?php if (!empty($fChartBatch)): ?>
+    new Chart(document.getElementById('fChartBatchBar'), {
+      type: 'bar',
+      data: {
+        labels: <?php echo json_encode(value: array_keys(array: $fChartBatch)); ?>,
+        datasets: [{
+          data: <?php echo json_encode(value: array_values(array: $fChartBatch)); ?>,
+          backgroundColor: p.map(c => c + '44'), borderColor: p, borderWidth: 2, borderRadius: 5
+        }]
+      },
+      options: {
+        indexAxis: 'y', responsive: true, plugins: {legend: {display: false}},
+        scales: {x: {beginAtZero: true, ticks: {stepSize: 1}, grid: {color: '#f1f3f5'}}, y: {grid: {display: false}}}
       }
-
-      searchInput?.addEventListener('input', applyFilters);
-      facultyFilter?.addEventListener('change', applyFilters);
-      qualityFilter?.addEventListener('change', applyFilters);
-    })();
-
+    });
     <?php endif; ?>
-  </script>
+
+    new Chart(document.getElementById('fChartQuality'), {
+      type: 'bar',
+      data: {
+        labels: <?php echo json_encode(value: array_keys(array: $fChartQuality)); ?>,
+        datasets: [{
+          data: <?php echo json_encode(value: array_values(array: $fChartQuality)); ?>,
+          backgroundColor: [p[3] + 'cc', p[2] + 'cc', p[0] + 'cc', p[1] + 'cc', p[1]], borderRadius: 5
+        }]
+      },
+      options: {
+        responsive: true, plugins: {legend: {display: false}},
+        scales: {x: {grid: {display: false}}, y: {beginAtZero: true, ticks: {stepSize: 1}, grid: {color: '#f1f3f5'}}}
+      }
+    });
+    <?php endif; ?>
+  })();
+
+  function toggleFacultyCharts(btn) {
+    const section = document.getElementById('fChartsSection');
+    if (!section) return;
+    let hidden;
+    if (section.classList.contains('d-none')) {
+      section.classList.remove('d-none');
+      hidden = false;
+    } else {
+      section.classList.add('d-none');
+      hidden = true;
+    }
+    document.getElementById('fChartToggleLbl').textContent = hidden ? 'Charts' : 'Hide';
+    btn.classList.toggle('btn-outline-primary', hidden);
+    btn.classList.toggle('btn-primary', !hidden);
+  }
+
+  <?php elseif ($isAdmin): // Admin Charts ?>
+  function toggleAdminCharts(btn) {
+    const section = document.getElementById('adminChartsSection');
+    if (!section) return;
+    let hidden;
+    if (section.classList.contains('d-none')) {
+      section.classList.remove('d-none');
+      hidden = false;
+    } else {
+      section.classList.add('d-none');
+      hidden = true;
+    }
+    document.getElementById('adminChartToggleLbl').textContent = hidden ? 'Charts' : 'Hide Charts';
+    btn.classList.toggle('btn-outline-primary', hidden);
+    btn.classList.toggle('btn-primary', !hidden);
+  }
+
+  const chartDefaults = {
+    font: {family: "'Inter', sans-serif", size: 12},
+    color: '#6c757d',
+  };
+  Chart.defaults.font = chartDefaults.font;
+  Chart.defaults.color = chartDefaults.color;
+
+  const palette = [
+    '#0d6efd', '#198754', '#ffc107', '#dc3545', '#0dcaf0',
+    '#6f42c1', '#fd7e14', '#20c997', '#6610f2', '#d63384',
+  ];
+
+  <?php if (!empty($chartFaculty)): // Bar Chart: Classes per Faculty ?>
+  new Chart(document.getElementById('chartFacultyBar'), {
+    type: 'bar',
+    data: {
+      labels: <?php echo json_encode(value: array_keys(array: $chartFaculty)); ?>,
+      datasets: [{
+        label: 'Classes',
+        data:  <?php echo json_encode(value: array_values(array: $chartFaculty)); ?>,
+        backgroundColor: palette[0] + '33',
+        borderColor: palette[0],
+        borderWidth: 2,
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      plugins: {legend: {display: false}},
+      scales: {
+        x: {beginAtZero: true, ticks: {stepSize: 1}, grid: {color: '#f1f3f5'}},
+        y: {grid: {display: false}},
+      }
+    }
+  });
+  <?php endif; ?>
+
+  <?php if (!empty($chartBatch)): // Donut Chart: Classes per Batch ──?>
+  new Chart(document.getElementById('chartBatchDonut'), {
+    type: 'doughnut',
+    data: {
+      labels: <?php echo json_encode(value: array_keys(array: $chartBatch)); ?>,
+      datasets: [{
+        data:            <?php echo json_encode(value: array_values(array: $chartBatch)); ?>,
+        backgroundColor: palette.map(c => c + 'cc'),
+        borderColor: palette,
+        borderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '65%',
+      plugins: {
+        legend: {position: 'bottom', labels: {boxWidth: 12, padding: 16}}
+      }
+    }
+  });
+  <?php endif; ?>
+
+  new Chart(document.getElementById('chartTimeline'), { // Line Chart: Timeline
+    type: 'line',
+    data: {
+      labels: <?php echo json_encode(value: array_keys(array: $chartTimeline)); ?>,
+      datasets: [{
+        label: 'Classes Logged',
+        data:  <?php echo json_encode(value: array_values(array: $chartTimeline)); ?>,
+        borderColor: palette[0],
+        backgroundColor: palette[0] + '1a',
+        borderWidth: 2,
+        pointRadius: 3,
+        pointHoverRadius: 5,
+        fill: true,
+        tension: 0.35,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {legend: {display: false}},
+      scales: {
+        x: {
+          grid: {display: false},
+          ticks: {
+            maxTicksLimit: 7,
+            callback: function (val) {
+              return this.getLabelForValue(val).slice(5); // show MM-DD
+            }
+          }
+        },
+        y: {beginAtZero: true, ticks: {stepSize: 1}, grid: {color: '#f1f3f5'}}
+      }
+    }
+  });
+
+  <?php if ($adminStats['total_classes'] > 0): // Bar: Quality Distribution ?>
+  new Chart(document.getElementById('chartQuality'), {
+    type: 'bar',
+    data: {
+      labels: <?php echo json_encode(value: array_keys(array: $chartQuality)); ?>,
+      datasets: [{
+        label: 'Entries',
+        data:  <?php echo json_encode(value: array_values(array: $chartQuality)); ?>,
+        backgroundColor: [
+          palette[3] + 'cc',   // <10   — Danger
+          palette[2] + 'cc',   // 10-29 — Warning
+          palette[0] + 'cc',   // 30-59 — Primary
+          palette[1] + 'cc',   // 60-99 — Success
+          palette[1],          // 100+  — Success Solid
+        ],
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {legend: {display: false}},
+      scales: {
+        x: {grid: {display: false}},
+        y: {beginAtZero: true, ticks: {stepSize: 1}, grid: {color: '#f1f3f5'}}
+      }
+    }
+  });
+  <?php endif; ?>
+
+  (function initAdminFilter() { // Admin Table: Multi Filter
+    /** @type {HTMLInputElement} */
+    const searchInput = document.getElementById('adminSearchInput');
+    /** @type {HTMLSelectElement} */
+    const facultyFilter = document.getElementById('adminFacultyFilter');
+    /** @type {HTMLSelectElement} */
+    const qualityFilter = document.getElementById('adminQualityFilter');
+    const tableBody = document.getElementById('adminRecordsTableBody');
+    const noResults = document.getElementById('adminNoResults');
+    const badge = document.getElementById('adminRecordCountBadge');
+    if (!tableBody) return;
+
+    function applyFilters() {
+      const query = (searchInput?.value || '').toLowerCase();
+      const faculty = facultyFilter?.value || '';
+      const quality = qualityFilter?.value || '';
+      const rows = tableBody.querySelectorAll('tr');
+      let visible = 0;
+
+      rows.forEach(row => {
+        const matchSearch = !query ||
+          (row.dataset.searchFaculty || '').includes(query) ||
+          (row.dataset.searchChapter || '').includes(query) ||
+          (row.dataset.searchTopic || '').includes(query) ||
+          (row.dataset.searchBatch || '').includes(query);
+        const matchFaculty = !faculty || row.dataset.facultyUc === faculty;
+        const matchQuality = !quality || row.dataset.quality === quality;
+        const show = matchSearch && matchFaculty && matchQuality;
+        row.classList.toggle('d-none', !show);
+        if (show) visible++;
+      });
+
+      noResults?.classList.toggle('d-none', visible > 0);
+      if (badge) badge.textContent = `${visible} ${visible === 1 ? 'Entry' : 'Entries'}`;
+    }
+
+    searchInput?.addEventListener('input', applyFilters);
+    facultyFilter?.addEventListener('change', applyFilters);
+    qualityFilter?.addEventListener('change', applyFilters);
+  })();
+
+  <?php endif; ?>
+</script>
 
 <?php require_once __DIR__ . '/../components/accounts/footer.php'; ?>

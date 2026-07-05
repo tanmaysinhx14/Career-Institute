@@ -18,7 +18,7 @@
     $activeSessionID = $_SESSION['sessionID'] ?? null;
 
     if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken();
+      unsetCsrfToken(token: $csrfToken);
 
       // Deactivates the current student account and clears active sessions.
       deactivateStudentAccount(db1: $db1, db2: $db2, currentUsercode: $_SESSION['usercode'], activeSessionID: $activeSessionID, userRecord: $userRecord);

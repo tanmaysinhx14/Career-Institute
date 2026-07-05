@@ -120,8 +120,6 @@
    * CI-FACM-DB_W-002   | Faculty Manager       | functions/workers/facultyManager.php      | Faculty account create retries are exhausted.                  | error
    * CI-FACM-DB_W-003   | Faculty Manager       | functions/workers/facultyManager.php      | Faculty record update fails.                                   | error
    * CI-FACM-DB_W-004   | Faculty Manager       | functions/workers/facultyManager.php      | Faculty record update retries are exhausted.                   | error
-   * CI-FACM-DB_W-005   | Faculty Manager       | functions/workers/facultyManager.php      | Faculty record delete fails.                                   | error
-   * CI-FACM-DB_W-006   | Faculty Manager       | functions/workers/facultyManager.php      | Faculty record delete retries are exhausted.                   | error
    * CI-FACM-DB_R-001   | Faculty Manager       | functions/workers/facultyManager.php      | Faculty record fetch fails.                                    | error
    * CI-FACM-DB_R-002   | Faculty Manager       | functions/workers/facultyManager.php      | Faculty record fetch retries are exhausted.                    | error
    * CI-FACM-DB_R-003   | Faculty Manager       | functions/workers/facultyManager.php      | Faculty duplicate check fails.                                 | error
@@ -166,6 +164,8 @@
    * CI-FUNC-DB_W-006   | Functions             | functions/utility/sessionHandler.php      | Remember-me data deletion retries are exhausted.               | error
    * CI-FUNC-DB_W-007   | Functions             | functions/utility/sessionHandler.php      | Remember-me device specific deletion fails.                    | error
    * CI-FUNC-DB_W-008   | Functions             | functions/utility/sessionHandler.php      | Remember-me device specific deletion retries are exhausted.    | error
+   * CI-FUNC-DB_T-005   | Functions             | functions/utility/sessionHandler.php      | Saving Device Details fails.                                   | error
+   * CI-FUNC-DB_T-006   | Functions             | functions/utility/sessionHandler.php      | Saving Device Details retries are exhausted.                   | error
    * CI-FUNC-SV-001     | Routines              | functions/mail/mailer.php                 | Mailer bootstrap configuration fails.                          | error
    * CI-FUNC-DB_W-009   | Functions             | functions/mail/mailer.php                 | Queuing email record fails.                                    | error
    * CI-FUNC-DB_W-010   | Functions             | functions/mail/mailer.php                 | Queuing email record retries are exhausted.                    | error
@@ -226,16 +226,18 @@
    * CI-TSTR-DB_R-010   | Test Results          | functions/workers/testResults.php         | Student monthly trend fetch retries are exhausted.             | error
    * CI-TSTR-DB_R-011   | Test Results          | functions/workers/testResults.php         | Student subject trend fetch fails.                             | error
    * CI-TSTR-DB_R-012   | Test Results          | functions/workers/testResults.php         | Student subject trend fetch retries are exhausted.             | error
-   * CI-TSTR-DB_R-013   | Test Results          | functions/workers/testResults.php         | Cached Batch Rank Table fetch fails.                          | error
-   * CI-TSTR-DB_R-014   | Test Results          | functions/workers/testResults.php         | Cached Batch Rank Table fetch retries are exhausted.          | error
+   * CI-TSTR-DB_R-013   | Test Results          | functions/workers/testResults.php         | Cached Batch Rank Table fetch fails.                           | error
+   * CI-TSTR-DB_R-014   | Test Results          | functions/workers/testResults.php         | Cached Batch Rank Table fetch retries are exhausted.           | error
    * CI-TSTR-DB_R-015   | Test Results          | functions/workers/testResults.php         | Yearly Batch Test record fetch fails.                          | error
    * CI-TSTR-DB_R-016   | Test Results          | functions/workers/testResults.php         | Yearly Batch Test record fetch retries are exhausted.          | error
    *
    * CI-USRM-DB_W-001   | User Manager          | functions/workers/userManager.php         | Student record update fails.                                   | error
-   * CI-USRM-DB_W-002   | User Manager          | functions/workers/userManager.php         | Faculty record update fails.                                   | error
+   * CI-USRM-DB_W-002   | User Manager          | functions/workers/userManager.php         | Student record update retries are exhausted.                   | error
+   * CI-USRM-DB_T-001   | User Manager          | functions/workers/userManager.php         | Faculty record update fails.                                   | error
+   * CI-USRM-DB_T-002   | User Manager          | functions/workers/userManager.php         | Faculty record update retries are exhausted.                   | error
    * CI-USRM-DB_W-003   | User Manager          | functions/workers/userManager.php         | Student record delete fails.                                   | error
    * CI-USRM-DB_W-004   | User Manager          | functions/workers/userManager.php         | Faculty record delete fails.                                   | error
-   * CI-USRM-DB_R-001   | User Manager          | functions/workers/userManager.php         | Student record fetch fails.
+   * CI-USRM-DB_R-001   | User Manager          | functions/workers/userManager.php         | Student record fetch fails.                                    | error
    * CI-USRM-DB_R-002   | User Manager          | functions/workers/userManager.php         | Student record fetch retries are exhausted.                    | error
    * CI-USRM-DB_R-003   | User Manager          | functions/workers/userManager.php         | Faculty record fetch fails.                                    | error
    * CI-USRM-DB_R-004   | User Manager          | functions/workers/userManager.php         | Faculty record fetch retries are exhausted.                    | error
@@ -848,22 +850,6 @@
     'public_msg' => 'We could not update the faculty record right now. Please try again.',
     'severity' => 'error'];
 
-  const ERR_FACM_DB_W_005 = [
-    'code' => 'CI-FACM-DB_W-005',
-    'module' => 'Faculty Manager',
-    'type' => 'DB_W',
-    'admin_msg' => 'Faculty record delete fails.',
-    'public_msg' => 'We could not delete the faculty record right now. Please try again.',
-    'severity' => 'error'];
-
-  const ERR_FACM_DB_W_006 = [
-    'code' => 'CI-FACM-DB_W-006',
-    'module' => 'Faculty Manager',
-    'type' => 'DB_W',
-    'admin_msg' => 'Faculty record delete retries are exhausted.',
-    'public_msg' => 'We could not delete the faculty record right now. Please try again.',
-    'severity' => 'error'];
-
   const ERR_FACM_DB_R_001 = [
     'code' => 'CI-FACM-DB_R-001',
     'module' => 'Faculty Manager',
@@ -1234,6 +1220,29 @@
     'public_msg' => 'We encountered an error removing this device from your account. Please try again.',
     'severity' => 'error'
   ];
+  const ERR_FUNC_DB_T_005 = [
+    'code' => 'CI-FUNC-DB_T-005',
+    'module' => 'Functions',
+    'type' => 'DB_T',
+    'admin_msg' => 'Save Device Details fails.',
+    'public_msg' => 'We could not save your device details right now. Please try again.',
+    'severity' => 'error'
+  ];
+  const ERR_FUNC_DB_T_006 = [
+    'code' => 'CI-FUNC-DB_T-005',
+    'module' => 'Functions',
+    'type' => 'DB_T',
+    'admin_msg' => 'Save Device Details fails.',
+    'public_msg' => 'We could not save your device details right now. Please try again.',
+    'severity' => 'error'
+  ];
+  const ERR_FUNC_SV_001 = [
+    'code' => 'CI-FUNC-SV-001',
+    'module' => 'Functions',
+    'type' => 'SV',
+    'admin_msg' => 'Configured mailer setup fails.',
+    'public_msg' => 'We could not prepare the email right now.',
+    'severity' => 'error'];
 
   const ERR_FUNC_DB_W_009 = [
     'code' => 'CI-FUNC-DB_W-009',
@@ -1252,14 +1261,6 @@
     'public_msg' => 'We could not queue the email right now. Please try again.',
     'severity' => 'error'
   ];
-
-  const ERR_FUNC_SV_001 = [
-    'code' => 'CI-FUNC-SV-001',
-    'module' => 'Functions',
-    'type' => 'SV',
-    'admin_msg' => 'Configured mailer setup fails.',
-    'public_msg' => 'We could not prepare the email right now.',
-    'severity' => 'error'];
 
   const ERR_FUNC_SV_002 = [
     'code' => 'CI-FUNC-SV-002',
@@ -1714,7 +1715,23 @@
     'code' => 'CI-USRM-DB_W-002',
     'module' => 'User Manager',
     'type' => 'DB_W',
+    'admin_msg' => 'Student record update retries are exhausted.',
+    'public_msg' => 'We could not update the student record right now. Please try again.',
+    'severity' => 'error'];
+
+  const ERR_USRM_DB_T_001 = [
+    'code' => 'CI-USRM-DB_T-001',
+    'module' => 'User Manager',
+    'type' => 'DB_W',
     'admin_msg' => 'Faculty record update fails.',
+    'public_msg' => 'We could not update the faculty record right now. Please try again.',
+    'severity' => 'error'];
+
+  const ERR_USRM_DB_T_002 = [
+    'code' => 'CI-USRM-DB_T-001',
+    'module' => 'User Manager',
+    'type' => 'DB_W',
+    'admin_msg' => 'Faculty record update retries are exhausted.',
     'public_msg' => 'We could not update the faculty record right now. Please try again.',
     'severity' => 'error'];
 

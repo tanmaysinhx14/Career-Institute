@@ -2,7 +2,11 @@
   require __DIR__ . '/../bootstrap.php';
 
   $bootstrapData = bootstrapAccounts(
-    options: ['require_login' => true, 'required_roles' => ['admin']]);
+    options: [
+      'require_login' => true,
+      'required_roles' => ['admin']
+    ]
+  );
 
   extract(array: $bootstrapData);
 
@@ -20,7 +24,7 @@
     $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
     if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken();
+      unsetCsrfToken(token: $csrfToken);
 
       $fetchedUserRecord = null;
 
@@ -53,7 +57,7 @@
     $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
     if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken();
+      unsetCsrfToken(token: $csrfToken);
 
       // Deletes Approval User Record
       deleteApprovalUser(db1: $db1, deleteEmail: $deleteEmail, db2: $db2);

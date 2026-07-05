@@ -18,6 +18,7 @@
     $mail->Password = $password;
     $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
     $mail->Port = (int)($_ENV['ML1_PORT'] ?? getenv(name: 'ML1_PORT') ?: 587);
+
     try {
       $mail->setFrom(
         address: $_ENV['ML1_FROM_ADDRESS'] ?? getenv(name: 'ML1_FROM_ADDRESS') ?: 'mail@careerinstitute.co.in', name: $_ENV['ML1_FROM_NAME'] ?? getenv(name: 'ML1_FROM_NAME') ?: 'Career Institute');
@@ -31,6 +32,7 @@
         url: getCurrentURL(),
         detail: 'Mailer Function Error: ' . $ex->getMessage()
       );
+      throw new RuntimeException(message: 'Mail Parsing Error.');
     }
 
     return $mail;
@@ -242,7 +244,7 @@
                           <tr>
                             <td align="center">
                               <a href="https://careerinstitute.co.in/" target="_blank"
-                                style="display:inline-block; padding:14px 32px; background-color:#007BFF; color:#ffffff; font-size:15px; font-weight:600; text-decoration:none; border-radius:6px; letter-spacing:0.5px;">
+                                style="display:inline-block; padding:14px 32px; background-color:#007BFF; color:#ffffff; font-size:15px; font-weight:600; text-decoration:none; border-radius:6px; letter-spacing:1px;">
                                 Log In Now
                               </a>
                             </td>

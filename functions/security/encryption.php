@@ -147,9 +147,10 @@
       if (hash_equals(known_string: $expectedMac, user_string: $mac)) {
         return openssl_decrypt(data: $cipherText, cipher_algo: 'AES-256-CBC', passphrase: $normalizedKey, options: OPENSSL_RAW_DATA, iv: $iv);
       }
+
+      return false;
     }
 
-    // Legacy payload support: IV + ciphertext without MAC.
     $iv = substr(string: $decodedData, offset: 0, length: 16);
     $cipherText = substr(string: $decodedData, offset: 16);
 

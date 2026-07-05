@@ -1,7 +1,12 @@
 <?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts(options: ['require_login' => true, 'required_roles' => ['student', 'faculty', 'admin']]);
+  $bootstrapData = bootstrapAccounts(
+    options: [
+      'require_login' => true,
+      'required_roles' => ['student', 'faculty', 'admin']
+    ]
+  );
 
   extract(array: $bootstrapData);
 
@@ -9,7 +14,9 @@
 ?>
 
 <?php // Backend for Dashboard
-  $dashboardNotifications = fetchDashboardNotifications(db2: $db2, role: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null), userRecord: $userRecord);
+  $dashboardNotifications = fetchDashboardNotifications(db2: $db2,
+                                                        role: $currentUserRole,
+                                                        userRecord: $userRecord);
 ?>
 
 <?php // Headers
@@ -688,82 +695,82 @@
 
 <?php endif ?>
 
-  <!-- NOTIFICATION DIALOG -->
-  <dialog class="ci-dialog" id="notifDialog">
-    <div class="ci-dialog__header">
-      <h5 class="fw-semibold mb-0">Notifications</h5>
-      <button class="ci-dialog__close" onclick="closeDialog('notifDialog')"></button>
-    </div>
+<!-- NOTIFICATION DIALOG -->
+<dialog class="ci-dialog" id="notifDialog">
+  <div class="ci-dialog__header">
+    <h5 class="fw-semibold mb-0">Notifications</h5>
+    <button class="ci-dialog__close" onclick="closeDialog('notifDialog')"></button>
+  </div>
 
-    <div class="ci-dialog__body">
+  <div class="ci-dialog__body">
 
-      <?php if (!empty($dashboardNotifications)): ?>
-        <div class="d-flex flex-column gap-3">
+    <?php if (!empty($dashboardNotifications)): ?>
+      <div class="d-flex flex-column gap-3">
 
-          <?php foreach ($dashboardNotifications as $notif):
-            $notificationHeading = escapeOutput(value: decodeOutput(value: $notif['notification_heading'] ?? ''));
-            $notificationSubject = escapeOutput(value: decodeOutput(value: $notif['notification_subheading'] ?? ''));
-            $notificationExpiry = $notif['notification_expire_timestamp'] ?? '';
-            $notificationExpiresIn = $notificationExpiry ? ceil(num: (strtotime(datetime: $nExpiry) - time()) / 86400) : null;
-            ?>
+        <?php foreach ($dashboardNotifications as $notif):
+          $notificationHeading = escapeOutput(value: decodeOutput(value: $notif['notification_heading'] ?? ''));
+          $notificationSubject = escapeOutput(value: decodeOutput(value: $notif['notification_subheading'] ?? ''));
+          $notificationExpiry = $notif['notification_expire_timestamp'] ?? '';
+          $notificationExpiresIn = $notificationExpiry ? ceil(num: (strtotime(datetime: $nExpiry) - time()) / 86400) : null;
+          ?>
 
-            <div class="border rounded-3 p-3">
-              <div class="fw-semibold"><?php echo $notificationHeading; ?></div>
-              <div class="text-body-secondary fs-sm mt-1"><?php echo $notificationSubject; ?></div>
-            </div>
+          <div class="border rounded-3 p-3">
+            <div class="fw-semibold"><?php echo $notificationHeading; ?></div>
+            <div class="text-body-secondary fs-sm mt-1"><?php echo $notificationSubject; ?></div>
+          </div>
 
-          <?php endforeach; ?>
+        <?php endforeach; ?>
 
-        </div>
-      <?php else: ?>
-        <div class="text-center py-5 text-body-secondary">
-          No notifications available
-        </div>
-      <?php endif; ?>
+      </div>
+    <?php else: ?>
+      <div class="text-center py-5 text-body-secondary">
+        No notifications available
+      </div>
+    <?php endif; ?>
 
-    </div>
+  </div>
 
-    <div class="ci-dialog__footer">
-      <button
-        class="btn btn-outline-secondary rounded-pill px-4"
-        onclick="closeDialog('notifDialog')">
-        Close
-      </button>
-    </div>
-  </dialog>
+  <div class="ci-dialog__footer">
+    <button
+      class="btn btn-outline-secondary rounded-pill px-4"
+      onclick="closeDialog('notifDialog')">
+      Close
+    </button>
+  </div>
+</dialog>
 
-  <script type="text/javascript">
-    function openDialog(id) {
-      const dialog = document.getElementById(id);
-      if (dialog instanceof HTMLDialogElement) {
-        dialog.showModal();
-      }
+<script type="text/javascript">
+  function openDialog(id) {
+    const dialog = document.getElementById(id);
+    if (dialog instanceof HTMLDialogElement) {
+      dialog.showModal();
     }
+  }
 
-    function closeDialog(id) {
-      const dialog = document.getElementById(id);
-      if (dialog instanceof HTMLDialogElement) {
-        dialog.close();
-      }
+  function closeDialog(id) {
+    const dialog = document.getElementById(id);
+    if (dialog instanceof HTMLDialogElement) {
+      dialog.close();
     }
-  </script>
+  }
+</script>
 
-  <script type="text/javascript">
-    function dismissNotif(index) {
-      const el = document.getElementById('notif-' + index);
-      if (el instanceof HTMLElement) {
-        el.style.transition = 'opacity .2s ease, transform .2s ease';
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(-6px)';
-        setTimeout(function () {
-          el.remove();
-          const list = document.getElementById('notifList');
-          if (list && !list.querySelector('.card')) {
-            list.closest('.container').remove();
-          }
-        }, 200);
-      }
+<script type="text/javascript">
+  function dismissNotif(index) {
+    const el = document.getElementById('notif-' + index);
+    if (el instanceof HTMLElement) {
+      el.style.transition = 'opacity .2s ease, transform .2s ease';
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(-6px)';
+      setTimeout(function () {
+        el.remove();
+        const list = document.getElementById('notifList');
+        if (list && !list.querySelector('.card')) {
+          list.closest('.container').remove();
+        }
+      }, 200);
     }
-  </script>
+  }
+</script>
 
 <?php require_once __DIR__ . '/../components/accounts/footer.php'; ?>

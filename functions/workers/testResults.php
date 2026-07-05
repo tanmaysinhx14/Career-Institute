@@ -483,12 +483,12 @@
       try {
         $stmt = $db2->prepare(
           query: "SELECT DATE_FORMAT(td.test_date, '%Y-%m') AS ym,
-                      AVG(ts.marks_obtained / td.full_marks * 100) AS avg_pct
-               FROM test_scores ts
-               JOIN test_definitions td ON td.test_id = ts.test_id
-               WHERE ts.student_usercode = :uc
-                 AND td.test_date BETWEEN :start AND :end
-               GROUP BY ym");
+                         AVG(COALESCE(ts.marks_obtained, 0) / td.full_marks * 100) AS avg_pct
+                  FROM test_scores ts
+                  JOIN test_definitions td ON td.test_id = ts.test_id
+                  WHERE ts.student_usercode = :uc
+                    AND td.test_date BETWEEN :start AND :end
+                  GROUP BY ym");
         $stmt->bindValue(param: ':uc', value: $studentUsercode);
         $stmt->bindValue(param: ':start', value: $start);
         $stmt->bindValue(param: ':end', value: $end);
@@ -543,14 +543,14 @@
       try {
         $stmt = $db2->prepare(
           query: "SELECT td.subject,
-                      DATE_FORMAT(td.test_date, '%Y-%m') AS ym,
-                      AVG(ts.marks_obtained / td.full_marks * 100) AS avg_pct
-               FROM test_scores ts
-               JOIN test_definitions td ON td.test_id = ts.test_id
-               WHERE ts.student_usercode = :uc
-                 AND td.test_date BETWEEN :start AND :end
-               GROUP BY td.subject, ym
-               ORDER BY ym");
+                        DATE_FORMAT(td.test_date, '%Y-%m') AS ym,
+                        AVG(COALESCE(ts.marks_obtained, 0) / td.full_marks * 100) AS avg_pct
+                  FROM test_scores ts
+                  JOIN test_definitions td ON td.test_id = ts.test_id
+                  WHERE ts.student_usercode = :uc
+                    AND td.test_date BETWEEN :start AND :end
+                  GROUP BY td.subject, ym
+                  ORDER BY ym");
         $stmt->bindValue(param: ':uc', value: $studentUsercode);
         $stmt->bindValue(param: ':start', value: $start);
         $stmt->bindValue(param: ':end', value: $end);
@@ -617,14 +617,15 @@
           $result[$row['subject']] = ['self' => null, 'class' => round(num: (float)$row['avg_pct'], precision: 1)];
         }
 
+        // 3. In fetchSubjectWiseClassComparison() (Update $selfStmt only; $classStmt is already correct)
         $selfStmt = $db2->prepare(
-          query: "SELECT td.subject, AVG(ts.marks_obtained / td.full_marks * 100) AS avg_pct
-                 FROM test_scores ts
-                 JOIN test_definitions td ON td.test_id = ts.test_id
-                 WHERE ts.student_usercode = :uc
-                   AND td.batch_code = :batch
-                   AND td.test_date BETWEEN :start AND :end
-                 GROUP BY td.subject");
+          query: "SELECT td.subject, AVG(COALESCE(ts.marks_obtained, 0) / td.full_marks * 100) AS avg_pct
+                  FROM test_scores ts
+                  JOIN test_definitions td ON td.test_id = ts.test_id
+                  WHERE ts.student_usercode = :uc
+                    AND td.batch_code = :batch
+                    AND td.test_date BETWEEN :start AND :end
+                  GROUP BY td.subject");
         $selfStmt->bindValue(param: ':uc', value: $studentUsercode);
         $selfStmt->bindValue(param: ':batch', value: $batchCode);
         $selfStmt->bindValue(param: ':start', value: $start);

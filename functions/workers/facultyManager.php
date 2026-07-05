@@ -347,61 +347,9 @@
    * @return void
    */
   function deleteFacultyRecord(PDO $db1, PDO $db2, int $deleteId): void {
-    $maxRetriesForDeletingFacultyRecord = 3;
+    $usercode = generateUserCode(userRole: 'faculty', id: $deleteId);
 
-    for ($currentAttemptForDeletingFacultyRecord = 1; $currentAttemptForDeletingFacultyRecord <= $maxRetriesForDeletingFacultyRecord; $currentAttemptForDeletingFacultyRecord++) {
-      try {
-        $db1->beginTransaction();
-
-        $generatedUsercode = generateUserCode(userRole: 'faculty', id: $deleteId);
-
-        foreach (['faculty_configurations', 'faculty_timestamps', 'faculty_devicedetails'] as $table) {
-          $stmt = $db1->prepare(query: "DELETE FROM $table WHERE faculty_usercode = :usercode");
-          $stmt->bindValue(param: ':usercode', value: $generatedUsercode);
-          $stmt->execute();
-        }
-
-        $STMT_deleteFacultyDetails = 'DELETE FROM faculty_details WHERE faculty_usercode = :usercode LIMIT 1';
-        $deleteFacultyDetails = $db1->prepare(query: $STMT_deleteFacultyDetails);
-        $deleteFacultyDetails->bindValue(param: ':usercode', value: $generatedUsercode);
-        $deleteFacultyDetails->execute();
-
-        $db1->commit();
-        setToast(message: 'Faculty record deleted successfully.', type: 'success');
-        return;
-
-      } catch (PDOException $ex) {
-        if ($db1->inTransaction()) {
-          $db1->rollBack();
-        }
-
-        if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(
-            db2: $db2,
-            errorCode: ERR_FACM_DB_W_005,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
-            url: getCurrentURL(),
-            detail: 'Error deleting faculty record: ' . $ex->getMessage()
-          );
-          setToast(message: ERR_FACM_DB_W_005['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_W_005['code']);
-          return;
-        }
-
-        if ($currentAttemptForDeletingFacultyRecord === $maxRetriesForDeletingFacultyRecord) {
-          logAppError(
-            db2: $db2,
-            errorCode: ERR_FACM_DB_W_006,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
-            url: getCurrentURL(),
-            detail: 'Error deleting faculty record: Max retry attempts exhausted.'
-          );
-          setToast(message: ERR_FACM_DB_W_006['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_W_006['code']);
-          return;
-        }
-
-        sleep(seconds: 2 ** $currentAttemptForDeletingFacultyRecord);
-      }
+    if (purgeUserEverywhere(db1: $db1, db2: $db2, role: 'faculty', usercode: $usercode)) {
+      setToast(message: 'Faculty record deleted successfully.', type: 'success');
     }
   }

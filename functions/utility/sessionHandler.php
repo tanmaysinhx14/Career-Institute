@@ -592,6 +592,7 @@
     $_SESSION['id'] = $userRecord[$roleMap['id_column']];
     $_SESSION['usercode'] = $userRecord[$roleMap['usercode_column']];
     $_SESSION['email'] = $userRecord[$roleMap['email_column']];
+    $_SESSION['role'] = $userRole;
     $_SESSION['sessionID'] = $generatedSessionID;
 
     return true;

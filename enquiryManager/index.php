@@ -1,7 +1,12 @@
 <?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts(options: ['require_login' => true, 'required_roles' => ['admin'],]);
+  $bootstrapData = bootstrapAccounts(
+    options: [
+      'require_login' => true,
+      'required_roles' => ['admin']
+    ]
+  );
 
   extract(array: $bootstrapData);
 
@@ -9,17 +14,28 @@
 ?>
 
 <?php // Backend for Enquiry Manager
+  $enquirySchemas = [
+    'student_institute' => ['student_name', 'guardian_name', 'batch_details', 'subjects_interested', 'student_address', 'student_mobile_number'],
+    'student_tuition'   => ['student_name', 'guardian_name', 'batch_details', 'subjects_interested', 'preferred_timing_slots', 'tuition_fee_range', 'teacher_gender_preference', 'student_address', 'student_mobile_number'],
+    'faculty_institute' => ['faculty_name', 'faculty_last_qualification', 'faculty_experience', 'classes_interested', 'subjects_interested', 'preferred_timing_slots', 'minimum_tuition_fee', 'teacher_gender'],
+    'faculty_tuition'   => ['faculty_name', 'faculty_last_qualification', 'faculty_experience', 'classes_interested', 'subjects_interested', 'preferred_timing_slots', 'minimum_tuition_fee', 'teacher_gender']
+  ];
+
   if (isset($_POST['submitEnquiryBtn'])) {
     $type = escapeOutput(value: $_POST['enquiry_type'] ?? '');
     $category = escapeOutput(value: $_POST['enquiry_category'] ?? '');
     $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? '');
 
     if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      $data = $_POST;
-      unset($data['csrf_token'], $data['submitEnquiryBtn']);
-      $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+      $schemaKey = $type . '_' . $category;
+      $allowedKeys = $enquirySchemas[$schemaKey] ?? [];
+      $data = [];
 
-      // Submits a new enquiry record.
+      foreach ($allowedKeys as $key) {
+        $data[$key] = escapeOutput(value: $_POST[$key] ?? '');
+      }
+
+      $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
       submitEnquiryRecord(db1: $db1, db2: $db2, type: $type, category: $category, meta: $meta);
     }
     else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');
@@ -33,44 +49,19 @@
 
     if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
       unsetCsrfToken();
-      $data = $_POST;
-      unset($data['csrf_token'], $data['editEnquiryBtn'], $data['edit_enquiry_id'], $data['edit_enquiry_type'], $data['edit_enquiry_category']);
-      $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+      $schemaKey = $editType . '_' . $editCat;
+      $allowedKeys = $enquirySchemas[$schemaKey] ?? [];
+      $data = [];
 
-      // Updates the selected enquiry record.
+      foreach ($allowedKeys as $key) {
+        $data[$key] = escapeOutput(value: $_POST[$key] ?? '');
+      }
+
+      $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
       updateEnquiryRecord(db1: $db1, db2: $db2, editId: $editId, editType: $editType, editCat: $editCat, meta: $meta);
     }
     else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');
   }
-
-  if (isset($_POST['deleteEnquiryBtn'])) {
-    $deleteId = (int)($_POST['delete_enquiry_id'] ?? 0);
-    $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? '');
-
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken();
-
-      // Deletes the selected enquiry record.
-      deleteEnquiryRecord(db1: $db1, db2: $db2, deleteId: $deleteId);
-    }
-    else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');
-  }
-
-  if (isset($_POST['toggleReviewedBtn'])) {
-    $toggleId = (int)($_POST['toggle_enquiry_id'] ?? 0);
-    $newStatus = (int)($_POST['toggle_status'] ?? 0);
-    $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? '');
-
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      // Toggles the reviewed status for the selected enquiry.
-      toggleEnquiryReviewedStatus(db1: $db1, db2: $db2, toggleId: $toggleId, newStatus: $newStatus);
-    }
-    else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');
-  }
-
-  // Fetches all enquiry records for admin review.
-  $enquiryRecords = fetchEnquiryRecords(db1: $db1, db2: $db2);
-  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 ?>
 
 <?php

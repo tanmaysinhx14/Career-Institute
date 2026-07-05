@@ -1,7 +1,11 @@
 <?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts(options: ['guest_only' => true]);
+  $bootstrapData = bootstrapAccounts(
+    options: [
+      'guest_only' => true
+    ]
+  );
 
   extract(array: $bootstrapData);
 
@@ -23,7 +27,7 @@
         setToast(message: 'Page reload detected. Please avoid reloading the page.', type: 'danger');
         break;
       }
-      unsetCsrfToken();
+      unsetCsrfToken(token: $csrfToken);
 
       if (!validateLoginUserRole(role: $userRole)) { // User Role Validation
         setToast(message: 'Invalid user role detected. Unauthorized access is being monitored.', type: 'danger');
@@ -50,7 +54,7 @@
       $rateLimitStatus = getDatabaseRateLimitStatus(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
 
       if (($rateLimitStatus['limited'] ?? false) === true) {
-        $retryMinutes = max(1, (int)ceil(num: (int)($rateLimitStatus['retryAfter'] ?? 0) / 60));
+        $retryMinutes = max(1, (int)ceil(num: (int)($rateLimitStatus['retry_after'] ?? 0) / 60));
         setToast(message: 'Too many login attempts. Please wait about ' . $retryMinutes . ' minutes.', type: 'danger');
         break;
       }
@@ -60,7 +64,7 @@
 
       if (is_null($userRecord)) {
         setToast(message: 'No user found for the provided email address.', type: 'danger');
-        registerDatabaseRateLimitFailure(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
+        registerDatabaseRateLimitFailure(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
         $emailValidationStatus = 'is-invalid';
         $emailHelpText = buildFieldError(message: 'No user exists for the provided email address.');
         break;
@@ -73,7 +77,7 @@
 
         if ($hasUpdatedPassword && !validatePassword(password: $enteredPassword)) {
           setToast(message: 'Please enter a valid password.', type: 'danger');
-          registerDatabaseRateLimitFailure(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
+          registerDatabaseRateLimitFailure(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
           $passwordValidationStatus = 'is-invalid';
           $passwordHelpText = buildFieldError(message: 'Invalid Password Entered.');
           break;
@@ -84,7 +88,7 @@
       $storedPassword = $userRecord[$roleMap['password_column']] ?? null;
       if (!password_verify(password: $enteredPassword, hash: $storedPassword)) {
         setToast(message: 'Invalid password. Check your credentials and try again.', type: 'danger');
-        registerDatabaseRateLimitFailure(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
+        registerDatabaseRateLimitFailure(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
         $passwordValidationStatus = 'is-invalid';
         $passwordHelpText = buildFieldError(message: 'Invalid Password Entered.');
         break;
@@ -188,7 +192,7 @@
                 setToast(message: 'Page reload detected. Please avoid reloading the page.', type: 'danger');
                 redirectTo(url: './');
               }
-              unsetCsrfToken();
+              unsetCsrfToken(token: $csrfToken);
             }
 
             if (isset($_POST['loginUsingSavedUserCookie'])) {

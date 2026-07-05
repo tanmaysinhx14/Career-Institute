@@ -21,7 +21,7 @@
       <div class="col-12 col-md">
         <a class="fs-sm text-decoration-none mb-3"><i class="fe fe-arrow-start"></i>Information Page</a>
         <h1 class="display-4 mb-2 fw-bold">Director's Message</h1>
-        <p class="fs-sm text-gray-700">Last Updated <span><?php echo (new DateTime('01-06-2026'))->diff(new DateTime())->days; ?> days</span> ago  by Tanmay Sinha</p>
+        <p class="fs-sm text-gray-700">Last Updated <span><?php echo (new DateTime(datetime: '01-06-2026'))->diff(new DateTime())->days; ?> days</span> ago  by Tanmay Sinha</p>
       </div>
     </div>
 

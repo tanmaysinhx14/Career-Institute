@@ -32,7 +32,8 @@
           if (!is_null(value: $currentUserRole) && !is_null(value: $activeSessionID)) {
             removeRememberMeDevice(db1: $db1, db2: $db2, role: $currentUserRole, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, sessionID: $activeSessionID);
             setToast(message: 'Saved login details cleared successfully.', type: 'success');
-          } else {
+          }
+          else {
             destroyCookie(cookieName: 'rememberMe');
           }
         }

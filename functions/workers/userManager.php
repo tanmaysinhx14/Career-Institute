@@ -462,7 +462,7 @@
               }
 
               if ($currentAttemptForUpdatingStudentRecord === $maxRetriesForUpdatingStudentRecord) {
-                setToast(message: ERR_USRM_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_001['code']);
+                setToast(message: ERR_USRM_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_002['code']);
                 break;
               }
 
@@ -552,12 +552,12 @@
 
               $updateDetails = $db1->prepare(
                 query: 'UPDATE faculty_details
-        SET faculty_email = :email,
-            faculty_username = :username,
-            faculty_name = :name,
-            faculty_bio = :bio
-        WHERE faculty_id = :id
-        LIMIT 1');
+                        SET faculty_email = :email,
+                            faculty_username = :username,
+                            faculty_name = :name,
+                            faculty_bio = :bio
+                        WHERE faculty_id = :id
+                        LIMIT 1');
               $updateDetails->bindValue(param: ':email', value: $facultyEmail);
               ciBindNullableString(stmt: $updateDetails, parameter: ':username', value: $facultyUsername);
               $updateDetails->bindValue(param: ':name', value: $facultyName);
@@ -567,12 +567,12 @@
 
               $updateConfig = $db1->prepare(
                 query: 'UPDATE faculty_configurations
-        SET faculty_email = :email,
-            faculty_account_activation_status = :activationStatus,
-            faculty_has_opted_email_communication = :emailPreference,
-            faculty_batch_subject_map = :batchSubjectMap
-        WHERE faculty_id = :id
-        LIMIT 1');
+                        SET faculty_email = :email,
+                            faculty_account_activation_status = :activationStatus,
+                            faculty_has_opted_email_communication = :emailPreference,
+                            faculty_batch_subject_map = :batchSubjectMap
+                        WHERE faculty_id = :id
+                        LIMIT 1');
               $updateConfig->bindValue(param: ':email', value: $facultyEmail);
               $updateConfig->bindValue(param: ':activationStatus', value: $activationStatus, type: PDO::PARAM_INT);
               $updateConfig->bindValue(param: ':emailPreference', value: $emailPreference, type: PDO::PARAM_INT);
@@ -582,17 +582,17 @@
 
               $updateTimestamps = $db1->prepare(
                 query: 'UPDATE faculty_timestamps
-        SET faculty_email = :email
-        WHERE faculty_id = :id
-        LIMIT 1');
+                        SET faculty_email = :email
+                        WHERE faculty_id = :id
+                        LIMIT 1');
               $updateTimestamps->bindValue(param: ':email', value: $facultyEmail);
               $updateTimestamps->bindValue(param: ':id', value: $facultyId, type: PDO::PARAM_INT);
               $updateTimestamps->execute();
 
               $updateDeviceDetails = $db1->prepare(
                 query: 'UPDATE faculty_devicedetails
-        SET faculty_email = :email
-        WHERE faculty_id = :id');
+                        SET faculty_email = :email
+                        WHERE faculty_id = :id');
               $updateDeviceDetails->bindValue(param: ':email', value: $facultyEmail);
               $updateDeviceDetails->bindValue(param: ':id', value: $facultyId, type: PDO::PARAM_INT);
               $updateDeviceDetails->execute();
@@ -608,20 +608,28 @@
               }
 
               if (!isRetryablePdoException(ex: $ex)) {
-                setToast(message: ERR_USRM_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_002['code']);
                 logAppError(
                   db2: $db2,
-                  errorCode: ERR_USRM_DB_W_002,
+                  errorCode: ERR_USRM_DB_T_001,
                   usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
                   userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
                   url: getCurrentURL(),
                   detail: 'Error updating faculty record: ' . $ex->getMessage()
                 );
+                setToast(message: ERR_USRM_DB_T_001['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_T_001['code']);
                 break;
               }
 
               if ($currentAttemptForUpdatingFacultyRecord === $maxRetriesForUpdatingFacultyRecord) {
-                setToast(message: ERR_USRM_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_002['code']);
+                logAppError(
+                  db2: $db2,
+                  errorCode: ERR_USRM_DB_T_002,
+                  usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
+                  userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
+                  url: getCurrentURL(),
+                  detail: 'Error updating faculty record: Max retry attempts exhausted.'
+                );
+                setToast(message: ERR_USRM_DB_T_002['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_T_002['code']);
                 break;
               }
 
@@ -649,7 +657,8 @@
           if (purgeUserEverywhere(db1: $db1, db2: $db2, role: 'student', usercode: $studentUsercode)) {
             setToast(message: 'Student record deleted successfully.', type: 'success');
             redirectTo(url: './?view=students');
-          } else {
+          }
+          else { // User Cleanup Function automatically logs failure message. No need to log another message here.
             setToast(message: ERR_USRM_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_003['code']);
           }
         }
@@ -660,9 +669,8 @@
     if (isset($_POST['deleteFacultyRecord'])) {
       $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
-      if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
+      if (validateCSRFToken(token: $csrfToken)) {
         unsetCsrfToken();
-
         $facultyId = (int)($_POST['delete_faculty_id'] ?? 0);
         $facultyUsercode = $facultyId > 0 ? ciFetchUsercodeById(db: $db1, db2: $db2, table: 'faculty_details', idColumn: 'faculty_id', usercodeColumn: 'faculty_usercode', id: $facultyId) : null;
 
@@ -670,72 +678,11 @@
           setToast(message: 'Invalid faculty record. Please try again.', type: 'danger');
         }
         else {
-          $maxRetriesForDeletingFacultyRecord = 3;
-
-          for ($currentAttemptForDeletingFacultyRecord = 1; $currentAttemptForDeletingFacultyRecord <= $maxRetriesForDeletingFacultyRecord; $currentAttemptForDeletingFacultyRecord++) {
-            $db2TransactionStarted = false;
-
-            try {
-              $db1->beginTransaction();
-
-              if ($db2 instanceof PDO) {
-                $db2->beginTransaction();
-                $db2TransactionStarted = true;
-
-                foreach (['DELETE FROM email_records WHERE email_usercode = :usercode', 'DELETE FROM app_errorLog WHERE error_usercode = :usercode'] as $sql) {
-                  $stmt = $db2->prepare(query: $sql);
-                  $stmt->bindValue(param: ':usercode', value: $facultyUsercode);
-                  $stmt->execute();
-                }
-              }
-
-              foreach (['faculty_devicedetails', 'faculty_configurations', 'faculty_timestamps'] as $table) {
-                $stmt = $db1->prepare(query: "DELETE FROM $table WHERE faculty_usercode = :usercode");
-                $stmt->bindValue(param: ':usercode', value: $facultyUsercode);
-                $stmt->execute();
-              }
-
-              $deleteDetails = $db1->prepare(query: 'DELETE FROM faculty_details WHERE faculty_usercode = :usercode LIMIT 1');
-              $deleteDetails->bindValue(param: ':usercode', value: $facultyUsercode);
-              $deleteDetails->execute();
-
-              if ($db2TransactionStarted) {
-                $db2->commit();
-              }
-
-              $db1->commit();
-              setToast(message: 'Faculty record deleted successfully.', type: 'success');
-              redirectTo(url: './?view=faculty');
-              // Redirect To Function is equivalent of using break; statement
-            }
-            catch (PDOException $ex) {
-              if ($db1->inTransaction()) {
-                $db1->rollBack();
-              }
-              if ($db2TransactionStarted && $db2 instanceof PDO && $db2->inTransaction()) {
-                $db2->rollBack();
-              }
-
-              if (!isRetryablePdoException(ex: $ex)) {
-                setToast(message: ERR_USRM_DB_W_004['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_004['code']);
-                logAppError(
-                  db2: $db2,
-                  errorCode: ERR_USRM_DB_W_004,
-                  usercode: $facultyUsercode,
-                  userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
-                  url: getCurrentURL(),
-                  detail: 'Error deleting faculty record: ' . $ex->getMessage()
-                );
-                break;
-              }
-
-              if ($currentAttemptForDeletingFacultyRecord === $maxRetriesForDeletingFacultyRecord) {
-                setToast(message: ERR_USRM_DB_W_004['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_004['code']);
-                break;
-              }
-
-              sleep(seconds: 2 ** $currentAttemptForDeletingFacultyRecord);
-            }
+          if (purgeUserEverywhere(db1: $db1, db2: $db2, role: 'faculty', usercode: $facultyUsercode)) {
+            setToast(message: 'Faculty record deleted successfully.', type: 'success');
+            redirectTo(url: './?view=faculty');
+          } else {
+            setToast(message: ERR_USRM_DB_W_004['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_004['code']);
           }
         }
       }

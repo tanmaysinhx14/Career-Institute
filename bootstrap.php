@@ -91,7 +91,7 @@
 
     $userRecord = null;
 
-    if (!is_null(value: $isLoggedIn && $currentUserCode && $currentUserRole) && ($options['hydrate_user'] ?? true)) {
+    if ($isLoggedIn && $currentUserCode && $currentUserRole && $options['hydrate_user'] ?? true) {
       $userRecord = getAuthenticatedUserRecord(db1: $db1, db2: $db2);
 
       if (is_null($userRecord)) {
