@@ -27,7 +27,7 @@
     $registrationRateLimitIdentity = buildRequestRateLimitIdentity(extra: $registrationRateLimitKey);
 
     if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken();
+      unsetCsrfToken(token: $csrfToken);
 
       if (checkForEquality(value1: $agreeTermsAndConditions, value2: 'on', equalityType: 'strict')) {
         $registrationRateLimitStatus = getDatabaseRateLimitStatus(db2: $db2, actionKey: $registrationRateLimitKey, identityHash: $registrationRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);

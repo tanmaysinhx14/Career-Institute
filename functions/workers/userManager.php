@@ -89,13 +89,27 @@
         }
         catch (PDOException $ex) {
           if (!isRetryablePdoException(ex: $ex)) {
-            logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_001, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching student records: ' . $ex->getMessage());
+            logAppError(
+              db2: $db2,
+              errorCode: ERR_USRM_DB_R_001,
+              usercode: $_SESSION['usercode'] ?? null,
+              userRole: $_SESSION['role'] ?? null,
+              url: getCurrentURL(),
+              detail: 'Error fetching student records: ' . $ex->getMessage()
+            );
             setToast(message: ERR_USRM_DB_R_001['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_R_001['code']);
             return [];
           }
         }
         if ($currentAttemptForFetchingStudentRecords === $maxRetriesForFetchingStudentRecords) {
-          logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_002, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching student records: Max retry attempts exhausted.');
+          logAppError(
+            db2: $db2,
+            errorCode: ERR_USRM_DB_R_002,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
+            url: getCurrentURL(),
+            detail: 'Error fetching student records: Max retry attempts exhausted.'
+          );
           setToast(message: ERR_USRM_DB_R_002['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_R_002['code']);
           return [];
         }
@@ -144,13 +158,27 @@
         }
         catch (PDOException $ex) {
           if (!isRetryablePdoException(ex: $ex)) {
-            logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_003, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching faculty records: ' . $ex->getMessage());
+            logAppError(
+              db2: $db2,
+              errorCode: ERR_USRM_DB_R_003,
+              usercode: $_SESSION['usercode'] ?? null,
+              userRole: $_SESSION['role'] ?? null,
+              url: getCurrentURL(),
+              detail: 'Error fetching faculty records: ' . $ex->getMessage()
+            );
             setToast(message: ERR_USRM_DB_R_003['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_R_003['code']);
             return [];
           }
         }
         if ($currentAttemptForFetchingFacultyRecords === $maxRetriesForFetchingFacultyRecords) {
-          logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_004, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching faculty records: Max retry attempts exhausted.');
+          logAppError(
+            db2: $db2,
+            errorCode: ERR_USRM_DB_R_004,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
+            url: getCurrentURL(),
+            detail: 'Error fetching faculty records: Max retry attempts exhausted.'
+          );
           setToast(message: ERR_USRM_DB_R_004['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_R_004['code']);
           return [];
         }
@@ -185,13 +213,27 @@
         }
         catch (PDOException $ex) {
           if (!isRetryablePdoException(ex: $ex)) {
-            logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_005, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching administrator records: ' . $ex->getMessage());
+            logAppError(
+              db2: $db2,
+              errorCode: ERR_USRM_DB_R_005,
+              usercode: $_SESSION['usercode'] ?? null,
+              userRole: $_SESSION['role'] ?? null,
+              url: getCurrentURL(),
+              detail: 'Error fetching administrator records: ' . $ex->getMessage()
+            );
             setToast(message: ERR_USRM_DB_R_005['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_R_005['code']);
             return [];
           }
         }
         if ($currentAttemptForFetchingAdminRecords === $maxRetriesForFetchingAdminRecords) {
-          logAppError(db2: $db2, errorCode: ERR_USRM_DB_R_006, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, userRole: 'admin', url: getCurrentURL(), detail: 'Error fetching administrator records: Max retry attempts exhausted.');
+          logAppError(
+            db2: $db2,
+            errorCode: ERR_USRM_DB_R_006,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
+            url: getCurrentURL(),
+            detail: 'Error fetching administrator records: Max retry attempts exhausted.'
+          );
           setToast(message: ERR_USRM_DB_R_006['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_R_006['code']);
           return [];
         }
@@ -324,7 +366,7 @@
       $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
       if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-        unsetCsrfToken();
+        unsetCsrfToken(token: $csrfToken);
 
         $studentId = (int)($_POST['edit_student_id'] ?? 0);
         $studentName = trim(string: (string)($_POST['edit_student_name'] ?? ''));
@@ -453,8 +495,8 @@
                 logAppError(
                   db2: $db2,
                   errorCode: ERR_USRM_DB_W_001,
-                  usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-                  userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
+                  usercode: $_SESSION['usercode'] ?? null,
+                  userRole: $_SESSION['role'] ?? null,
                   url: getCurrentURL(),
                   detail: 'Error updating student record: ' . $ex->getMessage()
                 );
@@ -478,7 +520,7 @@
       $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
       if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-        unsetCsrfToken();
+        unsetCsrfToken(token: $csrfToken);
 
         $facultyId = (int)($_POST['edit_faculty_id'] ?? 0);
         $facultyName = trim(string: (string)($_POST['edit_faculty_name'] ?? ''));
@@ -611,8 +653,8 @@
                 logAppError(
                   db2: $db2,
                   errorCode: ERR_USRM_DB_T_001,
-                  usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-                  userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
+                  usercode: $_SESSION['usercode'] ?? null,
+                  userRole: $_SESSION['role'] ?? null,
                   url: getCurrentURL(),
                   detail: 'Error updating faculty record: ' . $ex->getMessage()
                 );
@@ -624,8 +666,8 @@
                 logAppError(
                   db2: $db2,
                   errorCode: ERR_USRM_DB_T_002,
-                  usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-                  userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
+                  usercode: $_SESSION['usercode'] ?? null,
+                  userRole: $_SESSION['role'] ?? null,
                   url: getCurrentURL(),
                   detail: 'Error updating faculty record: Max retry attempts exhausted.'
                 );
@@ -645,7 +687,7 @@
       $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
       if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-        unsetCsrfToken();
+        unsetCsrfToken(token: $csrfToken);
 
         $studentId = (int)($_POST['delete_student_id'] ?? 0);
         $studentUsercode = $studentId > 0 ? ciFetchUsercodeById(db: $db1, db2: $db2, table: 'student_details', idColumn: 'student_id', usercodeColumn: 'student_usercode', id: $studentId) : null;
@@ -670,7 +712,7 @@
       $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
       if (validateCSRFToken(token: $csrfToken)) {
-        unsetCsrfToken();
+        unsetCsrfToken(token: $csrfToken);
         $facultyId = (int)($_POST['delete_faculty_id'] ?? 0);
         $facultyUsercode = $facultyId > 0 ? ciFetchUsercodeById(db: $db1, db2: $db2, table: 'faculty_details', idColumn: 'faculty_id', usercodeColumn: 'faculty_usercode', id: $facultyId) : null;
 

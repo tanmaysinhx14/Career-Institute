@@ -86,7 +86,7 @@
     $legacyUrl = $usercode ?? '';
     $legacyType = $userRole ?? 'SERVER';
     $legacyDesc = $url;
-    $legacyRole = !is_null(value: $legacyUsercode) ? getUserRoleUsingUsercode(usercode: $legacyUsercode) : null;
+    $legacyRole = $userRole ?? '';
 
     return logStructuredAppError(
       db2: $db2,

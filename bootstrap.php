@@ -54,21 +54,21 @@
 
     $hasAuthenticationState = !empty($_SESSION['login_status']) || !empty($_SESSION['usercode']) || !empty($_SESSION['sessionID']);
     $staleUsercode = $_SESSION['usercode'] ?? null;
+    $staleUserRole = $_SESSION['role'] ?? null;
     $staleSessionID = $_SESSION['sessionID'] ?? null;
 
     $isLoggedIn = checkLoginStatus(db1: $db1, db2: $db2);
 
     if (!$isLoggedIn && $hasAuthenticationState) {
       if (!is_null(value: $staleUsercode) && !is_null(value: $staleSessionID)) {
-        $staleRole = getUserRoleUsingUsercode(usercode: $staleUsercode);
-        if (!is_null(value: $staleRole)) {
-          $staleDeviceRecord = fetchDeviceSessionRecord(db1: $db1, role: $staleRole, usercode: $staleUsercode, sessionID: $staleSessionID, db2: $db2);
+        if (!is_null(value: $staleUserRole)) {
+          $staleDeviceRecord = fetchDeviceSessionRecord(db1: $db1, role: $staleUserRole, usercode: $staleUsercode, sessionID: $staleSessionID, db2: $db2);
           if (is_null(value: $staleDeviceRecord)) {
             destroyCookie(cookieName: 'rememberMe');
           } else {
-            $staleRoleMap = getRoleDatabaseMap(userRole: $staleRole);
+            $staleRoleMap = getRoleDatabaseMap(userRole: $staleUserRole);
             if ((int) ($staleDeviceRecord[$staleRoleMap['remember_me_column']] ?? 0) === 1) {
-              deleteRememberMeData(db1: $db1, db2: $db2, role: $staleRole, usercode: $staleUsercode, sessionID: $staleSessionID);
+              deleteRememberMeData(db1: $db1, db2: $db2, role: $staleUserRole, usercode: $staleUsercode, sessionID: $staleSessionID);
             }
           }
         }

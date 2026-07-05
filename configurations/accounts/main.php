@@ -26,7 +26,7 @@
 
   $isAdminBypass = !empty($_SESSION['usercode'])
     && checkLoginStatus(db1: $db1, db2: $db2)
-    && checkForEquality(value1: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null), value2: 'admin', equalityType: 'strict');
+    && checkForEquality(value1: $_SESSION['role'], value2: 'admin', equalityType: 'strict');
 
   if (checkForEquality(value1: $appStatus['value'], value2: 'MAINTENANCE_MODE', equalityType: 'strict') && !$isAdminBypass) {
     if (!$isMaintenancePage) {

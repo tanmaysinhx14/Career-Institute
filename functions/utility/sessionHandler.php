@@ -126,7 +126,7 @@
       return null;
     }
 
-    $role = getUserRoleUsingUsercode(usercode: $_SESSION['usercode']);
+    $role = $_SESSION['role'] ?? null;
     if (is_null(value: $role)) {
       return null;
     }
@@ -397,7 +397,7 @@
       return false;
     }
 
-    $role = getUserRoleUsingUsercode(usercode: $_SESSION['usercode']);
+    $role = $_SESSION['role'] ?? null;
     if (is_null(value: $role)) {
       return false;
     }

@@ -48,7 +48,7 @@
     $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? '');
 
     if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken();
+      unsetCsrfToken(token: $csrfToken);
       $schemaKey = $editType . '_' . $editCat;
       $allowedKeys = $enquirySchemas[$schemaKey] ?? [];
       $data = [];

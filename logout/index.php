@@ -24,7 +24,7 @@
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
     if (validateCSRFToken(token: $csrfToken)) {
-      unsetCsrfToken();
+      unsetCsrfToken(token: $csrfToken);
 
       if (isset($_POST['logoutUser']) || isset($_POST['clearRememberMe'])) {
 

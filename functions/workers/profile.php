@@ -116,7 +116,7 @@
         $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
 
         if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-          unsetCsrfToken();
+          unsetCsrfToken(token: $csrfToken);
 
           if (canSubmitStudentProfileForm(db1: $db1, db2: $db2, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null)) {
             if (!$profileComplete && !validateUsername(username: $updatedUsername)) {
@@ -304,7 +304,7 @@
         $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
 
         if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-          unsetCsrfToken();
+          unsetCsrfToken(token: $csrfToken);
 
           if (canSubmitStudentProfileForm(db1: $db1, db2: $db2, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null)) {
             $maxAttemptsForUpdatingEmailPreference = 3;
@@ -379,7 +379,7 @@
         $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
 
         if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-          unsetCsrfToken();
+          unsetCsrfToken(token: $csrfToken);
 
           if (canSubmitFacultyProfileForm(db1: $db1, db2: $db2, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null)) {
             if (!$profileComplete && !validateUsername(username: $updatedUsername)) {
@@ -525,7 +525,7 @@
         $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
 
         if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-          unsetCsrfToken();
+          unsetCsrfToken(token: $csrfToken);
 
           if (canSubmitFacultyProfileForm(db1: $db1, db2: $db2, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null)) {
             $emailOptIn = isset($_POST['emailConfiguration']) ? 1 : 0;
@@ -589,7 +589,7 @@
         $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
 
         if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-          unsetCsrfToken();
+          unsetCsrfToken(token: $csrfToken);
 
           if (canSubmitAdminPreferencesForm(db1: $db1, db2: $db2, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null)) {
             $emailOptIn = isset($_POST['emailConfiguration']) ? 1 : 0;
@@ -641,7 +641,7 @@
       $targetSessionID = normalizeInput(value: $_POST['target_session_id'] ?? null);
 
       if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-        unsetCsrfToken();
+        unsetCsrfToken(token: $csrfToken);
 
         if ($targetSessionID === ($_SESSION['sessionID'] ?? null)) {
           setToast(message: 'Use the Logout page to end your current session.', type: 'danger');
@@ -708,7 +708,7 @@
     if (isset($_POST['revokeAllOtherSessions'])) {
       $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
       if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-        unsetCsrfToken();
+        unsetCsrfToken(token: $csrfToken);
         foreach (fetchActiveSessions(db: $db1, db2: $db2, role: $currentUserRole, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null) as $session) {
           if (!checkForEquality(value1: $session['session_id'], value2: $_SESSION['sessionID'] ?? null, equalityType: 'strict')) {
             removeRememberMeDevice(db1: $db1, db2: $db2, role: $currentUserRole, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, sessionID: $session['session_id']);

@@ -23,7 +23,7 @@
     if (isset($_POST['createTest'])) {
       $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
       if (validateCSRFToken(token: $csrfToken)) {
-        unsetCsrfToken();
+        unsetCsrfToken(token: $csrfToken);
         $postBatch = escapeOutput(value: $_POST['test_batch'] ?? '') ?? '';
         $postSubject = escapeOutput(value: $_POST['test_subject'] ?? '') ?? '';
         $postChapter = escapeOutput(value: $_POST['test_chapter'] ?? '') ?? '';
@@ -59,7 +59,7 @@
     if (isset($_POST['updateTest'])) {
       $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
       if (validateCSRFToken(token: $csrfToken)) {
-        unsetCsrfToken();
+        unsetCsrfToken(token: $csrfToken);
         $testId = (int)($_POST['edit_test_id'] ?? 0);
         $postChapter = escapeOutput(value: $_POST['edit_test_chapter'] ?? '') ?? '';
         $postFullMarks = (int)($_POST['edit_test_full_marks'] ?? 0);
@@ -87,7 +87,7 @@
     if (isset($_POST['deleteTest'])) {
       $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
       if (validateCSRFToken(token: $csrfToken)) {
-        unsetCsrfToken();
+        unsetCsrfToken(token: $csrfToken);
         $deleteId = (int)($_POST['delete_test_id'] ?? 0);
         $batchCode = escapeOutput(value: $_GET['batch'] ?? '') ?? '';
 

@@ -85,7 +85,7 @@
             db2: $db2,
             errorCode: ERR_ATTD_DB_R_003,
             usercode: $_SESSION['usercode'] ?? null,
-          userRole: $_SESSION['role'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error fetching Batch Attendance: ' . $ex->getMessage()
           );
@@ -140,7 +140,7 @@
             db2: $db2,
             errorCode: ERR_ATTD_DB_W_001,
             usercode: $_SESSION['usercode'] ?? null,
-          userRole: $_SESSION['role'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error creating attendance record: ' . $ex->getMessage()
           );
@@ -193,7 +193,7 @@
             db2: $db2,
             errorCode: ERR_ATTD_DB_W_003,
             usercode: $_SESSION['usercode'] ?? null,
-          userRole: $_SESSION['role'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error updating attendance record: ' . $ex->getMessage()
           );
@@ -206,8 +206,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_ATTD_DB_W_004,
-          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-          userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error updating attendance record: Max retry attempts exhausted.'
         );
@@ -246,8 +246,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_ATTD_DB_W_005,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error deleting attendance record: ' . $ex->getMessage()
           );
@@ -260,8 +260,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_ATTD_DB_W_006,
-          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-          userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error deleting attendance record: Max retry attempts exhausted.'
         );
@@ -344,8 +344,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_ATTD_DB_R_005,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error fetching attendance records: ' . $ex->getMessage(),
           );

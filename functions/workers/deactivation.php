@@ -27,7 +27,7 @@
           db2: $db2,
           errorCode: ERR_DEAC_ML_S_001,
           usercode: $currentUsercode,
-          userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
+          userRole: $role,
           url: getCurrentURL(),
           detail: 'Unable to queue new deactivation attempt email.'
         );
@@ -38,7 +38,7 @@
         db2: $db2,
         errorCode: ERR_DEAC_ML_S_002,
         usercode: $currentUsercode,
-        userRole: getUserRoleUsingUsercode(usercode: $currentUsercode),
+        userRole: $role,
         url: getCurrentURL(),
         detail: 'Error occurred while queueing new deactivation attempt email: ' . substr(string: $ex->getMessage(), offset: 0, length: 170)
       );

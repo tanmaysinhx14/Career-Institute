@@ -46,8 +46,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_DASH_DB_R_001,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error fetching Dashboard Notifications: ' . $ex->getMessage(),
           );
@@ -60,8 +60,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_DASH_DB_R_002,
-          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-          userRole: getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null),
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error fetching Dashboard Notifications: Max retry attempts exhausted.',
         );

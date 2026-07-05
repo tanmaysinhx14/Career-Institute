@@ -36,7 +36,7 @@
     $csrfToken  = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
     if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken();
+      unsetCsrfToken(token: $csrfToken);
 
       $isValidNotification = true;
 
@@ -83,7 +83,7 @@
     $csrfToken   = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
     if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken();
+      unsetCsrfToken(token: $csrfToken);
 
       $isValidNotification = true;
 
@@ -126,7 +126,7 @@
     $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
     if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken();
+      unsetCsrfToken(token: $csrfToken);
 
       if ($notificationDeleteID > 0) {
         // Deletes the selected notification record.
