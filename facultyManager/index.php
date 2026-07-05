@@ -26,15 +26,15 @@
   if (isset($_POST['createFacultyBtn'])) {
     $enteredName = escapeOutput(value: $_POST['faculty_name']) ?? null;
     $enteredEmail = escapeOutput(value: $_POST['faculty_email']) ?? null;
-    $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
     $rawPairsJson = $_POST['faculty_batch_subject_map'] ?? '[]';
     $rawPairs = json_decode(json: $rawPairsJson, associative: true) ?: [];
 
     $validPairs = buildValidPairs(rawPairs: $rawPairs, activeBatchlist: $activeBatchList, activeSubjects: $activeSubjectsList);
     $batchValue = json_encode(value: $validPairs);
 
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken(token: $csrfToken);
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken(token: $csrfTokenValue);
 
       if (empty($validPairs)) {
         setToast(message: 'Please select at least one batch for this faculty member.', type: 'danger');
@@ -65,14 +65,14 @@
     $editUsername = escapeOutput(value: $_POST['edit_faculty_username']) ?? null;
     $editBio = escapeOutput(value: $_POST['edit_faculty_bio']) ?? null;
     $editActivation = (int)isset($_POST['edit_faculty_account_activation_status']);
-    $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
     $rawEditPairs = json_decode(json: $_POST['edit_faculty_batch_subject_map'] ?? '[]', associative: true) ?: [];
     $editValidPairs = buildValidPairs(rawPairs: $rawEditPairs, activeBatchlist: $activeBatchList, activeSubjects: $activeSubjectsList);
     $editBatchValue = json_encode(value: $editValidPairs);
 
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken(token: $csrfToken);
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken(token: $csrfTokenValue);
 
       if ($editId <= 0) {
         setToast(message: 'Invalid faculty record. Please try again.', type: 'danger');
@@ -110,10 +110,10 @@
   // Backend for Faculty Account Deletion (using Dialog Box)
   if (isset($_POST['deleteFacultyBtn'])) {
     $deleteId = (int)(escapeOutput(value: $_POST['delete_faculty_id']) ?? null);
-    $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken(token: $csrfToken);
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken(token: $csrfTokenValue);
 
       if (!is_null(value: $deleteId)) {
         deleteFacultyRecord(db1: $db1, db2: $db2, deleteId: $deleteId);
@@ -431,7 +431,7 @@
                 </div>
               </div>
 
-              <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+              <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
 
               <div class="d-flex align-items-start gap-2 px-1">
                 <span class="material-symbols-outlined text-body-secondary mt-1" style="font-size:1rem;">info</span>
@@ -567,7 +567,7 @@
     </div>
     <div class="ci-dialog__footer">
       <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('editFacultyDialog')">Cancel</button>
-      <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
       <button type="submit" name="editFacultyBtn" class="btn btn-primary rounded-pill px-4">Save Changes</button>
     </div>
   </form>
@@ -591,7 +591,7 @@
     </div>
     <div class="ci-dialog__footer">
       <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('deleteFacultyDialog')">Cancel</button>
-      <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
       <button type="submit" name="deleteFacultyBtn" class="btn btn-danger rounded-pill px-4">Delete</button>
     </div>
   </form>

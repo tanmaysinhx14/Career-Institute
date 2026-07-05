@@ -15,8 +15,6 @@
 
 <?php // Backend for Attendances
   if ($currentUserRole === 'admin') {
-    $csrfToken = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
-
     $activeBatchListRaw = retrieveActiveBatchlist(db2: $db2);
     $activeBatchList = json_decode(json: (string)($activeBatchListRaw['value'] ?? '[]'), associative: true);
 
@@ -35,10 +33,10 @@
     }
 
     if (isset($_POST['createAttendance'])) {
-      $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
+      $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
-      if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-        unsetCsrfToken(token: $csrfToken);
+      if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+        unsetCsrfToken(token: $csrfTokenValue);
 
         $postBatch = escapeOutput(value: $_POST['attendance_batch'] ?? '');
         $postDate = escapeOutput(value: $_POST['attendance_date'] ?? '');
@@ -68,10 +66,10 @@
     }
 
     if (isset($_POST['updateAttendance'])) {
-      $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
+      $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
-      if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-        unsetCsrfToken(token: $csrfToken);
+      if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+        unsetCsrfToken(token: $csrfTokenValue);
 
         $postBatch = escapeOutput(value: $_POST['attendance_batch'] ?? '');
         $postId = isset($_POST['attendance_id']) ? (int)$_POST['attendance_id'] : 0;
@@ -85,10 +83,10 @@
     }
 
     if (isset($_POST['deleteAttendance'])) {
-      $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
+      $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
-      if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-        unsetCsrfToken(token: $csrfToken);
+      if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+        unsetCsrfToken(token: $csrfTokenValue);
 
         $postBatch = escapeOutput(value: $_POST['attendance_batch'] ?? '');
         $postId = (int)($_POST['attendance_id'] ?? 0);
@@ -97,7 +95,10 @@
       }
       else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
+    
+    $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
   }
+
   elseif ($currentUserRole === 'student') {
     $attendanceByDate = [];
     $attendanceStats = [];
@@ -248,7 +249,7 @@
                         string: $selectedBatch, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
                       <input type="hidden" name="attendance_date" id="dialogDate">
                       <input type="hidden" name="attendance_id" id="dialogRecordId">
-                      <input type="hidden" name="csrf_token" value="<?= $csrfToken; ?>">
+                      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
 
                       <div class="d-flex align-items-center justify-content-center mb-2">
                         <label class="col fw-semibold fs-sm">Students Present</label>
@@ -281,7 +282,7 @@
                         type="hidden" name="attendance_batch" value="<?= htmlspecialchars(
                         string: $selectedBatch, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
                       <input type="hidden" name="attendance_id" id="deleteConfirmId">
-                      <input type="hidden" name="csrf_token" value="<?= $csrfToken; ?>">
+                      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
                     </div>
                     <div class="ci-dialog__footer">
                       <button type="button" class="btn btn-outline-secondary rounded-pill px-4 py-1" onclick="closeDialog('deleteConfirmDialog')">Cancel</button>

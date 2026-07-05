@@ -15,20 +15,24 @@
     fclose(stream: $lockHandle);
   });
 
+
   $functionsRoot = __DIR__ . '/../functions';
 
   require_once $functionsRoot . '/database/database.php';
-  require_once $functionsRoot . '/utility/errorLogger.php';
-  require_once $functionsRoot . '/security/encryption.php';
-  require_once $functionsRoot . '/cron/cron.php';
 
-  loadEnv(filePath: $functionsRoot . '/security/credentials.env');
+  require_once $functionsRoot . '/utility/errorLogger.php';
+
+  require_once $functionsRoot . '/security/encryption.php';
+  loadEnv(filePath: __DIR__ . '/../credentials.env');
+
+  require_once $functionsRoot . '/cron/cron.php';
 
   require_once $functionsRoot . '/mail/Exception.php';
   require_once $functionsRoot . '/mail/PHPMailer.php';
   require_once $functionsRoot . '/mail/POP3.php';
   require_once $functionsRoot . '/mail/SMTP.php';
   require_once $functionsRoot . '/mail/mailer.php';
+
 
   function logQueuedEmailCronError(PDO $db2, string $description): void {
     try {

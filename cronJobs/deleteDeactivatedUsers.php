@@ -2,12 +2,16 @@
   $functionsRoot = __DIR__ . '/../functions';
 
   require_once $functionsRoot . '/database/database.php';
+
   require_once $functionsRoot . '/security/encryption.php';
+  loadEnv(filePath: __DIR__ . '/../credentials.env');
+
   require_once $functionsRoot . '/utility/errorLogger.php';
+
   require_once $functionsRoot . '/utility/utilities.php';
+
   require_once $functionsRoot . '/cron/cron.php';
 
-  loadEnv(filePath: $functionsRoot . '/security/credentials.env');
 
   echo "[START] Cron started at " . date(format: 'Y-m-d H:i:s') . PHP_EOL;
 
@@ -35,9 +39,9 @@
 
       $fetchTimestamp = $db1->prepare(
         query: 'SELECT student_account_deactivation_timestamp
-         FROM student_timestamps
-         WHERE student_usercode = :usercode
-         LIMIT 1'
+                FROM student_timestamps
+                WHERE student_usercode = :usercode
+                LIMIT 1'
       );
       $fetchTimestamp->bindValue(param: ':usercode', value: $usercode);
       $fetchTimestamp->execute();
@@ -52,28 +56,32 @@
       }
 
       try {
-        $db1->beginTransaction();
+        $success = purgeUserEverywhere(db1: $db1, db2: $db2, role: 'student', usercode: $usercode);
 
-        purgeUserEverywhere(db1: $db1, db2: $db2, role: 'student', usercode: $usercode);
-
-        $db1->commit();
-        $deletedCount++;
-
-        echo "[DELETED] " . $usercode . PHP_EOL;
-      }
-      catch (Throwable $ex) {
-        if ($db1->inTransaction()) {
-          $db1->rollBack();
+        if($success) {
+          $deletedCount++;
+          echo "[DELETED] " . $usercode . PHP_EOL;
         }
-
-        if ($db2 instanceof PDO) {
+        else {
           logAppError(
             db2: $db2,
             errorCode: ERR_CRON_DB_W_003,
             usercode: 'SYSTEM',
             userRole: 'SYSTEM',
-            url: 'cron://deleteExpiredStudents',
-            detail: 'Student deletion failed: ' . $ex->getMessage()
+            url: 'cron://deleteDeactivatedUsers',
+            detail: 'Student deletion failed for usercode: ' . $usercode . PHP_EOL
+          );
+        }
+      }
+      catch (Throwable $ex) {
+        if ($db2 instanceof PDO) {
+          logAppError(
+            db2: $db2,
+            errorCode: ERR_CRON_DB_W_004,
+            usercode: 'SYSTEM',
+            userRole: 'SYSTEM',
+            url: 'cron://deleteDeactivatedUsers',
+            detail: 'Student deletion threw exception: ' . $ex->getMessage()
           );
         }
       }
@@ -81,7 +89,12 @@
   }
 
   if ($db2 instanceof PDO) {
-    updateCronRunLog(db2: $db2, cronName: 'deleteDeactivatedUsers', status: 'OK', summary: "Students deleted: $deletedCount");
+    updateCronRunLog(
+      db2: $db2,
+      cronName: 'deleteDeactivatedUsers',
+      status: 'OK',
+      summary: "Students deleted: $deletedCount"
+    );
   }
 
   echo "[END] Cron finished at " . date(format: 'Y-m-d H:i:s') .

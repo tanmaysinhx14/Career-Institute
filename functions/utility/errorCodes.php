@@ -73,6 +73,7 @@
    * CI-CRON-DB_W-001   | Cron Jobs             | cronJobs/clearDeviceDetails.php           | Device session cleanup delete fails.                           | warning
    * CI-CRON-DB_W-002   | Cron Jobs             | cronJobs/clearExpiredNotifications.php    | Expired notification delete fails.                             | warning
    * CI-CRON-DB_W-003   | Cron Jobs             | cronJobs/deleteDeactivatedUsers.php       | Deactivated student delete fails.                              | warning
+   * CI-CRON-DB_W-004   | Cron Jobs             | cronJobs/deleteDeactivatedUsers.php       | Stuudent Deactivation script threw an exception.               | error
    * CI-CRON-ML_S-001   | Cron Jobs             | cronJobs/sendQueuedEmails.php             | Queued email cron records a mail processing failure.           | warning
    *
    * CI-DCRS-DB_R-001   | Daily Class Records   | functions/workers/dailyClassRecords.php   | Faculty Batch-Subject Pair fetch fails.                        | error
@@ -516,6 +517,13 @@
     'module' => 'Cron Jobs',
     'type' => 'DB_W',
     'admin_msg' => 'Deactivated student delete fails.',
+    'public_msg' => 'A scheduled cleanup task fails.',
+    'severity' => 'warning'];
+  const ERR_CRON_DB_W_004 = [
+    'code' => 'CI-CRON-DB_W-004',
+    'module' => 'Cron Jobs',
+    'type' => 'DB_W',
+    'admin_msg' => 'Student Deactivation script threw an exception.',
     'public_msg' => 'A scheduled cleanup task fails.',
     'severity' => 'warning'];
 
@@ -976,7 +984,7 @@
     'public_msg' => 'We could not perform user cleanup operation. Please try again.',
     'severity' => 'error'];
   const ERR_FUNC_DB_T_002 = [
-    'code' => 'CI-FUNC-DB_T-001',
+    'code' => 'CI-FUNC-DB_T-002',
     'module' => 'Functions',
     'type' => 'DB_T',
     'admin_msg' => 'User Record cleanup retries are exhausted.',
@@ -1221,7 +1229,7 @@
     'severity' => 'error'
   ];
   const ERR_FUNC_DB_T_006 = [
-    'code' => 'CI-FUNC-DB_T-005',
+    'code' => 'CI-FUNC-DB_T-006',
     'module' => 'Functions',
     'type' => 'DB_T',
     'admin_msg' => 'Save Device Details fails.',
@@ -1720,7 +1728,7 @@
     'severity' => 'error'];
 
   const ERR_USRM_DB_T_002 = [
-    'code' => 'CI-USRM-DB_T-001',
+    'code' => 'CI-USRM-DB_T-002',
     'module' => 'User Manager',
     'type' => 'DB_W',
     'admin_msg' => 'Faculty record update retries are exhausted.',

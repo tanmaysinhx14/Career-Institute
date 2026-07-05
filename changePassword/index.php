@@ -64,10 +64,10 @@
   $passwordResetRequestRateLimitIdentity = buildRequestRateLimitIdentity(extra: $passwordResetRequestRateLimitKey);
 
   if (isset($_POST['generateOTPButton'])) {
-    $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken(token: $csrfToken);
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken(token: $csrfTokenValue);
 
       $requestRateLimit = getDatabaseRateLimitStatus(
         db2: $db2,
@@ -166,12 +166,13 @@
       setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
   }
+
   elseif (isset($_POST['verifyOTPButton'])) {
     $enteredOTP = escapeOutput(value: $_POST['OTP'] ?? null);
-    $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken(token: $csrfToken);
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken(token: $csrfTokenValue);
 
       $passwordResetChallenge = getPasswordResetChallenge();
       $passwordResetVerifyScope = getRateLimitRecordKey(
@@ -263,13 +264,14 @@
       setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
   }
+
   elseif (isset($_POST['submitPasswordChanges'])) {
     $updatedNewPassword = escapeOutput(value: $_POST['new_password']) ?? null;
     $updatedConfirmPassword = escapeOutput(value: $_POST['confirm_password']) ?? null;
-    $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken(token: $csrfToken);
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken(token: $csrfTokenValue);
 
       $passwordResetChallenge = getPasswordResetChallenge();
       $resetIdentity = getPasswordResetIdentity(db1: $db1, db2: $db2, currentUserRecord: $userRecord ?? null);
@@ -313,6 +315,8 @@
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
+
+  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 ?>
 
 <?php // Headers 
@@ -361,7 +365,7 @@
               <input
                 type="hidden"
                 name="csrf_token"
-                value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>">
+                value="<?= $csrfTokenValue; ?>">
             </form>
             <p class="text-center text-body-secondary mb-0">
               Back to
@@ -428,7 +432,7 @@
               <input
                 type="hidden"
                 name="csrf_token"
-                value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>">
+                value="<?= $csrfTokenValue; ?>">
             </form>
             <p class="text-center text-body-secondary mb-0">
               Back to
@@ -490,7 +494,7 @@
 
             <input
               type="hidden" name="csrf_token"
-              value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>">
+              value="<?= $csrfTokenValue; ?>">
           </form>
           <p class="text-center text-body-secondary mb-0">
             Back to
@@ -586,7 +590,7 @@
             <input
               type="hidden"
               name="csrf_token"
-              value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>">
+              value="<?= $csrfTokenValue; ?>">
           </form>
           <p class="text-center text-body-secondary mb-0">
             Back to

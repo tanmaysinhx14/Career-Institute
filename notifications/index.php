@@ -33,10 +33,10 @@
                     ? array_map(callback: 'htmlspecialchars', array: $_POST['notification_batches'])
                     : [];
     $batchValue = ($notificationRole === 'student') ? json_encode(value: $batches) : json_encode(value: []);
-    $csrfToken  = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue  = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken(token: $csrfToken);
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken(token: $csrfTokenValue);
 
       $isValidNotification = true;
 
@@ -80,10 +80,10 @@
                       ? array_map(callback: 'htmlspecialchars', array: $_POST['edit_notification_batches'])
                       : [];
     $batchValue  = ($notificationRole === 'student') ? json_encode(value: $notificationBatches) : json_encode(value: []);
-    $csrfToken   = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue   = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken(token: $csrfToken);
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken(token: $csrfTokenValue);
 
       $isValidNotification = true;
 
@@ -123,10 +123,10 @@
   // Delete Notifications
   if (isset($_POST['deleteNotificationBtn'])) {
     $notificationDeleteID  = (int) (escapeOutput(value: $_POST['delete_notification_id']) ?? 0);
-    $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken(token: $csrfToken);
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken(token: $csrfTokenValue);
 
       if ($notificationDeleteID > 0) {
         // Deletes the selected notification record.
@@ -393,7 +393,7 @@
                 </div>
               </div>
 
-              <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+              <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
 
               <button class="btn btn-primary rounded-pill w-100" name="createNotificationBtn" type="submit">
                 Publish Notification
@@ -477,7 +477,7 @@
     </div>
     <div class="ci-dialog__footer">
       <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('editNotifDialog')">Cancel</button>
-      <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
       <button type="submit" name="editNotificationBtn" class="btn btn-primary rounded-pill px-4">Save Changes</button>
     </div>
   </form>
@@ -501,7 +501,7 @@
     </div>
     <div class="ci-dialog__footer">
       <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('deleteNotifDialog')">Cancel</button>
-      <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
       <button type="submit" name="deleteNotificationBtn" class="btn btn-danger rounded-pill px-4">Delete</button>
     </div>
   </form>

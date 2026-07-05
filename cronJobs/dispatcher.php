@@ -4,11 +4,16 @@
   $php = PHP_BINARY;
   
   $functionsRoot = $root . '/../functions';
+
   require_once $functionsRoot . '/database/database.php';
+
   require_once $functionsRoot . '/security/encryption.php';
+  loadEnv(filePath: __DIR__ . '/../credentials.env');
+
   require_once $functionsRoot . '/utility/errorLogger.php';
+
   require_once $functionsRoot . '/cron/cron.php';
-  loadEnv($functionsRoot . '/security/credentials.env');
+
 
   $db2 = connectDatabase(dbPrefix: 'DB2', connectionMode: PDO::ERRMODE_SILENT);
 

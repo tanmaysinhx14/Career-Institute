@@ -113,10 +113,10 @@
         $batchDetails = normalizeInput(value: $_POST['batchDetails'] ?? null);
         $updatedSchoolName = normalizeInput(value: $_POST['schoolName'] ?? null);
         $updatedStudentBio = normalizeInput(value: $_POST['studentBio'] ?? null);
-        $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
+        $csrfTokenValue = normalizeInput(value: $_POST['csrf_token'] ?? null);
 
-        if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-          unsetCsrfToken(token: $csrfToken);
+        if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+          unsetCsrfToken(token: $csrfTokenValue);
 
           if (canSubmitStudentProfileForm(db1: $db1, db2: $db2, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null)) {
             if (!$profileComplete && !validateUsername(username: $updatedUsername)) {
@@ -301,10 +301,10 @@
       }
 
       elseif (isset($_POST['saveConfigurations'])) {
-        $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
+        $csrfTokenValue = normalizeInput(value: $_POST['csrf_token'] ?? null);
 
-        if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-          unsetCsrfToken(token: $csrfToken);
+        if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+          unsetCsrfToken(token: $csrfTokenValue);
 
           if (canSubmitStudentProfileForm(db1: $db1, db2: $db2, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null)) {
             $maxAttemptsForUpdatingEmailPreference = 3;
@@ -376,10 +376,10 @@
         $updatedName = normalizeInput(value: $_POST['facultyName'] ?? null);
         $updatedBio = normalizeInput(value: $_POST['facultyBio'] ?? null);
         $updatedUsername = normalizeInput(value: $_POST['facultyUsername'] ?? null);
-        $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
+        $csrfTokenValue = normalizeInput(value: $_POST['csrf_token'] ?? null);
 
-        if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-          unsetCsrfToken(token: $csrfToken);
+        if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+          unsetCsrfToken(token: $csrfTokenValue);
 
           if (canSubmitFacultyProfileForm(db1: $db1, db2: $db2, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null)) {
             if (!$profileComplete && !validateUsername(username: $updatedUsername)) {
@@ -522,10 +522,10 @@
       }
 
       elseif (isset($_POST['saveConfigurations'])) {
-        $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
+        $csrfTokenValue = normalizeInput(value: $_POST['csrf_token'] ?? null);
 
-        if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-          unsetCsrfToken(token: $csrfToken);
+        if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+          unsetCsrfToken(token: $csrfTokenValue);
 
           if (canSubmitFacultyProfileForm(db1: $db1, db2: $db2, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null)) {
             $emailOptIn = isset($_POST['emailConfiguration']) ? 1 : 0;
@@ -586,10 +586,10 @@
       }
 
       if (isset($_POST['saveConfigurations'])) {
-        $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
+        $csrfTokenValue = normalizeInput(value: $_POST['csrf_token'] ?? null);
 
-        if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-          unsetCsrfToken(token: $csrfToken);
+        if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+          unsetCsrfToken(token: $csrfTokenValue);
 
           if (canSubmitAdminPreferencesForm(db1: $db1, db2: $db2, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null)) {
             $emailOptIn = isset($_POST['emailConfiguration']) ? 1 : 0;
@@ -637,11 +637,11 @@
     }
 
     if (isset($_POST['revokeSession'])) {
-      $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
+      $csrfTokenValue = normalizeInput(value: $_POST['csrf_token'] ?? null);
       $targetSessionID = normalizeInput(value: $_POST['target_session_id'] ?? null);
 
-      if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-        unsetCsrfToken(token: $csrfToken);
+      if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+        unsetCsrfToken(token: $csrfTokenValue);
 
         if ($targetSessionID === ($_SESSION['sessionID'] ?? null)) {
           setToast(message: 'Use the Logout page to end your current session.', type: 'danger');
@@ -706,9 +706,9 @@
         array: $activeSessions, callback: fn($s) => !checkForEquality(value1: $s['session_id'], value2: $currentSessionId, equalityType: 'strict'))) > 0;
 
     if (isset($_POST['revokeAllOtherSessions'])) {
-      $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
-      if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-        unsetCsrfToken(token: $csrfToken);
+      $csrfTokenValue = normalizeInput(value: $_POST['csrf_token'] ?? null);
+      if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+        unsetCsrfToken(token: $csrfTokenValue);
         foreach (fetchActiveSessions(db: $db1, db2: $db2, role: $currentUserRole, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null) as $session) {
           if (!checkForEquality(value1: $session['session_id'], value2: $_SESSION['sessionID'] ?? null, equalityType: 'strict')) {
             removeRememberMeDevice(db1: $db1, db2: $db2, role: $currentUserRole, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, sessionID: $session['session_id']);

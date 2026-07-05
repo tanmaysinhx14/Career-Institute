@@ -14,17 +14,15 @@
 ?>
 
 <?php // Backend for Approvals
-  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
-
   $approvalRecords = fetchApprovalRecords(db1: $db1, db2: $db2); // By Default, Display Approval List
 
   // Approve Button Logic
   if (isset($_POST['approveStudentRecord'])) {
     $approvedEmail = escapeOutput(value: $_POST['approved_email'] ?? null);
-    $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
+    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken(token: $csrfToken);
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken(token: $csrfTokenValue);
 
       $fetchedUserRecord = null;
 
@@ -54,10 +52,10 @@
   // Deletion Button Logic
   if (isset($_POST['deleteApprovalRecord'])) {
     $deleteEmail = escapeOutput(value: $_POST['delete_email'] ?? null);
-    $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
+    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken(token: $csrfToken);
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken(token: $csrfTokenValue);
 
       // Deletes Approval User Record
       deleteApprovalUser(db1: $db1, deleteEmail: $deleteEmail, db2: $db2);
@@ -66,6 +64,7 @@
   }
 
   $approvalRecords = fetchApprovalRecords(db1: $db1, db2: $db2);
+  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 ?>
 
 <?php // Headers
@@ -167,7 +166,7 @@
                           <!-- Approve -->
                           <form method="POST" class="d-inline">
                             <input type="hidden" name="approved_email" value="<?php echo $rowEmail; ?>">
-                            <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+                            <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
                             <button
                               type="submit"
                               name="approveStudentRecord"
@@ -238,7 +237,7 @@
           class="btn btn-outline-secondary rounded-pill px-4"
           onclick="closeDialog('deleteApprovalDialog')">Cancel
         </button>
-        <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+        <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
         <button type="submit" name="deleteApprovalRecord" class="btn btn-danger rounded-pill px-4">Delete</button>
       </div>
     </form>

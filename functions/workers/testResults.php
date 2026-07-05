@@ -1,4 +1,4 @@
-<?php
+<?php /** @noinspection SqlCaseVsIf */
   function trAcademicYearBounds(int $academicYearStart): array {
     return [$academicYearStart . '-04-01', ($academicYearStart + 1) . '-03-31'];
   }
@@ -55,7 +55,7 @@
           query: "SELECT ts.student_usercode,
                          AVG(COALESCE(ts.marks_obtained, 0) / td.full_marks * 100) AS avg_pct,
                          COUNT(*) AS total_tests,
-                         SUM(IF(ts.status = 'present', 1, 0)) AS attempted_tests
+                         SUM(CASE WHEN ts.status = 'present' THEN 1 ELSE 0 END) AS attempted_tests
                  FROM test_scores ts
                  JOIN test_definitions td ON td.test_id = ts.test_id
                  WHERE td.batch_code = :batch
@@ -198,11 +198,17 @@
       try {
         $db2->beginTransaction();
 
-        $stmt = $db2->prepare(query: 'UPDATE test_definitions SET chapter = :chap, full_marks = :full, test_date = :date WHERE test_id = :id LIMIT 1');
+        $stmt = $db2->prepare(
+          query: 'UPDATE test_definitions 
+                  SET chapter = :chap, full_marks = :full, test_date = :date 
+                  WHERE test_id = :id 
+                    AND batch_code = :b
+                  LIMIT 1');
         $stmt->bindValue(param: ':chap', value: $chapter);
         $stmt->bindValue(param: ':full', value: $fullMarks, type: PDO::PARAM_INT);
         $stmt->bindValue(param: ':date', value: $testDate);
         $stmt->bindValue(param: ':id', value: $testId, type: PDO::PARAM_INT);
+        $stmt->bindValue(param: ':b', value: $batchCode, type: PDO::PARAM_INT);
         $stmt->execute();
 
         $updateScore = $db2->prepare(
@@ -248,8 +254,13 @@
       $currentAttemptForDeletingTestDefinition++) {
       try {
         // ON DELETE CASCADE on test_scores handles child rows.
-        $stmt = $db2->prepare(query: 'DELETE FROM test_definitions WHERE test_id = :id LIMIT 1');
+        $stmt = $db2->prepare(
+          query: 'DELETE FROM test_definitions 
+                  WHERE test_id = :id 
+                    AND batch_code = :b
+                  LIMIT 1');
         $stmt->bindValue(param: ':id', value: $testId, type: PDO::PARAM_INT);
+        $stmt->bindValue(param: ':b', value: $batchCode, type: PDO::PARAM_INT);
         $stmt->execute();
 
         if ($stmt->rowCount() > 0) {

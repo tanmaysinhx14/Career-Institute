@@ -13,18 +13,18 @@
 
 <?php // Logic for Deactivation
   if (isset($_POST['deactivateUserBtn'])) {
-    $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null) ?? null;
+    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null) ?? null;
 
-    $activeSessionID = $_SESSION['sessionID'] ?? null;
-
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken(token: $csrfToken);
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken(token: $csrfTokenValue);
 
       // Deactivates the current student account and clears active sessions.
-      deactivateStudentAccount(db1: $db1, db2: $db2, currentUserRole: $_SESSION['role'], currentUsercode: $_SESSION['usercode'], activeSessionID: $activeSessionID, userRecord: $userRecord);
+      deactivateStudentAccount(db1: $db1, db2: $db2, currentUserRole: $_SESSION['role'], currentUsercode: $_SESSION['usercode'], userRecord: $userRecord);
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
+
+  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 ?>
 
 <?php // Headers
@@ -61,7 +61,7 @@
         <form method="POST" action="./">
           <input type="hidden"
                   name="csrf_token"
-                  value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>">
+                  value="<?= $csrfTokenValue; ?>">
           <div class="d-flex align-items-start gap-3 mb-4">
             <button class="btn btn-danger rounded-pill col-auto"
                     name="deactivateUserBtn"

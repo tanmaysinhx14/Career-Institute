@@ -50,12 +50,12 @@
    *
    * @param PDO $db1
    * @param PDO $db2
+   * @param string $currentUserRole
    * @param string $currentUsercode
-   * @param string|null $activeSessionID
    * @param array $userRecord
    * @return void
    */
-  function deactivateStudentAccount(PDO $db1, PDO $db2, string $currentUserRole, string $currentUsercode, ?string $activeSessionID, array $userRecord): void {
+  function deactivateStudentAccount(PDO $db1, PDO $db2, string $currentUserRole, string $currentUsercode, array $userRecord): void {
     $maxAttemptsForDeactivatingUser = 3;
     for ($currentAttemptForDeactivatingUser = 1; $currentAttemptForDeactivatingUser <= $maxAttemptsForDeactivatingUser; $currentAttemptForDeactivatingUser++) {
       try {
@@ -79,10 +79,16 @@
         $updateDeactivationTimestamp->bindValue(param: ':student_usercode', value: $currentUsercode);
         $updateDeactivationTimestamp->execute();
 
+        // Clear all active sessions since the account is going to be deactivated at the moment.
+        $STMT_deleteStudentSessions = 'DELETE FROM student_devicedetails
+                                       WHERE student_usercode = :student_usercode';
+        $deleteStudentSessions = $db1->prepare($STMT_deleteStudentSessions);
+        $deleteStudentSessions->bindValue(param: ':student_usercode', value: $currentUsercode);
+        $deleteStudentSessions->execute();
+
         $db1->commit();
 
         queueDeactivationAttemptNotification(db2: $db2, role: $currentUserRole, userRecord: $userRecord);
-        deleteRememberMeData(db1: $db1, db2: $db2, role: $currentUserRole, usercode: $currentUsercode, sessionID: $activeSessionID);
         clearAuthenticationSession(destroySession: true);
         redirectTo(url: '../login/', duration: 3);
         // Redirect To Function is equivalent of using return; statement

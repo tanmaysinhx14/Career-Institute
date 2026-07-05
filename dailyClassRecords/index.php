@@ -40,10 +40,10 @@
 
 <?php // Daily Class Records: Adding Records by Faculty
   if (isset($_POST['submitClassRecord']) && $isFaculty) {
-    $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken(token: $csrfToken);
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken(token: $csrfTokenValue);
 
       $submittedBatch = escapeOutput(value: $_POST['batch_code'] ?? '') ?? '';
       $submittedSubject = escapeOutput(value: $_POST['subject'] ?? '') ?? '';
@@ -82,10 +82,10 @@
 
 <?php // Daily Class Records: Delete Records by Admin + Faculty
   if (isset($_POST['deleteClassRecord'])) {
-    $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken(token: $csrfToken);
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken(token: $csrfTokenValue);
 
       $deleteId = (int)(escapeOutput(value: $_POST['record_id']) ?? 0);
 
@@ -103,10 +103,10 @@
 
 <?php // Daily Clas Records: Marking Class Records as Paid
   if (isset($_POST['markRecordsPaid']) && $isAdmin) {
-    $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken(token: $csrfToken);
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken(token: $csrfTokenValue);
 
       $payFacUc = escapeOutput(value: $_POST['pay_faculty_uc'] ?? '') ?? '';
       $payFrom = escapeOutput(value: $_POST['pay_from'] ?? '') ?? '';
@@ -602,7 +602,7 @@
                 </div>
 
                 <?php if (!empty($assignedPairs)): ?>
-                  <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+                  <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
                   <button class="btn btn-primary rounded-pill"
                           name="submitClassRecord"
                           type="submit">
@@ -991,7 +991,7 @@
                         <input type="hidden" name="pay_faculty_uc" value="<?php echo htmlspecialchars(string: $paymentPreviewFaculty, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
                         <input type="hidden" name="pay_from" value="<?php echo htmlspecialchars(string: $paymentPreviewFrom, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
                         <input type="hidden" name="pay_to" value="<?php echo htmlspecialchars(string: $paymentPreviewTo, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
-                        <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+                        <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
                         <div class="row g-3 align-items-end">
                           <div class="col-12 col-md-8">
                             <label class="form-label fw-semibold fs-sm mb-1" for="payNotesInput">Payment Notes (optional)</label>
@@ -1063,7 +1063,7 @@
     </div>
     <div class="ci-dialog__footer">
       <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('deleteRecordDialog')">Cancel</button>
-      <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
       <button type="submit" name="deleteClassRecord" class="btn btn-danger rounded-pill px-4">Delete</button>
     </div>
   </form>

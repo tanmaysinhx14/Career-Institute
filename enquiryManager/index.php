@@ -24,9 +24,9 @@
   if (isset($_POST['submitEnquiryBtn'])) {
     $type = escapeOutput(value: $_POST['enquiry_type'] ?? '');
     $category = escapeOutput(value: $_POST['enquiry_category'] ?? '');
-    $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? '');
+    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? '');
 
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       $schemaKey = $type . '_' . $category;
       $allowedKeys = $enquirySchemas[$schemaKey] ?? [];
       $data = [];
@@ -45,10 +45,10 @@
     $editId = (int)($_POST['edit_enquiry_id'] ?? 0);
     $editType = escapeOutput(value: $_POST['edit_enquiry_type'] ?? '');
     $editCat = escapeOutput(value: $_POST['edit_enquiry_category'] ?? '');
-    $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? '');
+    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? '');
 
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken(token: $csrfToken);
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken(token: $csrfTokenValue);
       $schemaKey = $editType . '_' . $editCat;
       $allowedKeys = $enquirySchemas[$schemaKey] ?? [];
       $data = [];
@@ -62,6 +62,8 @@
     }
     else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');
   }
+
+  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 ?>
 
 <?php
@@ -340,7 +342,7 @@
                 </div>
               </div>
 
-              <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+              <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
               <button class="btn btn-primary rounded-pill w-100 d-none" name="submitEnquiryBtn" type="submit" id="submitEnquiryBtn">
                 Submit Enquiry
               </button>
@@ -482,7 +484,7 @@
                                 <form method="POST" action="./" class="d-inline">
                                   <input type="hidden" name="toggle_enquiry_id" value="<?php echo $enquiryId; ?>">
                                   <input type="hidden" name="toggle_status" value="<?php echo $isReviewed ? '0' : '1'; ?>">
-                                  <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+                                  <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
                                   <button
                                     type="submit" name="toggleReviewedBtn"
                                     class="btn btn-sm <?php echo $isReviewed ? 'btn-outline-warning' : 'btn-outline-success'; ?> px-3">
@@ -548,7 +550,7 @@
     </div>
     <div class="ci-dialog__footer">
       <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('editEnquiryDialog')">Cancel</button>
-      <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
       <button type="submit" name="editEnquiryBtn" class="btn btn-primary rounded-pill px-4">Save Changes</button>
     </div>
   </form>
@@ -572,7 +574,7 @@
     </div>
     <div class="ci-dialog__footer">
       <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('deleteEnquiryDialog')">Cancel</button>
-      <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
       <button type="submit" name="deleteEnquiryBtn" class="btn btn-danger rounded-pill px-4">Delete</button>
     </div>
   </form>

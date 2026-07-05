@@ -20,14 +20,14 @@
     $enteredConfirmPassword = readPasswordInput(value: $_POST['confirm_password'] ?? null);
     $optForEmailCommunication = isset($_POST['optForEmailCommunication']) ? 1 : 0;
     $agreeTermsAndConditions = normalizeInput(value: $_POST['agreeTermsAndConditions'] ?? null);
-    $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
+    $csrfTokenValue = normalizeInput(value: $_POST['csrf_token'] ?? null);
 
     $registrationIpAddress = (string)(getUserLoginEnvironment()['ip_address'] ?? 'Unknown');
     $registrationRateLimitKey = 'accounts_student_registration';
     $registrationRateLimitIdentity = buildRequestRateLimitIdentity(extra: $registrationRateLimitKey);
 
-    if (validateCSRFToken(token: $csrfToken)) {
-      unsetCsrfToken(token: $csrfToken);
+    if (validateCSRFToken(token: $csrfTokenValue)) {
+      unsetCsrfToken(token: $csrfTokenValue);
 
       if (checkForEquality(value1: $agreeTermsAndConditions, value2: 'on', equalityType: 'strict')) {
         $registrationRateLimitStatus = getDatabaseRateLimitStatus(db2: $db2, actionKey: $registrationRateLimitKey, identityHash: $registrationRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
@@ -65,7 +65,7 @@
                 enteredBatch: $enteredBatch,
                 registrationIpAddress: $registrationIpAddress,
                 approvalTimestamp: $approvalTimestamp)) {
-                exit;
+                redirectTo(url: './');
               }
 
               $registrationSuccessData = ['email' => $enteredEmail, 'name' => $enteredName, 'batch' => $enteredBatch, 'generated_code' => $generatedCode, 'created_at' => $approvalTimestamp,
@@ -128,6 +128,8 @@
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
+
+  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 ?>
 
 <?php // Headers
@@ -437,7 +439,7 @@
                 <input
                   type="hidden"
                   name="csrf_token"
-                  value="<?php echo htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
+                  value="<?= $csrfTokenValue; ?>">
 
               </div>
             </div>

@@ -21,9 +21,9 @@
 
   if ($currentUserRole === 'admin') {
     if (isset($_POST['createTest'])) {
-      $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
-      if (validateCSRFToken(token: $csrfToken)) {
-        unsetCsrfToken(token: $csrfToken);
+      $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
+      if (validateCSRFToken(token: $csrfTokenValue)) {
+        unsetCsrfToken(token: $csrfTokenValue);
         $postBatch = escapeOutput(value: $_POST['test_batch'] ?? '') ?? '';
         $postSubject = escapeOutput(value: $_POST['test_subject'] ?? '') ?? '';
         $postChapter = escapeOutput(value: $_POST['test_chapter'] ?? '') ?? '';
@@ -57,9 +57,9 @@
     }
 
     if (isset($_POST['updateTest'])) {
-      $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
-      if (validateCSRFToken(token: $csrfToken)) {
-        unsetCsrfToken(token: $csrfToken);
+      $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
+      if (validateCSRFToken(token: $csrfTokenValue)) {
+        unsetCsrfToken(token: $csrfTokenValue);
         $testId = (int)($_POST['edit_test_id'] ?? 0);
         $postChapter = escapeOutput(value: $_POST['edit_test_chapter'] ?? '') ?? '';
         $postFullMarks = (int)($_POST['edit_test_full_marks'] ?? 0);
@@ -85,9 +85,9 @@
     }
 
     if (isset($_POST['deleteTest'])) {
-      $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
-      if (validateCSRFToken(token: $csrfToken)) {
-        unsetCsrfToken(token: $csrfToken);
+      $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
+      if (validateCSRFToken(token: $csrfTokenValue)) {
+        unsetCsrfToken(token: $csrfTokenValue);
         $deleteId = (int)($_POST['delete_test_id'] ?? 0);
         $batchCode = escapeOutput(value: $_GET['batch'] ?? '') ?? '';
 
@@ -520,7 +520,7 @@
         </div>
         <div class="ci-dialog__footer">
           <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('createTestDialog')">Cancel</button>
-          <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+          <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
           <button type="submit" name="createTest" class="btn btn-primary rounded-pill px-4">Save Test</button>
         </div>
       </form>
@@ -543,7 +543,7 @@
         </div>
         <div class="ci-dialog__footer">
           <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('deleteTestDialog')">Cancel</button>
-          <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+          <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
           <button type="submit" name="deleteTest" class="btn btn-danger rounded-pill px-4">Delete</button>
         </div>
       </form>
@@ -582,7 +582,7 @@
         </div>
         <div class="ci-dialog__footer">
           <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('editTestDialog')">Cancel</button>
-          <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+          <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
           <button type="submit" name="updateTest" class="btn btn-primary rounded-pill px-4">Save Changes</button>
         </div>
       </form>

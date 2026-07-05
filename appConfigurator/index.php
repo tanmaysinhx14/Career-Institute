@@ -19,10 +19,10 @@
   $currentActiveSubjects = retrieveActiveSubjectlist(db2: $db2);
 
   if (isset($_POST['submitActiveBatchlist'])) {
-    $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken($csrfToken);
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken($csrfTokenValue);
 
       $activeBatchlist = [];
 
@@ -50,10 +50,10 @@
   }
 
   if (isset($_POST['submitAppStatus'])) {
-    $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken($csrfToken);
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken($csrfTokenValue);
 
       $newStatus = isset($_POST['appStatusToggle']) ? 'MAINTENANCE_MODE' : 'DEPLOYED_MODE';
 
@@ -64,10 +64,10 @@
   }
 
   if (isset($_POST['submitActiveSubjectlist'])) {
-    $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-      unsetCsrfToken($csrfToken);
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken($csrfTokenValue);
 
       $activeSubjectlist = [];
       if (isset($_POST['SubjectOptions'])) {
@@ -80,6 +80,8 @@
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
+
+  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 ?>
 
 <?php // Headers 
@@ -494,7 +496,7 @@
             Update Active Batchlist
           </button>
         </div>
-        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>"/>
+        <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>"/>
       </form>
 
     </div>
@@ -521,7 +523,7 @@
     </div>
     <div class="ci-dialog__footer">
       <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('appStatusDialog')">Cancel</button>
-      <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>"/>
+      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>"/>
       <button type="submit" name="submitAppStatus" class="btn btn-primary rounded-pill px-4">Save</button>
     </div>
   </form>
@@ -552,7 +554,7 @@
     </div>
     <div class="ci-dialog__footer">
       <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('subjectListDialog')">Cancel</button>
-      <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>"/>
+      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>"/>
       <button type="submit" name="submitActiveSubjectlist" class="btn btn-primary rounded-pill px-4">Save</button>
     </div>
   </form>

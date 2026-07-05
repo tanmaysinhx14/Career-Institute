@@ -4,13 +4,16 @@
   require_once $functionsRoot . '/database/database.php';
 
   require_once $functionsRoot . '/security/encryption.php';
+  loadEnv(filePath: __DIR__ . '/../credentials.env');
   require_once $functionsRoot . '/security/keys.php';
-  loadEnv(filePath: $functionsRoot . '/security/credentials.env');
+
+  require_once $functionsRoot . '/time/timestamps.php';
 
   require_once $functionsRoot . '/utility/errorLogger.php';
   require_once $functionsRoot . '/utility/sessionHandler.php';
-  require_once $functionsRoot . '/utility/utilities.php';
+
   require_once $functionsRoot . '/cron/cron.php';
+
 
   echo "[START] Cron started at " . date(format: 'Y-m-d H:i:s') . PHP_EOL;
 

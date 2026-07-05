@@ -21,10 +21,10 @@
   else $rememberMeEnabled = false;
 
   if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $csrfToken = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
-    if (validateCSRFToken(token: $csrfToken)) {
-      unsetCsrfToken(token: $csrfToken);
+    if (validateCSRFToken(token: $csrfTokenValue)) {
+      unsetCsrfToken(token: $csrfTokenValue);
 
       if (isset($_POST['logoutUser']) || isset($_POST['clearRememberMe'])) {
 
@@ -49,6 +49,8 @@
       setToast(message: 'Page reload activity detected. Please try again.', type: 'danger');
     }
   }
+
+  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 ?>
 
 <?php // Headers
@@ -90,7 +92,7 @@
         <form method="POST" action="./">
           <input type="hidden"
                 name="csrf_token"
-                value="<?php echo htmlspecialchars(string: generateCsrfToken()); ?>">
+                value="<?= $csrfTokenValue; ?>">
 
           <div class="d-flex flex-wrap align-items-start gap-3 mb-4">
             <button class="btn btn-danger lead py-2 px-3"

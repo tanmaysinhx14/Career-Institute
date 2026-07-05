@@ -20,14 +20,14 @@
     $enteredPassword = readPasswordInput(value: $_POST['password'] ?? null);
     $userRole = normalizeInput(value: $_POST['chosen_userRole'] ?? null);
     $rememberMe = normalizeInput(value: $_POST['optForRememberMe'] ?? 'off');
-    $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
+    $csrfTokenValue = normalizeInput(value: $_POST['csrf_token'] ?? null);
 
     do {
-      if (!validateCSRFToken(token: $csrfToken)) {
+      if (!validateCSRFToken(token: $csrfTokenValue)) {
         setToast(message: 'Page reload detected. Please avoid reloading the page.', type: 'danger');
         break;
       }
-      unsetCsrfToken(token: $csrfToken);
+      unsetCsrfToken(token: $csrfTokenValue);
 
       if (!validateLoginUserRole(role: $userRole)) {
         setToast(message: 'Invalid user role detected. Unauthorized access is being monitored.', type: 'danger');
@@ -179,12 +179,12 @@
           }
           else {
             if (isset($_POST['loginUsingSavedUserCookie']) || isset($_POST['deleteUserCookie'])) {
-              $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
-              if (!validateCSRFToken(token: $csrfToken)) { // CSRF Validation Failed
+              $csrfTokenValue = normalizeInput(value: $_POST['csrf_token'] ?? null);
+              if (!validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation Failed
                 setToast(message: 'Page reload detected. Please avoid reloading the page.', type: 'danger');
                 redirectTo(url: './');
               }
-              unsetCsrfToken(token: $csrfToken);
+              unsetCsrfToken(token: $csrfTokenValue);
             }
 
             if (isset($_POST['loginUsingSavedUserCookie'])) {
@@ -204,6 +204,8 @@
       }
     }
   }
+
+  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 ?>
 
 <?php // Headers 
@@ -224,7 +226,7 @@
             <input
               type="hidden"
               name="csrf_token"
-              value="<?= htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8') ?>">
+              value="<?= $csrfTokenValue; ?>">
 
             <div class="form-group">
               <button
@@ -361,7 +363,7 @@
             <input
               type="hidden"
               name="csrf_token"
-              value="<?= htmlspecialchars(string: generateCsrfToken()) ?>"
+              value="<?= $csrfTokenValue; ?>"
             />
 
             <div class="form-group mb-5">

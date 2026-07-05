@@ -573,7 +573,7 @@ try {
 **1. Forms with CSRF Protection**
 ```html
 <form method="POST" action="">
-  <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
+  <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfTokenValue); ?>">
   <input type="email" name="email" required>
   <button type="submit" name="actionBtn" value="createAccount" class="btn btn-primary">Create</button>
 </form>
@@ -989,8 +989,8 @@ actionBtn=createFaculty
 
 **Backend Processing:**
 ```php
-$csrfToken = $_POST['csrf_token'] ?? null;
-if (!validateCsrfToken($csrfToken)) {
+$csrfTokenValue = $_POST['csrf_token'] ?? null;
+if (!validateCsrfToken($csrfTokenValue)) {
   setToast('Security error', 'danger');
   // Re-render form
   exit;

@@ -179,10 +179,11 @@
       try {
         $STMT_updateAttendanceRecord = 'UPDATE attendance_records
                                         SET attendance_value = :v
-                                        WHERE attendance_id = :id
+                                        WHERE attendance_id = :id 
+                                          AND attendance_batch_code = :b
                                         LIMIT 1';
         $updateAttendanceRecord = $db2->prepare(query: $STMT_updateAttendanceRecord);
-        $updateAttendanceRecord->execute(params: [':v' => $attendanceValue, ':id' => $postId]);
+        $updateAttendanceRecord->execute(params: [':v' => $attendanceValue, ':id' => $postId, ':b' => $postBatch]);
 
         setToast(message: 'Attendance updated successfully.', type: 'success');
         redirectTo(url: './?batch=' . rawurlencode(string: $postBatch));
@@ -232,10 +233,11 @@
       $currentAttemptForDeletingAttendanceRecord++) {
       try {
         $STMT_deleteAttendanceRecord = 'DELETE FROM attendance_records
-                                         WHERE attendance_id = :id
-                                         LIMIT 1';
+                                        WHERE attendance_id = :id
+                                          AND attendance_batch_code = :b
+                                        LIMIT 1';
         $deleteAttendanceRecord = $db2->prepare(query: $STMT_deleteAttendanceRecord);
-        $deleteAttendanceRecord->execute(params: [':id' => $postId]);
+        $deleteAttendanceRecord->execute(params: [':id' => $postId, ':b' => $postBatch]);
 
         setToast(message: 'Attendance record deleted successfully.', type: 'success');
         redirectTo(url: './?batch=' . rawurlencode(string: $postBatch));

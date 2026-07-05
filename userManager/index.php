@@ -16,6 +16,8 @@
 <?php
   // Runs user manager backend actions and fetches render data.
   extract(array: runUserManagerBackend(db1: $db1, db2: $db2));
+
+  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 ?>
 
 <?php // Headers
@@ -392,7 +394,7 @@
       </div>
       <div class="ci-dialog__footer">
         <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('editStudentDialog')">Cancel</button>
-        <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+        <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
         <button type="submit" name="editStudentRecord" class="btn btn-primary rounded-pill px-4">Save Changes</button>
       </div>
     </form>
@@ -487,7 +489,7 @@
       </div>
       <div class="ci-dialog__footer">
         <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('editFacultyDialog')">Cancel</button>
-        <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+        <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
         <button type="submit" name="editFacultyRecord" class="btn btn-primary rounded-pill px-4">Save Changes</button>
       </div>
     </form>
@@ -510,7 +512,7 @@
       </div>
       <div class="ci-dialog__footer">
         <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('deleteStudentDialog')">Cancel</button>
-        <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+        <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
         <button type="submit" name="deleteStudentRecord" class="btn btn-danger rounded-pill px-4">Delete</button>
       </div>
     </form>
@@ -533,7 +535,7 @@
       </div>
       <div class="ci-dialog__footer">
         <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('deleteFacultyDialog')">Cancel</button>
-        <input type="hidden" name="csrf_token" value="<?php echo $csrfTokenValue; ?>">
+        <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
         <button type="submit" name="deleteFacultyRecord" class="btn btn-danger rounded-pill px-4">Delete</button>
       </div>
     </form>

@@ -363,10 +363,10 @@
     }
 
     if (isset($_POST['editStudentRecord'])) {
-      $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
+      $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
-      if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-        unsetCsrfToken(token: $csrfToken);
+      if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+        unsetCsrfToken(token: $csrfTokenValue);
 
         $studentId = (int)($_POST['edit_student_id'] ?? 0);
         $studentName = trim(string: (string)($_POST['edit_student_name'] ?? ''));
@@ -517,10 +517,10 @@
     }
 
     if (isset($_POST['editFacultyRecord'])) {
-      $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
+      $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
-      if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-        unsetCsrfToken(token: $csrfToken);
+      if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+        unsetCsrfToken(token: $csrfTokenValue);
 
         $facultyId = (int)($_POST['edit_faculty_id'] ?? 0);
         $facultyName = trim(string: (string)($_POST['edit_faculty_name'] ?? ''));
@@ -684,10 +684,10 @@
     }
 
     if (isset($_POST['deleteStudentRecord'])) {
-      $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
+      $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
-      if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
-        unsetCsrfToken(token: $csrfToken);
+      if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+        unsetCsrfToken(token: $csrfTokenValue);
 
         $studentId = (int)($_POST['delete_student_id'] ?? 0);
         $studentUsercode = $studentId > 0 ? ciFetchUsercodeById(db: $db1, db2: $db2, table: 'student_details', idColumn: 'student_id', usercodeColumn: 'student_usercode', id: $studentId) : null;
@@ -709,10 +709,10 @@
     }
 
     if (isset($_POST['deleteFacultyRecord'])) {
-      $csrfToken = escapeOutput(value: $_POST['csrf_token'] ?? null);
+      $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
 
-      if (validateCSRFToken(token: $csrfToken)) {
-        unsetCsrfToken(token: $csrfToken);
+      if (validateCSRFToken(token: $csrfTokenValue)) {
+        unsetCsrfToken(token: $csrfTokenValue);
         $facultyId = (int)($_POST['delete_faculty_id'] ?? 0);
         $facultyUsercode = $facultyId > 0 ? ciFetchUsercodeById(db: $db1, db2: $db2, table: 'faculty_details', idColumn: 'faculty_id', usercodeColumn: 'faculty_usercode', id: $facultyId) : null;
 
@@ -754,8 +754,6 @@
       $pageHeading = 'Admin Records';
       $pageSubheading = 'View registered administrator accounts.';
     }
-
-    $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
 
     return get_defined_vars();
   }

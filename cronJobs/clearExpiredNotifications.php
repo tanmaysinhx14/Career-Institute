@@ -2,11 +2,14 @@
   $functionsRoot = __DIR__ . '/../functions';
 
   require_once $functionsRoot . '/database/database.php';
+
   require_once $functionsRoot . '/security/encryption.php';
+  loadEnv(filePath: __DIR__ . '/../credentials.env');
+
   require_once $functionsRoot . '/utility/errorLogger.php';
+
   require_once $functionsRoot . '/cron/cron.php';
 
-  loadEnv(filePath: $functionsRoot . '/security/credentials.env');
 
   echo "[START] Cron started at " . date(format: 'Y-m-d H:i:s') . PHP_EOL;
 
@@ -53,7 +56,12 @@
   }
 
   if ($db2 instanceof PDO) {
-    updateCronRunLog(db2: $db2, cronName: 'clearExpiredNotifications', status: 'OK', summary: "Notifications deleted: $deletedCount");
+    updateCronRunLog(
+      db2: $db2,
+      cronName: 'clearExpiredNotifications',
+      status: 'OK',
+      summary: "Notifications deleted: $deletedCount"
+    );
   }
   
   echo "[END] Cron finished at " . date(format: 'Y-m-d H:i:s') .
