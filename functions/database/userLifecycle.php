@@ -19,8 +19,17 @@
     $db1Tables = [$roleMap['device_table'], $roleMap['config_table'], $roleMap['timestamps_table']];
 
     $db2Statements = match ($role) {
-      'student' => ['DELETE FROM test_scores WHERE student_usercode = :usercode', 'DELETE FROM email_records WHERE email_usercode = :usercode', 'DELETE FROM app_errorLog WHERE error_usercode = :usercode',],
-      'faculty' => ['DELETE FROM class_records WHERE faculty_usercode = :usercode', 'DELETE FROM class_record_payments WHERE faculty_usercode = :usercode OR paid_by_usercode = :usercode', 'DELETE FROM email_records WHERE email_usercode = :usercode', 'DELETE FROM app_errorLog WHERE error_usercode = :usercode',],
+      'student' => [
+        ['query' => 'DELETE FROM test_scores WHERE student_usercode = :usercode', 'params' => [':usercode']],
+        ['query' => 'DELETE FROM email_records WHERE email_usercode = :usercode', 'params' => [':usercode']],
+        ['query' => 'DELETE FROM app_errorLog WHERE error_usercode = :usercode', 'params' => [':usercode']],
+      ],
+      'faculty' => [
+        ['query' => 'DELETE FROM class_records WHERE faculty_usercode = :usercode', 'params' => [':usercode']],
+        ['query' => 'DELETE FROM class_record_payments WHERE faculty_usercode = :usercode1 OR paid_by_usercode = :usercode2', 'params' => [':usercode1', ':usercode2']],
+        ['query' => 'DELETE FROM email_records WHERE email_usercode = :usercode', 'params' => [':usercode']],
+        ['query' => 'DELETE FROM app_errorLog WHERE error_usercode = :usercode', 'params' => [':usercode']]
+      ],
       default   => [],
     };
 
@@ -44,16 +53,15 @@
         $stmt->bindValue(param: ':usercode', value: $usercode);
         $stmt->execute();
 
-        // DB2 is a separate connection/engine — cannot join the DB1 transaction.
-        // Committed only after DB1 succeeds; on DB2 failure, DB1 is rolled back too,
-        // so a partial purge never becomes visible.
         if (!empty($db2Statements)) {
           $db2->beginTransaction();
           $db2Started = true;
 
-          foreach ($db2Statements as $sql) {
-            $stmt = $db2->prepare(query: $sql);
-            $stmt->bindValue(param: ':usercode', value: $usercode);
+          foreach ($db2Statements as $statementData) {
+            $stmt = $db2->prepare(query: $statementData['query']);
+            foreach ($statementData['params'] as $paramName) {
+              $stmt->bindValue(param: $paramName, value: $usercode);
+            }
             $stmt->execute();
           }
         }
@@ -87,5 +95,6 @@
 
       sleep(seconds: 2 ** $currentAttemptForPurgingUser);
     }
-    return false; // Defense for Return Type
+    return false;
   }
+?>

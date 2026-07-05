@@ -23,32 +23,30 @@
     $csrfToken = normalizeInput(value: $_POST['csrf_token'] ?? null);
 
     do {
-      if (!validateCSRFToken(token: $csrfToken)) { // CSRF Validation Failed
+      if (!validateCSRFToken(token: $csrfToken)) {
         setToast(message: 'Page reload detected. Please avoid reloading the page.', type: 'danger');
         break;
       }
       unsetCsrfToken(token: $csrfToken);
 
-      if (!validateLoginUserRole(role: $userRole)) { // User Role Validation
+      if (!validateLoginUserRole(role: $userRole)) {
         setToast(message: 'Invalid user role detected. Unauthorized access is being monitored.', type: 'danger');
         break;
       }
 
-      if (!validateEmail(email: $enteredEmail)) { // Email Validation
-        setToast(message: 'Please enter a valid email address.', type: 'danger');
+      if (!validateEmail(email: $enteredEmail)) {
+        setToast(message: 'Invalid email or password.', type: 'danger');
         $emailValidationStatus = 'is-invalid';
-        $emailHelpText = buildFieldError(message: 'Invalid Email Entered.');
+        $emailHelpText = buildFieldError(message: 'Invalid credentials.');
         break;
       }
 
-      // Password Validation (only for Student/Admin). Bypass the rule for Faculty.
       if (in_array(needle: $userRole, haystack: ['student', 'admin'], strict: true) && !validatePassword(password: $enteredPassword)) {
-        setToast(message: 'Please enter a valid password.', type: 'danger');
+        setToast(message: 'Invalid email or password.', type: 'danger');
         $passwordValidationStatus = 'is-invalid';
-        $passwordHelpText = buildFieldError(message: 'Invalid Password Entered.');
+        $passwordHelpText = buildFieldError(message: 'Invalid credentials.');
         break;
       }
-
 
       $loginRateLimitIdentity = buildRequestRateLimitIdentity(extra: $loginRateLimitKey);
       $rateLimitStatus = getDatabaseRateLimitStatus(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
@@ -63,41 +61,37 @@
       $userRecord = fetchUserRecordByRoleAndLookup(db1: $db1, role: $userRole, lookupColumn: $roleMap['email_column'], lookupValue: $enteredEmail, db2: $db2);
 
       if (is_null($userRecord)) {
-        setToast(message: 'No user found for the provided email address.', type: 'danger');
+        setToast(message: 'Invalid email or password.', type: 'danger');
         registerDatabaseRateLimitFailure(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
         $emailValidationStatus = 'is-invalid';
-        $emailHelpText = buildFieldError(message: 'No user exists for the provided email address.');
+        $emailHelpText = buildFieldError(message: 'Invalid credentials.');
         break;
       }
 
-      # Determine Password Validation Requirement for Faculty Members
-      # Only validate password format if the faculty member has updated their default password.
       if (checkForEquality(value1: $userRole, value2: 'faculty', equalityType: 'strict')) {
         $hasUpdatedPassword = (bool)($userRecord[$roleMap['password_updated_column']] ?? false);
 
         if ($hasUpdatedPassword && !validatePassword(password: $enteredPassword)) {
-          setToast(message: 'Please enter a valid password.', type: 'danger');
+          setToast(message: 'Invalid email or password.', type: 'danger');
           registerDatabaseRateLimitFailure(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
           $passwordValidationStatus = 'is-invalid';
-          $passwordHelpText = buildFieldError(message: 'Invalid Password Entered.');
+          $passwordHelpText = buildFieldError(message: 'Invalid credentials.');
           break;
         }
       }
 
-      // ALWAYS verify the password hash, regardless of role or password update status.
       $storedPassword = $userRecord[$roleMap['password_column']] ?? null;
       if (!password_verify(password: $enteredPassword, hash: $storedPassword)) {
-        setToast(message: 'Invalid password. Check your credentials and try again.', type: 'danger');
+        setToast(message: 'Invalid email or password.', type: 'danger');
         registerDatabaseRateLimitFailure(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
         $passwordValidationStatus = 'is-invalid';
-        $passwordHelpText = buildFieldError(message: 'Invalid Password Entered.');
+        $passwordHelpText = buildFieldError(message: 'Invalid credentials.');
         break;
       }
 
-      // Student Account Reactivation Logic
       if (checkForEquality(value1: $userRole, value2: 'student', equalityType: 'strict') && (int)($userRecord['student_account_activation_status'] ?? 0) === 0) {
         if (getSecondsPassed(inputTimestamp: $userRecord['student_account_deactivation_timestamp'] ?? '') > 2592000) {
-          setToast(message: 'This account is scheduled for permanent deletion.', type: 'danger');
+          setToast(message: 'Invalid email or password.', type: 'danger'); // Obscured deletion status
           break;
         }
 
@@ -125,14 +119,12 @@
           break;
         }
 
-        // Passed all checks. Reactivate the account.
         queueReactivationAttemptNotification(db2: $db2, role: $userRole, userRecord: $userRecord);
         clearDatabaseRateLimit(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
         clearDatabaseRateLimit(db2: $db2, actionKey: $studentReactivationRateLimitKey, identityHash: $reactivationRateLimitIdentity);
         setToast(message: 'Account reactivated. Login successful. Taking you to Dashboard.', type: 'success');
 
         redirectTo(url: '../dashboard/', duration: 3);
-        // Redirect To Function is equivalent of using break; statement
       }
 
       if (!completeLogin(db1: $db1, role: $userRole, userRecord: $userRecord, rememberMe: $rememberMe, db2: $db2)) {
@@ -140,14 +132,14 @@
         registerDatabaseRateLimitFailure(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
         break;
       }
-      // Passed all checks. Login now.
+
       queueLoginAttemptNotification(db2: $db2, role: $userRole, userRecord: $userRecord);
       clearDatabaseRateLimit(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity);
       setToast(message: 'Login successful. Taking you to Dashboard.', type: 'success');
       redirectTo(url: '../dashboard/', duration: 1.5);
 
     }
-    while (false); // Complementary statement. Don't remove.
+    while (false);
   }
 
   if (checkRememberMeCookiePresence()) {

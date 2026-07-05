@@ -50,12 +50,12 @@
 
     $maxAttemptsForInsertingEmailRecords = 3;
     for ($currentAttemptForInsertingEmailRecords = 1;
-         $currentAttemptForInsertingEmailRecords <= $maxAttemptsForInsertingEmailRecords;
-         $currentAttemptForInsertingEmailRecords++) {
+      $currentAttemptForInsertingEmailRecords <= $maxAttemptsForInsertingEmailRecords;
+      $currentAttemptForInsertingEmailRecords++) {
       try {
         $insertEmailRecord = $db2->prepare(
           query: 'INSERT INTO email_records (email_usercode, email_subject, email_body, email_recipient)
-                                     VALUES (:usercode, :subject, :body, :recipient)'
+                                   VALUES (:usercode, :subject, :body, :recipient)'
         );
         $insertEmailRecord->bindValue(param: ':usercode', value: $usercode);
         $insertEmailRecord->bindValue(param: ':subject', value: $subject);

@@ -55,7 +55,7 @@
    * @param array $userRecord
    * @return void
    */
-  function deactivateStudentAccount(PDO $db1, PDO $db2, string $currentUsercode, ?string $activeSessionID, array $userRecord): void {
+  function deactivateStudentAccount(PDO $db1, PDO $db2, string $currentUserRole, string $currentUsercode, ?string $activeSessionID, array $userRecord): void {
     $maxAttemptsForDeactivatingUser = 3;
     for ($currentAttemptForDeactivatingUser = 1; $currentAttemptForDeactivatingUser <= $maxAttemptsForDeactivatingUser; $currentAttemptForDeactivatingUser++) {
       try {

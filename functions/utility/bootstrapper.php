@@ -63,10 +63,14 @@
    * Increment a student's malpractice counter.
    *
    * @param PDO $db1
-   * @param string $usercode
+   * @param string|null $usercode
    * @return int|null
    */
-  function incrementStudentMalpracticeCounter(PDO $db1, string $usercode): ?int {
+  function incrementStudentMalpracticeCounter(PDO $db1, ?string $usercode): ?int {
+    if (is_null(value: $usercode)) {
+      return null;
+    }
+
     $maxRetriesForUpdatingMalpracticeCounter = 3;
     for ($currentAttemptForUpdatingMalpracticeCounter = 1;
       $currentAttemptForUpdatingMalpracticeCounter <= $maxRetriesForUpdatingMalpracticeCounter;
@@ -74,8 +78,8 @@
       try {
         $incrementMalpracticeCounter = $db1->prepare(
           query: 'UPDATE student_configurations
-                  SET student_malpractice_counter = LAST_INSERT_ID(student_malpractice_counter + 1)
-                  WHERE student_usercode = :usercode'
+                SET student_malpractice_counter = LAST_INSERT_ID(student_malpractice_counter + 1)
+                WHERE student_usercode = :usercode'
         );
         $incrementMalpracticeCounter->bindValue(param: ':usercode', value: $usercode);
         $incrementMalpracticeCounter->execute();

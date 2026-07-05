@@ -206,7 +206,7 @@
             db2: $db2,
             errorCode: ERR_FUNC_DB_R_019,
             usercode: $_SESSION['usercode'] ?? null,
-          userRole: $_SESSION['role'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error clearing Rate Limit: ' . $ex->getMessage(),
           );

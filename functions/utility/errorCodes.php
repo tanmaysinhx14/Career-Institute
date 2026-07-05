@@ -95,7 +95,6 @@
    * CI-DCRS-DB_W-004   | Daily Class Records   | functions/workers/dailyClassRecords.php   | Daily class record delete retries are exhausted.               | error
    * CI-DCRS-SV-001     | Daily Class Records   | functions/workers/dailyClassRecords.php   | Payment reference generation fails.                            | error
    *
-   * CI-DASH-DB_W-001   | Dashboard             | functions/analytics/analytics.php         | Page count update fails.                                       | warning
    * CI-DASH-DB_R-001   | Dashboard             | functions/workers/dashboard.php           | Dashboard Notifications fetch fails.                           | error
    * CI-DASH-DB_R-002   | Dashboard             | functions/workers/dashboard.php           | Dashboard Notifications fetch retries are exhausted.           | error
    *
@@ -672,13 +671,6 @@
     'public_msg' => 'We could not load the payment preview right now. Please try again.',
     'severity' => 'error'];
 
-  const ERR_DASH_DB_W_001 = [
-    'code' => 'CI-DASH-DB_W-001',
-    'module' => 'Dashboard',
-    'type' => 'DB_W',
-    'admin_msg' => 'Dashboard page count update fails.',
-    'public_msg' => 'We could not update dashboard activity right now.',
-    'severity' => 'warning'];
 
   const ERR_DASH_DB_R_001 = [
     'code' => 'CI-DASH-DB_R-001',

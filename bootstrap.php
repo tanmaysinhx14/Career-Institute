@@ -130,7 +130,7 @@
 
     if ($requiredRoles !== [] && !in_array(needle: $currentUserRole, haystack: $requiredRoles, strict: true)) {
       if (checkForEquality(value1: $currentUserRole, value2: 'student', equalityType: 'strict')) {
-        $newCount = incrementStudentMalpracticeCounter(db1: $db1, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null);
+        $newCount = incrementStudentMalpracticeCounter(db1: $db1, usercode: $currentUserCode);
 
         if ($newCount >= $malpracticeThreshold) {
           setToast(message: 'Your account has been restricted due to repeated unauthorized access attempts. Contact the administration.', type: 'danger', duration: 9000);

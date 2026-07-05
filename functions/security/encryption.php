@@ -105,8 +105,7 @@
     $normalizedKey = normalizeSecretKey(secretKey: $secretKey);
     try {
       $iv = random_bytes(length: 16);
-    }
-    catch(Exception) {
+    } catch(Exception) {
       return false;
     }
 
@@ -118,8 +117,6 @@
       return false;
     }
 
-    // Prefixing an HMAC keeps new tokens authenticated while decryptData()
-    // still accepts legacy payloads that stored only IV + ciphertext.
     $mac = hash_hmac(algo: 'sha256', data: $iv . $cipherText, key: $normalizedKey, binary: true);
 
     return base64UrlEncode(data: $iv . $mac . $cipherText);
@@ -134,26 +131,21 @@
     $normalizedKey = normalizeSecretKey(secretKey: $secretKey);
     $decodedData = base64UrlDecode(data: $encryptedData);
 
-    if ($decodedData === false || strlen(string: $decodedData) < 17) {
+    if ($decodedData === false || strlen(string: $decodedData) < 49) {
       return false;
     }
 
     $iv = substr(string: $decodedData, offset: 0, length: 16);
-    if (strlen(string: $decodedData) >= 49) {
-      $mac = substr(string: $decodedData, offset: 16, length: 32);
-      $cipherText = substr(string: $decodedData, offset: 48);
-      $expectedMac = hash_hmac(algo: 'sha256', data: $iv . $cipherText, key: $normalizedKey, binary: true);
+    $mac = substr(string: $decodedData, offset: 16, length: 32);
+    $cipherText = substr(string: $decodedData, offset: 48);
 
-      if (hash_equals(known_string: $expectedMac, user_string: $mac)) {
-        return openssl_decrypt(data: $cipherText, cipher_algo: 'AES-256-CBC', passphrase: $normalizedKey, options: OPENSSL_RAW_DATA, iv: $iv);
-      }
+    $expectedMac = hash_hmac(algo: 'sha256', data: $iv . $cipherText, key: $normalizedKey, binary: true);
 
-      return false;
+    if (hash_equals(known_string: $expectedMac, user_string: $mac)) {
+      return openssl_decrypt(data: $cipherText, cipher_algo: 'AES-256-CBC', passphrase: $normalizedKey, options: OPENSSL_RAW_DATA, iv: $iv);
     }
 
-    $cipherText = substr(string: $decodedData, offset: 16);
-
-    return openssl_decrypt(data: $cipherText, cipher_algo: 'AES-256-CBC', passphrase: $normalizedKey, options: OPENSSL_RAW_DATA, iv: $iv);
+    return false;
   }
 
   /**

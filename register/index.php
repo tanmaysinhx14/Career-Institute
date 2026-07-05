@@ -26,7 +26,7 @@
     $registrationRateLimitKey = 'accounts_student_registration';
     $registrationRateLimitIdentity = buildRequestRateLimitIdentity(extra: $registrationRateLimitKey);
 
-    if (validateCSRFToken(token: $csrfToken)) { // CSRF Validation
+    if (validateCSRFToken(token: $csrfToken)) {
       unsetCsrfToken(token: $csrfToken);
 
       if (checkForEquality(value1: $agreeTermsAndConditions, value2: 'on', equalityType: 'strict')) {
@@ -42,37 +42,33 @@
           $emailHelpText = buildFieldError(message: 'Too many recent registration requests from this device or network.');
         }
         else {
-          // Integrated check for all required field values.
-          
-          // Checks for presence of entries in Student Details and Approval Users
-          if (checkRegistrationFormFieldsValidation(enteredEmail: $enteredEmail, 
-                                                    enteredNewPassword: $enteredNewPassword, 
-                                                    enteredConfirmPassword: $enteredConfirmPassword, 
-                                                    db2: $db2, 
-                                                    enteredBatch: $enteredBatch, 
-                                                    enteredName: $enteredName, 
-                                                    enteredFatherName: $enteredFatherName)) { 
+
+          if (checkRegistrationFormFieldsValidation(enteredEmail: $enteredEmail,
+            enteredNewPassword: $enteredNewPassword,
+            enteredConfirmPassword: $enteredConfirmPassword,
+            db2: $db2,
+            enteredBatch: $enteredBatch,
+            enteredName: $enteredName,
+            enteredFatherName: $enteredFatherName)) {
             if (checkForDuplicateAccounts(db1: $db1, enteredEmail: $enteredEmail, db2: $db2)) {
               $hashedPassword = password_hash(password: $enteredNewPassword, algo: PASSWORD_DEFAULT);
               $approvalTimestamp = getCurrentTimestamp();
               $generatedCode = generateReferenceCode();
 
-              // Logs the student registration request for admin approval.
-              if (!logApprovalUser(db1: $db1, 
-                                   db2: $db2, 
-                                   enteredEmail: $enteredEmail, 
-                                   hashedPassword: $hashedPassword, 
-                                   generatedCode: $generatedCode, 
-                                   enteredName: $enteredName, 
-                                   enteredFatherName: $enteredFatherName, 
-                                   enteredBatch: $enteredBatch, 
-                                   registrationIpAddress: $registrationIpAddress, 
-                                   approvalTimestamp: $approvalTimestamp)) {
-                exit; // Stop registration execution. Registration mail should not be generated.
+              if (!logApprovalUser(db1: $db1,
+                db2: $db2,
+                enteredEmail: $enteredEmail,
+                hashedPassword: $hashedPassword,
+                generatedCode: $generatedCode,
+                enteredName: $enteredName,
+                enteredFatherName: $enteredFatherName,
+                enteredBatch: $enteredBatch,
+                registrationIpAddress: $registrationIpAddress,
+                approvalTimestamp: $approvalTimestamp)) {
+                exit;
               }
 
-              // Registration Confirmation Data
-              $registrationSuccessData = ['email' => $enteredEmail, 'name' => $enteredName, 'batch' => $enteredBatch, 'generated_code' => $generatedCode, 'created_at' => $approvalTimestamp, // Stored in DB only for displaying purposes.
+              $registrationSuccessData = ['email' => $enteredEmail, 'name' => $enteredName, 'batch' => $enteredBatch, 'generated_code' => $generatedCode, 'created_at' => $approvalTimestamp,
                 'email_sent' => $activationEmailSent];
 
               clearDatabaseRateLimit(db2: $db2, actionKey: $registrationRateLimitKey, identityHash: $registrationRateLimitIdentity);
@@ -81,47 +77,39 @@
             else {
               registerDatabaseRateLimitFailure(db2: $db2, actionKey: $registrationRateLimitKey, identityHash: $registrationRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
 
-              if (checkUserRecord(db1: $db1, tname: 'approval_users', conditions: ['approval_email' => $enteredEmail], db2: $db2)) {
-                setToast(message: 'This E-mail was recently used for account creation. Try another one.', type: 'danger');
-
-                $emailValidationStatus = 'is-invalid';
-                $emailHelpText = buildFieldError(message: 'This E-mail was recently used for account creation. Contact Office.');
-              }
-              elseif (checkUserRecord(db1: $db1, tname: 'student_details', conditions: ['student_email' => $enteredEmail], db2: $db2)) {
-                setToast(message: 'The E-mail entered is already associated with another account. Try another one.', type: 'danger');
-
-                $emailValidationStatus = 'is-invalid';
-                $emailHelpText = buildFieldError(message: 'The E-mail entered is already associated with another account. Try another one.');
-              }
+              // Unified generic response for both approval_users and student_details matches
+              setToast(message: 'Registration unavailable for this email. It may already be in use or pending approval.', type: 'danger');
+              $emailValidationStatus = 'is-invalid';
+              $emailHelpText = buildFieldError(message: 'Registration unavailable for this email.');
             }
           }
           else {
             setToast(message: 'One or more Input Fields were wrongly filled.', type: 'danger');
 
-            if (!validateEmail(email: $enteredEmail)) { // Email Validated Failed
+            if (!validateEmail(email: $enteredEmail)) {
               $emailValidationStatus = 'is-invalid';
               $emailHelpText = buildFieldError(message: 'E-Mail entered is not valid.');
             }
 
-            if (!checkForEquality(value1: $enteredNewPassword, value2: $enteredConfirmPassword, equalityType: 'strict')) { // Passwords entered do not match
+            if (!checkForEquality(value1: $enteredNewPassword, value2: $enteredConfirmPassword, equalityType: 'strict')) {
               $newPasswordValidationStatus = 'is-invalid';
               $confirmPasswordValidationStatus = 'is-invalid';
               $newPasswordHelpText = buildFieldError(message: 'Entered Passwords do not match. Please enter the details carefully!');
               $confirmPasswordHelpText = $newPasswordHelpText;
             }
-            else { // Passwords match, but fails validation
-              if (!validatePassword(password: $enteredNewPassword) && !validatePassword(password: $enteredConfirmPassword)) { // Both entered passwords fail validation
+            else {
+              if (!validatePassword(password: $enteredNewPassword) && !validatePassword(password: $enteredConfirmPassword)) {
                 $newPasswordValidationStatus = 'is-invalid';
                 $confirmPasswordValidationStatus = 'is-invalid';
                 $newPasswordHelpText = buildFieldError(message: 'Password must be at least 8 characters with 1 symbol and 1 numeral.');
                 $confirmPasswordHelpText = $newPasswordHelpText;
               }
-              else { // Either of entered passwords fails validation
-                if (!validatePassword(password: $enteredNewPassword)) { // New Password fails validation
+              else {
+                if (!validatePassword(password: $enteredNewPassword)) {
                   $newPasswordValidationStatus = 'is-invalid';
                   $newPasswordHelpText = buildFieldError(message: 'Password must be at least 8 characters with 1 symbol and 1 numeral.');
                 }
-                elseif (!validatePassword(password: $enteredConfirmPassword)) { // Confirm Password fails validation
+                elseif (!validatePassword(password: $enteredConfirmPassword)) {
                   $confirmPasswordValidationStatus = 'is-invalid';
                   $confirmPasswordHelpText = buildFieldError(message: 'Password must be at least 8 characters with 1 symbol and 1 numeral.');
                 }
