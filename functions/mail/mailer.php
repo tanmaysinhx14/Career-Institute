@@ -27,8 +27,8 @@
       logAppError(
         db2: $db2,
         errorCode: ERR_FUNC_SV_001,
-        usercode: !empty($usercode) ? $usercode : null,
-        userRole: !empty($usercode) ? getUserRoleUsingUsercode(usercode: $usercode) : null,
+        usercode: $_SESSION['usercode'] ?? null,
+        userRole: $_SESSION['role'] ?? null,
         url: getCurrentURL(),
         detail: 'Mailer Function Error: ' . $ex->getMessage()
       );
@@ -69,8 +69,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_W_009,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error queuing email record: ' . $ex->getMessage()
           );
@@ -82,8 +82,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_FUNC_DB_W_010,
-          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error queuing email record: Max retry attempts exhausted.'
         );

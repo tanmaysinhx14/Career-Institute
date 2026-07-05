@@ -173,7 +173,7 @@
    * @return void
    * */
   function setToast(string $message, string $type, int $duration = 7000, ?string $errorCode = null): void {
-    $currentRole = !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null;
+    $currentRole = $_SESSION['role'] ?? null;
     $toastMessage = $message;
 
     if (!is_null(value: $errorCode) && $currentRole === 'admin') {
@@ -221,8 +221,8 @@
       logAppError(
         db2: $db2,
         errorCode: ERR_FUNC_SV_002,
-        usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-        userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+        usercode: $_SESSION['usercode'] ?? null,
+        userRole: $_SESSION['role'] ?? null,
         url: getCurrentURL(),
         detail: 'Error occurred while generating Password Change OTP: ' . $ex->getMessage()
       );

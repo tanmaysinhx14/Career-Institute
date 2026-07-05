@@ -20,8 +20,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_APPR_DB_R_001,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error fetching Approval Records: ' . $ex->getMessage()
           );
@@ -33,8 +33,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_APPR_DB_R_002,
-          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error fetching Approval Records: Max retry attempts exhausted.'
         );
@@ -119,8 +119,8 @@
             logAppError(
               db2: $db2,
               errorCode: ERR_APPR_ML_S_001,
-              usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-              userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+              usercode: $_SESSION['usercode'] ?? null,
+              userRole: $_SESSION['role'] ?? null,
               url: getCurrentURL(),
               detail: 'Approval success mail sent fails.'
             );
@@ -143,8 +143,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_APPR_DB_W_001,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error approving student: ' . $ex->getMessage()
           );
@@ -157,8 +157,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_APPR_DB_W_002,
-          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error approving student: Max retry attempts exhausted.'
         );
@@ -201,8 +201,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_APPR_DB_W_003,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error deleting approval record: ' . $ex->getMessage()
           );
@@ -215,8 +215,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_APPR_DB_W_004,
-          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error deleting approval record: Max retry attempts exhausted.'
         );

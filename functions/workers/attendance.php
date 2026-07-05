@@ -30,8 +30,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_ATTD_DB_R_001,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error fetching Batch Attendance: ' . $ex->getMessage()
           );
@@ -44,8 +44,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_ATTD_DB_R_002,
-          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error fetching Batch Attendance: Max retry attempts exhausted.'
         );
@@ -84,8 +84,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_ATTD_DB_R_003,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error fetching Batch Attendance: ' . $ex->getMessage()
           );
@@ -98,8 +98,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_ATTD_DB_R_004,
-          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error fetching Batch Attendance: Max retry attempts exhausted.'
         );
@@ -139,8 +139,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_ATTD_DB_W_001,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error creating attendance record: ' . $ex->getMessage()
           );
@@ -153,8 +153,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_ATTD_DB_W_002,
-          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error creating attendance record: Max retry attempts exhausted.'
         );
@@ -192,8 +192,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_ATTD_DB_W_003,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error updating attendance record: ' . $ex->getMessage()
           );
@@ -358,8 +358,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_ATTD_DB_R_006,
-          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error fetching attendance records: Max retry attempts exhausted.'
         );

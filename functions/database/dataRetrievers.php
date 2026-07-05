@@ -55,8 +55,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_R_001,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error checking user record: ' . $ex->getMessage(),
           );
@@ -67,8 +67,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_FUNC_DB_R_002,
-          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error checking user record: Max retry attempts exhausted'
         );
@@ -107,8 +107,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_R_003,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error fetching user record: ' . $ex->getMessage(),
           );
@@ -119,8 +119,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_FUNC_DB_R_004,
-          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error fetching user record: Max retry attempts exhausted.',
         );
@@ -193,8 +193,8 @@
             logAppError(
               db2: $db2,
               errorCode: ERR_FUNC_DB_R_005,
-              usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-              userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+              usercode: $_SESSION['usercode'] ?? null,
+              userRole: $_SESSION['role'] ?? null,
               url: getCurrentURL(),
               detail: 'Error fetching multiple user records: ' . $ex->getMessage(),
             );
@@ -205,8 +205,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_R_006,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error fetching multiple user records: Max retry attempts exhausted.',
           );
@@ -269,8 +269,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_R_007,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Failed to retrieve active batchlist: ' . $ex->getMessage()
           );
@@ -282,8 +282,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_R_008,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Failed to retrieve active batchlist: ' . $ex->getMessage()
           );
@@ -324,8 +324,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_R_009,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Failed to retrieve active subjectlist: ' . $ex->getMessage()
           );
@@ -337,8 +337,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_R_010,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Failed to retrieve active subjectlist: Max retry attempts exhausted.'
           );
@@ -377,8 +377,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_R_011,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'App status check failed: ' . $ex->getMessage()
           );
@@ -390,8 +390,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_FUNC_DB_R_012,
-          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'App status check failed: Max retry attempts exhausted.'
         );
@@ -433,8 +433,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_R_013,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error fetching Student Records: ' . $ex->getMessage()
           );
@@ -445,8 +445,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_R_014,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error updating App Status: Max retry attempts exhausted.'
           );

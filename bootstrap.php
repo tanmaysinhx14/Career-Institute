@@ -76,12 +76,8 @@
       clearAuthenticationSession();
     }
 
-    $currentUserCode = $isLoggedIn && !empty($_SESSION['usercode'])
-      ? $_SESSION['usercode'] : null;
-
-    $currentUserRole = $isLoggedIn && !empty($_SESSION['usercode'])
-      ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode'])
-      : null;
+    $currentUserCode = $isLoggedIn ? ($_SESSION['usercode'] ?? null) : null;
+    $currentUserRole = $isLoggedIn ? ($_SESSION['role'] ?? null) : null;
 
     if (checkForEquality(value1: $appStatus, value2: 'MAINTENANCE_MODE', equalityType: 'strict')
         && !checkForEquality(value1: $currentUserRole, value2: 'admin', equalityType: 'strict')

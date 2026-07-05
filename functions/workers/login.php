@@ -156,7 +156,14 @@
     }
 
     if (!queueReactivationAttemptEmail(db2: $db2, usercode: $usercode, email: $email, deviceDetails: getUserLoginEnvironment())) {
-      logAppError(db2: $db2, errorCode: ERR_AUTH_ML_S_002, usercode: $usercode, userRole: $role, url: getCurrentURL(), detail: 'Error queueing reactivation email.');
+      logAppError(
+        db2: $db2,
+        errorCode: ERR_AUTH_ML_S_002,
+        usercode: $usercode,
+        userRole: $role,
+        url: getCurrentURL(),
+        detail: 'Error queueing reactivation email.'
+      );
       setToast(message: ERR_AUTH_ML_S_002['public_msg'], type: 'danger', errorCode: ERR_AUTH_ML_S_002['code']);
     }
 

@@ -81,7 +81,7 @@
    */
   function getPasswordResetIdentity(PDO $db1, PDO $db2, ?array $currentUserRecord = null): ?array {
     if (checkLoginStatus(db1: $db1, db2: $db2)) {
-      $role = getUserRoleUsingUsercode(usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null);
+      $role = $_SESSION['role'] ?? null;
 
       if (is_null(value: $role)) {
         return null;

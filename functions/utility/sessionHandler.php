@@ -210,8 +210,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_T_003,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error rotating Remember Me Session: ' . $ex->getMessage(),
           );
@@ -223,8 +223,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_FUNC_DB_T_004,
-          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error rotating Remember Me Session: Max retry attempts exhausted.',
         );
@@ -272,8 +272,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_R_027,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error fetching Device Session Record: ' . $ex->getMessage(),
           );
@@ -284,8 +284,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_FUNC_DB_R_028,
-          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error fetching Device Session Record: Max retry attempts exhausted.',
         );
@@ -365,8 +365,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_FUNC_DB_W_003,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error touching Session Activity: ' . $ex->getMessage(),
           );
@@ -377,8 +377,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_FUNC_DB_W_004,
-          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error touching Session Activity: Max retry attempts exhausted.',
         );
@@ -777,7 +777,14 @@
       $cookieValue = encryptTokenPayload(payload: ['purpose' => 'remember_me','usercode' => $usercode,'session_id' => $rotatedSessionID,'exp' => time() + (7 * 86400)], secretKey: $rememberMeEncryptionKey);
 
       if (!is_string(value: $cookieValue) || $cookieValue === '') {
-        logAppError(db2: $db2, errorCode: ERR_FUNC_SC_001, usercode: $usercode, userRole: $role, url: getCurrentURL(), detail: 'Remember-me cookie encryption fails during automatic login.');
+        logAppError(
+          db2: $db2,
+          errorCode: ERR_FUNC_SC_001,
+          usercode: $usercode,
+          userRole: $role,
+          url: getCurrentURL(),
+          detail: 'Remember-me cookie encryption fails during automatic login.'
+        );
         deleteRememberMeData(db1: $db1, db2: $db2, role: $role, usercode: $usercode, sessionID: $sessionID);
         return;
       }

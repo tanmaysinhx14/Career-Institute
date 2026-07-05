@@ -96,8 +96,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_DEAC_DB_W_001,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+            usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error occurred while Deactivating User: ' . $ex->getMessage()
           );
@@ -110,8 +110,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_DEAC_DB_W_002,
-          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-          userRole: !empty($_SESSION['usercode']) ? getUserRoleUsingUsercode(usercode: $_SESSION['usercode']) : null,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error occurred while Deactivating User: Max retry attempts exhausted.'
         );
