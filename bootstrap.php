@@ -11,7 +11,7 @@
 
   require_once __DIR__ . '/functions/security/csrf.php';
   require_once __DIR__ . '/functions/security/encryption.php';
-  loadEnv(filePath: __DIR__ . '/../credentials.env');
+  loadEnv(filePath: __DIR__ . '/credentials.env');
   require_once __DIR__ . '/functions/security/keys.php';
 
   require_once __DIR__ . '/functions/time/rateLimiting.php';

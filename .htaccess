@@ -29,3 +29,9 @@ RewriteRule ^ index.php [L]
 <FilesMatch "^(bootstrap\.php|composer\.json|composer\.lock)$">
   Require all denied
 </FilesMatch>
+
+<Files "credentials.env">
+    Order Allow,Deny
+    Deny from all
+    Require all denied
+</Files>
