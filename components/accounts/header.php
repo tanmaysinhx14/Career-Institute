@@ -20,9 +20,9 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,1,0" />
     
     <!-- CSS Libraries -->
-    <link rel="stylesheet" href="/library/css/libs.bundle.css">
-    <link rel="stylesheet" href="/library/css/theme.bundle.css">
-    <link rel="stylesheet" href="/library/css/universal.css" />
+    <link rel="stylesheet" href="../../library/css/libs.bundle.css">
+    <link rel="stylesheet" href="../../library/css/theme.bundle.css">
+    <link rel="stylesheet" href="../../library/css/universal.css" />
     <title>
       <?php echo isset($page_title) ? escapeOutput($page_title) : 'Unknown Page Title'; ?>
     </title>
@@ -53,11 +53,11 @@
     <?php if (!empty($_SESSION['toasts'])): ?>
       <div class="toast-float" aria-live="polite" aria-atomic="true">
         <?php foreach ($_SESSION['toasts'] as $toast): ?>
-          <div class="toast toast-<?= htmlspecialchars($toast['type'], ENT_QUOTES, 'UTF-8') ?>"
+          <div class="toast toast-<?= htmlspecialchars(string: $toast['type'], flags: ENT_QUOTES, encoding: 'UTF-8') ?>"
               role="alert"
               data-duration="<?= (int) $toast['duration'] ?>">
             <div class="toast-body">
-              <?= htmlspecialchars($toast['message'], ENT_QUOTES, 'UTF-8') ?>
+              <?= htmlspecialchars(string: $toast['message'], flags: ENT_QUOTES, encoding: 'UTF-8') ?>
             </div>
           </div>
         <?php endforeach; ?>

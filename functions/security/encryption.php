@@ -138,8 +138,8 @@
       return false;
     }
 
+    $iv = substr(string: $decodedData, offset: 0, length: 16);
     if (strlen(string: $decodedData) >= 49) {
-      $iv = substr(string: $decodedData, offset: 0, length: 16);
       $mac = substr(string: $decodedData, offset: 16, length: 32);
       $cipherText = substr(string: $decodedData, offset: 48);
       $expectedMac = hash_hmac(algo: 'sha256', data: $iv . $cipherText, key: $normalizedKey, binary: true);
@@ -151,7 +151,6 @@
       return false;
     }
 
-    $iv = substr(string: $decodedData, offset: 0, length: 16);
     $cipherText = substr(string: $decodedData, offset: 16);
 
     return openssl_decrypt(data: $cipherText, cipher_algo: 'AES-256-CBC', passphrase: $normalizedKey, options: OPENSSL_RAW_DATA, iv: $iv);

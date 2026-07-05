@@ -1,0 +1,14 @@
+# Secrets and Environment Variables
+.env
+.env.*
+!.env.example
+credentials.env
+
+# Dependencies
+vendor/
+node_modules/
+
+# OS and Editor files
+.DS_Store
+.idea/
+.vscode/
