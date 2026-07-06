@@ -116,7 +116,7 @@
         $batchDetails = normalizeInput(value: $_POST['batchDetails'] ?? null);
         $updatedSchoolName = normalizeInput(value: $_POST['schoolName'] ?? null);
         $updatedStudentBio = normalizeInput(value: $_POST['studentBio'] ?? null);
-        $csrfTokenValue = normalizeInput(value: $_POST['csrf_token'] ?? null);
+        $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
         if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
           unsetCsrfToken(token: $csrfTokenValue);
@@ -330,7 +330,7 @@
       }
 
       elseif (isset($_POST['saveConfigurations'])) {
-        $csrfTokenValue = normalizeInput(value: $_POST['csrf_token'] ?? null);
+        $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
         if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
           unsetCsrfToken(token: $csrfTokenValue);
@@ -405,7 +405,7 @@
         $updatedName = normalizeInput(value: $_POST['facultyName'] ?? null);
         $updatedBio = normalizeInput(value: $_POST['facultyBio'] ?? null);
         $updatedUsername = normalizeInput(value: $_POST['facultyUsername'] ?? null);
-        $csrfTokenValue = normalizeInput(value: $_POST['csrf_token'] ?? null);
+        $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
         if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
           unsetCsrfToken(token: $csrfTokenValue);
@@ -551,7 +551,7 @@
       }
 
       elseif (isset($_POST['saveConfigurations'])) {
-        $csrfTokenValue = normalizeInput(value: $_POST['csrf_token'] ?? null);
+        $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
         if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
           unsetCsrfToken(token: $csrfTokenValue);
@@ -615,7 +615,7 @@
       }
 
       if (isset($_POST['saveConfigurations'])) {
-        $csrfTokenValue = normalizeInput(value: $_POST['csrf_token'] ?? null);
+        $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
         if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
           unsetCsrfToken(token: $csrfTokenValue);
@@ -666,7 +666,7 @@
     }
 
     if (isset($_POST['revokeSession'])) {
-      $csrfTokenValue = normalizeInput(value: $_POST['csrf_token'] ?? null);
+      $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
       $targetSessionID = normalizeInput(value: $_POST['target_session_id'] ?? null);
 
       if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
@@ -735,7 +735,7 @@
         array: $activeSessions, callback: fn($s) => !checkForEquality(value1: $s['session_id'], value2: $currentSessionId, equalityType: 'strict'))) > 0;
 
     if (isset($_POST['revokeAllOtherSessions'])) {
-      $csrfTokenValue = normalizeInput(value: $_POST['csrf_token'] ?? null);
+      $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
       if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
         unsetCsrfToken(token: $csrfTokenValue);
         foreach (fetchActiveSessions(db: $db1, db2: $db2, role: $currentUserRole, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null) as $session) {

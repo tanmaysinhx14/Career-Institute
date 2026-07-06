@@ -22,8 +22,8 @@
     $seenPairs = [];
 
     foreach ($rawPairs as $pair) {
-      $b = htmlspecialchars(string: $pair['batch'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
-      $s = htmlspecialchars(string: $pair['subject'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
+      $b = normalizeInput(value: $pair['batch'] ?? null);
+      $s = normalizeInput(value: $pair['subject'] ?? null);
       $key = $b . '|' . $s;
 
       if (in_array(needle: $b, haystack: $activeBatchlist, strict: true) && in_array(needle: $s, haystack: $activeSubjects, strict: true) && !isset($seenPairs[$key])) {

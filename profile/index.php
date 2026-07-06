@@ -12,7 +12,7 @@
   // Runs profile backend actions and fetches render data.
   extract(array: runProfileBackend(db1: $db1, db2: $db2, userRecord: $userRecord, currentUserRole: $currentUserRole));
 
-  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
+  $csrfTokenValue = generateCsrfToken();
 ?>
 
 <?php // Headers 
@@ -233,7 +233,7 @@
                       <div class="col-auto">
                         <div class="form-group">
                           <button id="batchBtn" class="btn btn-primary dropdown-toggle mb-3" type="button" disabled>
-                            <?php echo isset($userRecord['student_batch_details']) ? prettyPrintClassCode(code: escapeOutput(value: $userRecord['student_batch_details'])) : 'Select Your Batch Details'; ?>
+                            <?php echo isset($userRecord['student_batch_details']) ? escapeOutput(value: prettyPrintClassCode(code: $userRecord['student_batch_details'])) : 'Select Your Batch Details'; ?>
                           </button>
                           <input type="hidden" name="batchDetails" value="<?php echo escapeOutput(value: $userRecord['student_batch_details'] ?? ''); ?>"/>
                         </div>
@@ -373,14 +373,14 @@
                           id="studentBio"
                           type="text"
                           name="studentBio"
-                          value="<?php echo escapeOutput(value: decodeOutput(value: $userRecord['student_bio'] ?? '')); ?>"
+                          value="<?php echo escapeOutput(value: $userRecord['student_bio'] ?? ''); ?>"
                           placeholder="Enter something about you ..."
                           <?php echo ($profileComplete && !$isProfileEditable) ? 'disabled' : ''; ?> />
                       </div>
                     </div>
                   </div>
 
-                  <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>"/>
+                  <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                   <?php echo $profileAdditionalInfoFormStatus ?? null; ?>
 
                   <?php if (!$profileComplete): ?>
@@ -440,7 +440,7 @@
                           </div>
                         </div>
                       </div>
-                      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>"/>
+                      <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                       <?php echo $profileConfigurationFormStatus ?? null; ?>
                       <button class="btn btn-sm btn-warning rounded-pill text-dark mt-5" type="submit" name="saveConfigurations">Save Configurations</button>
                     </div>
@@ -464,7 +464,7 @@
                     action="./"
                     onsubmit="return confirm('Sign out every other session? You\'ll stay signed in on this device.');"
                     class="col-auto">
-                    <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+                    <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                     <button class="btn btn-sm btn-danger d-flex align-items-center" type="submit" name="revokeAllOtherSessions">
                       <span class="material-symbols-outlined me-2">logout</span>
                       Sign out other sessions
@@ -523,7 +523,7 @@
                         <form
                           method="POST" action="./" class="flex-shrink-0"
                           onsubmit="return confirm('Sign out this device? It will need to log in again.');">
-                          <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+                          <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                           <input type="hidden" name="target_session_id" value="<?php echo escapeOutput(value: $session['session_id']); ?>">
                           <button class="btn btn-sm btn-outline-danger" type="submit" name="revokeSession">Revoke</button>
                         </form>
@@ -748,14 +748,14 @@
                           id="facultyBio"
                           type="text"
                           name="facultyBio"
-                          value="<?php echo escapeOutput(value: decodeOutput(value: $userRecord['faculty_bio'] ?? '')); ?>"
+                          value="<?php echo escapeOutput(value: $userRecord['faculty_bio'] ?? ''); ?>"
                           placeholder="Tell students something about yourself…"
                           <?php echo ($profileComplete && !$isProfileEditable) ? 'disabled' : ''; ?> />
                       </div>
                     </div>
                   </div>
 
-                  <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>"/>
+                  <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
 
                   <?php if (!$profileComplete): ?>
                     <button
@@ -860,7 +860,7 @@
                           </div>
                         </div>
                       </div>
-                      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>"/>
+                      <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                       <button
                         class="btn btn-sm btn-warning rounded-pill text-dark mt-5"
                         type="submit"
@@ -888,7 +888,7 @@
                     action="./"
                     onsubmit="return confirm('Sign out every other session? You\'ll stay signed in on this device.');"
                     class="col-auto">
-                    <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+                    <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                     <button class="btn btn-sm btn-danger d-flex align-items-center" type="submit" name="revokeAllOtherSessions">
                       <span class="material-symbols-outlined me-2">logout</span>
                       Sign out other sessions
@@ -947,7 +947,7 @@
                         <form
                           method="POST" action="./" class="flex-shrink-0"
                           onsubmit="return confirm('Sign out this device? It will need to log in again.');">
-                          <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+                          <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                           <input type="hidden" name="target_session_id" value="<?php echo escapeOutput(value: $session['session_id']); ?>">
                           <button class="btn btn-sm btn-outline-danger" type="submit" name="revokeSession">Revoke</button>
                         </form>
@@ -1081,7 +1081,7 @@
                         class="form-control bg-body"
                         type="text"
                         id="bio"
-                        value="<?php echo escapeOutput(value: decodeOutput(value: $userRecord['admin_bio'] ?? '')); ?>"
+                        value="<?php echo escapeOutput(value: $userRecord['admin_bio'] ?? ''); ?>"
                         disabled/>
                     </div>
                   </div>
@@ -1122,7 +1122,7 @@
                         </div>
                       </div>
                     </div>
-                    <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>"/>
+                    <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                     <button
                       class="btn btn-sm btn-warning rounded-pill text-dark mt-5"
                       type="submit"
@@ -1158,7 +1158,7 @@
                     </div>
                     <?php if (!$isCurrent): ?>
                       <form method="POST" action="./">
-                        <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+                        <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                         <input type="hidden" name="target_session_id" value="<?php echo escapeOutput(value: $session['session_id']); ?>">
                         <button class="btn btn-sm btn-outline-danger" type="submit" name="revokeSession">Revoke</button>
                       </form>

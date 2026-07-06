@@ -133,12 +133,11 @@
       return '';
     }
 
-    $input = htmlspecialchars_decode(string: (string)($value ?? ''), flags: ENT_QUOTES);
-    $input = trim(string: $input);
+    $input = trim(string: (string)($value ?? ''));
     $input = preg_replace(pattern: '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', replacement: '', subject: $input) ?? $input;
 
-    if ($maxLength > 0 && strlen(string: $input) > $maxLength) {
-      $input = function_exists(function: 'mb_substr') ? mb_substr(string: $input, start: 0, length: $maxLength, encoding: 'UTF-8') : substr(string: $input, offset: 0, length: $maxLength);
+    if ($maxLength > 0 && mb_strlen(string: $input) > $maxLength) {
+      $input = mb_substr(string: $input, start: 0, length: $maxLength, encoding: 'UTF-8');
     }
 
     return $input;
@@ -187,16 +186,8 @@
    * @param mixed $value
    * @return string
    */
-  function decodeOutput(mixed $value): string {
-    return htmlspecialchars_decode(string: (string)($value ?? ''), flags: ENT_QUOTES);
-  }
-
-  /**
-   * @param mixed $value
-   * @return string
-   */
   function escapeOutput(mixed $value): string {
-    return htmlspecialchars(string: decodeOutput(value: $value), flags: ENT_QUOTES, encoding: 'UTF-8');
+    return htmlspecialchars(string: (string)($value ?? ''), flags: ENT_QUOTES | ENT_SUBSTITUTE, encoding: 'UTF-8');
   }
 
   /**
@@ -204,7 +195,7 @@
    * @return string
    */
   function buildFieldError(string $message): string {
-    return '<span class="text-danger d-flex my-3"><span class="material-symbols-outlined me-2">error</span>' . htmlspecialchars(string: $message, flags: ENT_QUOTES, encoding: 'UTF-8') . '</span>';
+    return '<span class="text-danger d-flex my-3"><span class="material-symbols-outlined me-2">error</span>' . escapeOutput(value: $message) . '</span>';
   }
 
   /**

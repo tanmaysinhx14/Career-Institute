@@ -21,7 +21,7 @@
   else $rememberMeEnabled = false;
 
   if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     if (validateCSRFToken(token: $csrfTokenValue)) {
       unsetCsrfToken(token: $csrfTokenValue);
@@ -50,7 +50,7 @@
     }
   }
 
-  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
+  $csrfTokenValue = generateCsrfToken();
 ?>
 
 <?php // Headers
@@ -71,9 +71,9 @@
   <div class="container-lg d-flex flex-column">
     <div class="row gx-0 align-items-start justify-content-start">
       <div class="col-12 col-lg-8 col-md-10 px-8 py-8">
-          <span class="badge rounded-pill text-bg-primary-subtle mb-4">
-            <?php echo ucfirst(string: (string) $currentUserRole); ?> Account
-          </span>
+        <span class="badge rounded-pill text-bg-primary-subtle mb-4">
+          <?php echo escapeOutput(value: ucfirst(string: (string) $currentUserRole)); ?> Account
+        </span>
           <h1 class="display-4 fw-bold">
           Sign out from this session?
         </h1>
@@ -90,9 +90,7 @@
         </p>
 
         <form method="POST" action="./">
-          <input type="hidden"
-                name="csrf_token"
-                value="<?= $csrfTokenValue; ?>">
+          <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
 
           <div class="d-flex flex-wrap align-items-start gap-3 mb-4">
             <button class="btn btn-danger lead py-2 px-3"

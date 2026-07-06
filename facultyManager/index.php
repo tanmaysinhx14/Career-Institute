@@ -24,9 +24,9 @@
 
   // Backend for Faculty Account Creation
   if (isset($_POST['createFacultyBtn'])) {
-    $enteredName = escapeOutput(value: $_POST['faculty_name']) ?? null;
-    $enteredEmail = escapeOutput(value: $_POST['faculty_email']) ?? null;
-    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $enteredName = normalizeInput(value: $_POST['faculty_name'] ?? '');
+    $enteredEmail = normalizeInput(value: $_POST['faculty_email'] ?? '');
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
     $rawPairsJson = $_POST['faculty_batch_subject_map'] ?? '[]';
     $rawPairs = json_decode(json: $rawPairsJson, associative: true) ?: [];
 
@@ -59,13 +59,13 @@
 
   // Backend for Faculty Account Editing (using Dialog Box)
   if (isset($_POST['editFacultyBtn'])) {
-    $editId = (int)(escapeOutput(value: $_POST['edit_faculty_id']) ?? 0);
-    $editName = escapeOutput(value: $_POST['edit_faculty_name']) ?? null;
-    $editEmail = escapeOutput(value: $_POST['edit_faculty_email']) ?? null;
-    $editUsername = escapeOutput(value: $_POST['edit_faculty_username']) ?? null;
-    $editBio = escapeOutput(value: $_POST['edit_faculty_bio']) ?? null;
+    $editId = (int)($_POST['edit_faculty_id'] ?? 0);
+    $editName = normalizeInput(value: $_POST['edit_faculty_name'] ?? '');
+    $editEmail = normalizeInput(value: $_POST['edit_faculty_email'] ?? '');
+    $editUsername = normalizeInput(value: $_POST['edit_faculty_username'] ?? '');
+    $editBio = normalizeInput(value: $_POST['edit_faculty_bio'] ?? '');
     $editActivation = (int)isset($_POST['edit_faculty_account_activation_status']);
-    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     $rawEditPairs = json_decode(json: $_POST['edit_faculty_batch_subject_map'] ?? '[]', associative: true) ?: [];
     $editValidPairs = buildValidPairs(rawPairs: $rawEditPairs, activeBatchlist: $activeBatchList, activeSubjects: $activeSubjectsList);
@@ -109,8 +109,8 @@
 
   // Backend for Faculty Account Deletion (using Dialog Box)
   if (isset($_POST['deleteFacultyBtn'])) {
-    $deleteId = (int)(escapeOutput(value: $_POST['delete_faculty_id']) ?? null);
-    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $deleteId = (int)($_POST['delete_faculty_id'] ?? 0);
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
@@ -124,7 +124,7 @@
   }
 
   $facultyRecords = fetchFacultyRecords(db: $db1, db2: $db2);
-  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
+  $csrfTokenValue = generateCsrfToken();
 ?>
 
 <?php // Headers 
@@ -210,14 +210,14 @@
                       <tbody id="facultyTableBody">
                         <?php foreach ($facultyRecords as $record):
                           $facultyId = (int)($record['faculty_id'] ?? 0);
-                          $displayFacultyName = htmlspecialchars(string: $record['faculty_name'] ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displayFacultyEmail = htmlspecialchars(string: $record['faculty_email'] ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displayFacultyUsercode = htmlspecialchars(string: $record['faculty_usercode'] ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displayFacultyUsername = htmlspecialchars(string: $record['faculty_username'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displayFacultyBio = htmlspecialchars_decode(string: $record['faculty_bio'] ?? '', flags: ENT_QUOTES);
-                          $displayReferenceCode = htmlspecialchars(string: $record['faculty_reference_code'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displayBatchValue = htmlspecialchars(string: $record['faculty_batch_subject_map'] ?? '[]', flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displayCreationTs = htmlspecialchars(string: $record['faculty_account_creation_timestamp'] ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
+                          $displayFacultyName = escapeOutput(value: $record['faculty_name'] ?? '—');
+                          $displayFacultyEmail = escapeOutput(value: $record['faculty_email'] ?? '—');
+                          $displayFacultyUsercode = escapeOutput(value: $record['faculty_usercode'] ?? '—');
+                          $displayFacultyUsername = escapeOutput(value: $record['faculty_username'] ?? '');
+                          $displayFacultyBio = escapeOutput(value: $record['faculty_bio'] ?? '');
+                          $displayReferenceCode = escapeOutput(value: $record['faculty_reference_code'] ?? '');
+                          $displayBatchValue = escapeOutput(value: $record['faculty_batch_subject_map'] ?? '[]');
+                          $displayCreationTs = escapeOutput(value: $record['faculty_account_creation_timestamp'] ?? '—');
                           $isActivated = (bool)($record['faculty_account_activation_status'] ?? false);
                           $hasCredentials = !empty($displayReferenceCode) && $isActivated;
                           ?>
@@ -363,7 +363,7 @@
                       type="text"
                       name="faculty_name"
                       placeholder="Enter Full Name..."
-                      value="<?php echo htmlspecialchars(string: $_POST['faculty_name'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8'); ?>"
+                      value="<?php echo escapeOutput(value: $_POST['faculty_name'] ?? ''); ?>"
                       required/>
                     <div class="form-text">
                       <?php echo $facultyNameHelpText ?? 'Enter the faculty member\'s full name.'; ?>
@@ -378,7 +378,7 @@
                       type="email"
                       name="faculty_email"
                       placeholder="Enter Email Address..."
-                      value="<?php echo htmlspecialchars(string: $_POST['faculty_email'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8'); ?>"
+                      value="<?php echo escapeOutput(value: $_POST['faculty_email'] ?? ''); ?>"
                       required/>
                     <div class="form-text">
                       <?php echo $facultyEmailHelpText ?? 'This will be used for login and communication.'; ?>
@@ -400,8 +400,8 @@
                         <select class="form-select form-select-sm" id="pickerBatch">
                           <option value="">Select batch...</option>
                           <?php foreach ($activeBatchList as $code): ?>
-                            <option value="<?php echo htmlspecialchars(string: $code, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
-                              <?php echo htmlspecialchars(string: formatBatchLabel(code: $code), flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                            <option value="<?php echo escapeOutput(value: $code); ?>">
+                              <?php echo escapeOutput(value: formatBatchLabel(code: $code)); ?>
                             </option>
                           <?php endforeach; ?>
                         </select>
@@ -411,8 +411,8 @@
                         <select class="form-select form-select-sm" id="pickerSubject">
                           <option value="">Select subject...</option>
                           <?php foreach ($activeSubjectsList as $subj): ?>
-                            <option value="<?php echo htmlspecialchars(string: $subj, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
-                              <?php echo htmlspecialchars(string: $subj, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                            <option value="<?php echo escapeOutput(value: $subj); ?>">
+                              <?php echo escapeOutput(value: $subj); ?>
                             </option>
                           <?php endforeach; ?>
                         </select>
@@ -431,7 +431,7 @@
                 </div>
               </div>
 
-              <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+              <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
 
               <div class="d-flex align-items-start gap-2 px-1">
                 <span class="material-symbols-outlined text-body-secondary mt-1" style="font-size:1rem;">info</span>
@@ -538,8 +538,8 @@
               <select class="form-select form-select-sm" id="editPickerBatch">
                 <option value="">Select batch...</option>
                 <?php foreach ($activeBatchList as $code): ?>
-                  <option value="<?php echo htmlspecialchars(string: $code, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
-                    <?php echo htmlspecialchars(string: formatBatchLabel(code: $code), flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                  <option value="<?php echo escapeOutput(value: $code); ?>">
+                    <?php echo escapeOutput(value: formatBatchLabel(code: $code)); ?>
                   </option>
                 <?php endforeach; ?>
               </select>
@@ -549,8 +549,8 @@
               <select class="form-select form-select-sm" id="editPickerSubject">
                 <option value="">Select subject...</option>
                 <?php foreach ($activeSubjectsList as $subj): ?>
-                  <option value="<?php echo htmlspecialchars(string: $subj, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
-                    <?php echo htmlspecialchars(string: $subj, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                  <option value="<?php echo escapeOutput(value: $subj); ?>">
+                    <?php echo escapeOutput(value: $subj); ?>
                   </option>
                 <?php endforeach; ?>
               </select>
@@ -567,7 +567,7 @@
     </div>
     <div class="ci-dialog__footer">
       <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('editFacultyDialog')">Cancel</button>
-      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+      <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
       <button type="submit" name="editFacultyBtn" class="btn btn-primary rounded-pill px-4">Save Changes</button>
     </div>
   </form>
@@ -591,7 +591,7 @@
     </div>
     <div class="ci-dialog__footer">
       <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('deleteFacultyDialog')">Cancel</button>
-      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+      <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
       <button type="submit" name="deleteFacultyBtn" class="btn btn-danger rounded-pill px-4">Delete</button>
     </div>
   </form>
@@ -628,27 +628,6 @@
     window.open(`https://wa.me/?text=${text}`, '_blank');
   }
 
-  function htmlspecialchars_decode(string, quote_style = 'ENT_COMPAT') {
-    if (!string) return '';
-
-    let str = string;
-
-    str = str.replace(/&amp;/g, '&'); // decode first layer
-
-    str = str.replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>');
-
-    if (quote_style !== 'ENT_NOQUOTES') {
-      str = str.replace(/&quot;/g, '"');
-    }
-
-    if (quote_style === 'ENT_QUOTES') {
-      str = str.replace(/&#0*39;/g, "'");
-    }
-
-    return str;
-  }
-
   const pairState = {create: [], edit: []};
 
   function renderChips(mode) {
@@ -679,7 +658,7 @@
     document.getElementById('edit_faculty_name').value = name;
     document.getElementById('edit_faculty_email').value = email;
     document.getElementById('edit_faculty_username').value = username;
-    document.getElementById('edit_faculty_bio').value = htmlspecialchars_decode(bio);
+    document.getElementById('edit_faculty_bio').value = bio;
     document.getElementById('edit_faculty_account_activation_status').checked = activated === '1';
 
     pairState.edit = JSON.parse(batches || '[]');

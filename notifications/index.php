@@ -25,15 +25,15 @@
 
   // Create Notifications
   if (isset($_POST['createNotificationBtn'])) {
-    $notificationHeading    = escapeOutput(value: $_POST['notification_heading'])          ?? null;
-    $notificationSubheading = escapeOutput(value: $_POST['notification_subheading'])       ?? null;
-    $notificationExpiry     = escapeOutput(value: $_POST['notification_expire_timestamp']) ?? null;
-    $notificationRole       = escapeOutput(value: $_POST['notification_user_role'])        ?? null;
+    $notificationHeading    = normalizeInput(value: $_POST['notification_heading'] ?? '');
+    $notificationSubheading = normalizeInput(value: $_POST['notification_subheading'] ?? '');
+    $notificationExpiry     = normalizeInput(value: $_POST['notification_expire_timestamp'] ?? '');
+    $notificationRole       = normalizeInput(value: $_POST['notification_user_role'] ?? '');
     $batches    = ($notificationRole === 'student' && isset($_POST['notification_batches']))
-                    ? array_map(callback: 'htmlspecialchars', array: $_POST['notification_batches'])
-                    : [];
+      ? array_map(callback: 'normalizeInput', array: $_POST['notification_batches'])
+      : [];
     $batchValue = ($notificationRole === 'student') ? json_encode(value: $batches) : json_encode(value: []);
-    $csrfTokenValue  = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue  = normalizeInput(value: $_POST['csrf_token'] ?? '');
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
@@ -71,16 +71,16 @@
 
   // Edit Notifications
   if (isset($_POST['editNotificationBtn'])) {
-    $notificationEditID      = (int) (escapeOutput(value: $_POST['edit_notification_id'])          ?? 0);
-    $notificationHeading     = escapeOutput(value: $_POST['edit_notification_heading'])             ?? null;
-    $notificationSubheading  = escapeOutput(value: $_POST['edit_notification_subheading'])          ?? null;
-    $notificationExpiry      = escapeOutput(value: $_POST['edit_notification_expire_timestamp'])    ?? null;
-    $notificationRole        = escapeOutput(value: $_POST['edit_notification_user_role'])           ?? null;
+    $notificationEditID      = (int) ($_POST['edit_notification_id'] ?? 0);
+    $notificationHeading     = normalizeInput(value: $_POST['edit_notification_heading'] ?? '');
+    $notificationSubheading  = normalizeInput(value: $_POST['edit_notification_subheading'] ?? '');
+    $notificationExpiry      = normalizeInput(value: $_POST['edit_notification_expire_timestamp'] ?? '');
+    $notificationRole        = normalizeInput(value: $_POST['edit_notification_user_role'] ?? '');
     $notificationBatches     = ($notificationRole === 'student' && isset($_POST['edit_notification_batches']))
-                      ? array_map(callback: 'htmlspecialchars', array: $_POST['edit_notification_batches'])
-                      : [];
+      ? array_map(callback: 'normalizeInput', array: $_POST['edit_notification_batches'])
+      : [];
     $batchValue  = ($notificationRole === 'student') ? json_encode(value: $notificationBatches) : json_encode(value: []);
-    $csrfTokenValue   = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue   = normalizeInput(value: $_POST['csrf_token'] ?? '');
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
@@ -122,8 +122,8 @@
 
   // Delete Notifications
   if (isset($_POST['deleteNotificationBtn'])) {
-    $notificationDeleteID  = (int) (escapeOutput(value: $_POST['delete_notification_id']) ?? 0);
-    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $notificationDeleteID  = (int) ($_POST['delete_notification_id'] ?? 0);
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
@@ -139,7 +139,7 @@
 
   // Fetches notification records for admin display.
   $notificationRecords = fetchNotificationRecords(db2: $db2, currentUsercode: $_SESSION['usercode'] ?? null);
-  $csrfTokenValue      = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
+  $csrfTokenValue = generateCsrfToken();
 ?>
 
 <?php // Headers
@@ -220,14 +220,14 @@
                       <tbody id="notifTableBody">
                         <?php foreach ($notificationRecords as $record):
                           $notifId         = (int) ($record['id'] ?? 0);
-                          $displayHeading  = escapeOutput(value: decodeOutput(value: $record['notification_heading']    ?? '—'));
-                          $displaySub      = escapeOutput(value: decodeOutput(value: $record['notification_subheading'] ?? '—'));
-                          $displayExpiry   = htmlspecialchars(string: $record['notification_expire_timestamp'] ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displayRole     = htmlspecialchars(string: $record['notification_user_role']        ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
+                          $displayHeading  = escapeOutput(value: $record['notification_heading'] ?? '—');
+                          $displaySub      = escapeOutput(value: $record['notification_subheading'] ?? '—');
+                          $displayExpiry   = escapeOutput(value: $record['notification_expire_timestamp'] ?? '—');
+                          $displayRole     = escapeOutput(value: $record['notification_user_role'] ?? '—');
                           $rawBatches      = json_decode(json: $record['notification_batch_value'] ?? '[]', associative: true) ?: [];
                           $batchLabels     = array_map(callback: 'formatBatchLabel', array: $rawBatches);
-                          $isExpired       = !empty($displayExpiry) && strtotime(datetime: $displayExpiry) < time();
-                          $batchDataAttr   = htmlspecialchars(string: json_encode(value: $rawBatches), flags: ENT_QUOTES, encoding: 'UTF-8');
+                          $isExpired       = !empty($record['notification_expire_timestamp']) && strtotime(datetime: $record['notification_expire_timestamp']) < time();
+                          $batchDataAttr   = escapeOutput(value: json_encode(value: $rawBatches));
                         ?>
                         <tr data-search-heading="<?php echo strtolower(string: $displayHeading); ?>"
                             data-search-sub="<?php echo strtolower(string: $displaySub); ?>">
@@ -242,7 +242,7 @@
                               <div>
                                 <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 mb-1">Students</span>
                                 <?php if (!empty($batchLabels)): ?>
-                                  <div class="fs-xs text-body-tertiary"><?php echo implode(separator: ', ', array: array_map(callback: 'htmlspecialchars', array: $batchLabels)); ?></div>
+                                  <div class="fs-xs text-body-tertiary"><?php echo implode(separator: ', ', array: array_map(callback: 'escapeOutput', array: $batchLabels)); ?></div>
                                 <?php endif; ?>
                               </div>
                             <?php endif; ?>
@@ -316,12 +316,12 @@
                   <div>
                     <label class="form-label fw-semibold fs-sm mb-1" for="notification_heading">Heading</label>
                     <input class="form-control"
-                            id="notification_heading"
-                            type="text"
-                            name="notification_heading"
-                            placeholder="Enter notification heading..."
-                            value="<?php echo htmlspecialchars(string: $_POST['notification_heading'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8'); ?>"
-                            required />
+                           id="notification_heading"
+                           type="text"
+                           name="notification_heading"
+                           placeholder="Enter notification heading..."
+                           value="<?php echo escapeOutput(value: $_POST['notification_heading'] ?? ''); ?>"
+                           required />
                   </div>
 
                   <div>
@@ -332,17 +332,17 @@
                               rows="2"
                               maxlength="255"
                               placeholder="Enter notification subheading..."
-                              required><?php echo htmlspecialchars(string: $_POST['notification_subheading'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8'); ?></textarea>
+                              required><?php echo escapeOutput(value: $_POST['notification_subheading'] ?? ''); ?></textarea>
                   </div>
 
                   <div>
                     <label class="form-label fw-semibold fs-sm mb-1" for="notification_expire_timestamp">Expiry Date &amp; Time</label>
                     <input class="form-control"
-                            id="notification_expire_timestamp"
-                            type="datetime-local"
-                            name="notification_expire_timestamp"
-                            value="<?php echo htmlspecialchars(string: $_POST['notification_expire_timestamp'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8'); ?>"
-                            required />
+                           id="notification_expire_timestamp"
+                           type="datetime-local"
+                           name="notification_expire_timestamp"
+                           value="<?php echo escapeOutput(value: $_POST['notification_expire_timestamp'] ?? ''); ?>"
+                           required />
                   </div>
 
                   <div>
@@ -353,8 +353,8 @@
                             onchange="toggleBatchSection(this.value, 'create')"
                             required>
                       <option value="" disabled <?php echo empty($_POST['notification_user_role']) ? 'selected' : ''; ?>>Select role…</option>
-                      <option value="faculty" <?php echo (($_POST['notification_user_role'] ?? '') === 'faculty') ? 'selected' : ''; ?>>Faculty</option>
-                      <option value="student" <?php echo (($_POST['notification_user_role'] ?? '') === 'student') ? 'selected' : ''; ?>>Student</option>
+                      <option value="faculty" <?php echo escapeOutput(value: (($_POST['notification_user_role'] ?? '') === 'faculty') ? 'selected' : ''); ?>>Faculty</option>
+                      <option value="student" <?php echo escapeOutput(value: (($_POST['notification_user_role'] ?? '') === 'student') ? 'selected' : ''); ?>>Student</option>
                     </select>
                   </div>
 
@@ -368,11 +368,11 @@
                             <input class="form-check-input"
                                     type="checkbox"
                                     name="notification_batches[]"
-                                    id="create_batch_<?php echo htmlspecialchars(string: $batchCode, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>"
-                                    value="<?php echo htmlspecialchars(string: $batchCode, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>"
+                                    id="create_batch_<?php echo escapeOutput(value: $batchCode); ?>"
+                                    value="<?php echo escapeOutput(value: $batchCode); ?>"
                                     <?php echo (isset($_POST['notification_batches']) && in_array(needle: $batchCode, haystack: $_POST['notification_batches'])) ? 'checked' : ''; ?> />
-                            <label class="form-check-label fs-sm" for="create_batch_<?php echo htmlspecialchars(string: $batchCode, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
-                              <?php echo htmlspecialchars(string: formatBatchLabel(code: $batchCode), flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                            <label class="form-check-label fs-sm" for="create_batch_<?php echo escapeOutput(value: $batchCode); ?>">
+                              <?php echo escapeOutput(value: formatBatchLabel(code: $batchCode)); ?>
                             </label>
                           </div>
                         <?php endforeach; ?>
@@ -393,7 +393,7 @@
                 </div>
               </div>
 
-              <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+              <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
 
               <button class="btn btn-primary rounded-pill w-100" name="createNotificationBtn" type="submit">
                 Publish Notification
@@ -454,10 +454,10 @@
                 <input class="form-check-input edit-batch-check"
                         type="checkbox"
                         name="edit_notification_batches[]"
-                        id="edit_batch_<?php echo htmlspecialchars(string: $batchCode, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>"
-                        value="<?php echo htmlspecialchars(string: $batchCode, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>" />
-                <label class="form-check-label fs-sm" for="edit_batch_<?php echo htmlspecialchars(string: $batchCode, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
-                  <?php echo htmlspecialchars(string: formatBatchLabel(code: $batchCode), flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                        id="create_batch_<?php echo escapeOutput(value: $batchCode); ?>"
+                        value="<?php echo escapeOutput(value: $batchCode); ?>"
+                <label class="form-check-label fs-sm" for="create_batch_<?php echo escapeOutput(value: $batchCode); ?>">
+                  <?php echo escapeOutput(value: formatBatchLabel(code: $batchCode)); ?>
                 </label>
               </div>
             <?php endforeach; ?>
@@ -477,7 +477,7 @@
     </div>
     <div class="ci-dialog__footer">
       <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('editNotifDialog')">Cancel</button>
-      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+      <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
       <button type="submit" name="editNotificationBtn" class="btn btn-primary rounded-pill px-4">Save Changes</button>
     </div>
   </form>
@@ -501,7 +501,7 @@
     </div>
     <div class="ci-dialog__footer">
       <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('deleteNotifDialog')">Cancel</button>
-      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+      <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
       <button type="submit" name="deleteNotificationBtn" class="btn btn-danger rounded-pill px-4">Delete</button>
     </div>
   </form>

@@ -266,7 +266,7 @@
           <div class="card-body">
             <h4>Admissions</h4>
             <p class="fs-sm text-gray-800">
-              Admissions are open for Session <?php echo date('Y') . '-' . date('y', strtotime('+1 year')); ?>.
+              Admissions are open for Session <?php echo escapeOutput(value: date(format: 'Y') . '-' . date(format: 'y', timestamp: strtotime(datetime: '+1 year'))); ?>.
             </p>
             <a href="../contactUs/" class="text-decoration-none">
               Contact Us <i class="fe fe-arrow-right ms-2"></i>

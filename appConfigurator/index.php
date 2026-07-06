@@ -19,7 +19,7 @@
   $currentActiveSubjects = retrieveActiveSubjectlist(db2: $db2);
 
   if (isset($_POST['submitActiveBatchlist'])) {
-    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
@@ -28,19 +28,19 @@
 
       if (isset($_POST['CBSEOptions'])) {
         foreach ($_POST['CBSEOptions'] as $cbseOption) {
-          $activeBatchlist[] = $cbseOption;
+          $activeBatchlist[] = normalizeInput($cbseOption);
         }
       }
 
       if (isset($_POST['BSEBOptions'])) {
         foreach ($_POST['BSEBOptions'] as $bsebOption) {
-          $activeBatchlist[] = $bsebOption;
+          $activeBatchlist[] = normalizeInput($bsebOption);
         }
       }
 
       if (isset($_POST['ICSEOptions'])) {
         foreach ($_POST['ICSEOptions'] as $icseOption) {
-          $activeBatchlist[] = $icseOption;
+          $activeBatchlist[] = normalizeInput($icseOption);
         }
       }
       // Updates Active Batchlist
@@ -50,7 +50,7 @@
   }
 
   if (isset($_POST['submitAppStatus'])) {
-    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
@@ -64,7 +64,7 @@
   }
 
   if (isset($_POST['submitActiveSubjectlist'])) {
-    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
@@ -72,7 +72,7 @@
       $activeSubjectlist = [];
       if (isset($_POST['SubjectOptions'])) {
         foreach ($_POST['SubjectOptions'] as $subjectOption) {
-          $activeSubjectlist[] = $subjectOption;
+          $activeSubjectlist[] = normalizeInput($subjectOption);
         }
       }
       // Updates Active Subject List
@@ -81,7 +81,7 @@
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
-  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
+  $csrfTokenValue = generateCsrfToken();
 ?>
 
 <?php // Headers 
@@ -496,7 +496,7 @@
             Update Active Batchlist
           </button>
         </div>
-        <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>"/>
+        <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>"/>
       </form>
 
     </div>
@@ -523,7 +523,7 @@
     </div>
     <div class="ci-dialog__footer">
       <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('appStatusDialog')">Cancel</button>
-      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>"/>
+      <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>"/>
       <button type="submit" name="submitAppStatus" class="btn btn-primary rounded-pill px-4">Save</button>
     </div>
   </form>
@@ -542,11 +542,11 @@
           <div class="col form-check">
             <input
               class="form-check-input" type="checkbox" name="SubjectOptions[]"
-              id="subject_<?php echo str_replace(search: ' ', replace: '_', subject: $subject); ?>"
-              value="<?php echo $subject; ?>"
+              id="subject_<?php echo escapeOutput(value: str_replace(search: ' ', replace: '_', subject: $subject)); ?>"
+              value="<?php echo escapeOutput(value: $subject); ?>"
               <?php echo checkForActiveBatches(currentActiveBatches: json_decode(json: $currentActiveSubjects['value']), batchToCheck: $subject) ? 'checked' : ''; ?> />
-            <label class="form-check-label fs-sm" for="subject_<?php echo str_replace(search: ' ', replace: '_', subject: $subject); ?>">
-              <?php echo $subject; ?>
+            <label class="form-check-label fs-sm" for="subject_<?php echo escapeOutput(value: str_replace(search: ' ', replace: '_', subject: $subject)); ?>">
+              <?php echo escapeOutput(value: $subject); ?>
             </label>
           </div>
         <?php endforeach; ?>
@@ -554,7 +554,7 @@
     </div>
     <div class="ci-dialog__footer">
       <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('subjectListDialog')">Cancel</button>
-      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>"/>
+      <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>"/>
       <button type="submit" name="submitActiveSubjectlist" class="btn btn-primary rounded-pill px-4">Save</button>
     </div>
   </form>

@@ -61,14 +61,14 @@
     }
     else {
       if(checkForEquality(value1: $currentUserRole, value2: 'faculty', equalityType: 'strict')) {
-        $selectedBatch = $_GET['batch'] ?? null;
+        $selectedBatch = normalizeInput(value: $_GET['batch'] ?? null);
 
         $batchListConfig = $userRecord['faculty_batch_subject_map'] ?? null;
         $pairs = json_decode(json: (string) ($batchListConfig ?? '[]'), associative: true) ?: [];
         $activeBatchList = array_values(array: array_unique(array: array_column(array: $pairs, column_key: 'batch')));
       } 
       elseif(checkForEquality(value1: $currentUserRole, value2: 'admin', equalityType: 'strict')) {
-        $selectedBatch = $_GET['batch'] ?? null;
+        $selectedBatch = normalizeInput(value: $_GET['batch'] ?? null);
 
         $batchListConfig = retrieveActiveBatchlist(db2: $db2);
         $activeBatchList = json_decode(json: (string) ($batchListConfig['value'] ?? '[]'), associative: true);
@@ -80,7 +80,7 @@
     }
   }
   else { // User Logged Out
-    $selectedBatch = $_GET['batch'] ?? null;
+    $selectedBatch = normalizeInput(value: $_GET['batch'] ?? null);
 
     $batchListConfig = retrieveActiveBatchlist(db2: $db2);
     $activeBatchList = json_decode(json: (string) ($batchListConfig['value'] ?? '[]'), associative: true);
@@ -118,7 +118,7 @@
           <div class="col-12 col-lg-8 col-md-10 px-5 py-8">
             <p class="mb-4 display-4 fw-bold text-center">
               Routine Viewer
-              <span class="fs-3 mt-3">for <?php echo date(format: 'F') . ' ' . date(format: 'Y'); ?></span>
+              <span class="fs-3 mt-3">for <?php echo escapeOutput(value: date(format: 'F') . ' ' . date(format: 'Y')); ?></span>
             </p>
 
             <p class="my-5 mb-7 text-gray-800 fs-lg" style="max-width:48rem;">
@@ -145,7 +145,7 @@
                           <?php foreach ($activeBatchList as $batch): ?>
                             <?php $normalizedBatch = normalizeBatchCode(batchCode: (string) $batch); ?>
                             <option value="<?php echo escapeOutput(value: (string) $normalizedBatch); ?>" <?php echo checkForEquality(value1: $selectedBatch, value2: $normalizedBatch, equalityType: 'strict') ? 'selected' : ''; ?>>
-                              <?php echo prettyPrintClassCode(code: (string) $normalizedBatch); ?>
+                              <?php echo escapeOutput(value: prettyPrintClassCode(code: (string) $normalizedBatch)); ?>
                             </option>
                           <?php endforeach; ?>
                         </select>
@@ -214,7 +214,7 @@
                           <?php foreach ($activeBatchList as $batch): ?>
                             <?php $normalizedBatch = normalizeBatchCode(batchCode: (string) $batch); ?>
                             <option value="<?php echo escapeOutput(value: (string) $normalizedBatch); ?>" <?php echo checkForEquality(value1: $selectedBatch, value2: $normalizedBatch, equalityType: 'strict') ? 'selected' : ''; ?>>
-                              <?php echo prettyPrintClassCode(code: (string) $normalizedBatch); ?>
+                              <?php echo escapeOutput(value: prettyPrintClassCode(code: (string) $normalizedBatch)); ?>
                             </option>
                           <?php endforeach; ?>
                         </select>
@@ -253,7 +253,7 @@
         <div class="row gx-0 align-items-start justify-content-center">
           <div class="col-12 px-5 py-8">
             <p class="my-10 mb-4 display-4 fw-bold">
-              Routine of <?php echo prettyPrintClassCode(code: (string) $selectedBatch); ?>
+              Routine of <?php echo escapeOutput(value: prettyPrintClassCode(code: (string) $selectedBatch)); ?>
               <span class="d-block fs-3 mt-3">for <?php echo date(format: 'F') . ' ' . date(format: 'Y'); ?></span>
             </p>
 
@@ -331,7 +331,7 @@
                         <?php foreach ($activeBatchList as $batch): ?>
                           <?php $normalizedBatch = normalizeBatchCode(batchCode: (string) $batch); ?>
                           <option value="<?php echo escapeOutput(value: (string) $normalizedBatch); ?>" <?php echo checkForEquality(value1: $selectedBatch, value2: $normalizedBatch, equalityType: 'strict') ? 'selected' : ''; ?>>
-                            <?php echo prettyPrintClassCode(code: (string) $normalizedBatch); ?>
+                            <?php echo escapeOutput(value: prettyPrintClassCode(code: (string) $normalizedBatch)); ?>
                           </option>
                         <?php endforeach; ?>
                       </select>

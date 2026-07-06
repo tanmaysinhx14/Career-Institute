@@ -22,7 +22,7 @@
       $activeBatchList = [];
     }
 
-    $selectedBatch = isset($_GET['batch']) ? escapeOutput(value: $_GET['batch']) : null;
+    $selectedBatch = isset($_GET['batch']) ? normalizeInput(value: $_GET['batch']) : null;
     $studentsInBatch = [];
     $batchAttendance = [];
 
@@ -33,13 +33,13 @@
     }
 
     if (isset($_POST['createAttendance'])) {
-      $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
+      $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
       if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
         unsetCsrfToken(token: $csrfTokenValue);
 
-        $postBatch = escapeOutput(value: $_POST['attendance_batch'] ?? '');
-        $postDate = escapeOutput(value: $_POST['attendance_date'] ?? '');
+        $postBatch = normalizeInput(value: $_POST['attendance_batch'] ?? '');
+        $postDate = normalizeInput(value: $_POST['attendance_date'] ?? '');
         $presentCodes = array_values(array: array_map(callback: 'strval', array: (array)($_POST['present_students'] ?? [])));
         $timestamp = strtotime(datetime: $postDate . ' 00:00:00');
 
@@ -66,12 +66,12 @@
     }
 
     if (isset($_POST['updateAttendance'])) {
-      $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
+      $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
       if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
         unsetCsrfToken(token: $csrfTokenValue);
 
-        $postBatch = escapeOutput(value: $_POST['attendance_batch'] ?? '');
+        $postBatch = normalizeInput(value: $_POST['attendance_batch'] ?? '');
         $postId = isset($_POST['attendance_id']) ? (int)$_POST['attendance_id'] : 0;
         $presentCodes = array_values(array: array_map(callback: 'strval', array: (array)($_POST['present_students'] ?? [])));
         $attendanceValue = json_encode(value: $presentCodes);
@@ -83,12 +83,12 @@
     }
 
     if (isset($_POST['deleteAttendance'])) {
-      $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
+      $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
       if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
         unsetCsrfToken(token: $csrfTokenValue);
 
-        $postBatch = escapeOutput(value: $_POST['attendance_batch'] ?? '');
+        $postBatch = normalizeInput(value: $_POST['attendance_batch'] ?? '');
         $postId = (int)($_POST['attendance_id'] ?? 0);
 
         deleteAttendanceRecord($db2, $postId, $postBatch);
@@ -96,7 +96,7 @@
       else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
     
-    $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
+    $csrfTokenValue = generateCsrfToken();
   }
 
   elseif ($currentUserRole === 'student') {
@@ -149,8 +149,8 @@
                           required>
                     <option value="" disabled selected>Choose a batch…</option>
                     <?php foreach ($activeBatchList as $batch): ?>
-                      <option value="<?= htmlspecialchars(string: $batch, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
-                        <?= htmlspecialchars(string: prettyPrintClassCode(code: $batch), flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                      <option value="<?= escapeOutput(value: $batch); ?>">
+                        <?= escapeOutput(value: prettyPrintClassCode(code: $batch)); ?>
                       </option>
                     <?php endforeach; ?>
                   </select>
@@ -167,8 +167,7 @@
               <div class="col">
                 <h2 class="fw-bold mb-1">
                   Attendance &mdash;
-                  <span class="text-primary"><?= htmlspecialchars(
-                      string: prettyPrintClassCode(code: $selectedBatch), flags: ENT_QUOTES, encoding: 'UTF-8'); ?></span>
+                  <span class="text-primary"><?= escapeOutput(value: prettyPrintClassCode(code: $selectedBatch)); ?></span>
                 </h2>
                 <p class="text-body-secondary mb-0">
                   <?= count(value: $studentsInBatch); ?> student(s) &middot;
@@ -235,7 +234,7 @@
 
                 <!-- Attendance Dialog (Create/Edit) -->
                 <dialog class="ci-dialog" id="attendanceDialog" aria-labelledby="attendanceDialogTitle">
-                  <form method="POST" action="./?batch=<?= rawurlencode(string: $selectedBatch); ?>" id="attendanceForm">
+                  <form method="POST" action="./?batch=<?= escapeOutput(value: rawurlencode(string: $selectedBatch)); ?>" id="attendanceForm">
                     <div class="ci-dialog__header">
                       <div>
                         <h5 class="fw-semibold mb-0" id="attendanceDialogTitle">Attendance</h5>
@@ -244,12 +243,10 @@
                       <button type="button" class="ci-dialog__close" onclick="closeDialog('attendanceDialog')" aria-label="Close"></button>
                     </div>
                     <div class="ci-dialog__body">
-                      <input
-                        type="hidden" name="attendance_batch" value="<?= htmlspecialchars(
-                        string: $selectedBatch, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
+                      <input type="hidden" name="attendance_batch" value="<?= escapeOutput(value: $selectedBatch); ?>">
                       <input type="hidden" name="attendance_date" id="dialogDate">
                       <input type="hidden" name="attendance_id" id="dialogRecordId">
-                      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+                      <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
 
                       <div class="d-flex align-items-center justify-content-center mb-2">
                         <label class="col fw-semibold fs-sm">Students Present</label>
@@ -266,7 +263,7 @@
 
                 <!-- Attendance Dialog (Delete Confirmation) -->
                 <dialog class="ci-dialog ci-dialog--sm" id="deleteConfirmDialog" aria-labelledby="deleteConfirmTitle">
-                  <form method="POST" action="./?batch=<?= rawurlencode(string: $selectedBatch); ?>">
+                  <form method="POST" action="./?batch=<?= escapeOutput(value: rawurlencode(string: $selectedBatch)); ?>">
                     <div class="ci-dialog__header">
                       <h5 class="fw-semibold mb-0" id="deleteConfirmTitle">Delete Attendance Record</h5>
                       <button type="button" class="ci-dialog__close" onclick="closeDialog('deleteConfirmDialog')" aria-label="Close"></button>
@@ -278,11 +275,9 @@
                         <span class="material-symbols-outlined mt-1" style="font-size:1rem;">warning</span>
                         This permanently removes attendance data for all students on this date.
                       </p>
-                      <input
-                        type="hidden" name="attendance_batch" value="<?= htmlspecialchars(
-                        string: $selectedBatch, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
+                      <input type="hidden" name="attendance_batch" value="<?= escapeOutput(value: $selectedBatch); ?>">
                       <input type="hidden" name="attendance_id" id="deleteConfirmId">
-                      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+                      <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                     </div>
                     <div class="ci-dialog__footer">
                       <button type="button" class="btn btn-outline-secondary rounded-pill px-4 py-1" onclick="closeDialog('deleteConfirmDialog')">Cancel</button>

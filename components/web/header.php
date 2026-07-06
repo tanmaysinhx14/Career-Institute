@@ -20,14 +20,14 @@
     <link rel="stylesheet" href="/library/css/libs.bundle.css">
     <link rel="stylesheet" href="/library/css/theme.bundle.css">
 
-    <title><?php echo $page_title ?? 'Unknown Page Title'; ?></title>
+    <title><?php echo isset($page_title) ? escapeOutput(value: $page_title) : 'Unknown Page Title'; ?></title>
   </head>
 
   <!-- LARGE SCREEN NAVBAR -->
   <nav class="navbar navbar-expand-lg bg-white d-none d-lg-flex">
     <div class="container-xl">
       <a class="navbar-brand display-4 me-4" href="/">
-        <?php echo $logo_text ?? '#'; ?>
+        <?php echo isset($logo_text) ? escapeOutput(value: $logo_text) : '#'; ?>
       </a>
       <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasExample" aria-controls="offcanvasExample">
         <span class="navbar-toggler-icon"></span>
@@ -65,7 +65,7 @@
   <nav class="navbar navbar-expand-lg bg-white border-bottom d-flex d-lg-none">
     <div class="container">
       <a class="navbar-brand display-4" href="/">
-        <?php echo $logo_text ?? '#'; ?>
+        <?php echo isset($logo_text) ? escapeOutput(value: $logo_text) : '#'; ?>
       </a>
       <button class="navbar-toggler" 
               type="button" 

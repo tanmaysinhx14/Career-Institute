@@ -20,7 +20,7 @@
     $enteredPassword = readPasswordInput(value: $_POST['password'] ?? null);
     $userRole = normalizeInput(value: $_POST['chosen_userRole'] ?? null);
     $rememberMe = normalizeInput(value: $_POST['optForRememberMe'] ?? 'off');
-    $csrfTokenValue = normalizeInput(value: $_POST['csrf_token'] ?? null);
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     do {
       if (!validateCSRFToken(token: $csrfTokenValue)) {
@@ -179,7 +179,7 @@
           }
           else {
             if (isset($_POST['loginUsingSavedUserCookie']) || isset($_POST['deleteUserCookie'])) {
-              $csrfTokenValue = normalizeInput(value: $_POST['csrf_token'] ?? null);
+              $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
               if (!validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation Failed
                 setToast(message: 'Page reload detected. Please avoid reloading the page.', type: 'danger');
                 redirectTo(url: './');
@@ -205,7 +205,7 @@
     }
   }
 
-  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
+  $csrfTokenValue = generateCsrfToken();
 ?>
 
 <?php // Headers 
@@ -223,10 +223,7 @@
             Login using Saved User Details
           </h1>
           <form class="mb-6" method="POST" action="./">
-            <input
-              type="hidden"
-              name="csrf_token"
-              value="<?= $csrfTokenValue; ?>">
+            <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
 
             <div class="form-group">
               <button
@@ -234,7 +231,7 @@
                 name="loginUsingSavedUserCookie"
                 type="submit">
                 Login using
-                <?= htmlspecialchars(string: " (" . $rememberMeEmail . ")") ?>
+                <?= escapeOutput(value: " (" . $rememberMeEmail . ")") ?>
               </button>
             </div>
             <div class="form-group mb-5">
@@ -314,7 +311,8 @@
                 name="email"
                 aria-describedby="email"
                 placeholder="Enter your Email Address..."
-                required/>
+                value="<?= escapeOutput(value: $_POST['email'] ?? ''); ?>"
+                required />
               <div id="email" class="form-text">
                 <?= $emailHelpText ?? 'Enter your Registered E-Mail.' ?>
               </div>
@@ -360,11 +358,7 @@
               <label for="optForRememberMe">&nbsp;Remember your Credentials</label>
             </div>
 
-            <input
-              type="hidden"
-              name="csrf_token"
-              value="<?= $csrfTokenValue; ?>"
-            />
+            <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
 
             <div class="form-group mb-5">
               <button

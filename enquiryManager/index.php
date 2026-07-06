@@ -22,9 +22,9 @@
   ];
 
   if (isset($_POST['submitEnquiryBtn'])) {
-    $type = escapeOutput(value: $_POST['enquiry_type'] ?? '');
-    $category = escapeOutput(value: $_POST['enquiry_category'] ?? '');
-    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? '');
+    $type           = normalizeInput(value: $_POST['enquiry_type'] ?? '');
+    $category       = normalizeInput(value: $_POST['enquiry_category'] ?? '');
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       $schemaKey = $type . '_' . $category;
@@ -32,7 +32,7 @@
       $data = [];
 
       foreach ($allowedKeys as $key) {
-        $data[$key] = escapeOutput(value: $_POST[$key] ?? '');
+        $data[$key] = normalizeInput(value: $_POST[$key] ?? '');
       }
 
       $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -48,9 +48,9 @@
 
   if (isset($_POST['editEnquiryBtn'])) {
     $editId = (int)($_POST['edit_enquiry_id'] ?? 0);
-    $editType = escapeOutput(value: $_POST['edit_enquiry_type'] ?? '');
-    $editCat = escapeOutput(value: $_POST['edit_enquiry_category'] ?? '');
-    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? '');
+    $editType = normalizeInput(value: $_POST['edit_enquiry_type'] ?? '');
+    $editCat = normalizeInput(value: $_POST['edit_enquiry_category'] ?? '');
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
@@ -59,7 +59,7 @@
       $data = [];
 
       foreach ($allowedKeys as $key) {
-        $data[$key] = escapeOutput(value: $_POST[$key] ?? '');
+        $data[$key] = normalizeInput(value: $_POST[$key] ?? '');
       }
 
       $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -73,7 +73,7 @@
     else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');
   }
 
-  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
+  $csrfTokenValue = generateCsrfToken();
 ?>
 
 <?php
@@ -352,7 +352,7 @@
                 </div>
               </div>
 
-              <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+              <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
               <button class="btn btn-primary rounded-pill w-100 d-none" name="submitEnquiryBtn" type="submit" id="submitEnquiryBtn">
                 Submit Enquiry
               </button>
@@ -432,13 +432,13 @@
                       <tbody id="enquiryTableBody">
                         <?php foreach ($enquiryRecords as $index => $record):
                           $meta = json_decode(json: $record['enquiry_metadata'], associative: true) ?? [];
-                          $displayName = htmlspecialchars(string: $meta['student_name'] ?? $meta['faculty_name'] ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displayType = htmlspecialchars(string: $record['enquiry_type'] ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displayCat = htmlspecialchars(string: $record['enquiry_category'] ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displayTs = htmlspecialchars(string: $record['enquiry_timestamp'] ?? '—', flags: ENT_QUOTES, encoding: 'UTF-8');
+                          $displayName = escapeOutput(value: $meta['student_name'] ?? $meta['faculty_name'] ?? '—');
+                          $displayType = escapeOutput(value: $record['enquiry_type'] ?? '—');
+                          $displayCat = escapeOutput(value: $record['enquiry_category'] ?? '—');
+                          $displayTs = escapeOutput(value: $record['enquiry_timestamp'] ?? '—');
                           $isReviewed = (bool)($record['enquiry_has_been_previewed'] ?? false);
                           $enquiryId = (int)$record['enquiry_id'];
-                          $metaJson = htmlspecialchars(string: json_encode(value: $meta), flags: ENT_QUOTES, encoding: 'UTF-8');
+                          $metaJson = escapeOutput(value: json_encode(value: $meta));
                           ?>
                           <tr
                             data-type="<?php echo $displayType; ?>"
@@ -494,7 +494,7 @@
                                 <form method="POST" action="./" class="d-inline">
                                   <input type="hidden" name="toggle_enquiry_id" value="<?php echo $enquiryId; ?>">
                                   <input type="hidden" name="toggle_status" value="<?php echo $isReviewed ? '0' : '1'; ?>">
-                                  <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+                                  <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                                   <button
                                     type="submit" name="toggleReviewedBtn"
                                     class="btn btn-sm <?php echo $isReviewed ? 'btn-outline-warning' : 'btn-outline-success'; ?> px-3">
@@ -560,7 +560,7 @@
     </div>
     <div class="ci-dialog__footer">
       <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('editEnquiryDialog')">Cancel</button>
-      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+      <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
       <button type="submit" name="editEnquiryBtn" class="btn btn-primary rounded-pill px-4">Save Changes</button>
     </div>
   </form>
@@ -584,7 +584,7 @@
     </div>
     <div class="ci-dialog__footer">
       <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('deleteEnquiryDialog')">Cancel</button>
-      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+      <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
       <button type="submit" name="deleteEnquiryBtn" class="btn btn-danger rounded-pill px-4">Delete</button>
     </div>
   </form>

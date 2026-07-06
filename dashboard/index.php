@@ -135,7 +135,7 @@
                     <svg style="position: relative; top: -2px;" width="16px" height="16px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_iconCarrier"><path d="M9 6L15 12L9 18" stroke="#1d8b30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></g></svg>
                   </div>
                   <a class="text-decoration-none text-dark lead" href="/routines/">
-                    Class Routine for <?php echo prettyPrintClassCode(code: $userRecord['student_batch_details'] ?? '<span class="text-danger">Error</span>'); ?>
+                    Class Routine for <?php echo escapeOutput(value: prettyPrintClassCode(code: $userRecord['student_batch_details'] ?? 'Error')); ?>
                   </a>
                 </div>
               </div>
@@ -708,15 +708,15 @@
       <div class="d-flex flex-column gap-3">
 
         <?php foreach ($dashboardNotifications as $notif):
-          $notificationHeading = escapeOutput(value: decodeOutput(value: $notif['notification_heading'] ?? ''));
-          $notificationSubject = escapeOutput(value: decodeOutput(value: $notif['notification_subheading'] ?? ''));
+          $notificationHeading = $notif['notification_heading'] ?? '';
+          $notificationSubject = $notif['notification_subheading'] ?? '';
           $notificationExpiry = $notif['notification_expire_timestamp'] ?? '';
-          $notificationExpiresIn = $notificationExpiry ? ceil(num: (strtotime(datetime: $nExpiry) - time()) / 86400) : null;
+          $notificationExpiresIn = $notificationExpiry ? ceil(num: (strtotime(datetime: $notificationExpiry) - time()) / 86400) : null;
           ?>
 
           <div class="border rounded-3 p-3">
-            <div class="fw-semibold"><?php echo $notificationHeading; ?></div>
-            <div class="text-body-secondary fs-sm mt-1"><?php echo $notificationSubject; ?></div>
+            <div class="fw-semibold"><?php echo escapeOutput(value: $notificationHeading); ?></div>
+            <div class="text-body-secondary fs-sm mt-1"><?php echo escapeOutput(value: $notificationSubject); ?></div>
           </div>
 
         <?php endforeach; ?>

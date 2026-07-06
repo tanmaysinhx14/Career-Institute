@@ -1,7 +1,7 @@
 <?php
   use PHPMailer\PHPMailer\PHPMailer;
 
-  function createConfiguredMailer(PDO $db2, string $usercode, bool $throwExceptions = true): PHPMailer {
+  function createConfiguredMailer(PDO $db2, bool $throwExceptions = true): PHPMailer {
     $username = $_ENV['ML1_USERNAME'] ?? getenv(name: 'ML1_USERNAME') ?: null;
     $password = $_ENV['ML1_PASSWORD'] ?? getenv(name: 'ML1_PASSWORD') ?: null;
 
@@ -99,8 +99,8 @@
 
   # Email Body Constructor for Student Registration (after registration only)
   function buildStudentRegistrationEmailBody(string $email, string $referenceCode): string {
-    $safeEmail = htmlspecialchars(string: $email, flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeReferenceCode = htmlspecialchars(string: $referenceCode, flags: ENT_QUOTES, encoding: 'UTF-8');
+    $safeEmail = escapeOutput(value: $email);
+    $safeReferenceCode = escapeOutput(value: $referenceCode);
 
     return '<!DOCTYPE html>
           <html lang="en">
@@ -205,7 +205,7 @@
 
   # Email Body Constructor for Student Account Creation (after approving)
   function buildStudentAccountCreationEmailBody(string $email): string {
-    $safeEmail = htmlspecialchars(string: $email, flags: ENT_QUOTES, encoding: 'UTF-8');
+    $safeEmail = escapeOutput(value: $email);
 
     return '<!DOCTYPE html>
           <html lang="en">
@@ -310,8 +310,8 @@
 
   # Email Body Constructor for Password Reset OTP
   function buildPasswordResetOTPEmailBody(string $email, int $otp): string {
-    $safeEmail = htmlspecialchars(string: $email, flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeOtp = htmlspecialchars(string: (string)$otp, flags: ENT_QUOTES, encoding: 'UTF-8');
+    $safeEmail = escapeOutput(value: $email);
+    $safeOtp = escapeOutput(value: (string)$otp);
 
     return '<!DOCTYPE html>
           <html lang="en">
@@ -418,15 +418,13 @@
 
   # Email Body Constructor for Password Reset Success
   function buildPasswordResetSuccessEmailBody(string $email, array $deviceDetails): string {
-    $safeEmail = htmlspecialchars(string: $email, flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeIpAddress = htmlspecialchars(string: (string)($deviceDetails['ip_address'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeBrowser = htmlspecialchars(string: (string)($deviceDetails['browser'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeBrowserVersion = htmlspecialchars(string: (string)($deviceDetails['browser_version'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safePlatform = htmlspecialchars(string: (string)($deviceDetails['platform'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeDeviceType = htmlspecialchars(string: (string)($deviceDetails['device_type'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeTimestamp = htmlspecialchars(
-      string: function_exists(function: 'getCurrentTimestamp') ? getCurrentTimestamp() : date(format: 'd/m/Y H:i:s'), flags: ENT_QUOTES, encoding: 'UTF-8'
-    );
+    $safeEmail = escapeOutput(value: $email);
+    $safeIpAddress = escapeOutput(value: (string)($deviceDetails['ip_address'] ?? 'Unknown'));
+    $safeBrowser = escapeOutput(value: (string)($deviceDetails['browser'] ?? 'Unknown'));
+    $safeBrowserVersion = escapeOutput(value: (string)($deviceDetails['browser_version'] ?? 'Unknown'));
+    $safePlatform = escapeOutput(value: (string)($deviceDetails['platform'] ?? 'Unknown'));
+    $safeDeviceType = escapeOutput(value: (string)($deviceDetails['device_type'] ?? 'Unknown'));
+    $safeTimestamp = escapeOutput(value: function_exists(function: 'getCurrentTimestamp') ? getCurrentTimestamp() : date(format: 'd/m/Y H:i:s'));
 
     $rows = [
       ['Time', $safeTimestamp],
@@ -532,15 +530,13 @@
   }
 
   function buildLoginAttemptEmailBody(string $email, array $deviceDetails): string {
-    $safeEmail = htmlspecialchars(string: $email, flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeIpAddress = htmlspecialchars(string: (string)($deviceDetails['ip_address'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeBrowser = htmlspecialchars(string: (string)($deviceDetails['browser'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeBrowserVersion = htmlspecialchars(string: (string)($deviceDetails['browser_version'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safePlatform = htmlspecialchars(string: (string)($deviceDetails['platform'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeDeviceType = htmlspecialchars(string: (string)($deviceDetails['device_type'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeTimestamp = htmlspecialchars(
-      string: function_exists(function: 'getCurrentTimestamp') ? getCurrentTimestamp() : date(format: 'd/m/Y H:i:s'), flags: ENT_QUOTES, encoding: 'UTF-8'
-    );
+    $safeEmail = escapeOutput(value: $email);
+    $safeIpAddress = escapeOutput(value: (string)($deviceDetails['ip_address'] ?? 'Unknown'));
+    $safeBrowser = escapeOutput(value: (string)($deviceDetails['browser'] ?? 'Unknown'));
+    $safeBrowserVersion = escapeOutput(value: (string)($deviceDetails['browser_version'] ?? 'Unknown'));
+    $safePlatform = escapeOutput(value: (string)($deviceDetails['platform'] ?? 'Unknown'));
+    $safeDeviceType = escapeOutput(value: (string)($deviceDetails['device_type'] ?? 'Unknown'));
+    $safeTimestamp = escapeOutput(value: function_exists(function: 'getCurrentTimestamp') ? getCurrentTimestamp() : date(format: 'd/m/Y H:i:s'));
 
     $rows = [
       ['Time', $safeTimestamp],
@@ -647,7 +643,7 @@
 
   # Email Body Constructor for Deactivation Attempts
   function buildDeactivationAttemptEmailBody(string $email): string {
-    $safeEmail = htmlspecialchars(string: $email, flags: ENT_QUOTES, encoding: 'UTF-8');
+    $safeEmail = escapeOutput(value: $email);
 
     return '<!DOCTYPE html>
           <html lang="en">
@@ -744,15 +740,13 @@
 
   # Email Body Constructor for Reactivation Attempts
   function buildReactivationAttemptEmailBody(string $email, array $deviceDetails): string {
-    $safeEmail = htmlspecialchars(string: $email, flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeIpAddress = htmlspecialchars(string: (string)($deviceDetails['ip_address'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeBrowser = htmlspecialchars(string: (string)($deviceDetails['browser'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeBrowserVersion = htmlspecialchars(string: (string)($deviceDetails['browser_version'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safePlatform = htmlspecialchars(string: (string)($deviceDetails['platform'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeDeviceType = htmlspecialchars(string: (string)($deviceDetails['device_type'] ?? 'Unknown'), flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeTimestamp = htmlspecialchars(
-      string: function_exists(function: 'getCurrentTimestamp') ? getCurrentTimestamp() : date(format: 'd/m/Y H:i:s'), flags: ENT_QUOTES, encoding: 'UTF-8'
-    );
+    $safeEmail = escapeOutput(value: $email);
+    $safeIpAddress = escapeOutput(value: (string)($deviceDetails['ip_address'] ?? 'Unknown'));
+    $safeBrowser = escapeOutput(value: (string)($deviceDetails['browser'] ?? 'Unknown'));
+    $safeBrowserVersion = escapeOutput(value: (string)($deviceDetails['browser_version'] ?? 'Unknown'));
+    $safePlatform = escapeOutput(value: (string)($deviceDetails['platform'] ?? 'Unknown'));
+    $safeDeviceType = escapeOutput(value: (string)($deviceDetails['device_type'] ?? 'Unknown'));
+    $safeTimestamp = escapeOutput(value: function_exists(function: 'getCurrentTimestamp') ? getCurrentTimestamp() : date(format: 'd/m/Y H:i:s'));
 
     $rows = [
       ['Time', $safeTimestamp],
@@ -859,8 +853,8 @@
 
   # Email Body Constructor for Faculty Registration
   function buildFacultyRegistrationEmailBody(string $email, string $referenceCode): string {
-    $safeEmail = htmlspecialchars(string: $email, flags: ENT_QUOTES, encoding: 'UTF-8');
-    $safeReferenceCode = htmlspecialchars(string: $referenceCode, flags: ENT_QUOTES, encoding: 'UTF-8');
+    $safeEmail = escapeOutput(value: $email);
+    $safeReferenceCode = escapeOutput(value: $referenceCode);
 
     return '<!DOCTYPE html>
           <html lang="en">
@@ -964,7 +958,7 @@
   function buildQueuedEmailAltBody(string $htmlBody): string {
     $text = preg_replace(pattern: '/<br\s*\/?>/i', replacement: "\n", subject: $htmlBody);
     $text = strip_tags(string: $text);
-    $text = html_entity_decode(string: $text, flags: ENT_QUOTES, encoding: 'UTF-8');
+    $text = html_entity_decode(string: $text);
     $text = preg_replace(pattern: '/^[ \t]+|[ \t]+$/m', replacement: '', subject: $text);
     $text = preg_replace(pattern: "/\n{3,}/", replacement: "\n\n", subject: $text);
 
@@ -980,7 +974,7 @@
       return false;
     }
 
-    $mail = createConfiguredMailer(db2: $db2, usercode: $usercode);
+    $mail = createConfiguredMailer(db2: $db2);
     try {
       $mail->addAddress(address: $recipient);
     }

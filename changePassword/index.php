@@ -19,7 +19,7 @@
     'changePassword' => 'CHANGE_PASSWORD_PENDING'
   ];
 
-  $requestedStage = $_GET['stage'] ?? 'requestOTP';
+  $requestedStage = isset($_GET['stage']) ? normalizeInput(value: $_GET['stage']) : 'requestOTP';
   if (!isset($allowedStages[$requestedStage])) {
     $requestedStage = 'requestOTP';
   }
@@ -64,7 +64,7 @@
   $passwordResetRequestRateLimitIdentity = buildRequestRateLimitIdentity(extra: $passwordResetRequestRateLimitKey);
 
   if (isset($_POST['generateOTPButton'])) {
-    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
@@ -84,8 +84,8 @@
         $knownIdentity = !is_null(value: $resetIdentity);
 
         if (!checkLoginStatus(db1: $db1, db2: $db2)) {
-          $enteredEmail = escapeOutput(value: $_POST['email']) ?? null;
-          $requestedRole = escapeOutput(value: $_POST['chosen_userRole']) ?? null;
+          $enteredEmail = isset($_POST['email']) ? normalizeInput(value: $_POST['email']) : null;
+          $requestedRole = isset($_POST['chosen_userRole']) ? normalizeInput(value: $_POST['chosen_userRole']) : null;
           $roleMap = getRoleDatabaseMap(userRole: (string)$requestedRole);
 
           $challengeRole = is_string(value: $requestedRole) ? $requestedRole : '';
@@ -168,8 +168,8 @@
   }
 
   elseif (isset($_POST['verifyOTPButton'])) {
-    $enteredOTP = escapeOutput(value: $_POST['OTP'] ?? null);
-    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $enteredOTP = isset($_POST['OTP']) ? normalizeInput(value: $_POST['OTP']) : null;
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
@@ -266,9 +266,9 @@
   }
 
   elseif (isset($_POST['submitPasswordChanges'])) {
-    $updatedNewPassword = escapeOutput(value: $_POST['new_password']) ?? null;
-    $updatedConfirmPassword = escapeOutput(value: $_POST['confirm_password']) ?? null;
-    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $updatedNewPassword = isset($_POST['new_password']) ? readPasswordInput(value: $_POST['new_password']) : null;
+    $updatedConfirmPassword = isset($_POST['confirm_password']) ? readPasswordInput(value: $_POST['confirm_password']) : null;
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
@@ -316,7 +316,7 @@
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
-  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
+  $csrfTokenValue = generateCsrfToken();
 ?>
 
 <?php // Headers 
@@ -362,10 +362,7 @@
                 Request an OTP on <?= escapeOutput(value: $_SESSION['email'] ?? '') ?>
               </button>
 
-              <input
-                type="hidden"
-                name="csrf_token"
-                value="<?= $csrfTokenValue; ?>">
+              <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
             </form>
             <p class="text-center text-body-secondary mb-0">
               Back to
@@ -411,14 +408,14 @@
               <div class="my-7">
                 <label class="visually-hidden" for="email">Email</label>
                 <input
-                  class="form-control <?php echo $emailValidationStatus ?? null; ?>"
+                  class="form-control <?php echo escapeOutput(value: $emailValidationStatus ?? ''); ?>"
                   id="email"
                   type="email"
                   name="email"
                   aria-describedby="email"
                   placeholder="Enter your email for requesting OTP.">
                 <div id="email" class="form-text">
-                  <?php echo $emailHelpText ?? 'Enter your registered email address.'; ?>
+                  <?php echo escapeOutput(value: $emailHelpText ?? 'Enter your registered email address.'); ?>
                 </div>
               </div>
 
@@ -429,10 +426,7 @@
                 Request an OTP
               </button>
 
-              <input
-                type="hidden"
-                name="csrf_token"
-                value="<?= $csrfTokenValue; ?>">
+              <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
             </form>
             <p class="text-center text-body-secondary mb-0">
               Back to
@@ -467,7 +461,7 @@
                       inputmode="numeric"
                       maxlength="1"
                       id="otp_<?= $i ?>"
-                      class="form-control border border-primary focus-ring focus-ring-primary text-center fw-bold fs-4 otp-digit <?php echo($i === 1 ? ($OTPValidationStatus ?? '') : ''); ?>"
+                      class="form-control border border-primary focus-ring focus-ring-primary text-center fw-bold fs-4 otp-digit <?php echo escapeOutput(value: $i === 1 ? ($OTPValidationStatus ?? '') : ''); ?>"
                       style="width:58px; height:58px;"
                       autocomplete="off"
                       pattern="[0-9]">
@@ -479,7 +473,7 @@
               <input type="hidden" name="OTP" id="OTP_hidden">
 
               <div class="form-text text-center mt-2">
-                <?php echo $OTPHelpText ?? 'Enter the OTP sent to your registered email address.'; ?>
+                <?php echo escapeOutput(value: $OTPHelpText ?? 'Enter the OTP sent to your registered email address.'); ?>
               </div>
             </div>
 
@@ -492,9 +486,7 @@
               </button>
             </div>
 
-            <input
-              type="hidden" name="csrf_token"
-              value="<?= $csrfTokenValue; ?>">
+            <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
           </form>
           <p class="text-center text-body-secondary mb-0">
             Back to
@@ -520,7 +512,7 @@
               <label class="visually-hidden" for="new_password">New Password</label>
               <div class="position-relative">
                 <input
-                  class="form-control pe-5 <?php echo $newPasswordValidationStatus ?? null; ?>"
+                  class="form-control pe-5 <?php echo escapeOutput(value: $newPasswordValidationStatus ?? ''); ?>"
                   id="new_password"
                   type="password"
                   name="new_password"
@@ -543,7 +535,7 @@
                 </button>
               </div>
               <div class="form-text">
-                <?php echo $newPasswordHelpText ?? 'Please enter your new account password.'; ?>
+                <?php echo escapeOutput(value: $newPasswordHelpText ?? 'Please enter your new account password.'); ?>
               </div>
             </div>
 
@@ -551,7 +543,7 @@
               <label class="visually-hidden" for="confirm_password">Confirm Password</label>
               <div class="position-relative">
                 <input
-                  class="form-control pe-5 <?php echo $confirmPasswordValidationStatus ?? null; ?>"
+                  class="form-control pe-5 <?php echo escapeOutput(value: $confirmPasswordValidationStatus ?? ''); ?>"
                   id="confirm_password"
                   type="password"
                   name="confirm_password"
@@ -574,7 +566,7 @@
                 </button>
               </div>
               <div class="form-text">
-                <?php echo $confirmPasswordHelpText ?? 'Please re-enter your password for confirmation.'; ?>
+                <?php echo escapeOutput(value: $confirmPasswordHelpText ?? 'Please re-enter your password for confirmation.'); ?>
               </div>
             </div>
 
@@ -587,16 +579,15 @@
               </button>
             </div>
 
-            <input
-              type="hidden"
-              name="csrf_token"
-              value="<?= $csrfTokenValue; ?>">
+            <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
           </form>
           <p class="text-center text-body-secondary mb-0">
             Back to
             <a href="<?php echo escapeOutput(value: $passwordResetBackUrl); ?>"><?php echo escapeOutput(value: $passwordResetBackLabel); ?></a>
             .
-          </p>
+          </p><div class="form-text">
+            <?php echo escapeOutput(value: $confirmPasswordHelpText ?? 'Please re-enter your password for confirmation.'); ?>
+          </div>
         </div>
       </div>
     </div>

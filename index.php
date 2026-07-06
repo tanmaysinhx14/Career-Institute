@@ -68,7 +68,7 @@
           <div class="icon text-primary mb-3">
             <img width="50px" src="library/svg/date.svg" alt="Date SVG" />
           </div>
-          <h3>Experience of <?php echo date('Y') - 1995; ?> Years and Counting...</h3> 
+          <h3>Experience of <?php echo escapeOutput(value: date(format: 'Y') - 1995); ?> Years and Counting...</h3>
           <p class="text-body-secondary mb-6 mb-md-0">
             Over the years, we've improved Teaching, Administration, and Student Support. This makes our Institute better, creating an environment for Impactful and Skillful Learning.
           </p>

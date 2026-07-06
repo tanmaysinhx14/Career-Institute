@@ -17,7 +17,7 @@
   // Runs user manager backend actions and fetches render data.
   extract(array: runUserManagerBackend(db1: $db1, db2: $db2));
 
-  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
+  $csrfTokenValue = generateCsrfToken();
 ?>
 
 <?php // Headers
@@ -42,8 +42,8 @@
         <div class="col-12 px-8 py-8">
           <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-6">
             <div>
-              <h2 class="fw-bold mb-1"><?php echo ciEscape(value: $pageHeading); ?></h2>
-              <p class="text-body-secondary mb-0"><?php echo ciEscape(value: $pageSubheading); ?></p>
+              <h2 class="fw-bold mb-1"><?php echo escapeOutput(value: $pageHeading); ?></h2>
+              <p class="text-body-secondary mb-0"><?php echo escapeOutput(value: $pageSubheading); ?></p>
             </div>
             <?php if (!is_null(value: $viewParameter)): ?>
               <a class="btn btn-outline-secondary rounded-pill px-4" href="./">Change List</a>
@@ -139,29 +139,29 @@
                       $displayName = $activeRecordRole === 'student' ? ($record['student_name'] ?? '') : ($activeRecordRole === 'faculty' ? ($record['faculty_name'] ?? '') : ($record['admin_name'] ?? ''));
                       $displayEmail = $activeRecordRole === 'student' ? ($record['student_email'] ?? '') : ($activeRecordRole === 'faculty' ? ($record['faculty_email'] ?? '') : ($record['admin_email'] ?? ''));
                       $displayUsercode = $activeRecordRole === 'student' ? ($record['student_usercode'] ?? '') : ($activeRecordRole === 'faculty' ? ($record['faculty_usercode'] ?? '') : ($record['admin_usercode'] ?? ''));
-                      $searchName = strtolower(string: ciDisplay(value: $displayName));
-                      $searchEmail = strtolower(string: ciDisplay(value: $displayEmail));
-                      $searchUsercode = strtolower(string: ciDisplay(value: $displayUsercode));
+                      $searchName = strtolower(string: (string)$displayName);
+                      $searchEmail = strtolower(string: (string)$displayEmail);
+                      $searchUsercode = strtolower(string: (string)$displayUsercode);
                       ?>
                       <tr
-                        data-search-name="<?php echo $searchName; ?>"
-                        data-search-email="<?php echo $searchEmail; ?>"
-                        data-search-usercode="<?php echo $searchUsercode; ?>">
+                        data-search-name="<?php echo escapeOutput(value: $searchName); ?>"
+                        data-search-email="<?php echo escapeOutput(value: $searchEmail); ?>"
+                        data-search-usercode="<?php echo escapeOutput(value: $searchUsercode); ?>">
                         <?php if ($activeRecordRole === 'student'): ?>
                           <td class="text-start">
                             <div class="fw-semibold">
-                              <?php echo ciDisplay(value: $displayName ?: 'Unnamed Student'); ?>
+                              <?php echo escapeOutput(value: $displayName ?: 'Unnamed Student'); ?>
                             </div>
                             <div class="text-body-secondary fs-sm">
-                              <?php echo ciDisplay(value: $displayEmail); ?>
+                              <?php echo escapeOutput(value: $displayEmail); ?>
                             </div>
                           </td>
                           <td>
                             <code class="fs-sm">
-                              <?php echo ciDisplay(value: $displayUsercode); ?>
+                              <?php echo escapeOutput(value: $displayUsercode); ?>
                             </code>
                           </td>
-                          <td><?php echo ciDisplay(value: prettyPrintClassCode(code: ciDecode(value: $record['student_batch_details'] ?? ''))); ?></td>
+                          <td><?php echo escapeOutput(value: prettyPrintClassCode(code: $record['student_batch_details'] ?? '')); ?></td>
                           <td>
                             <?php if ((int)($record['student_account_activation_status'] ?? 0) === 1): ?>
                               <span class="badge bg-success-subtle text-success rounded-pill px-3">Active</span>
@@ -181,7 +181,7 @@
                               <button
                                 type="button"
                                 class="btn btn-outline-primary btn-sm rounded-pill px-3 py-1"
-                                data-record="<?php echo ciJsonForDataset(record: $record); ?>"
+                                data-record="<?php echo escapeOutput(value: json_encode(value: $record)); ?>"
                                 data-role="student"
                                 onclick="openViewRecordDialog(this)">
                                 View
@@ -189,7 +189,7 @@
                               <button
                                 type="button"
                                 class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-1"
-                                data-record="<?php echo ciJsonForDataset(record: $record); ?>"
+                                data-record="<?php echo escapeOutput(value: json_encode(value: $record)); ?>"
                                 onclick="openEditStudentDialog(this)">
                                 Edit
                               </button>
@@ -197,7 +197,7 @@
                                 type="button"
                                 class="btn btn-outline-danger btn-sm rounded-pill px-3 py-1"
                                 data-id="<?php echo (int)($record['student_id'] ?? 0); ?>"
-                                data-name="<?php echo ciDisplay(value: $displayName ?: $displayUsercode); ?>"
+                                data-name="<?php echo escapeOutput(value: $displayName ?: $displayUsercode); ?>"
                                 onclick="openDeleteStudentDialog(this)">
                                 Delete
                               </button>
@@ -205,11 +205,11 @@
                           </td>
                         <?php elseif ($activeRecordRole === 'faculty'): ?>
                           <td class="text-start">
-                            <div class="fw-semibold"><?php echo ciDisplay(value: $displayName ?: 'Unnamed Faculty'); ?></div>
-                            <div class="text-body-secondary fs-sm"><?php echo ciDisplay(value: $displayEmail); ?></div>
+                            <div class="fw-semibold"><?php echo escapeOutput(value: $displayName ?: 'Unnamed Faculty'); ?></div>
+                            <div class="text-body-secondary fs-sm"><?php echo escapeOutput(value: $displayEmail); ?></div>
                           </td>
                           <td>
-                            <code class="fs-sm"><?php echo ciDisplay(value: $displayUsercode); ?></code>
+                            <code class="fs-sm"><?php echo escapeOutput(value: $displayUsercode); ?></code>
                           </td>
                           <td>
                             <?php if ((int)($record['faculty_account_activation_status'] ?? 0) === 1): ?>
@@ -230,7 +230,7 @@
                               <button
                                 type="button"
                                 class="btn btn-outline-primary btn-sm rounded-pill px-3 py-1"
-                                data-record="<?php echo ciJsonForDataset(record: $record); ?>"
+                                data-record="<?php echo escapeOutput(value: json_encode(value: $record)); ?>"
                                 data-role="faculty"
                                 onclick="openViewRecordDialog(this)">
                                 View
@@ -238,7 +238,7 @@
                               <button
                                 type="button"
                                 class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-1"
-                                data-record="<?php echo ciJsonForDataset(record: $record); ?>"
+                                data-record="<?php echo escapeOutput(value: json_encode(value: $record)); ?>"
                                 onclick="openEditFacultyDialog(this)">
                                 Edit
                               </button>
@@ -246,7 +246,7 @@
                                 type="button"
                                 class="btn btn-outline-danger btn-sm rounded-pill px-3 py-1"
                                 data-id="<?php echo (int)($record['faculty_id'] ?? 0); ?>"
-                                data-name="<?php echo ciDisplay(value: $displayName ?: $displayUsercode); ?>"
+                                data-name="<?php echo escapeOutput(value: $displayName ?: $displayUsercode); ?>"
                                 onclick="openDeleteFacultyDialog(this)">
                                 Delete
                               </button>
@@ -254,11 +254,11 @@
                           </td>
                         <?php else: ?>
                           <td class="text-start">
-                            <div class="fw-semibold"><?php echo ciDisplay(value: $displayName ?: 'Unnamed Admin'); ?></div>
-                            <div class="text-body-secondary fs-sm"><?php echo ciDisplay(value: $displayEmail); ?></div>
+                            <div class="fw-semibold"><?php echo escapeOutput(value: $displayName ?: 'Unnamed Admin'); ?></div>
+                            <div class="text-body-secondary fs-sm"><?php echo escapeOutput(value: $displayEmail); ?></div>
                           </td>
                           <td>
-                            <code class="fs-sm"><?php echo ciDisplay(value: $displayUsercode); ?></code>
+                            <code class="fs-sm"><?php echo escapeOutput(value: $displayUsercode); ?></code>
                           </td>
                           <td>
                             <?php echo !empty($record['admin_current_active_session']) ? '<span class="badge bg-success-subtle text-success rounded-pill px-3">Signed in</span>' : '<span class="badge bg-secondary-subtle text-secondary rounded-pill px-3">No session</span>'; ?>
@@ -267,7 +267,7 @@
                             <button
                               type="button"
                               class="btn btn-outline-primary btn-sm rounded-pill px-3 py-1"
-                              data-record="<?php echo ciJsonForDataset(record: $record); ?>"
+                              data-record="<?php echo escapeOutput(value: json_encode(value: $record)); ?>"
                               data-role="admin"
                               onclick="openViewRecordDialog(this)">
                               View
@@ -348,7 +348,7 @@
             <select class="form-select" id="edit_student_batch_details" name="edit_student_batch_details">
               <option value="" disabled selected>No Batch Selected</option>
               <?php foreach ($activeBatchList as $batch): ?>
-                <option value="<?php echo ciEscape(value: $batch); ?>"><?php echo ciEscape(value: prettyPrintClassCode(code: $batch)); ?></option>
+                <option value="<?php echo escapeOutput(value: $batch); ?>"><?php echo escapeOutput(value: prettyPrintClassCode(code: $batch)); ?></option>
               <?php endforeach; ?>
             </select>
           </div>
@@ -394,7 +394,7 @@
       </div>
       <div class="ci-dialog__footer">
         <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('editStudentDialog')">Cancel</button>
-        <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+        <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
         <button type="submit" name="editStudentRecord" class="btn btn-primary rounded-pill px-4">Save Changes</button>
       </div>
     </form>
@@ -460,8 +460,8 @@
                   <select class="form-select form-select-sm" id="umPickerBatch">
                     <option value="">Select batch...</option>
                     <?php foreach ($activeBatchList as $batchCode): ?>
-                      <option value="<?php echo ciEscape(value: $batchCode); ?>">
-                        <?php echo ciEscape(value: prettyPrintClassCode(code: $batchCode)); ?>
+                      <option value="<?php echo escapeOutput(value: $batchCode); ?>">
+                        <?php echo escapeOutput(value: prettyPrintClassCode(code: $batchCode)); ?>
                       </option>
                     <?php endforeach; ?>
                   </select>
@@ -470,7 +470,7 @@
                   <select class="form-select form-select-sm" id="umPickerSubject">
                     <option value="">Select subject...</option>
                     <?php foreach ($activeSubjectsList as $subj): ?>
-                      <option value="<?php echo ciEscape(value: $subj); ?>"><?php echo ciEscape(value: $subj); ?></option>
+                      <option value="<?php echo escapeOutput(value: $subj); ?>"><?php echo escapeOutput(value: $subj); ?></option>
                     <?php endforeach; ?>
                   </select>
                 </label>
@@ -489,7 +489,7 @@
       </div>
       <div class="ci-dialog__footer">
         <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('editFacultyDialog')">Cancel</button>
-        <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+        <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
         <button type="submit" name="editFacultyRecord" class="btn btn-primary rounded-pill px-4">Save Changes</button>
       </div>
     </form>
@@ -512,7 +512,7 @@
       </div>
       <div class="ci-dialog__footer">
         <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('deleteStudentDialog')">Cancel</button>
-        <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+        <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
         <button type="submit" name="deleteStudentRecord" class="btn btn-danger rounded-pill px-4">Delete</button>
       </div>
     </form>
@@ -535,7 +535,7 @@
       </div>
       <div class="ci-dialog__footer">
         <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('deleteFacultyDialog')">Cancel</button>
-        <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+        <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
         <button type="submit" name="deleteFacultyRecord" class="btn btn-danger rounded-pill px-4">Delete</button>
       </div>
     </form>
@@ -603,27 +603,6 @@
       'faculty_has_opted_email_communication'
     ]);
 
-    function htmlspecialchars_decode(string, quote_style = 'ENT_COMPAT') {
-      if (!string) return '';
-
-      let str = string;
-
-      str = str.replace(/&amp;/g, '&'); // decode first layer
-
-      str = str.replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>');
-
-      if (quote_style !== 'ENT_NOQUOTES') {
-        str = str.replace(/&quot;/g, '"');
-      }
-
-      if (quote_style === 'ENT_QUOTES') {
-        str = str.replace(/&#0*39;/g, "'");
-      }
-
-      return str;
-    }
-
     function parseRecord(btn) {
       return JSON.parse(btn.dataset.record || '{}');
     }
@@ -679,7 +658,7 @@
       if (booleanRecordKeys.has(key) && String(value) === '0') return 'No';
 
       if (key === 'student_bio' || key === 'faculty_bio' || key === 'admin_bio') {
-        return htmlspecialchars_decode(value, 'ENT_QUOTES');
+        return value;
       }
 
       if (key === 'faculty_batch_subject_map') {
@@ -741,7 +720,7 @@
       ensureSelectOption('edit_student_batch_details', record.student_batch_details);
       setValue('edit_student_batch_details', record.student_batch_details);
       setValue('edit_student_school_name', record.student_school_name);
-      setValue('edit_student_bio', htmlspecialchars_decode(record.student_bio, 'ENT_QUOTES'));
+      setValue('edit_student_bio', record.student_bio);
       setChecked('edit_student_account_activation_status', record.student_account_activation_status);
       setChecked('edit_student_has_opted_email_communication', record.student_has_opted_email_communication);
       openDialog('editStudentDialog');
@@ -787,7 +766,7 @@
       setValue('edit_faculty_name', record.faculty_name);
       setValue('edit_faculty_email', record.faculty_email);
       setValue('edit_faculty_username', record.faculty_username || '-');
-      setValue('edit_faculty_bio', htmlspecialchars_decode(record.faculty_bio, 'ENT_QUOTES'));
+      setValue('edit_faculty_bio', record.faculty_bio);
       setChecked('edit_faculty_account_activation_status', record.faculty_account_activation_status);
       setChecked('edit_faculty_has_opted_email_communication', record.faculty_has_opted_email_communication);
 

@@ -13,7 +13,7 @@
 
 <?php // Logic for Deactivation
   if (isset($_POST['deactivateUserBtn'])) {
-    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null) ?? null;
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
@@ -24,7 +24,7 @@
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
-  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
+  $csrfTokenValue = generateCsrfToken();
 ?>
 
 <?php // Headers
@@ -55,13 +55,11 @@
             <br><br>
           If you have changed your mind and want to keep using our services, go back to <a href="../dashboard/">Dashboard</a>.
             <br><br>
-          Your account will be deleted on: <span class="text-primary fw-bold"><?php echo parseDeactivationTimestamp(timestamp: getCurrentTimestamp()) ?? null; ?> </span>
+          Your account will be deleted on: <span class="text-primary fw-bold"><?php echo escapeOutput(value: parseDeactivationTimestamp(timestamp: getCurrentTimestamp()) ?? null); ?> </span>
         </p>
         
         <form method="POST" action="./">
-          <input type="hidden"
-                  name="csrf_token"
-                  value="<?= $csrfTokenValue; ?>">
+          <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
           <div class="d-flex align-items-start gap-3 mb-4">
             <button class="btn btn-danger rounded-pill col-auto"
                     name="deactivateUserBtn"

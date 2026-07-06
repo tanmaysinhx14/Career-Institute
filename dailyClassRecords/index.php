@@ -40,16 +40,16 @@
 
 <?php // Daily Class Records: Adding Records by Faculty
   if (isset($_POST['submitClassRecord']) && $isFaculty) {
-    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
 
-      $submittedBatch = escapeOutput(value: $_POST['batch_code'] ?? '') ?? '';
-      $submittedSubject = escapeOutput(value: $_POST['subject'] ?? '') ?? '';
-      $chapter = escapeOutput(value: $_POST['chapter'] ?? '') ?? '';
-      $topic = escapeOutput(value: $_POST['topic'] ?? '') ?? '';
-      $description = escapeOutput(value: $_POST['description'] ?? '') ?? '';
+      $submittedBatch   = normalizeInput(value: $_POST['batch_code'] ?? '');
+      $submittedSubject = normalizeInput(value: $_POST['subject'] ?? '');
+      $chapter          = normalizeInput(value: $_POST['chapter'] ?? '');
+      $topic            = normalizeInput(value: $_POST['topic'] ?? '');
+      $description      = normalizeInput(value: $_POST['description'] ?? '');
 
       $pairValid = false;
       foreach ($assignedPairs as $pair) {
@@ -82,12 +82,12 @@
 
 <?php // Daily Class Records: Delete Records by Admin + Faculty
   if (isset($_POST['deleteClassRecord'])) {
-    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
 
-      $deleteId = (int)(escapeOutput(value: $_POST['record_id']) ?? 0);
+      $deleteId = (int)($_POST['record_id'] ?? 0);
 
       if ($deleteId <= 0) {
         setToast(message: 'Invalid record ID.', type: 'danger');
@@ -103,15 +103,15 @@
 
 <?php // Daily Clas Records: Marking Class Records as Paid
   if (isset($_POST['markRecordsPaid']) && $isAdmin) {
-    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
 
-      $payFacUc = escapeOutput(value: $_POST['pay_faculty_uc'] ?? '') ?? '';
-      $payFrom = escapeOutput(value: $_POST['pay_from'] ?? '') ?? '';
-      $payTo = escapeOutput(value: $_POST['pay_to'] ?? '') ?? '';
-      $payNotes = trim(string: escapeOutput(value: $_POST['pay_notes'] ?? '') ?? '');
+      $payFacUc = normalizeInput(value: $_POST['pay_faculty_uc'] ?? '');
+      $payFrom  = normalizeInput(value: $_POST['pay_from'] ?? '');
+      $payTo    = normalizeInput(value: $_POST['pay_to'] ?? '');
+      $payNotes = trim(string: normalizeInput(value: $_POST['pay_notes'] ?? ''));
 
       $dateValid = preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $payFrom) && preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $payTo) && $payFrom <= $payTo;
 
@@ -245,9 +245,9 @@
     $paymentPreviewFaculty = $paymentPreviewFrom = $paymentPreviewTo = $paymentPreviewFacultyName = '';
 
     if (!empty($_GET['pay_uc']) && !empty($_GET['pay_from']) && !empty($_GET['pay_to'])) {
-      $paymentPreviewFaculty = escapeOutput(value: $_GET['pay_uc']) ?? '';
-      $paymentPreviewFrom = escapeOutput(value: $_GET['pay_from']) ?? '';
-      $paymentPreviewTo = escapeOutput(value: $_GET['pay_to']) ?? '';
+      $paymentPreviewFaculty = normalizeInput(value: $_GET['pay_uc']);
+      $paymentPreviewFrom    = normalizeInput(value: $_GET['pay_from']);
+      $paymentPreviewTo      = normalizeInput(value: $_GET['pay_to']);
       $paymentPreviewFacultyName = $facultyNameMap[$paymentPreviewFaculty] ?? $paymentPreviewFaculty;
 
       if ($paymentPreviewFaculty && preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $paymentPreviewFrom) && preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $paymentPreviewTo) && $paymentPreviewFrom <= $paymentPreviewTo) {
@@ -267,7 +267,7 @@
     }
   }
 
-  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
+  $csrfTokenValue = generateCsrfToken();
 ?>
 
 <?php // Headers
@@ -314,11 +314,13 @@
                     <div class="card-body d-flex align-items-center gap-3 px-4 py-4">
                       <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center"
                            style="width:44px;height:44px;flex-shrink:0;">
-                        <span class="material-symbols-outlined" style="font-size:1.25rem;"><?php echo $card['icon']; ?></span>
+                        <span class="material-symbols-outlined" style="font-size:1.25rem;">
+                          <?php echo escapeOutput(value: $card['icon']); ?>
+                        </span>
                       </div>
                       <div>
                         <div class="fs-4 fw-bold lh-sm"><?php echo (int)$card['value']; ?></div>
-                        <div class="text-body-secondary fs-sm"><?php echo $card['label']; ?></div>
+                        <div class="text-body-secondary fs-sm"><?php echo escapeOutput(value: $card['label']); ?></div>
                       </div>
                     </div>
                   </div>
@@ -420,8 +422,8 @@
                             $uniqueBatches = array_unique(array: array_column(array: $facultyDailyClassRecords, column_key: 'batch_code'));
                             foreach ($uniqueBatches as $ub):
                               ?>
-                              <option value="<?php echo htmlspecialchars(string: $ub, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
-                                <?php echo htmlspecialchars(string: dcrFormatBatchLabel(code: $ub), flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                              <option value="<?php echo escapeOutput(value: $ub); ?>">
+                                <?php echo escapeOutput(value: dcrFormatBatchLabel(code: $ub)); ?>
                               </option>
                             <?php endforeach; ?>
                         </select>
@@ -453,28 +455,32 @@
                         </thead>
                         <tbody id="recordsTableBody">
                         <?php foreach ($facultyDailyClassRecords as $record):
-                          $displayBatch = htmlspecialchars(string: dcrFormatBatchLabel(code: $record['batch_code']), flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displaySubject = htmlspecialchars(string: $record['subject'], flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displayChapter = htmlspecialchars(string: $record['chapter'], flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displayTopic = htmlspecialchars(string: $record['topic'], flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displayDesc = htmlspecialchars(string: $record['description'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
+                          $displayBatch = dcrFormatBatchLabel(code: $record['batch_code']);
+                          $displaySubject = $record['subject'];
+                          $displayChapter = $record['chapter'];
+                          $displayTopic = $record['topic'];
+                          $displayDesc = $record['description'] ?? '';
                           $displayDate = date(format: 'd M Y, h:i A', timestamp: strtotime(datetime: $record['record_timestamp']));
                           $score = dcrGenuinenessScore(wordCount: (int)$record['word_count']);
                           $recordId = (int)$record['record_id'];
                           ?>
-                          <tr data-search-chapter="<?php echo strtolower(string: $displayChapter); ?>"
-                              data-search-topic="<?php echo strtolower(string: $displayTopic); ?>"
-                              data-search-batch="<?php echo strtolower(string: $displayBatch); ?>"
-                              data-batch-code="<?php echo htmlspecialchars(string: $record['batch_code'], flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
-                            <td class="px-0 ps-4 py-1">
-                              <div class="fw-semibold lh-sm"><?php echo $displayBatch; ?></div>
-                              <div class="text-body-secondary fs-sm"><?php echo $displaySubject; ?></div>
-                            </td>
-                            <td class="px-0 py-1">
-                              <div class="fw-semibold lh-sm"><?php echo $displayChapter; ?></div>
-                              <div class="text-body-secondary fs-sm"><?php echo $displayTopic; ?></div>
-                              <div class="fs-sm"><?php echo $displayDate; ?></div>
-                            </td>
+                          // Example Line 384
+                          <option value="<?php echo escapeOutput(value: $ub); ?>">
+
+                            // Example Lines 411-414
+                            <tr data-search-chapter="<?php echo escapeOutput(value: strtolower(string: $displayChapter)); ?>"
+                                data-search-topic="<?php echo escapeOutput(value: strtolower(string: $displayTopic)); ?>"
+                                data-search-batch="<?php echo escapeOutput(value: strtolower(string: $displayBatch)); ?>"
+                                data-batch-code="<?php echo escapeOutput(value: $record['batch_code']); ?>">
+                              <td class="px-0 ps-4 py-1">
+                                <div class="fw-semibold lh-sm"><?php echo escapeOutput(value: $displayBatch); ?></div>
+                                <div class="text-body-secondary fs-sm"><?php echo escapeOutput(value: $displaySubject); ?></div>
+                              </td>
+                              <td class="px-0 py-1">
+                                <div class="fw-semibold lh-sm"><?php echo escapeOutput(value: $displayChapter); ?></div>
+                                <div class="text-body-secondary fs-sm"><?php echo escapeOutput(value: $displayTopic); ?></div>
+                                <div class="fs-sm"><?php echo escapeOutput(value: $displayDate); ?></div>
+                              </td>
                             <td class="px-0 py-1 text-center">
                               <span class="badge rounded-pill px-3 <?php echo $score['class']; ?>">
                                 <?php echo $score['label']; ?>
@@ -486,14 +492,14 @@
                                 <?php if (!empty($displayDesc)): ?>
                                   <button type="button"
                                           class="btn btn-sm btn-secondary text-white p-0"
-                                          onclick="openDescModal('<?php echo addslashes(string: $displayDesc); ?>', '<?php echo $displayChapter; ?>', '<?php echo $displayTopic; ?>')"
+                                          onclick="openDescModal(<?php echo escapeOutput(value: json_encode(value: $displayDesc)); ?>, <?php echo escapeOutput(value: json_encode(value: $displayChapter)); ?>, <?php echo escapeOutput(value: json_encode(value: $displayTopic)); ?>)"
                                           title="View description">
                                     <span class="material-symbols-outlined" style="font-size:.95rem;vertical-align:middle;">visibility</span>
                                   </button>
                                 <?php endif; ?>
                                 <button type="button"
                                         class="btn btn-sm btn-danger p-0"
-                                        onclick="openDeleteModal(<?php echo $recordId; ?>, '<?php echo $displayChapter; ?>')"
+                                        onclick="openDeleteModal(<?php echo $recordId; ?>, <?php echo escapeOutput(value: json_encode(value: $displayChapter)); ?>)"
                                         title="Delete this record">
                                   <span class="material-symbols-outlined" style="font-size:.95rem;vertical-align:middle;">delete</span>
                                 </button>
@@ -538,9 +544,9 @@
                           <select class="form-select" id="pair_select" required>
                             <option value="">Select batch and subject…</option>
                             <?php foreach ($assignedPairs as $pair): ?>
-                              <option value="<?php echo htmlspecialchars(string: $pair['batch'], flags: ENT_QUOTES, encoding: 'UTF-8'); ?>||<?php echo htmlspecialchars(string: $pair['subject'], flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
-                                <?php echo htmlspecialchars(string: dcrFormatBatchLabel(code: $pair['batch']), flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
-                                — <?php echo htmlspecialchars(string: $pair['subject'], flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                              <option value="<?php echo escapeOutput(value: $pair['batch']); ?>||<?php echo escapeOutput(value: $pair['subject']); ?>">
+                                <?php echo escapeOutput(value: dcrFormatBatchLabel(code: $pair['batch'])); ?>
+                                — <?php echo escapeOutput(value: $pair['subject']); ?>
                               </option>
                             <?php endforeach; ?>
                           </select>
@@ -602,7 +608,7 @@
                 </div>
 
                 <?php if (!empty($assignedPairs)): ?>
-                  <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+                  <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                   <button class="btn btn-primary rounded-pill"
                           name="submitClassRecord"
                           type="submit">
@@ -763,8 +769,8 @@
                         <select id="adminFacultyFilter" class="form-select form-select-sm" style="max-width:200px;">
                           <option value="">All Faculty</option>
                           <?php foreach (array_unique(array: array_column(array: $allRecords, column_key: 'faculty_usercode')) as $uc): ?>
-                            <option value="<?php echo htmlspecialchars(string: $uc, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
-                              <?php echo htmlspecialchars(string: $facultyNameMap[$uc] ?? $uc, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                            <option value="<?php echo escapeOutput(value: $uc); ?>">
+                              <?php echo escapeOutput(value: $facultyNameMap[$uc] ?? $uc); ?>
                             </option>
                           <?php endforeach; ?>
                         </select>
@@ -808,53 +814,53 @@
                         </thead>
                         <tbody id="adminRecordsTableBody">
                         <?php foreach ($allRecords as $record):
-                          $displayFacultyName = htmlspecialchars(string: $record['faculty_name'], flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displayFacultyUc = htmlspecialchars(string: $record['faculty_usercode'], flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displayBatch = htmlspecialchars(string: dcrFormatBatchLabel(code: $record['batch_code']), flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displaySubject = htmlspecialchars(string: $record['subject'], flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displayChapter = htmlspecialchars(string: $record['chapter'], flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displayTopic = htmlspecialchars(string: $record['topic'], flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $displayDesc = htmlspecialchars(string: $record['description'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
+                          $displayFacultyName = $record['faculty_name'];
+                          $displayFacultyUc = $record['faculty_usercode'];
+                          $displayBatch = dcrFormatBatchLabel(code: $record['batch_code']);
+                          $displaySubject = $record['subject'];
+                          $displayChapter = $record['chapter'];
+                          $displayTopic = $record['topic'];
+                          $displayDesc = $record['description'] ?? '';
                           $displayTs = date(format: 'd M Y, h:i A', timestamp: strtotime(datetime: $record['record_timestamp']));
                           $score = dcrGenuinenessScore(wordCount: (int)$record['word_count']);
                           $recordId = (int)$record['record_id'];
                           ?>
-                          <tr data-search-faculty="<?php echo strtolower(string: $displayFacultyName); ?>"
-                              data-search-chapter="<?php echo strtolower(string: $displayChapter); ?>"
-                              data-search-topic="<?php echo strtolower(string: $displayTopic); ?>"
-                              data-search-batch="<?php echo strtolower(string: $displayBatch); ?>"
-                              data-faculty-uc="<?php echo $displayFacultyUc; ?>"
-                              data-quality="<?php echo $score['label']; ?>">
+                          <tr data-search-faculty="<?php echo escapeOutput(value: strtolower(string: $displayFacultyName)); ?>"
+                              data-search-chapter="<?php echo escapeOutput(value: strtolower(string: $displayChapter)); ?>"
+                              data-search-topic="<?php echo escapeOutput(value: strtolower(string: $displayTopic)); ?>"
+                              data-search-batch="<?php echo escapeOutput(value: strtolower(string: $displayBatch)); ?>"
+                              data-faculty-uc="<?php echo escapeOutput(value: $displayFacultyUc); ?>"
+                              data-quality="<?php echo escapeOutput(value: $score['label']); ?>">
                             <td class="ps-4 py-3">
                               <div class="d-flex align-items-center gap-2">
                                 <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold"
                                      style="width:34px;height:34px;font-size:.8rem;flex-shrink:0;">
-                                  <?php echo strtoupper(string: substr(string: $record['faculty_name'] ?? '?', offset: 0, length: 1)); ?>
+                                  <?php echo escapeOutput(value: strtoupper(string: substr(string: $record['faculty_name'] ?? '?', offset: 0, length: 1))); ?>
                                 </div>
                                 <div>
-                                  <div class="fw-semibold lh-sm fs-sm"><?php echo $displayFacultyName; ?></div>
-                                  <code class="fs-sm text-body-tertiary"><?php echo $displayFacultyUc; ?></code>
+                                  <div class="fw-semibold lh-sm fs-sm"><?php echo escapeOutput(value: $displayFacultyName); ?></div>
+                                  <code class="fs-sm text-body-tertiary"><?php echo escapeOutput(value: $displayFacultyUc); ?></code>
                                 </div>
                               </div>
                             </td>
                             <td class="py-3">
-                              <div class="fw-semibold lh-sm fs-sm"><?php echo $displayBatch; ?></div>
-                              <div class="text-body-secondary fs-sm"><?php echo $displaySubject; ?></div>
+                              <div class="fw-semibold lh-sm fs-sm"><?php echo escapeOutput(value: $displayBatch); ?></div>
+                              <div class="text-body-secondary fs-sm"><?php echo escapeOutput(value: $displaySubject); ?></div>
                             </td>
                             <td class="py-3">
-                              <div class="fw-semibold lh-sm fs-sm"><?php echo $displayChapter; ?></div>
-                              <div class="text-body-secondary fs-sm"><?php echo $displayTopic; ?></div>
-                              <div class="fs-sm"><?php echo $displayTs; ?></div>
+                              <div class="fw-semibold lh-sm fs-sm"><?php echo escapeOutput(value: $displayChapter); ?></div>
+                              <div class="text-body-secondary fs-sm"><?php echo escapeOutput(value: $displayTopic); ?></div>
+                              <div class="fs-sm"><?php echo escapeOutput(value: $displayTs); ?></div>
                             </td>
                             <td class="py-3" style="max-width:200px;">
                               <?php if (!empty($displayDesc)): ?>
                                 <p class="mb-0 fs-sm text-body-secondary text-truncate" style="max-width:200px;"
-                                   title="<?php echo $displayDesc; ?>">
-                                  <?php echo $displayDesc; ?>
+                                   title="<?php echo escapeOutput(value: $displayDesc); ?>">
+                                  <?php echo escapeOutput(value: $displayDesc); ?>
                                 </p>
                                 <button type="button"
                                         class="btn btn-link btn-sm p-0 fs-sm"
-                                        onclick="openDescModal('<?php echo addslashes(string: $displayDesc); ?>', '<?php echo $displayChapter; ?>', '<?php echo $displayTopic; ?>')">
+                                        onclick="openDescModal(<?php echo escapeOutput(value: json_encode(value: $displayDesc)); ?>, <?php echo escapeOutput(value: json_encode(value: $displayChapter)); ?>, <?php echo escapeOutput(value: json_encode(value: $displayTopic)); ?>)">
                                   View full
                                 </button>
                               <?php else: ?>
@@ -870,7 +876,7 @@
                             <td class="px-2 py-1">
                               <button type="button"
                                       class="btn btn-sm btn-danger text-white px-1 py-0"
-                                      onclick="openDeleteModal(<?php echo $recordId; ?>, '<?php echo $displayChapter; ?>')"
+                                      onclick="openDeleteModal(<?php echo $recordId; ?>, <?php echo escapeOutput(value: json_encode(value: $displayChapter)); ?>)"
                                       title="Delete record">
                                 <span class="material-symbols-outlined" style="font-size:.95rem;vertical-align:middle;">delete</span>
                               </button>
@@ -908,9 +914,9 @@
                       <select class="form-select" id="payFacultySelect" name="pay_uc" required>
                         <option value="">Select faculty…</option>
                         <?php foreach ($facultyNameMap as $uc => $name): ?>
-                          <option value="<?php echo htmlspecialchars(string: $uc, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>"
+                          <option value="<?php echo escapeOutput(value: $uc); ?>"
                             <?php echo $paymentPreviewFaculty === $uc ? 'selected' : ''; ?>>
-                            <?php echo htmlspecialchars(string: $name, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                            <?php echo escapeOutput(value: $name); ?>
                           </option>
                         <?php endforeach; ?>
                       </select>
@@ -918,12 +924,12 @@
                     <div class="col-auto">
                       <label class="form-label fw-semibold fs-sm mb-1" for="payFromDate">From</label>
                       <input type="date" class="form-control" id="payFromDate" name="pay_from"
-                             value="<?php echo htmlspecialchars(string: $paymentPreviewFrom, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>" required>
+                             value="<?php echo escapeOutput(value: $paymentPreviewFrom); ?>" required>
                     </div>
                     <div class="col-auto">
                       <label class="form-label fw-semibold fs-sm mb-1" for="payToDate">To</label>
                       <input type="date" class="form-control" id="payToDate" name="pay_to"
-                             value="<?php echo htmlspecialchars(string: $paymentPreviewTo, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>" required>
+                             value="<?php echo escapeOutput(value: $paymentPreviewTo); ?>" required>
                     </div>
                     <div class="col-auto">
                       <button type="submit" class="btn btn-primary w-100">Fetch Class Records</button>
@@ -936,8 +942,8 @@
                       <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2"><?php echo $paymentPreviewStats['paid']; ?> Paid</span>
                       <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2"><?php echo $paymentPreviewStats['unpaid']; ?> Unpaid</span>
                       <span class="ms-auto text-body-secondary fs-sm">
-                        <?php echo htmlspecialchars(string: $paymentPreviewFacultyName, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
-                        &nbsp;·&nbsp; <?php echo $paymentPreviewFrom; ?> → <?php echo $paymentPreviewTo; ?>
+                        <?php echo escapeOutput(value: $paymentPreviewFacultyName); ?>
+                        &nbsp;·&nbsp; <?php echo escapeOutput(value: $paymentPreviewFrom); ?> → <?php echo escapeOutput(value: $paymentPreviewTo); ?>
                       </span>
                     </div>
 
@@ -959,12 +965,12 @@
                           <tr>
                             <td class="ps-3 py-2 fs-sm"><?php echo $pvRec['ts_display']; ?></td>
                             <td class="py-2">
-                              <div class="fw-semibold fs-sm"><?php echo htmlspecialchars(string: dcrFormatBatchLabel(code: $pvRec['batch_code']), flags: ENT_QUOTES, encoding: 'UTF-8'); ?></div>
-                              <div class="text-body-secondary fs-sm"><?php echo htmlspecialchars(string: $pvRec['subject'], flags: ENT_QUOTES, encoding: 'UTF-8'); ?></div>
+                              <div class="fw-semibold fs-sm"><?php echo escapeOutput(value: dcrFormatBatchLabel(code: $pvRec['batch_code'])); ?></div>
+                              <div class="text-body-secondary fs-sm"><?php echo escapeOutput(value: $pvRec['subject']); ?></div>
                             </td>
                             <td class="py-2">
-                              <div class="fw-semibold fs-sm"><?php echo htmlspecialchars(string: $pvRec['chapter'], flags: ENT_QUOTES, encoding: 'UTF-8'); ?></div>
-                              <div class="text-body-secondary fs-sm"><?php echo htmlspecialchars(string: $pvRec['topic'], flags: ENT_QUOTES, encoding: 'UTF-8'); ?></div>
+                              <div class="fw-semibold fs-sm"><?php echo escapeOutput(value: $pvRec['chapter']); ?></div>
+                              <div class="text-body-secondary fs-sm"><?php echo escapeOutput(value: $pvRec['topic']); ?></div>
                             </td>
                             <td class="py-2 text-center">
                               <span class="badge rounded-pill fs-sm px-2 <?php echo $pvScore['class']; ?>"><?php echo $pvScore['label']; ?></span>
@@ -973,7 +979,7 @@
                               <?php if ($pvRec['payment_ref']): ?>
                                 <span class="badge bg-success-subtle text-success rounded-pill px-2 fs-sm">
                                     <span class="material-symbols-outlined align-middle" style="font-size:.7rem;vertical-align:-1px">check_circle</span>
-                                    <?php echo htmlspecialchars(string: $pvRec['payment_ref'], flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                                    <?php echo escapeOutput(value: $pvRec['payment_ref']); ?>
                                   </span>
                               <?php else: ?>
                                 <span class="badge bg-warning-subtle text-warning rounded-pill px-2 fs-sm">Unpaid</span>
@@ -988,10 +994,10 @@
                     <?php if ($paymentPreviewStats['unpaid'] > 0): ?>
                       <form method="POST"
                             action="./?pay_uc=<?php echo urlencode(string: $paymentPreviewFaculty); ?>&pay_from=<?php echo urlencode(string: $paymentPreviewFrom); ?>&pay_to=<?php echo urlencode(string: $paymentPreviewTo); ?>#paymentSection">
-                        <input type="hidden" name="pay_faculty_uc" value="<?php echo htmlspecialchars(string: $paymentPreviewFaculty, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
-                        <input type="hidden" name="pay_from" value="<?php echo htmlspecialchars(string: $paymentPreviewFrom, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
-                        <input type="hidden" name="pay_to" value="<?php echo htmlspecialchars(string: $paymentPreviewTo, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
-                        <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+                        <input type="hidden" name="pay_faculty_uc" value="<?php echo escapeOutput(value: $paymentPreviewFaculty); ?>">
+                        <input type="hidden" name="pay_from" value="<?php echo escapeOutput(value: $paymentPreviewFrom); ?>">
+                        <input type="hidden" name="pay_to" value="<?php echo escapeOutput(value: $paymentPreviewTo); ?>">
+                        <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                         <div class="row g-3 align-items-end">
                           <div class="col-12 col-md-8">
                             <label class="form-label fw-semibold fs-sm mb-1" for="payNotesInput">Payment Notes (optional)</label>
@@ -1063,7 +1069,7 @@
     </div>
     <div class="ci-dialog__footer">
       <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('deleteRecordDialog')">Cancel</button>
-      <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+      <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
       <button type="submit" name="deleteClassRecord" class="btn btn-danger rounded-pill px-4">Delete</button>
     </div>
   </form>

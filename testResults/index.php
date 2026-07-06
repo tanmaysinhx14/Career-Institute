@@ -21,15 +21,15 @@
 
   if ($currentUserRole === 'admin') {
     if (isset($_POST['createTest'])) {
-      $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
+      $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
       if (validateCSRFToken(token: $csrfTokenValue)) {
         unsetCsrfToken(token: $csrfTokenValue);
-        $postBatch = escapeOutput(value: $_POST['test_batch'] ?? '') ?? '';
-        $postSubject = escapeOutput(value: $_POST['test_subject'] ?? '') ?? '';
-        $postChapter = escapeOutput(value: $_POST['test_chapter'] ?? '') ?? '';
+        $postBatch     = normalizeInput(value: $_POST['test_batch'] ?? '');
+        $postSubject   = normalizeInput(value: $_POST['test_subject'] ?? '');
+        $postChapter   = normalizeInput(value: $_POST['test_chapter'] ?? '');
         $postFullMarks = (int)($_POST['test_full_marks'] ?? 0);
-        $postDate = escapeOutput(value: $_POST['test_date'] ?? '') ?? '';
-        $rawScores = (array)($_POST['student_marks'] ?? []);
+        $postDate      = normalizeInput(value: $_POST['test_date'] ?? '');
+        $rawScores     = (array)($_POST['student_marks'] ?? []);
 
         $scores = [];
         foreach ($rawScores as $usercode => $marks) {
@@ -57,15 +57,15 @@
     }
 
     if (isset($_POST['updateTest'])) {
-      $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
+      $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
       if (validateCSRFToken(token: $csrfTokenValue)) {
         unsetCsrfToken(token: $csrfTokenValue);
-        $testId = (int)($_POST['edit_test_id'] ?? 0);
-        $postChapter = escapeOutput(value: $_POST['edit_test_chapter'] ?? '') ?? '';
+        $testId        = (int)($_POST['edit_test_id'] ?? 0);
+        $postChapter   = normalizeInput(value: $_POST['edit_test_chapter'] ?? '');
         $postFullMarks = (int)($_POST['edit_test_full_marks'] ?? 0);
-        $postDate = escapeOutput(value: $_POST['edit_test_date'] ?? '') ?? '';
-        $batchCode = escapeOutput(value: $_GET['batch'] ?? '') ?? '';
-        $rawScores = (array)($_POST['edit_student_marks'] ?? []);
+        $postDate      = normalizeInput(value: $_POST['edit_test_date'] ?? '');
+        $batchCode     = normalizeInput(value: $_GET['batch'] ?? '');
+        $rawScores     = (array)($_POST['edit_student_marks'] ?? []);
 
         $scores = [];
         foreach ($rawScores as $usercode => $marks) {
@@ -85,11 +85,11 @@
     }
 
     if (isset($_POST['deleteTest'])) {
-      $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
+      $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
       if (validateCSRFToken(token: $csrfTokenValue)) {
         unsetCsrfToken(token: $csrfTokenValue);
         $deleteId = (int)($_POST['delete_test_id'] ?? 0);
-        $batchCode = escapeOutput(value: $_GET['batch'] ?? '') ?? '';
+        $batchCode = normalizeInput(value: $_GET['batch'] ?? '');
 
         if ($deleteId > 0 && $batchCode !== '')
           deleteTestDefinition(db2: $db2, testId: $deleteId, batchCode: $batchCode);
@@ -142,7 +142,7 @@
   }
 
   // Generate token AFTER processing POST actions so fresh form instances get valid tokens
-  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
+  $csrfTokenValue = generateCsrfToken();
 ?>
 
 <?php
@@ -178,7 +178,7 @@
                     <span class="material-symbols-outlined" style="font-size:1.25rem;">emoji_events</span>
                   </div>
                   <div>
-                    <div class="fs-4 fw-bold lh-sm"><?php echo $myRank ? $myRank['rank'] . ' / ' . $classSize : '—'; ?></div>
+                    <div class="fs-4 fw-bold lh-sm"><?php echo escapeOutput(value: $myRank ? $myRank['rank'] . ' / ' . $classSize : '—'); ?></div>
                     <div class="text-body-secondary fs-sm">Class Rank</div>
                   </div>
                 </div>
@@ -191,7 +191,7 @@
                     <span class="material-symbols-outlined" style="font-size:1.25rem;">percent</span>
                   </div>
                   <div>
-                    <div class="fs-4 fw-bold lh-sm"><?php echo $myRank ? $myRank['avg_pct'] . '%' : '—'; ?></div>
+                    <div class="fs-4 fw-bold lh-sm"><?php echo escapeOutput(value: $myRank ? $myRank['avg_pct'] . '%' : '—'); ?></div>
                     <div class="text-body-secondary fs-sm">Overall Average</div>
                   </div>
                 </div>
@@ -308,8 +308,8 @@
                       $loopBatches = $currentUserRole === 'faculty' ? $facultyBatches : $activeBatches;
                       foreach ($loopBatches as $code):
                         ?>
-                        <option value="<?php echo htmlspecialchars(string: $code, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>" <?php echo $selectedBatch === $code ? 'selected' : ''; ?>>
-                          <?php echo htmlspecialchars(string: trFormatBatchLabel(code: $code), flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                        <option value="<?php echo escapeOutput(value: $code); ?>" <?php echo $selectedBatch === $code ? 'selected' : ''; ?>>
+                          <?php echo escapeOutput(value: trFormatBatchLabel(code: $code)); ?>
                         </option>
                       <?php endforeach; ?>
                   </select>
@@ -324,7 +324,7 @@
                 <div>
                   <h5 class="mb-0 fw-semibold">
                     Tests for
-                    <?php echo htmlspecialchars(string: trFormatBatchLabel(code: $selectedBatch), flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                    <?php echo escapeOutput(value: trFormatBatchLabel(code: $selectedBatch)); ?>
                   </h5>
                 </div>
                 <div class="position-relative">
@@ -357,16 +357,13 @@
                         </tr>
                       </thead>
                       <tbody id="testTableBody">
-                        <?php foreach ($testsForBatch as $test):
-                          $dSubject = htmlspecialchars(string: $test['subject'], flags: ENT_QUOTES, encoding: 'UTF-8');
-                          $dChapter = htmlspecialchars(string: $test['chapter'], flags: ENT_QUOTES, encoding: 'UTF-8');
-                          ?>
-                          <tr data-search-subject="<?php echo strtolower(string: $dSubject); ?>"
-                              data-search-chapter="<?php echo strtolower(string: $dChapter); ?>">
+                        <?php foreach ($testsForBatch as $test): ?>
+                          <tr data-search-subject="<?php echo escapeOutput(value: strtolower(string: $test['subject'])); ?>"
+                              data-search-chapter="<?php echo escapeOutput(value: strtolower(string: $test['chapter'])); ?>">
                             <td class="ps-4 py-3 fs-sm"><?php echo date(format: 'd M Y', timestamp: strtotime(datetime: $test['test_date'])); ?></td>
                             <td class="py-3">
-                              <div class="fw-semibold lh-sm"><?php echo $dSubject; ?></div>
-                              <div class="text-body-secondary fs-xs"><?php echo $dChapter; ?></div>
+                              <div class="fw-semibold lh-sm"><?php echo escapeOutput(value: $test['subject']); ?></div>
+                              <div class="text-body-secondary fs-xs"><?php echo escapeOutput(value: $test['chapter']); ?></div>
                             </td>
                             <td class="py-3 text-center fw-medium"><?php echo (int)$test['full_marks']; ?></td>
 
@@ -374,17 +371,17 @@
                               <td class="pe-4 py-3 text-end">
                                 <button type="button"
                                         class="btn btn-sm btn-outline-secondary px-2 py-1 me-1"
-                                        onclick='openEditTestModal(<?php echo json_encode(value: [
+                                        onclick='openEditTestModal(<?php echo escapeOutput(value: json_encode(value: [
                                           "id" => $test["test_id"],
                                           "chapter" => $test["chapter"],
                                           "full_marks" => (int)$test["full_marks"],
-                                          "test_date" => $test["test_date"]]); ?>)'
+                                          "test_date" => $test["test_date"]])); ?>)'
                                         title="Edit test">
                                   <span class="material-symbols-outlined" style="font-size: 1rem; vertical-align: middle;">edit</span>
                                 </button>
                                 <button type="button"
                                         class="btn btn-sm btn-outline-danger px-2 py-1"
-                                        onclick="openDeleteTestModal(<?php echo $test['test_id']; ?>, '<?php echo $dChapter; ?>')"
+                                        onclick="openDeleteTestModal(<?php echo (int)$test['test_id']; ?>, <?php echo escapeOutput(value: json_encode(value: $test['chapter'])); ?>)"
                                         title="Delete test">
                                   <span class="material-symbols-outlined" style="font-size: 1rem; vertical-align: middle;">delete</span>
                                 </button>
@@ -438,12 +435,12 @@
         <div class="ci-dialog__header">
           <div>
             <h5 class="fw-semibold mb-0" id="createTestTitle">Create New Test</h5>
-            <small class="text-body-secondary">Record scores for <?php echo htmlspecialchars(string: trFormatBatchLabel(code: $selectedBatch), flags: ENT_QUOTES, encoding: 'UTF-8'); ?></small>
+            <small class="text-body-secondary">Record scores for <?php echo escapeOutput(value: trFormatBatchLabel(code: $selectedBatch)); ?></small>
           </div>
           <button type="button" class="ci-dialog__close" onclick="closeDialog('createTestDialog')" aria-label="Close"></button>
         </div>
         <div class="ci-dialog__body" style="max-height: 60vh; overflow-y: auto;">
-          <input type="hidden" name="test_batch" value="<?php echo htmlspecialchars(string: $selectedBatch, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
+          <input type="hidden" name="test_batch" value="<?php echo escapeOutput(value: $selectedBatch); ?>">
 
           <div class="row g-3 mb-4">
             <div class="col-12 col-md-6">
@@ -454,8 +451,8 @@
                       required>
                 <option value="">Select subject...</option>
                 <?php foreach ($activeSubjects as $subj): ?>
-                  <option value="<?php echo htmlspecialchars(string: $subj, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>">
-                    <?php echo htmlspecialchars(string: $subj, flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                  <option value="<?php echo escapeOutput(value: $subj); ?>">
+                    <?php echo escapeOutput(value: $subj); ?>
                   </option>
                 <?php endforeach; ?>
               </select>
@@ -498,10 +495,10 @@
                 <div class="d-flex align-items-center justify-content-between border rounded p-2">
                   <div>
                     <div class="fw-medium fs-sm">
-                      <?php echo htmlspecialchars(string: $student['student_name'] ?? 'Unknown', flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                      <?php echo escapeOutput(value: $student['student_name'] ?? 'Unknown'); ?>
                     </div>
                     <code class="text-body-secondary fs-xs">
-                      <?php echo htmlspecialchars(string: $student['student_usercode'], flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                      <?php echo escapeOutput(value: $student['student_usercode']); ?>
                     </code>
                   </div>
                   <div style="width: 100px;">
@@ -510,7 +507,7 @@
                            step="0.5"
                            min="0"
                            class="form-control form-control-sm text-center"
-                           name="student_marks[<?php echo $student['student_usercode']; ?>]"
+                           name="student_marks[<?php echo escapeOutput(value: $student['student_usercode']); ?>]"
                            id="student_marks"
                            placeholder="Absent">
                   </div>
@@ -521,7 +518,7 @@
         </div>
         <div class="ci-dialog__footer">
           <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('createTestDialog')">Cancel</button>
-          <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+          <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
           <button type="submit" name="createTest" class="btn btn-primary rounded-pill px-4">Save Test</button>
         </div>
       </form>
@@ -544,7 +541,7 @@
         </div>
         <div class="ci-dialog__footer">
           <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('deleteTestDialog')">Cancel</button>
-          <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+          <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
           <button type="submit" name="deleteTest" class="btn btn-danger rounded-pill px-4">Delete</button>
         </div>
       </form>
@@ -583,7 +580,7 @@
         </div>
         <div class="ci-dialog__footer">
           <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('editTestDialog')">Cancel</button>
-          <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+          <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
           <button type="submit" name="updateTest" class="btn btn-primary rounded-pill px-4">Save Changes</button>
         </div>
       </form>
@@ -820,7 +817,7 @@
           $dArr[] = $data[$ym] ?? null;
         }
         $chartDatasets[] = [
-          'label' => htmlspecialchars(string: $subj, flags: ENT_QUOTES, encoding: 'UTF-8'),
+          'label' => $subj,
           'data' => $dArr,
           'borderWidth' => 2,
           'tension' => 0.3,

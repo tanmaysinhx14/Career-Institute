@@ -14,18 +14,6 @@
       $activeBatchList = [];
     }
 
-    function ciEscape(mixed $value): string {
-      return htmlspecialchars(string: (string)($value ?? ''), flags: ENT_QUOTES, encoding: 'UTF-8');
-    }
-
-    function ciDecode(mixed $value): string {
-      return decodeOutput(value: (string)($value ?? ''));
-    }
-
-    function ciDisplay(mixed $value): string {
-      return ciEscape(value: ciDecode(value: $value));
-    }
-
     function ciNullableString(mixed $value): ?string {
       $value = trim(string: (string)($value ?? ''));
       return $value === '' ? null : $value;
@@ -33,14 +21,6 @@
 
     function ciBindNullableString(PDOStatement $stmt, string $parameter, ?string $value): void {
       $stmt->bindValue(param: $parameter, value: $value, type: is_null(value: $value) ? PDO::PARAM_NULL : PDO::PARAM_STR);
-    }
-
-    function ciJsonForDataset(array $record): string {
-      unset(
-        $record['student_password'], $record['faculty_password'], $record['faculty_reference_code'], $record['admin_password'], $record['student_current_active_session'], $record['faculty_current_active_session'], $record['admin_current_active_session']);
-
-      return htmlspecialchars(
-        string: json_encode(value: $record, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), flags: ENT_QUOTES, encoding: 'UTF-8');
     }
 
     /**
@@ -344,7 +324,7 @@
     }
 
     if (isset($_POST['viewUserBtn'])) {
-      $selectedUserRole = escapeOutput(value: $_POST['user_role'] ?? null);
+      $selectedUserRole = normalizeInput(value: $_POST['user_role'] ?? null);
 
       switch ($selectedUserRole) {
         case 'student':
@@ -363,14 +343,14 @@
     }
 
     if (isset($_POST['editStudentRecord'])) {
-      $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
+      $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
       if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
         unsetCsrfToken(token: $csrfTokenValue);
 
         $studentId = (int)($_POST['edit_student_id'] ?? 0);
-        $studentName         = trim(string: (string)($_POST['edit_student_name'] ?? ''));
-        $studentEmail        = trim(string: (string)($_POST['edit_student_email'] ?? ''));
+        $studentName         = normalizeInput(value: $_POST['edit_student_name'] ?? null);
+        $studentEmail        = normalizeInput(value: $_POST['edit_student_email'] ?? null);
         $studentUsername     = ciNullableString(value: $_POST['edit_student_username'] ?? null);
         $studentFatherName   = ciNullableString(value: $_POST['edit_student_father_name'] ?? null);
         $studentGuardianName = ciNullableString(value: $_POST['edit_student_guardian_name'] ?? null);
@@ -521,14 +501,14 @@
     }
 
     if (isset($_POST['editFacultyRecord'])) {
-      $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
+      $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
       if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
         unsetCsrfToken(token: $csrfTokenValue);
 
         $facultyId = (int)($_POST['edit_faculty_id'] ?? 0);
-        $facultyName = trim(string: (string)($_POST['edit_faculty_name'] ?? ''));
-        $facultyEmail = trim(string: (string)($_POST['edit_faculty_email'] ?? ''));
+        $facultyName = normalizeInput(value: $_POST['edit_faculty_name'] ?? null);
+        $facultyEmail = normalizeInput(value: $_POST['edit_faculty_email'] ?? null);
         $facultyUsername = ciNullableString(value: $_POST['edit_faculty_username'] ?? null);
         $facultyBio = ciNullableString(value: $_POST['edit_faculty_bio'] ?? null);
         $activationStatus = isset($_POST['edit_faculty_account_activation_status']) ? 1 : 0;
@@ -541,8 +521,8 @@
         $editPairs = [];
         $editSeen = [];
         foreach ($rawEditPairs as $pair) {
-          $b = htmlspecialchars(string: $pair['batch'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
-          $s = htmlspecialchars(string: $pair['subject'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
+          $b = normalizeInput(value: $pair['batch'] ?? null);
+          $s = normalizeInput(value: $pair['subject'] ?? null);
           $pairKey = $b . '|' . $s;
           if (in_array(needle: $b, haystack: $activeBatchList, strict: true) && in_array(needle: $s, haystack: $activeSubjectsList, strict: true) && !isset($editSeen[$pairKey])) {
             $editSeen[$pairKey] = true;
@@ -688,7 +668,7 @@
     }
 
     if (isset($_POST['deleteStudentRecord'])) {
-      $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
+      $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
       if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
         unsetCsrfToken(token: $csrfTokenValue);
@@ -713,7 +693,7 @@
     }
 
     if (isset($_POST['deleteFacultyRecord'])) {
-      $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
+      $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
       if (validateCSRFToken(token: $csrfTokenValue)) {
         unsetCsrfToken(token: $csrfTokenValue);

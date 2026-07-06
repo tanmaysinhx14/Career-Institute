@@ -18,8 +18,8 @@
 
   // Approve Button Logic
   if (isset($_POST['approveStudentRecord'])) {
-    $approvedEmail = escapeOutput(value: $_POST['approved_email'] ?? null);
-    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
+    $approvedEmail = isset($_POST['approved_email']) ? normalizeInput(value: $_POST['approved_email']) : null;
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
@@ -51,8 +51,8 @@
 
   // Deletion Button Logic
   if (isset($_POST['deleteApprovalRecord'])) {
-    $deleteEmail = escapeOutput(value: $_POST['delete_email'] ?? null);
-    $csrfTokenValue = escapeOutput(value: $_POST['csrf_token'] ?? null);
+    $deleteEmail = isset($_POST['delete_email']) ? normalizeInput(value: $_POST['delete_email']) : null;
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
@@ -64,7 +64,7 @@
   }
 
   $approvalRecords = fetchApprovalRecords(db1: $db1, db2: $db2);
-  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
+  $csrfTokenValue = generateCsrfToken();
 ?>
 
 <?php // Headers
@@ -131,8 +131,8 @@
                     <?php foreach ($columns as $column): ?>
                       <th>
                         <?php
-                          echo htmlspecialchars(
-                            string: ucwords(string: str_replace(search: '_', replace: ' ', subject: preg_replace(pattern: '/^approval_/', replacement: '', subject: $column))), flags: ENT_QUOTES, encoding: 'UTF-8');
+                          echo escapeOutput(
+                            value: ucwords(string: str_replace(search: '_', replace: ' ', subject: preg_replace(pattern: '/^approval_/', replacement: '', subject: $column))));
                         ?>
                       </th>
                     <?php endforeach; ?>
@@ -143,20 +143,20 @@
                 <!-- TBODY -->
                 <tbody id="approvalTableBody">
                   <?php foreach ($approvalRecords as $record):
-                    $rowEmail = htmlspecialchars(string: $record['approval_email'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
-                    $rowName = htmlspecialchars(string: $record['approval_name'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
+                    $rowEmail = $record['approval_email'] ?? '';
+                    $rowName = $record['approval_name'] ?? '';
                     ?>
                     <tr
-                      data-search-email="<?php echo strtolower(string: $rowEmail); ?>"
-                      data-search-name="<?php echo strtolower(string: $rowName); ?>">
+                      data-search-email="<?php echo escapeOutput(value: strtolower(string: $rowEmail)); ?>"
+                      data-search-name="<?php echo escapeOutput(value: strtolower(string: $rowName)); ?>">
 
                       <?php foreach ($columns as $column): ?>
                         <td>
                           <?php
                             if (checkForEquality(value1: $column, value2: 'approval_batch_details', equalityType: 'strict')) {
-                              echo prettyPrintClassCode(code: $record[$column] ?? '');
+                              echo escapeOutput(value: prettyPrintClassCode(code: $record[$column] ?? ''));
                             }
-                            else echo htmlspecialchars(string: (string)($record[$column] ?? ''), flags: ENT_QUOTES, encoding: 'UTF-8'); ?>
+                            else echo escapeOutput(value: (string)($record[$column] ?? '')); ?>
                         </td>
                       <?php endforeach; ?>
 
@@ -165,8 +165,8 @@
 
                           <!-- Approve -->
                           <form method="POST" class="d-inline">
-                            <input type="hidden" name="approved_email" value="<?php echo $rowEmail; ?>">
-                            <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+                            <input type="hidden" name="approved_email" value="<?php echo escapeOutput(value: $rowEmail); ?>">
+                            <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                             <button
                               type="submit"
                               name="approveStudentRecord"
@@ -180,8 +180,8 @@
                             type="button"
                             class="btn btn-outline-danger btn-sm rounded-3 px-3 py-1"
                             onclick="openDeleteApprovalDialog(this)"
-                            data-email="<?php echo $rowEmail; ?>"
-                            data-name="<?php echo $rowName; ?>">
+                            data-email="<?php echo escapeOutput(value: $rowEmail); ?>"
+                            data-name="<?php echo escapeOutput(value: $rowName); ?>">
                             Delete
                           </button>
 
@@ -237,7 +237,7 @@
           class="btn btn-outline-secondary rounded-pill px-4"
           onclick="closeDialog('deleteApprovalDialog')">Cancel
         </button>
-        <input type="hidden" name="csrf_token" value="<?= $csrfTokenValue; ?>">
+        <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
         <button type="submit" name="deleteApprovalRecord" class="btn btn-danger rounded-pill px-4">Delete</button>
       </div>
     </form>

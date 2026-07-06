@@ -21,7 +21,7 @@
       <div class="col-12 col">
         <a class="fs-sm text-decoration-none mb-3"><i class="fe fe-arrow-start"></i> Information Page</a>
         <h1 class="display-4 mb-2 fw-bold">About Career Institute</h1>
-        <p class="fs-sm text-gray-700">Last Updated <span><?php echo (new DateTime(datetime: '01-06-2026'))->diff(new DateTime())->days; ?> days</span> ago by Tanmay Sinha</p>
+        <p class="fs-sm text-gray-700">Last Updated <span><?php echo escapeOutput(value: (new DateTime(datetime: '01-06-2026'))->diff(targetObject: new DateTime())->days); ?> days</span> ago by Tanmay Sinha</p>
       </div>
     </div>
 
@@ -53,7 +53,7 @@
             <div class="badge badge-rounded-circle bg-primary-subtle text-primary mt-1 me-4">
               <i style="font-size: 12px; top: -0.5px; left: -1px; position: relative;" class="fa-solid fa-star"></i>
             </div>
-            <p class="text-gray-800 <?= $i === count($features) - 1 ? 'mb-6 mb-md-8' : '' ?>">
+            <p class="text-gray-800 <?= $i === count(value: $features) - 1 ? 'mb-6 mb-md-8' : '' ?>">
               <?= $text ?>
             </p>
           </div>
@@ -96,7 +96,7 @@
         <div class="card shadow-light-lg bg-gray-300">
           <div class="card-body">
             <h4>Newsletter</h4>
-            <p class="fs-sm text-gray-800">Do you know Admissions are going on for Session <?php echo date('Y') . '-' . date('y', strtotime('+1 year')); ?>. Let us know if you're interest in Enrolling.</p>
+            <p class="fs-sm text-gray-800">Do you know Admissions are going on for Session <?php echo escapeOutput(value: date(format: 'Y') . '-' . date(format: 'y', timestamp: strtotime(datetime: '+1 year'))); ?>. Let us know if you're interest in Enrolling.</p>
             <p class="text-primary text-reset ">
               <a href="../contactUs/" 
                   class="text-decoration-none" target="_blank">Contact Us <i class="fe fe-arrow-right ms-3"></i>

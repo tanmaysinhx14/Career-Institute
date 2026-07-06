@@ -21,8 +21,8 @@
     $valid = [];
     $seen = [];
     foreach ($raw as $pair) {
-      $b = htmlspecialchars(string: $pair['batch'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
-      $s = htmlspecialchars(string: $pair['subject'] ?? '', flags: ENT_QUOTES, encoding: 'UTF-8');
+      $b = normalizeInput(value: $pair['batch'] ?? null);
+      $s = normalizeInput(value: $pair['subject'] ?? null);
       $k = "$b|$s";
       if (in_array(needle: $b, haystack: $activeBatches, strict: true) && in_array(needle: $s, haystack: $activeSubjects, strict: true) && !isset($seen[$k])) {
         $seen[$k] = true;

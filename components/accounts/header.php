@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="../../library/css/theme.bundle.css">
     <link rel="stylesheet" href="../../library/css/universal.css" />
     <title>
-      <?php echo isset($page_title) ? escapeOutput($page_title) : 'Unknown Page Title'; ?>
+      <?php echo isset($page_title) ? escapeOutput(value: $page_title) : 'Unknown Page Title'; ?>
     </title>
   </head>
 
@@ -53,11 +53,11 @@
     <?php if (!empty($_SESSION['toasts'])): ?>
       <div class="toast-float" aria-live="polite" aria-atomic="true">
         <?php foreach ($_SESSION['toasts'] as $toast): ?>
-          <div class="toast toast-<?= htmlspecialchars(string: $toast['type'], flags: ENT_QUOTES, encoding: 'UTF-8') ?>"
+          <div class="toast toast-<?= escapeOutput(value: $toast['type']); ?>"
               role="alert"
               data-duration="<?= (int) $toast['duration'] ?>">
             <div class="toast-body">
-              <?= htmlspecialchars(string: $toast['message'], flags: ENT_QUOTES, encoding: 'UTF-8') ?>
+              <?= escapeOutput(value: $toast['message']); ?>
             </div>
           </div>
         <?php endforeach; ?>

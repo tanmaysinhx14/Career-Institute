@@ -12,15 +12,15 @@
   $registrationSuccessData = null;
 
   if (isset($_POST['registerStudentBtn'])) {
-    $enteredEmail = normalizeInput(value: $_POST['email'] ?? null);
-    $enteredNewPassword = readPasswordInput(value: $_POST['new_password'] ?? null);
-    $enteredName = normalizeInput(value: $_POST['student_name'] ?? null);
-    $enteredFatherName = normalizeInput(value: $_POST['father_name'] ?? null);
-    $enteredBatch = normalizeInput(value: $_POST['batchSelect'] ?? null);
-    $enteredConfirmPassword = readPasswordInput(value: $_POST['confirm_password'] ?? null);
+    $enteredEmail             = normalizeInput(value: $_POST['email'] ?? null);
+    $enteredNewPassword       = readPasswordInput(value: $_POST['new_password'] ?? null);
+    $enteredName              = normalizeInput(value: $_POST['student_name'] ?? null);
+    $enteredFatherName        = normalizeInput(value: $_POST['father_name'] ?? null);
+    $enteredBatch             = normalizeInput(value: $_POST['batchSelect'] ?? null);
+    $enteredConfirmPassword   = readPasswordInput(value: $_POST['confirm_password'] ?? null);
     $optForEmailCommunication = isset($_POST['optForEmailCommunication']) ? 1 : 0;
-    $agreeTermsAndConditions = normalizeInput(value: $_POST['agreeTermsAndConditions'] ?? null);
-    $csrfTokenValue = normalizeInput(value: $_POST['csrf_token'] ?? null);
+    $agreeTermsAndConditions  = normalizeInput(value: $_POST['agreeTermsAndConditions'] ?? null);
+    $csrfTokenValue           = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     $registrationIpAddress = (string)(getUserLoginEnvironment()['ip_address'] ?? 'Unknown');
     $registrationRateLimitKey = 'accounts_student_registration';
@@ -128,7 +128,7 @@
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
-  $csrfTokenValue = htmlspecialchars(string: generateCsrfToken(), flags: ENT_QUOTES, encoding: 'UTF-8');
+  $csrfTokenValue = generateCsrfToken();
 ?>
 
 <?php // Headers
@@ -149,11 +149,11 @@
 
         <?php if (is_array(value: $registrationSuccessData)): ?>
           <?php
-          $displayName = escapeOutput(value: $registrationSuccessData['name'] ?? 'Student');
-          $displayEmail = escapeOutput(value: $registrationSuccessData['email'] ?? '');
-          $displayCode = escapeOutput(value: $registrationSuccessData['generated_code'] ?? '');
-          $displayCreatedAt = escapeOutput(value: $registrationSuccessData['created_at'] ?? getCurrentTimestamp());
-          $displayBatch = escapeOutput(value: prettyPrintClassCode(code: $registrationSuccessData['batch'] ?? ''));
+          $displayName = $registrationSuccessData['name'] ?? 'Student';
+          $displayEmail = $registrationSuccessData['email'] ?? '';
+          $displayCode = $registrationSuccessData['generated_code'] ?? '';
+          $displayCreatedAt = $registrationSuccessData['created_at'] ?? getCurrentTimestamp();
+          $displayBatch = prettyPrintClassCode(code: $registrationSuccessData['batch'] ?? '');
           $emailSent = (bool)($registrationSuccessData['email_sent'] ?? false);
           ?>
 
@@ -171,7 +171,7 @@
               <div class="row g-4 align-items-start">
                 <div class="col-12 col-md-5">
                   <p class="text-uppercase small text-body-secondary fw-bold mb-2">Reference Code</p>
-                  <p class="display-5 fw-bold text-primary mb-3"><?php echo $displayCode; ?></p>
+                  <p class="display-5 fw-bold text-primary mb-3"><?php echo escapeOutput(value: $displayCode); ?></p>
                   <p class="text-body-secondary mb-0">
                     Keep this code safe. You need it during the approval process.
                   </p>
@@ -180,13 +180,13 @@
                   <div class="border rounded-3 p-4 bg-light">
                     <p class="fw-semibold mb-2">Submitted Details</p>
                     <p class="mb-1">
-                      <span class="text-body-secondary">Name:</span> <?php echo $displayName; ?></p>
+                      <span class="text-body-secondary">Name:</span> <?php echo escapeOutput(value: $displayName); ?></p>
                     <p class="mb-1">
-                      <span class="text-body-secondary">Email:</span> <?php echo $displayEmail; ?></p>
+                      <span class="text-body-secondary">Email:</span> <?php echo escapeOutput(value: $displayEmail); ?></p>
                     <p class="mb-1">
-                      <span class="text-body-secondary">Batch:</span> <?php echo $displayBatch; ?></p>
+                      <span class="text-body-secondary">Batch:</span> <?php echo escapeOutput(value: $displayBatch); ?></p>
                     <p class="mb-0">
-                      <span class="text-body-secondary">Submitted:</span> <?php echo $displayCreatedAt; ?></p>
+                      <span class="text-body-secondary">Submitted:</span> <?php echo escapeOutput(value: $displayCreatedAt); ?></p>
                   </div>
                 </div>
               </div>
@@ -205,7 +205,7 @@
                 </span>
               </p>
               <p class="mt-5 mb-0 fs-sm text-uppercase text-body-secondary text-center">
-                <?php echo $emailSent ? 'You created an account with Career Institute.' : 'The confirmation email could not be sent right now, but your request was saved successfully.'; ?>
+                <?php echo escapeOutput(value: $emailSent ? 'You created an account with Career Institute.' : 'The confirmation email could not be sent right now, but your request was saved successfully.'); ?>
               </p>
             </div>
           </div>
@@ -229,7 +229,7 @@
                   <div class="col-12 col-md-6">
                     <div class="form-floating">
                       <input
-                        class="form-control <?php echo $studentNameValidationStatus ?? null; ?>"
+                        class="form-control <?php echo escapeOutput(value: $studentNameValidationStatus ?? null); ?>"
                         id="student_name"
                         type="text"
                         name="student_name"
@@ -239,13 +239,13 @@
                         <span class="text-danger">*</span>
                       </label>
                     </div>
-                    <div class="form-text"><?php echo $studentNameHelpText ?? ''; ?></div>
+                    <div class="form-text"><?php echo escapeOutput(value: $studentNameHelpText ?? ''); ?></div>
                   </div>
 
                   <div class="col-12 col-md-6">
                     <div class="form-floating">
                       <input
-                        class="form-control <?php echo $fatherNameValidationStatus ?? null; ?>"
+                        class="form-control <?php echo escapeOutput(value: $fatherNameValidationStatus ?? null); ?>"
                         id="father_name"
                         type="text"
                         name="father_name"
@@ -255,7 +255,7 @@
                         <span class="text-danger">*</span>
                       </label>
                     </div>
-                    <div class="form-text"><?php echo $fatherNameHelpText ?? ''; ?></div>
+                    <div class="form-text"><?php echo escapeOutput(value: $fatherNameHelpText ?? ''); ?></div>
                   </div>
 
                 </div>
@@ -278,7 +278,7 @@
 
                     <div class="form-floating">
                       <select
-                        class="form-select <?php echo $studentBatchValidationStatus ?? null; ?>"
+                        class="form-select <?php echo escapeOutput(value: $studentBatchValidationStatus ?? null); ?>"
                         id="batchSelect"
                         name="batchSelect"
                         required
@@ -293,7 +293,7 @@
                             $pretty = prettyPrintClassCode(code: $code);
                             foreach (['CBSE', 'BSEB', 'ICSE'] as $board) {
                               if (str_contains(haystack: $code, needle: $board)) {
-                                echo '<option value="' . htmlspecialchars(string: $code, flags: ENT_QUOTES, encoding: 'UTF-8') . '" data-board="' . $board . '" style="display:none">' . htmlspecialchars(string: $pretty, flags: ENT_QUOTES, encoding: 'UTF-8') . '</option>';
+                                echo '<option value="' . escapeOutput(value: $code) . '" data-board="' . escapeOutput(value: $board) . '" style="display:none">' . escapeOutput(value: $pretty) . '</option>';
                                 break;
                               }
                             }
@@ -305,14 +305,14 @@
                       </label>
                     </div>
 
-                    <div class="form-text"><?php echo $studentBatchHelpText ?? ''; ?></div>
+                    <div class="form-text"><?php echo escapeOutput(value: $studentBatchHelpText ?? ''); ?></div>
 
                   </div>
 
                   <div class="col-12 col-md-6">
                     <div class="form-floating">
                       <input
-                        class="form-control <?php echo $emailValidationStatus ?? null; ?>"
+                        class="form-control <?php echo escapeOutput(value: $emailValidationStatus ?? null); ?>"
                         id="email"
                         type="email"
                         name="email"
@@ -322,7 +322,7 @@
                         <span class="text-danger">*</span>
                       </label>
                     </div>
-                    <div class="form-text"><?php echo $emailHelpText ?? ''; ?></div>
+                    <div class="form-text"><?php echo escapeOutput(value: $emailHelpText ?? ''); ?></div>
                   </div>
 
                 </div>
@@ -342,7 +342,7 @@
                     <div class="position-relative">
                       <div class="form-floating">
                         <input
-                          class="form-control pe-5 <?php echo $newPasswordValidationStatus ?? null; ?>"
+                          class="form-control pe-5 <?php echo escapeOutput(value: $newPasswordValidationStatus ?? null); ?>"
                           id="new_password"
                           type="password"
                           name="new_password"
@@ -372,7 +372,7 @@
                     </div>
 
                     <div class="form-text">
-                      <?php echo $newPasswordHelpText ?? 'Min. 8 characters with 1 symbol and 1 numeral.'; ?>
+                      <?php echo escapeOutput(value: $newPasswordHelpText ?? 'Min. 8 characters with 1 symbol and 1 numeral.'); ?>
                     </div>
                   </div>
 
@@ -380,7 +380,7 @@
                     <div class="position-relative">
                       <div class="form-floating">
                         <input
-                          class="form-control pe-5 <?php echo $confirmPasswordValidationStatus ?? null; ?>"
+                          class="form-control pe-5 <?php echo escapeOutput(value: $confirmPasswordValidationStatus ?? null); ?>"
                           id="confirm_password"
                           type="password"
                           name="confirm_password"
@@ -409,7 +409,7 @@
                     </div>
 
                     <div class="form-text">
-                      <?php echo $confirmPasswordHelpText ?? 'Re-enter your password for verification.'; ?>
+                      <?php echo escapeOutput(value: $confirmPasswordHelpText ?? 'Re-enter your password for verification.'); ?>
                     </div>
                   </div>
 
@@ -419,7 +419,7 @@
                   <div class="col-12">
                     <div class="d-flex align-items-start gap-2">
                       <input
-                        class="form-check-input mt-1 <?php echo $agreeTermsAndConditionsValidationStatus ?? null; ?>"
+                        class="form-check-input mt-1 <?php echo escapeOutput(value: $agreeTermsAndConditionsValidationStatus ?? null); ?>"
                         type="checkbox"
                         name="agreeTermsAndConditions"
                         id="agreeTermsAndConditions"
@@ -431,14 +431,11 @@
                         .
                       </label>
                     </div>
-                    <div class="form-text"><?php echo $agreeTermsAndConditionsHelpText ?? null; ?></div>
+                    <div class="form-text"><?php echo escapeOutput(value: $agreeTermsAndConditionsHelpText ?? null); ?></div>
                   </div>
                 </div>
 
-                <input
-                  type="hidden"
-                  name="csrf_token"
-                  value="<?= $csrfTokenValue; ?>">
+                <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
 
               </div>
             </div>
