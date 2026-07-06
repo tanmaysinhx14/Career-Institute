@@ -14,9 +14,9 @@
    }
 
    function generateCsrfToken(): string {
-     gcCsrfTokens();                         // drop expired entries
-     if (count(value: $_SESSION['csrf_tokens'] ?? []) >= 20) {
-       array_shift(array: $_SESSION['csrf_tokens']); // cap pool size, evict oldest
+     gcCsrfTokens();
+     if (count(value: $_SESSION['csrf_tokens'] ?? []) >= 100) {
+       array_shift(array: $_SESSION['csrf_tokens']);
      }
      try {
        $token = bin2hex(string: random_bytes(length: 32));

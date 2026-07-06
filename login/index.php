@@ -81,7 +81,7 @@
       }
 
       $storedPassword = $userRecord[$roleMap['password_column']] ?? null;
-      if (!password_verify(password: $enteredPassword, hash: $storedPassword)) {
+      if (!is_string($storedPassword) || !password_verify(password: $enteredPassword, hash: $storedPassword)) {
         setToast(message: 'Invalid email or password.', type: 'danger');
         registerDatabaseRateLimitFailure(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
         $passwordValidationStatus = 'is-invalid';

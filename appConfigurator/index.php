@@ -22,7 +22,7 @@
     $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
-      unsetCsrfToken($csrfTokenValue);
+      unsetCsrfToken(token: $csrfTokenValue);
 
       $activeBatchlist = [];
 
@@ -53,7 +53,7 @@
     $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
-      unsetCsrfToken($csrfTokenValue);
+      unsetCsrfToken(token: $csrfTokenValue);
 
       $newStatus = isset($_POST['appStatusToggle']) ? 'MAINTENANCE_MODE' : 'DEPLOYED_MODE';
 
@@ -67,7 +67,7 @@
     $csrfTokenValue = escapeOutput(value: $_POST['csrf_token']) ?? null;
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
-      unsetCsrfToken($csrfTokenValue);
+      unsetCsrfToken(token: $csrfTokenValue);
 
       $activeSubjectlist = [];
       if (isset($_POST['SubjectOptions'])) {

@@ -369,17 +369,17 @@
         unsetCsrfToken(token: $csrfTokenValue);
 
         $studentId = (int)($_POST['edit_student_id'] ?? 0);
-        $studentName = trim(string: (string)($_POST['edit_student_name'] ?? ''));
-        $studentEmail = trim(string: (string)($_POST['edit_student_email'] ?? ''));
-        $studentUsername = ciNullableString(value: $_POST['edit_student_username'] ?? null);
-        $studentFatherName = ciNullableString(value: $_POST['edit_student_father_name'] ?? null);
+        $studentName         = trim(string: (string)($_POST['edit_student_name'] ?? ''));
+        $studentEmail        = trim(string: (string)($_POST['edit_student_email'] ?? ''));
+        $studentUsername     = ciNullableString(value: $_POST['edit_student_username'] ?? null);
+        $studentFatherName   = ciNullableString(value: $_POST['edit_student_father_name'] ?? null);
         $studentGuardianName = ciNullableString(value: $_POST['edit_student_guardian_name'] ?? null);
         $studentBatchDetails = ciNullableString(value: $_POST['edit_student_batch_details'] ?? null);
-        $studentSchoolName = ciNullableString(value: $_POST['edit_student_school_name'] ?? null);
-        $studentBio = ciNullableString(value: $_POST['edit_student_bio'] ?? null);
-        $activationStatus = isset($_POST['edit_student_account_activation_status']) ? 1 : 0;
-        $emailPreference = isset($_POST['edit_student_has_opted_email_communication']) ? 1 : 0;
-        $malpracticeCounter = max(0, min(9, (int)($_POST['edit_student_malpractice_counter'] ?? 0)));
+        $studentSchoolName   = ciNullableString(value: $_POST['edit_student_school_name'] ?? null);
+        $studentBio          = ciNullableString(value: $_POST['edit_student_bio'] ?? null);
+        $activationStatus    = isset($_POST['edit_student_account_activation_status']) ? 1 : 0;
+        $emailPreference     = isset($_POST['edit_student_has_opted_email_communication']) ? 1 : 0;
+        $malpracticeCounter  = max(0, min(9, (int)($_POST['edit_student_malpractice_counter'] ?? 0)));
 
         $isValid = true;
 
@@ -388,13 +388,17 @@
           $isValid = false;
         }
 
-        if ($isValid && !validateEmail(email: $studentEmail)) {
+        if ($isValid && !validateEmailForRegistration(email: $studentEmail)) {
           setToast(message: 'Please provide a valid student email address.', type: 'danger');
           $isValid = false;
         }
 
         if (!is_null(value: $isValid && $studentUsername) && !validateUsername(username: $studentUsername)) {
           setToast(message: 'Student username must be 3-16 alphanumeric characters and include both letters and numbers.', type: 'danger');
+          $isValid = false;
+        }
+        if ($isValid && !is_null($studentBatchDetails) && !in_array(needle: $studentBatchDetails, haystack: $activeBatchList, strict: true)) {
+          setToast(message: 'The selected batch does not exist in the active roster.', type: 'danger');
           $isValid = false;
         }
 
@@ -554,7 +558,7 @@
           $isValid = false;
         }
 
-        if ($isValid && !validateEmail(email: $facultyEmail)) {
+        if ($isValid && !validateEmailForRegistration(email: $facultyEmail)) {
           setToast(message: 'Please provide a valid faculty email address.', type: 'danger');
           $isValid = false;
         }

@@ -1,7 +1,20 @@
 <?php
   use donatj\UserAgent\UserAgentParser;
 
-  // Pass your trusted proxy IPs or Cloudflare IPs to this function
+  /**
+   * Reverse Proxy & Rate-Limit Identity Collapse Prevention
+   *
+   * 1. The application dynamically loads trusted proxy IPs from $_ENV['TRUSTED_PROXIES'].
+   * 2. Currently, the Hostinger production environment is NOT behind a CDN, WAF, or reverse proxy.
+   *    Direct socket connections are established, meaning REMOTE_ADDR correctly holds the real client IP.
+   * 3. TRUSTED_PROXIES is intentionally left empty in the current environment to strictly enforce
+   *    REMOTE_ADDR and ignore easily spoofed X-Forwarded-For / CF-Connecting-IP headers.
+   * 4. If Cloudflare/CDN is enabled later, adding their IPs to the .env file will safely
+   *    enable header parsing without requiring code changes.
+   *
+   * @param array $trustedProxies
+   * @return array
+   */
   function getUserLoginEnvironment(array $trustedProxies = []): array {
     $userAgent  = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
     $remoteAddr = $_SERVER['REMOTE_ADDR'] ?? 'Unknown';

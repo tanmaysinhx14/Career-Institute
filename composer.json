@@ -4,6 +4,7 @@
         "monolog/monolog": "^3.9",
       "ext-pdo": "*",
       "ext-openssl": "*",
-      "ext-ctype": "*"
+      "ext-ctype": "*",
+      "ext-mbstring": "*"
     }
 }

@@ -10,6 +10,8 @@
     }
 
     $mail = new PHPMailer(exceptions: $throwExceptions);
+    // PHPMailer::$validator is intentionally untouched to use the default 'php' filter.
+    // This strictly guards against CVE-2021-3603. Do not dynamically set or override this property.
     $mail->SMTPDebug = 0;
     $mail->isSMTP();
     $mail->Host = $_ENV['ML1_HOST'] ?? getenv(name: 'ML1_HOST') ?: 'smtp.hostinger.com';

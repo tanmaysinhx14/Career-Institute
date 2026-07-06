@@ -60,6 +60,7 @@
                 </div>
               </div>
             </div>
+
           <?php endif; ?>
 
           <div class="col-12 <?php echo $profileComplete ? 'col-lg-9' : ''; ?>">
@@ -72,6 +73,7 @@
                 <strong>Username can only be set once</strong>
                 — choose carefully.
               </div>
+
             <?php endif; ?>
 
             <!-- STUDENT: BASIC INFORMATION -->

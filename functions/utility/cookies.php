@@ -50,24 +50,8 @@
           'usercode' => $usercode,
           'session_id' => $sessionID,
           'expires_at' => $expiresAt,
+          'version' => $payload['v'] ?? 1,
           'legacy' => false,
-        ];
-      }
-
-      return null;
-    }
-
-    $legacyPayload = decryptData(encryptedData: $cookieValue, secretKey: $secretKey);
-
-    if (is_string(value: $legacyPayload) && str_contains(haystack: $legacyPayload, needle: '_')) {
-      [$usercode, $sessionID] = explode(separator: '_', string: $legacyPayload, limit: 2);
-
-      if ($usercode !== '' && $sessionID !== '') {
-        return [
-          'usercode' => $usercode,
-          'session_id' => $sessionID,
-          'expires_at' => 0,
-          'legacy' => true,
         ];
       }
     }

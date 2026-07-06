@@ -39,7 +39,7 @@
       if (empty($validPairs)) {
         setToast(message: 'Please select at least one batch for this faculty member.', type: 'danger');
       }
-      elseif (!validateEmail(email: $enteredEmail)) {
+      elseif (!validateEmailForRegistration(email: $enteredEmail)) {
         $facultyEmailValidationStatus = 'is-invalid';
         $facultyEmailHelpText = buildFieldError(message: 'Please enter a valid email address.');
       }
@@ -80,7 +80,7 @@
       elseif ((empty($editName) || strlen(string: $editName) < 2)) {
         setToast(message: 'Please enter a valid full name (min. 2 characters).', type: 'danger');
       }
-      elseif (!validateEmail(email: $editEmail)) {
+      elseif (!validateEmailForRegistration(email: $editEmail)) {
         setToast(message: 'Please enter a valid email address.', type: 'danger');
       }
       elseif (empty($editValidPairs)) {

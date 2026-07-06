@@ -13,6 +13,22 @@
    * @param string $email
    * @return bool
    */
+  function validateEmailForRegistration(string $email): bool{
+    $email = trim(string: $email);
+    if (!filter_var(value: $email, filter: FILTER_VALIDATE_EMAIL)) {
+      return false;
+    }
+
+    $domain = substr(string: strrchr(haystack: $email, needle: '@'), offset: 1);
+    return checkdnsrr(hostname: $domain) // MX
+      || checkdnsrr(hostname: $domain, type: 'A') // A
+      || checkdnsrr(hostname: $domain, type: 'AAAA'); // AAAA
+  }
+
+  /**
+   * @param string $email
+   * @return bool
+   */
   function validateEmail(string $email): bool{
     $email = trim(string: $email);
     if (!filter_var(value: $email, filter: FILTER_VALIDATE_EMAIL)) {

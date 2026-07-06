@@ -52,11 +52,15 @@
   function rememberAuthenticatedSession(PDO $db2, string $usercode, string $sessionID): void {
     global $rememberMeEncryptionKey;
     $cookieValue = encryptTokenPayload(
-      payload: ['purpose' => 'remember_me',
+      payload: [
+        'purpose' => 'remember_me',
         'usercode' => $usercode,
         'session_id' => $sessionID,
-        'exp' => time() + (7 * 86400)],
-      secretKey: $rememberMeEncryptionKey);
+        'exp' => time() + (7 * 86400),
+        'v' => 2
+      ],
+      secretKey: $rememberMeEncryptionKey
+    );
     if (is_string(value: $cookieValue) && $cookieValue !== '') {
       createCookie(cookieName: 'rememberMe', cookieValue: $cookieValue, cookieExpiryInDays: 7);
       return;
@@ -774,7 +778,16 @@
         return;
       }
 
-      $cookieValue = encryptTokenPayload(payload: ['purpose' => 'remember_me','usercode' => $usercode,'session_id' => $rotatedSessionID,'exp' => time() + (7 * 86400)], secretKey: $rememberMeEncryptionKey);
+      $cookieValue = encryptTokenPayload(
+        payload: [
+          'purpose' => 'remember_me',
+          'usercode' => $usercode,
+          'session_id' => $rotatedSessionID,
+          'exp' => time() + (7 * 86400),
+          'v' => 2
+        ],
+        secretKey: $rememberMeEncryptionKey
+      );
 
       if (!is_string(value: $cookieValue) || $cookieValue === '') {
         logAppError(

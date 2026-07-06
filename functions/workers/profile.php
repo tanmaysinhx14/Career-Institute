@@ -89,6 +89,9 @@
    * @return array
    */
   function runProfileBackend(PDO $db1, PDO $db2, array $userRecord, ?string $currentUserRole): array {
+    $activeBatchesRaw = retrieveActiveBatchlist(db2: $db2);
+    $activeBatches = json_decode(json: $activeBatchesRaw['value'] ?? '[]', associative: true) ?: [];
+
     if ($currentUserRole === 'student') { // For Students
       $isProfileEditable = getSecondsPassed(inputTimestamp: $userRecord['student_profile_updating_timestamp']) >= 86400;
       $isBatchEditable = isEligibleForBatchChange(lastUpdatedAt: $userRecord['student_batch_updating_timestamp']);
@@ -118,17 +121,21 @@
         if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
           unsetCsrfToken(token: $csrfTokenValue);
 
-          if (canSubmitStudentProfileForm(db1: $db1, db2: $db2, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null)) {
+          if (canSubmitStudentProfileForm(db1: $db1, db2: $db2, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null)) { // Profile Rate Limiting
+
             if (!$profileComplete && !validateUsername(username: $updatedUsername)) {
               setToast(message: 'Enter Username according to the Instructions provided.', type: 'danger');
             }
+
+            // student_batch_details is intentionally omitted from validation and the UPDATE query here.
+            // By design, first-time users cannot modify their pre-assigned batch. Batch edits unlock only after the 24-hour cooldown.
             elseif (!$profileComplete) {
               $usernameCheckStatus = checkUserRecord(db1: $db1, tname: 'student_details', conditions: ['student_username' => $updatedUsername], db2: $db2);
 
               if (checkForEquality(value1: $usernameCheckStatus, value2: true, equalityType: 'strict')) {
                 setToast(message: 'This Username has already been taken. Please try another one.', type: 'danger');
               }
-              elseif (!validateRequiredFormFields(fields: [$updatedFatherName, $updatedGuardianName, $batchDetails, $updatedSchoolName])) {
+              elseif (!validateRequiredFormFields(fields: [$updatedFatherName, $updatedGuardianName, $updatedSchoolName])) {
                 setToast(message: 'One or more required fields are empty!', type: 'danger');
               }
               else {
@@ -140,27 +147,25 @@
                     $db1->beginTransaction();
 
                     $STMT_firstTimeStudentDetails = 'UPDATE student_details
-                                    SET student_username       = :student_username,
-                                        student_father_name    = :student_father_name,
-                                        student_guardian_name  = :student_guardian_name,
-                                        student_batch_details  = :student_batch_details,
-                                        student_school_name    = :student_school_name,
-                                        student_bio            = :student_bio
-                                    WHERE student_usercode = :student_usercode';
+                                                     SET student_username       = :student_username,
+                                                         student_father_name    = :student_father_name,
+                                                         student_guardian_name  = :student_guardian_name,
+                                                         student_school_name    = :student_school_name,
+                                                         student_bio            = :student_bio
+                                                     WHERE student_usercode = :student_usercode';
                     $firstTimeStudentDetails = $db1->prepare(query: $STMT_firstTimeStudentDetails);
                     $firstTimeStudentDetails->bindValue(param: ':student_username', value: $updatedUsername);
                     $firstTimeStudentDetails->bindValue(param: ':student_father_name', value: $updatedFatherName);
                     $firstTimeStudentDetails->bindValue(param: ':student_guardian_name', value: $updatedGuardianName);
-                    $firstTimeStudentDetails->bindValue(param: ':student_batch_details', value: $batchDetails);
                     $firstTimeStudentDetails->bindValue(param: ':student_school_name', value: $updatedSchoolName);
                     $firstTimeStudentDetails->bindValue(param: ':student_bio', value: $updatedStudentBio);
                     $firstTimeStudentDetails->bindValue(param: ':student_usercode', value: $_SESSION['usercode']);
                     $firstTimeStudentDetails->execute();
 
                     $STMT_firstTimeStudentConfigurations = 'UPDATE student_configurations
-                                          SET student_has_updated_username       = :student_has_updated_username,
-                                              student_has_updated_account_profile = :student_has_updated_account_profile
-                                          WHERE student_usercode = :student_usercode';
+                                                            SET student_has_updated_username       = :student_has_updated_username,
+                                                                student_has_updated_account_profile = :student_has_updated_account_profile
+                                                            WHERE student_usercode = :student_usercode';
                     $firstTimeStudentConfigurations = $db1->prepare(query: $STMT_firstTimeStudentConfigurations);
                     $firstTimeStudentConfigurations->bindValue(param: ':student_has_updated_username', value: 1, type: PDO::PARAM_BOOL);
                     $firstTimeStudentConfigurations->bindValue(param: ':student_has_updated_account_profile', value: 1, type: PDO::PARAM_INT);
@@ -168,8 +173,8 @@
                     $firstTimeStudentConfigurations->execute();
 
                     $STMT_firstTimeStudentTimestamps = 'UPDATE student_timestamps
-                                      SET student_profile_updating_timestamp = :student_profile_updating_timestamp
-                                      WHERE student_usercode = :student_usercode';
+                                                        SET student_profile_updating_timestamp = :student_profile_updating_timestamp
+                                                        WHERE student_usercode = :student_usercode';
                     $firstTimeStudentTimestamps = $db1->prepare(query: $STMT_firstTimeStudentTimestamps);
                     $firstTimeStudentTimestamps->bindValue(param: ':student_profile_updating_timestamp', value: $currentTimestamp);
                     $firstTimeStudentTimestamps->bindValue(param: ':student_usercode', value: $_SESSION['usercode']);
@@ -209,10 +214,22 @@
                 }
               }
             }
-            elseif ($isProfileEditable) {
-              if (validateRequiredFormFields(fields: [$updatedFatherName, $updatedGuardianName, $batchDetails, $updatedSchoolName])) {
-                $currentTimestamp = getCurrentTimestamp();
 
+            elseif ($isProfileEditable) {
+              $currentTimestamp = getCurrentTimestamp();
+
+              // Strict backend validation using in_array() ensures the POSTed batch exactly matches an active batch.
+              // This prevents arbitrary string injection if a user bypasses the frontend dropdown.
+              if ($isBatchEditable) {
+                $isProfileFormFieldsValidated = (validateRequiredFormFields(fields: [$updatedFatherName, $updatedGuardianName, $batchDetails, $updatedSchoolName]) && (in_array(needle: $batchDetails, haystack: $activeBatches, strict: true)));
+              }
+              if ($isBatchEditable) {
+                $isProfileFormFieldsValidated = (validateRequiredFormFields(fields: [$updatedFatherName, $updatedGuardianName, $batchDetails, $updatedSchoolName]) && (in_array(needle: $batchDetails, haystack: $activeBatches, strict: true)));
+              }
+              else {
+                $isProfileFormFieldsValidated = validateRequiredFormFields(fields: [$updatedFatherName, $updatedGuardianName, $updatedSchoolName]);
+              }
+              if ($isProfileFormFieldsValidated) {
                 $maxRetriesForUpdatingProfileDetails = 3;
                 for ($currentAttemptForUpdatingProfileDetails = 1; $currentAttemptForUpdatingProfileDetails <= $maxRetriesForUpdatingProfileDetails; $currentAttemptForUpdatingProfileDetails++) {
                   try {
@@ -220,20 +237,20 @@
 
                     if ($isBatchEditable) {
                       $STMT_updateStudentDetails = 'UPDATE student_details
-                                  SET student_father_name      = :student_father_name,
-                                      student_guardian_name    = :student_guardian_name,
-                                      student_batch_details    = :student_batch_details,
-                                      student_school_name      = :student_school_name,
-                                      student_bio              = :student_bio
-                                  WHERE student_usercode = :student_usercode';
+                                                    SET student_father_name      = :student_father_name,
+                                                        student_guardian_name    = :student_guardian_name,
+                                                        student_batch_details    = :student_batch_details,
+                                                        student_school_name      = :student_school_name,
+                                                        student_bio              = :student_bio
+                                                    WHERE student_usercode = :student_usercode';
                     }
                     else {
                       $STMT_updateStudentDetails = 'UPDATE student_details
-                                  SET student_father_name      = :student_father_name,
-                                      student_guardian_name    = :student_guardian_name,
-                                      student_school_name      = :student_school_name,
-                                      student_bio              = :student_bio
-                                  WHERE student_usercode = :student_usercode';
+                                                    SET student_father_name      = :student_father_name,
+                                                        student_guardian_name    = :student_guardian_name,
+                                                        student_school_name      = :student_school_name,
+                                                        student_bio              = :student_bio
+                                                    WHERE student_usercode = :student_usercode';
                     }
 
                     $update_studentDetails = $db1->prepare(query: $STMT_updateStudentDetails);
@@ -247,11 +264,23 @@
                     $update_studentDetails->bindValue(param: ':student_usercode', value: $_SESSION['usercode']);
                     $update_studentDetails->execute();
 
-                    $STMT_uploadProfileUpdationTimestamp = 'UPDATE student_timestamps
-                                          SET student_profile_updating_timestamp = :student_profile_updating_timestamp
-                                          WHERE student_usercode = :student_usercode';
+                    if ($isBatchEditable) {
+                      $STMT_uploadProfileUpdationTimestamp = 'UPDATE student_timestamps
+                                                              SET student_profile_updating_timestamp = :student_profile_updating_timestamp,
+                                                                  student_batch_updating_timestamp   = :student_batch_updating_timestamp
+                                                              WHERE student_usercode = :student_usercode';
+                    }
+                    else {
+                      $STMT_uploadProfileUpdationTimestamp = 'UPDATE student_timestamps
+                                                              SET student_profile_updating_timestamp = :student_profile_updating_timestamp
+                                                              WHERE student_usercode = :student_usercode';
+                    }
+
                     $uploadProfileUpdationTimestamp = $db1->prepare(query: $STMT_uploadProfileUpdationTimestamp);
                     $uploadProfileUpdationTimestamp->bindValue(param: ':student_profile_updating_timestamp', value: $currentTimestamp);
+                    if ($isBatchEditable) {
+                      $uploadProfileUpdationTimestamp->bindValue(param: ':student_batch_updating_timestamp', value: $currentTimestamp);
+                    }
                     $uploadProfileUpdationTimestamp->bindValue(param: ':student_usercode', value: $_SESSION['usercode']);
                     $uploadProfileUpdationTimestamp->execute();
 
@@ -289,7 +318,7 @@
                 }
               }
               else {
-                setToast(message: 'One or more required fields are empty!', type: 'danger');
+                setToast(message: 'One or more required fields cannot be validated!', type: 'danger');
               }
             }
             else {

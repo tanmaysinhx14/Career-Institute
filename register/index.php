@@ -42,7 +42,6 @@
           $emailHelpText = buildFieldError(message: 'Too many recent registration requests from this device or network.');
         }
         else {
-
           if (checkRegistrationFormFieldsValidation(enteredEmail: $enteredEmail,
             enteredNewPassword: $enteredNewPassword,
             enteredConfirmPassword: $enteredConfirmPassword,
@@ -86,7 +85,7 @@
           else {
             setToast(message: 'One or more Input Fields were wrongly filled.', type: 'danger');
 
-            if (!validateEmail(email: $enteredEmail)) {
+            if (!validateEmailForRegistration(email: $enteredEmail)) {
               $emailValidationStatus = 'is-invalid';
               $emailHelpText = buildFieldError(message: 'E-Mail entered is not valid.');
             }

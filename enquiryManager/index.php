@@ -36,7 +36,12 @@
       }
 
       $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-      submitEnquiryRecord(db1: $db1, db2: $db2, type: $type, category: $category, meta: $meta);
+
+      if (mb_strlen(string: $meta) > 5000) {
+        setToast(message: 'Enquiry data exceeds the maximum allowed size.', type: 'danger');
+      } else {
+        submitEnquiryRecord(db1: $db1, db2: $db2, type: $type, category: $category, meta: $meta);
+      }
     }
     else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');
   }
@@ -58,7 +63,12 @@
       }
 
       $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-      updateEnquiryRecord(db1: $db1, db2: $db2, editId: $editId, editType: $editType, editCat: $editCat, meta: $meta);
+
+      if (mb_strlen(string: $meta) > 5000) {
+        setToast(message: 'Enquiry data exceeds the maximum allowed size.', type: 'danger');
+      } else {
+        updateEnquiryRecord(db1: $db1, db2: $db2, editId: $editId, editType: $editType, editCat: $editCat, meta: $meta);
+      }
     }
     else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');
   }

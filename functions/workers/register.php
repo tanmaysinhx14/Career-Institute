@@ -10,7 +10,7 @@
    * @return bool
    */
   function checkRegistrationFormFieldsValidation(string $enteredEmail, string $enteredNewPassword, string $enteredConfirmPassword, PDO $db2, string $enteredBatch, string $enteredName, string $enteredFatherName): bool {
-    return validateEmail(email: $enteredEmail)
+    return validateEmailForRegistration(email: $enteredEmail)
               &&
            validatePassword(password: $enteredNewPassword)
               &&

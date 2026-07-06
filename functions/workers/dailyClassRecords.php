@@ -122,6 +122,12 @@
    * @return void
    */
   function insertDailyClassRecord(PDO $db2, mixed $currentUsercode, mixed $submittedBatch, mixed $submittedSubject, string $chapter, string $topic, ?string $descValue, array|int $wordCount): void {
+    // @AI-Note: Strict server-side length validation to prevent unbounded storage exhaustion.
+    if (!is_null(value: $descValue) && mb_strlen(string: $descValue, encoding: 'UTF-8') > 3000) {
+      setToast(message: 'Description exceeds the maximum allowed length of 3000 characters.', type: 'danger');
+      return;
+    }
+
     $maxAttemptsForInsertingClassRecord = 3;
     for ($currentAttemptForInsertingClassRecord = 1; $currentAttemptForInsertingClassRecord <= $maxAttemptsForInsertingClassRecord; $currentAttemptForInsertingClassRecord++) {
       try {
