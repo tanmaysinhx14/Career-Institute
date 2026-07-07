@@ -203,7 +203,6 @@
                           <th class="ps-4 py-3 fw-semibold text-body-secondary text-uppercase fs-xs">Faculty</th>
                           <th class="py-3 fw-semibold text-body-secondary text-uppercase fs-xs">User Code</th>
                           <th class="py-3 fw-semibold text-body-secondary text-uppercase fs-xs text-center">Status</th>
-                          <th class="py-3 fw-semibold text-body-secondary text-uppercase fs-xs">Share Credentials</th>
                           <th class="pe-4 py-3 fw-semibold text-body-secondary text-uppercase fs-xs">Actions</th>
                         </tr>
                       </thead>
@@ -229,7 +228,7 @@
                                 <div
                                   class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold"
                                   style="width:38px;height:38px;font-size:.85rem;flex-shrink:0;">
-                                  <?php echo strtoupper(string: $displayFacultyName); ?>
+                                  <?php echo strtoupper(string: substr(string: $displayFacultyName, offset: 0, length: 1) . substr(string: $displayFacultyName, offset: strpos(haystack: $displayFacultyName, needle: ' ') + 1, length: 1)); ?>
                                 </div>
                                 <div>
                                   <div class="fw-semibold lh-sm"><?php echo $displayFacultyName; ?></div>
@@ -245,52 +244,6 @@
                                 <span class="badge bg-success-subtle text-success rounded-pill px-3">Active</span>
                               <?php else: ?>
                                 <span class="badge bg-warning-subtle text-warning rounded-pill px-3">Pending</span>
-                              <?php endif; ?>
-                            </td>
-                            <td class="py-3">
-                              <?php if ($hasCredentials): ?>
-                                <div class="d-flex align-items-center gap-2">
-                                  <button
-                                    type="button"
-                                    class="btn btn-sm d-flex align-items-center gap-1 p-1"
-                                    onclick="shareViaEmail(this)"
-                                    data-name="<?php echo $displayFacultyName; ?>"
-                                    data-email="<?php echo $displayFacultyEmail; ?>"
-                                    data-usercode="<?php echo $displayFacultyUsercode; ?>"
-                                    data-refcode="<?php echo $displayReferenceCode; ?>"
-                                    data-batches="<?php echo $displayBatchValue; ?>"
-                                    title="Send credentials via Email">
-                                    <svg height="36" width="36" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="#000000">
-                                      <g>
-                                        <path d="M13.025 17H3.707l5.963-5.963L12 12.83l2.33-1.794 1.603 1.603a5.463 5.463 0 0 1 1.004-.41l-1.808-1.808L21 5.9v6.72a5.514 5.514 0 0 1 1 .64V5.5A1.504 1.504 0 0 0 20.5 4h-17A1.504 1.504 0 0 0 2 5.5v11A1.5 1.5 0 0 0 3.5 18h9.525c-.015-.165-.025-.331-.025-.5s.01-.335.025-.5zM3 16.293V5.901l5.871 4.52zM20.5 5c.009 0 .016.005.025.005L12 11.57 3.475 5.005c.009 0 .016-.005.025-.005zm-2 8a4.505 4.505 0 0 0-4.5 4.5 4.403 4.403 0 0 0 .05.5 4.49 4.49 0 0 0 4.45 4h.5v-1h-.5a3.495 3.495 0 0 1-3.45-3 3.455 3.455 0 0 1-.05-.5 3.498 3.498 0 0 1 5.947-2.5H20v.513A2.476 2.476 0 0 0 18.5 15a2.5 2.5 0 1 0 1.733 4.295A1.497 1.497 0 0 0 23 18.5v-1a4.555 4.555 0 0 0-4.5-4.5zm0 6a1.498 1.498 0 0 1-1.408-1 1.483 1.483 0 0 1-.092-.5 1.5 1.5 0 0 1 3 0 1.483 1.483 0 0 1-.092.5 1.498 1.498 0 0 1-1.408 1zm3.5-.5a.5.5 0 0 1-1 0v-3.447a3.639 3.639 0 0 1 1 2.447z"></path>
-                                        <path fill="none" d="M0 0h24v24H0z"></path>
-                                      </g>
-                                    </svg>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    class="btn btn-sm d-flex align-items-center gap-1 p-1"
-                                    onclick="shareViaWhatsApp(this)"
-                                    data-name="<?php echo $displayFacultyName; ?>"
-                                    data-email="<?php echo $displayFacultyEmail; ?>"
-                                    data-usercode="<?php echo $displayFacultyUsercode; ?>"
-                                    data-refcode="<?php echo $displayReferenceCode; ?>"
-                                    data-batches="<?php echo $displayBatchValue; ?>"
-                                    title="Send credentials via WhatsApp">
-                                    <svg height="36" width="36" xmlns="http://www.w3.org/2000/svg" aria-label="WhatsApp" role="img" viewBox="0 0 512 512" fill="#000000">
-                                      <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-                                      <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
-                                      <g id="SVGRepo_iconCarrier">
-                                        <rect width="512" height="512" rx="15%" fill="#25d366"></rect>
-                                        <path fill="#25d366" stroke="#ffffff" stroke-width="26" d="M123 393l14-65a138 138 0 1150 47z"></path>
-                                        <path fill="#ffffff" d="M308 273c-3-2-6-3-9 1l-12 16c-3 2-5 3-9 1-15-8-36-17-54-47-1-4 1-6 3-8l9-14c2-2 1-4 0-6l-12-29c-3-8-6-7-9-7h-8c-2 0-6 1-10 5-22 22-13 53 3 73 3 4 23 40 66 59 32 14 39 12 48 10 11-1 22-10 27-19 1-3 6-16 2-18"></path>
-                                      </g>
-                                    </svg>
-                                </div>
-
-                              <?php else: ?>
-                                <span class="text-body-tertiary fst-italic fs-sm">—</span>
-
                               <?php endif; ?>
                             </td>
                             <td class="pe-4 py-3">
@@ -600,34 +553,6 @@
 <script type="text/javascript" src="../library/js/utils.js"></script>
 
 <script type="text/javascript">
-  // Credential sharing
-  function buildCredentialMessage(name, email, usercode, refCode) {
-    return `Dear ${name},\n\nYour faculty account at Career Institute has been created successfully. Please find your login credentials below.\n\nLogin Details:\n  Email Address : ${email}\n  Temporary Password : ${refCode}\n  User Code : ${usercode}\n\nPlease log in at your earliest convenience and change your password from the account settings.\n\nBest regards,\nCareer Institute`;
-  }
-
-  function shareViaEmail(btn) {
-    const {
-      name,
-      email,
-      usercode,
-      refcode
-    } = btn.dataset;
-    const subject = encodeURIComponent('Your Career Institute Faculty Account — Login Credentials');
-    const body = encodeURIComponent(buildCredentialMessage(name, email, usercode, refcode));
-    window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
-  }
-
-  function shareViaWhatsApp(btn) {
-    const {
-      name,
-      email,
-      usercode,
-      refcode
-    } = btn.dataset;
-    const text = encodeURIComponent(buildCredentialMessage(name, email, usercode, refcode));
-    window.open(`https://wa.me/?text=${text}`, '_blank');
-  }
-
   const pairState = {create: [], edit: []};
 
   function renderChips(mode) {

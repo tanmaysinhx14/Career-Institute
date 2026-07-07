@@ -208,7 +208,7 @@
         $stmt->bindValue(param: ':full', value: $fullMarks, type: PDO::PARAM_INT);
         $stmt->bindValue(param: ':date', value: $testDate);
         $stmt->bindValue(param: ':id', value: $testId, type: PDO::PARAM_INT);
-        $stmt->bindValue(param: ':b', value: $batchCode, type: PDO::PARAM_INT);
+        $stmt->bindValue(param: ':b', value: $batchCode);
         $stmt->execute();
 
         $updateScore = $db2->prepare(
@@ -260,7 +260,7 @@
                     AND batch_code = :b
                   LIMIT 1');
         $stmt->bindValue(param: ':id', value: $testId, type: PDO::PARAM_INT);
-        $stmt->bindValue(param: ':b', value: $batchCode, type: PDO::PARAM_INT);
+        $stmt->bindValue(param: ':b', value: $batchCode, type: PDO::PARAM_STR);
         $stmt->execute();
 
         if ($stmt->rowCount() > 0) {

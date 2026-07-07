@@ -27,6 +27,7 @@
     $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken(token: $csrfTokenValue);
       $schemaKey = $type . '_' . $category;
       $allowedKeys = $enquirySchemas[$schemaKey] ?? [];
       $data = [];
@@ -73,6 +74,32 @@
     else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');
   }
 
+  if (isset($_POST['toggleReviewedBtn'])) {
+    $toggleId = (int)($_POST['toggle_enquiry_id'] ?? 0);
+    $newStatus = (int)($_POST['toggle_status'] ?? 0);
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
+
+    if (validateCSRFToken(token: $csrfTokenValue)) {
+      unsetCsrfToken(token: $csrfTokenValue);
+      toggleEnquiryReviewedStatus(db1: $db1, db2: $db2, toggleId: $toggleId, newStatus: $newStatus);
+    } else {
+      setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');
+    }
+  }
+
+  if (isset($_POST['deleteEnquiryBtn'])) {
+    $deleteId = (int)($_POST['delete_enquiry_id'] ?? 0);
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
+
+    if (validateCSRFToken(token: $csrfTokenValue)) {
+      unsetCsrfToken(token: $csrfTokenValue);
+      deleteEnquiryRecord(db1: $db1, db2: $db2, deleteId: $deleteId);
+    } else {
+      setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');
+    }
+  }
+
+  $enquiryRecords = fetchEnquiryRecords(db1: $db1, db2: $db2);
   $csrfTokenValue = generateCsrfToken();
 ?>
 

@@ -70,6 +70,7 @@
                 </label>
               </div>
               <div class="col">
+                <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                 <button
                   class="btn btn-primary btn-sm rounded-pill"
                   type="submit"

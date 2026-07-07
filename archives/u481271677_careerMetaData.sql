@@ -2,8 +2,8 @@
 -- version 5.2.2
 -- https://www.phpmyadmin.net/
 --
--- Host: 127.0.0.1
--- Generation Time: Jul 04, 2026 at 09:35 PM
+-- Host: 127.0.0.1:3306
+-- Generation Time: Jul 07, 2026 at 07:53 AM
 -- Server version: 11.8.8-MariaDB-log
 -- PHP Version: 7.2.34
 
@@ -20,8 +20,6 @@ SET time_zone = "+00:00";
 --
 -- Database: `u481271677_careerMetaData`
 --
-CREATE DATABASE IF NOT EXISTS `u481271677_careerMetaData` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `u481271677_careerMetaData`;
 
 -- --------------------------------------------------------
 
@@ -61,16 +59,6 @@ CREATE TABLE `app_errorLog` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `app_errorLog`
---
-
-INSERT INTO `app_errorLog` (`id`, `error_code`, `error_usercode`, `error_user_role`, `error_url`, `error_type`, `error_desc`, `error_severity`, `created_at`) VALUES
-(1, 'CI-FUNC-DB_R-019', NULL, NULL, 'https://localhost/login/', 'DB_R', 'Database column existence check fails.: Error checking Database Column Exists: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near \'?\' at line 1', 'error', '2026-07-02 11:06:14'),
-(2, 'CI-FUNC-DB_R-019', 'CI-ST20260001', 'student', 'https://localhost/profile/', 'DB_R', 'Database column existence check fails.: Error checking Database Column Exists: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near \'?\' at line 1', 'error', '2026-07-02 11:15:30'),
-(3, 'CI-FUNC-DB_R-019', 'CI-AD20250001', 'admin', 'https://localhost/profile/', 'DB_R', 'Database column existence check fails.: Error checking Database Column Exists: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near \'?\' at line 1', 'error', '2026-07-02 11:19:47'),
-(4, 'CI-FUNC-DB_R-021', NULL, NULL, 'https://localhost/login/', 'DB_R', 'Database column existence check fails.: Error checking Database Column Exists: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near \'?\' at line 1', 'error', '2026-07-04 20:09:51');
-
 -- --------------------------------------------------------
 
 --
@@ -89,14 +77,6 @@ CREATE TABLE `app_rate_limits` (
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `app_rate_limits`
---
-
-INSERT INTO `app_rate_limits` (`id`, `limiter_key`, `action_key`, `identity_hash`, `attempts`, `window_started_at`, `blocked_until`, `last_attempt_at`, `created_at`, `updated_at`) VALUES
-(1, '0e7d370b7112b872a1801783370354048c210e155024d3cabe38410f3db7306a', 'accounts_student_registration', '220f7de81e41cc9087932f84add8240edabe286ad8610c62d63057496786b585', 3, '2026-07-04 14:50:34', NULL, '2026-07-04 14:56:31', '2026-07-04 09:20:34', '2026-07-04 14:56:31'),
-(2, '7c9a6ce7b38b173a2602fbf45d253b54df0be3370099650e1bf0600f49a72596', 'accounts_login', '933144432418b6b19bffdb5b12ff41029ca565eecce38c91f8690772863953da', 0, '2026-07-04 14:57:40', '2026-07-04 15:02:40', '2026-07-04 14:57:40', '2026-07-04 09:21:03', '2026-07-04 14:57:40');
 
 -- --------------------------------------------------------
 
@@ -207,14 +187,6 @@ CREATE TABLE `class_record_payments` (
   `payment_timestamp` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `class_record_payments`
---
-
-INSERT INTO `class_record_payments` (`payment_id`, `payment_ref`, `faculty_usercode`, `paid_by_usercode`, `period_from`, `period_to`, `record_count`, `notes`, `payment_timestamp`) VALUES
-(1, 'PAY2606242E5CE82', 'CI-FC20260001', 'CI-AD20250001', '2026-06-22', '2026-06-24', 1, NULL, '2026-06-24 08:30:27'),
-(2, 'PAY2606249F8E294', 'CI-FC20260001', 'CI-AD20250001', '2026-06-22', '2026-06-24', 1, 'Test Payment', '2026-06-24 08:33:34');
-
 -- --------------------------------------------------------
 
 --
@@ -233,10 +205,10 @@ CREATE TABLE `cron_run_log` (
 --
 
 INSERT INTO `cron_run_log` (`cron_name`, `last_run_timestamp`, `last_status`, `last_summary`) VALUES
-('clearDeviceDetails', '2026-07-02 12:57:05', 'OK', 'Sessions deleted: 0'),
-('clearExpiredNotifications', '2026-07-04 17:13:06', 'OK', 'Notifications deleted: 0'),
-('deleteDeactivatedUsers', '2026-07-04 17:13:06', 'OK', 'Students deleted: 0'),
-('sendQueuedEmails', '2026-07-05 03:04:06', 'OK', 'Sent: 0, Failed: 0');
+('clearDeviceDetails', '2026-07-06 19:20:06', 'OK', 'Sessions deleted: 0'),
+('clearExpiredNotifications', '2026-07-06 19:20:06', 'OK', 'Notifications deleted: 0'),
+('deleteDeactivatedUsers', '2026-07-06 19:21:04', 'OK', 'Students deleted: 0'),
+('sendQueuedEmails', '2026-07-07 13:23:03', 'OK', 'Sent: 0, Failed: 0');
 
 -- --------------------------------------------------------
 
@@ -245,6 +217,7 @@ INSERT INTO `cron_run_log` (`cron_name`, `last_run_timestamp`, `last_status`, `l
 --
 
 CREATE TABLE `email_records` (
+  `email_id` bigint(20) UNSIGNED NOT NULL,
   `email_usercode` varchar(255) NOT NULL,
   `email_subject` varchar(255) NOT NULL,
   `email_body` longtext NOT NULL,
@@ -420,6 +393,12 @@ ALTER TABLE `cron_run_log`
   ADD PRIMARY KEY (`cron_name`);
 
 --
+-- Indexes for table `email_records`
+--
+ALTER TABLE `email_records`
+  ADD PRIMARY KEY (`email_id`);
+
+--
 -- Indexes for table `notification_records`
 --
 ALTER TABLE `notification_records`
@@ -452,13 +431,13 @@ ALTER TABLE `test_scores`
 -- AUTO_INCREMENT for table `app_errorLog`
 --
 ALTER TABLE `app_errorLog`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `app_rate_limits`
 --
 ALTER TABLE `app_rate_limits`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `attendance_records`
@@ -470,19 +449,25 @@ ALTER TABLE `attendance_records`
 -- AUTO_INCREMENT for table `class_records`
 --
 ALTER TABLE `class_records`
-  MODIFY `record_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `record_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `class_record_payments`
 --
 ALTER TABLE `class_record_payments`
-  MODIFY `payment_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `payment_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `email_records`
+--
+ALTER TABLE `email_records`
+  MODIFY `email_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `notification_records`
 --
 ALTER TABLE `notification_records`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `test_definitions`

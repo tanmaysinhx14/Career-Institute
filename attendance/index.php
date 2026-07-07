@@ -29,7 +29,7 @@
     if (!checkForEquality(value1: $selectedBatch, value2: null, equalityType: 'strict')) {
       $studentsInBatch = getStudentsUsingBatchcode(db1: $db1, selectedBatch: $selectedBatch, db2: $db2);
       $validStudentCodes = array_column(array: $studentsInBatch, column_key: 'student_usercode');
-      $batchAttendance = getBatchAttendance($db2, $selectedBatch, $batchAttendance);
+      $batchAttendance = getBatchAttendance(db2: $db2, selectedBatch: $selectedBatch, batchAttendance: $batchAttendance);
     }
 
     if (isset($_POST['createAttendance'])) {
@@ -39,27 +39,38 @@
         unsetCsrfToken(token: $csrfTokenValue);
 
         $postBatch = normalizeInput(value: $_POST['attendance_batch'] ?? '');
-        $postDate = normalizeInput(value: $_POST['attendance_date'] ?? '');
-        $timestamp = strtotime(datetime: $postDate . ' 00:00:00');
 
-        if (!$timestamp || !$postBatch) {
-          setToast(message: 'Invalid batch or date.', type: 'danger');
+        if (!in_array(needle: $postBatch, haystack: $activeBatchList, strict: true)) {
+          setToast(message: 'Action denied: The selected batch is inactive or invalid.', type: 'danger');
         }
         else {
-          // Checks presence of existing attendance record
-          $isAttendanceRecordPresent = getAttendanceRecordPresent($db2, $postBatch, $timestamp);
+          $postDate = normalizeInput(value: $_POST['attendance_date'] ?? '');
+          $timestamp = strtotime(datetime: $postDate . ' 00:00:00');
 
-          if ($isAttendanceRecordPresent !== false) {
-            setToast(message: 'Attendance for this date already exists. Use Edit instead.', type: 'danger');
+          if (!$timestamp || !$postBatch) {
+            setToast(message: 'Invalid batch or date.', type: 'danger');
           }
           else {
-            $formattedTimestamp = formatTimestampForStorage(timestamp: $timestamp);
-            $rawPresentCodes = array_values(array: array_map(callback: 'strval', array: (array)($_POST['present_students'] ?? [])));
-            $presentCodes = array_values(array: array_intersect(array: $rawPresentCodes, arrays: $validStudentCodes));
-            $attendanceValue = json_encode(value: $presentCodes);
+            // Checks presence of existing attendance record
+            $isAttendanceRecordPresent = getAttendanceRecordPresent(db2: $db2, postBatch: $postBatch, timestamp: $timestamp);
 
-            // Creates attendance record
-            createAttendanceRecord($db2, $postBatch, $formattedTimestamp, $attendanceValue);
+            if ($isAttendanceRecordPresent !== false) {
+              setToast(message: 'Attendance for this date already exists. Use Edit instead.', type: 'danger');
+            }
+            else {
+              $formattedTimestamp = formatTimestampForStorage(timestamp: $timestamp);
+              $rawPresentCodes = array_values(array: array_map(callback: 'strval', array: (array)($_POST['present_students'] ?? [])));
+              $presentCodes = array_values(array: array_intersect(array: $rawPresentCodes, arrays: $validStudentCodes));
+              $attendanceValue = json_encode(value: $presentCodes);
+
+              // Creates attendance record
+              createAttendanceRecord(
+                db2: $db2,
+                postBatch: $postBatch,
+                formattedTimestamp: $formattedTimestamp,
+                attendanceValue: $attendanceValue
+              );
+            }
           }
         }
       }
@@ -72,14 +83,21 @@
       if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
         unsetCsrfToken(token: $csrfTokenValue);
 
-        $postBatch = normalizeInput(value: $_POST['attendance_batch'] ?? '');
         $postId = isset($_POST['attendance_id']) ? (int)$_POST['attendance_id'] : 0;
-        $rawPresentCodes = array_values(array: array_map(callback: 'strval', array: (array)($_POST['present_students'] ?? [])));
-        $presentCodes = array_values(array: array_intersect(array: $rawPresentCodes, arrays: $validStudentCodes));
-        $attendanceValue = json_encode(value: $presentCodes);
+        $postBatch = normalizeInput(value: $_POST['attendance_batch'] ?? '');
+        if (!in_array(needle: $postBatch, haystack: $activeBatchList, strict: true)) {
+          setToast(message: 'Action denied: The selected batch is inactive or invalid.', type: 'danger');
+        }
+        else {
 
-        // Updates attendance record
-        updateAttendanceRecord($db2, $attendanceValue, $postId, $postBatch);
+          $rawPresentCodes = array_values(array: array_map(callback: 'strval', array: (array)($_POST['present_students'] ?? [])));
+          $presentCodes = array_values(array: array_intersect(array: $rawPresentCodes, arrays: $validStudentCodes));
+          $attendanceValue = json_encode(value: $presentCodes);
+
+          // Updates attendance record
+          updateAttendanceRecord(
+            db2: $db2, attendanceValue: $attendanceValue, postId: $postId, postBatch: $postBatch);
+        }
       }
       else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
@@ -92,8 +110,12 @@
 
         $postBatch = normalizeInput(value: $_POST['attendance_batch'] ?? '');
         $postId = (int)($_POST['attendance_id'] ?? 0);
-
-        deleteAttendanceRecord($db2, $postId, $postBatch);
+        if (!in_array(needle: $postBatch, haystack: $activeBatchList, strict: true)) {
+          setToast(message: 'Action denied: The selected batch is inactive or invalid.', type: 'danger');
+        }
+        else {
+          deleteAttendanceRecord(db2: $db2, postId: $postId, postBatch: $postBatch);
+        }
       }
       else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
@@ -108,7 +130,7 @@
     $year = (int)date(format: 'Y');
     $academicYearStart = ($month >= 4) ? $year : $year - 1;
 
-    list($attendanceByDate, $attendanceStats) = getStudentAttendanceRecords($db1, $db2, $attendanceByDate, $attendanceStats);
+    list($attendanceByDate, $attendanceStats) = getStudentAttendanceRecords(db1: $db1, db2: $db2, attendanceByDate: $attendanceByDate, attendanceStats: $attendanceStats);
   }
 ?>
 

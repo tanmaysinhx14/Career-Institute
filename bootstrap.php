@@ -147,6 +147,17 @@
       redirectTo(url: $options['forbidden_redirect'] ?? '../dashboard/');
     }
 
+    // Check if we should enforce the password change (skip if already on the change password page)
+    if (empty($options['skip_password_check']) && $isLoggedIn && checkForEquality(value1: $currentUserRole, value2: 'faculty', equalityType: 'strict')) {
+
+      $hasChangedOneTimePassword = !is_null(value: $userRecord) && (int) ($userRecord['faculty_has_updated_password'] ?? 0);
+
+      if (!$hasChangedOneTimePassword) {
+        setToast(message: 'You need to change your password for account security.', type: 'danger', duration: 15000);
+        redirectTo(url: '../changePassword/');
+      }
+    }
+
     return [
       'db1' => $db1,
       'db2' => $db2,

@@ -124,15 +124,11 @@
   }
 
   /**
-   * @param mixed $value
+   * @param string|int|float|bool|Stringable|null $value
    * @param int $maxLength
    * @return string
    */
-  function normalizeInput(mixed $value, int $maxLength = 255): string {
-    if (is_array(value: $value)) {
-      return '';
-    }
-
+  function normalizeInput(string|int|float|bool|Stringable|null $value, int $maxLength = 255): string {
     $input = trim(string: (string)($value ?? ''));
     $input = preg_replace(pattern: '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', replacement: '', subject: $input) ?? $input;
 
@@ -144,15 +140,11 @@
   }
 
   /**
-   * @param mixed $value
+   * @param string|int|float|bool|Stringable|null $value
    * @param int $maxLength
    * @return string
    */
-  function readPasswordInput(mixed $value, int $maxLength = 1024): string {
-    if (is_array(value: $value)) {
-      return '';
-    }
-
+  function readPasswordInput(string|int|float|bool|Stringable|null $value, int $maxLength = 1024): string {
     $input = (string)($value ?? '');
     $input = str_replace(search: "\0", replace: '', subject: $input);
 
@@ -183,10 +175,10 @@
   }
 
   /**
-   * @param mixed $value
+   * @param string|int|float|bool|Stringable|null $value
    * @return string
    */
-  function escapeOutput(mixed $value): string {
+  function escapeOutput(string|int|float|bool|Stringable|null $value): string {
     return htmlspecialchars(string: (string)($value ?? ''), flags: ENT_QUOTES | ENT_SUBSTITUTE, encoding: 'UTF-8');
   }
 

@@ -1,9 +1,10 @@
-<?php // Bootstrapper + Page Worker Integration
+<?php
   require __DIR__ . '/../bootstrap.php';
 
   $bootstrapData = bootstrapAccounts(
     options: [
-      'require_login' => false
+      'require_login' => false,
+      'skip_password_check' => true
     ]
   );
 
@@ -148,15 +149,29 @@
         }
         // Pseudo Case. Mail not sent.
         elseif (is_string(value: $challengeRole) && $challengeRole !== '' && is_string(value: $challengeEmail) && $challengeEmail !== '') {
+          // Gibberish logic.
+          // Mimic structural execution time of valid path's DB writes and cooldown logic.
+          $dummyRoleMap = getRoleDatabaseMap(userRole: $challengeRole) ?? getRoleDatabaseMap(userRole: 'student');
+          fetchUserRecordByRoleAndLookup(
+            db1: $db1,
+            role: $challengeRole,
+            lookupColumn: $dummyRoleMap['email_column'] ?? 'email',
+            lookupValue: 'timing_probe@invalid.local',
+            db2: $db2
+          );
+
           storePasswordResetChallenge(
             challenge: buildPasswordResetChallenge(
               role: $challengeRole, usercode: null, email: $challengeEmail, otp: $generatedOTP, knownIdentity: false));
           $_SESSION['changePasswordFormStatus'] = 'OTP_VERIFICATION_PENDING';
-          clearDatabaseRateLimit(
+
+          registerDatabaseRateLimitFailure(
             db2: $db2,
             actionKey: $passwordResetRequestRateLimitKey,
-            identityHash: $passwordResetRequestRateLimitIdentity
+            identityHash: $passwordResetRequestRateLimitIdentity,
+            maxAttempts: 4
           );
+
           setToast(message: 'If the account details match our records, an OTP has been sent to the registered email address.', type: 'success');
           redirectTo(url: './?stage=verifyOTP');
         }
