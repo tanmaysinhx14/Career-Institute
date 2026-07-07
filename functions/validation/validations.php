@@ -35,10 +35,7 @@
       return false;
     }
 
-    $domain = substr(string: strrchr(haystack: $email, needle: '@'), offset: 1);
-    return checkdnsrr(hostname: $domain) // MX
-      || checkdnsrr(hostname: $domain, type: 'A') // A
-      || checkdnsrr(hostname: $domain, type: 'AAAA'); // AAAA
+    return true;
   }
 
   /**

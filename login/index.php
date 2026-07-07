@@ -34,6 +34,15 @@
         break;
       }
 
+      $loginRateLimitIdentity = buildRequestRateLimitIdentity(extra: $loginRateLimitKey);
+      $rateLimitStatus = getDatabaseRateLimitStatus(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
+
+      if (($rateLimitStatus['limited'] ?? false) === true) {
+        $retryMinutes = max(1, (int)ceil(num: (int)($rateLimitStatus['retry_after'] ?? 0) / 60));
+        setToast(message: 'Too many login attempts. Please wait about ' . $retryMinutes . ' minutes.', type: 'danger');
+        break;
+      }
+
       if (!validateEmail(email: $enteredEmail)) {
         setToast(message: 'Invalid email or password.', type: 'danger');
         $emailValidationStatus = 'is-invalid';
@@ -48,19 +57,17 @@
         break;
       }
 
-      $loginRateLimitIdentity = buildRequestRateLimitIdentity(extra: $loginRateLimitKey);
-      $rateLimitStatus = getDatabaseRateLimitStatus(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
-
-      if (($rateLimitStatus['limited'] ?? false) === true) {
-        $retryMinutes = max(1, (int)ceil(num: (int)($rateLimitStatus['retry_after'] ?? 0) / 60));
-        setToast(message: 'Too many login attempts. Please wait about ' . $retryMinutes . ' minutes.', type: 'danger');
-        break;
-      }
-
       $roleMap = getRoleDatabaseMap(userRole: $userRole);
       $userRecord = fetchUserRecordByRoleAndLookup(db1: $db1, role: $userRole, lookupColumn: $roleMap['email_column'], lookupValue: $enteredEmail, db2: $db2);
 
+      // Security: Dummy hash evaluation to prevent user enumeration via timing side-channels.
+      // This forces the server to spend the same amount of time computing the hash
+      // regardless of whether the email was found in the database.
+      $dummyHash = '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi';
+
       if (is_null($userRecord)) {
+        password_verify(password: $enteredPassword, hash: $dummyHash);
+
         setToast(message: 'Invalid email or password.', type: 'danger');
         registerDatabaseRateLimitFailure(db2: $db2, actionKey: $loginRateLimitKey, identityHash: $loginRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
         $emailValidationStatus = 'is-invalid';
@@ -170,7 +177,7 @@
           redirectTo(url: './');
         }
         else {
-          $rememberMeDeviceRecord = fetchDeviceSessionRecord(db1: $db1, role: $rememberMeUserRole, usercode: $rememberMeUsercode, sessionID: $rememberMeSessionID, db2: $db2);
+          $rememberMeDeviceRecord = fetchDeviceSessionRecord(db1: $db1, userRole: $rememberMeUserRole, usercode: $rememberMeUsercode, sessionID: $rememberMeSessionID, db2: $db2);
 
           if (is_null(value: $rememberMeDeviceRecord) || !isDeviceSessionRecordValid(role: $rememberMeUserRole, deviceRecord: $rememberMeDeviceRecord, requireRememberMe: true)) {
             setToast(message: 'This account is already logged in elsewhere. Remember Me data cleared.', type: 'danger');

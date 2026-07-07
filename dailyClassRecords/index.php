@@ -482,8 +482,8 @@
                                 <div class="fs-sm"><?php echo escapeOutput(value: $displayDate); ?></div>
                               </td>
                             <td class="px-0 py-1 text-center">
-                              <span class="badge rounded-pill px-3 <?php echo $score['class']; ?>">
-                                <?php echo $score['label']; ?>
+                              <span class="badge rounded-pill px-3 <?php echo escapeOutput(value: $score['class']); ?>">
+                                <?php echo escapeOutput(value: $score['label']); ?>
                               </span>
                               <div class="text-body-tertiary fs-sm"><?php echo (int)$record['word_count']; ?> words</div>
                             </td>
@@ -868,8 +868,8 @@
                               <?php endif; ?>
                             </td>
                             <td class="py-3 text-center">
-                              <span class="badge rounded-pill px-3 <?php echo $score['class']; ?>">
-                                <?php echo $score['label']; ?>
+                              <span class="badge rounded-pill px-3 <?php echo escapeOutput(value: $score['class']); ?>">
+                                <?php echo escapeOutput(value: $score['label']); ?>
                               </span>
                               <div class="text-body-tertiary fs-sm mt-1"><?php echo (int)$record['word_count']; ?> words</div>
                             </td>
@@ -963,7 +963,7 @@
                           $pvScore = dcrGenuinenessScore(wordCount: (int)$pvRec['word_count']);
                           ?>
                           <tr>
-                            <td class="ps-3 py-2 fs-sm"><?php echo $pvRec['ts_display']; ?></td>
+                            <td class="ps-3 py-2 fs-sm"><?php echo escapeOutput(value: $pvRec['ts_display']); ?></td>
                             <td class="py-2">
                               <div class="fw-semibold fs-sm"><?php echo escapeOutput(value: dcrFormatBatchLabel(code: $pvRec['batch_code'])); ?></div>
                               <div class="text-body-secondary fs-sm"><?php echo escapeOutput(value: $pvRec['subject']); ?></div>
@@ -973,7 +973,7 @@
                               <div class="text-body-secondary fs-sm"><?php echo escapeOutput(value: $pvRec['topic']); ?></div>
                             </td>
                             <td class="py-2 text-center">
-                              <span class="badge rounded-pill fs-sm px-2 <?php echo $pvScore['class']; ?>"><?php echo $pvScore['label']; ?></span>
+                              <span class="badge rounded-pill fs-sm px-2 <?php echo escapeOutput(value: $pvScore['class']); ?>"><?php echo escapeOutput(value: $pvScore['label']); ?></span>
                             </td>
                             <td class="pe-3 py-2">
                               <?php if ($pvRec['payment_ref']): ?>
@@ -1007,7 +1007,7 @@
                           <div class="col-12 col-md-4">
                             <button type="submit" name="markRecordsPaid" class="btn btn-success w-100">
                               <span class="material-symbols-outlined align-middle" style="font-size:1rem;vertical-align:-2px">payments</span>
-                              Mark <?php echo $paymentPreviewStats['unpaid']; ?> Records as Paid
+                              Mark <?php echo escapeOutput(value: $paymentPreviewStats['unpaid']); ?> Records as Paid
                             </button>
                           </div>
                         </div>

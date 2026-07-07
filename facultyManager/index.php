@@ -229,7 +229,7 @@
                                 <div
                                   class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold"
                                   style="width:38px;height:38px;font-size:.85rem;flex-shrink:0;">
-                                  <?php echo strtoupper(string: substr(string: $record['faculty_name'] ?? '?', offset: 0, length: 1)); ?>
+                                  <?php echo strtoupper(string: $displayFacultyName); ?>
                                 </div>
                                 <div>
                                   <div class="fw-semibold lh-sm"><?php echo $displayFacultyName; ?></div>

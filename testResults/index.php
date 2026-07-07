@@ -360,7 +360,7 @@
                         <?php foreach ($testsForBatch as $test): ?>
                           <tr data-search-subject="<?php echo escapeOutput(value: strtolower(string: $test['subject'])); ?>"
                               data-search-chapter="<?php echo escapeOutput(value: strtolower(string: $test['chapter'])); ?>">
-                            <td class="ps-4 py-3 fs-sm"><?php echo date(format: 'd M Y', timestamp: strtotime(datetime: $test['test_date'])); ?></td>
+                            <td class="ps-4 py-3 fs-sm"><?php echo escapeOutput(value: date(format: 'd M Y', timestamp: strtotime(datetime: $test['test_date']))); ?></td>
                             <td class="py-3">
                               <div class="fw-semibold lh-sm"><?php echo escapeOutput(value: $test['subject']); ?></div>
                               <div class="text-body-secondary fs-xs"><?php echo escapeOutput(value: $test['chapter']); ?></div>

@@ -66,10 +66,6 @@
       }
     }
 
-    if (strlen(string: $secretKey) === 32) {
-      return $secretKey;
-    }
-
     return hash(algo: 'sha256', data: $secretKey, binary: true);
   }
 

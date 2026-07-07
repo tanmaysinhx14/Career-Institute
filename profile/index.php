@@ -63,7 +63,7 @@
 
           <?php endif; ?>
 
-          <div class="col-12 <?php echo $profileComplete ? 'col-lg-9' : ''; ?>">
+          <div class="col-12 <?= $profileComplete ? 'col-lg-9' : '' ?>">
             <!-- STUDENT: FIRST-TIME SETUP NOTICE -->
             <?php if (!$profileComplete): ?>
               <div class="alert bg-success-subtle border-0 border-start border-success border-5 mb-5" role="alert">
@@ -90,7 +90,7 @@
                         class="form-control bg-body"
                         type="text"
                         id="usercode"
-                        value="<?php echo escapeOutput(value: $userRecord['student_usercode'] ?? ''); ?>" disabled/>
+                        value="<?= escapeOutput(value: $userRecord['student_usercode'] ?? '') ?>" disabled/>
                     </div>
                   </div>
                   <div class="col-12 col-md-6">
@@ -100,7 +100,7 @@
                         class="form-control bg-body"
                         type="text"
                         id="email"
-                        value="<?php echo escapeOutput(value: $userRecord['student_email'] ?? ''); ?>" disabled/>
+                        value="<?= escapeOutput(value: $userRecord['student_email'] ?? '') ?>" disabled/>
                     </div>
                   </div>
                   <div class="col-12 col-md-6">
@@ -110,7 +110,7 @@
                         class="form-control bg-body"
                         type="text"
                         id="username"
-                        value="<?php echo isset($userRecord['student_username']) ? escapeOutput(value: $userRecord['student_username']) : 'Not set yet'; ?>" disabled/>
+                        value="<?php echo escapeOutput(value: $userRecord['student_username'] ?? 'Not set yet') ?>" disabled/>
                     </div>
                   </div>
                   <div class="col-12 col-md-6">
@@ -120,7 +120,7 @@
                         class="form-control bg-body"
                         type="text"
                         id="createdAt"
-                        value="<?php echo escapeOutput(value: $userRecord['student_account_creation_timestamp'] ?? ''); ?>" disabled/>
+                        value="<?= escapeOutput(value: $userRecord['student_account_creation_timestamp'] ?? '') ?>" disabled/>
                     </div>
                   </div>
                 </div>
@@ -131,7 +131,7 @@
             <div class="card border-start border-end border-primary-subtle border-3 shadow-light-lg mb-5" id="additional">
               <div class="card-header bg-primary-subtle">
                 <h4 class="mb-0">
-                  <?php echo $profileComplete ? 'Additional Information' : 'Profile Setup'; ?>
+                  <?= $profileComplete ? 'Additional Information' : 'Profile Setup' ?>
                 </h4>
                 <?php if ($profileComplete): ?>
                 <span class="text-muted small">
@@ -184,7 +184,7 @@
                             <input
                               class="form-control bg-body"
                               type="text"
-                              value="<?php echo escapeOutput(value: $userRecord['student_username'] ?? ''); ?>"
+                              value="<?= escapeOutput(value: $userRecord['student_username'] ?? '') ?>"
                               disabled/>
                           </label>
                           <div class="form-text text-muted mt-1">Username is permanent and cannot be changed.</div>
@@ -205,9 +205,9 @@
                           id="fatherName"
                           type="text"
                           name="fatherName"
-                          value="<?php echo escapeOutput(value: $userRecord['student_father_name'] ?? ''); ?>"
+                          value="<?= escapeOutput(value: $userRecord['student_father_name'] ?? '') ?>"
                           placeholder="Enter your Father's Name"
-                          <?php echo ($profileComplete && !$isProfileEditable) ? 'disabled' : 'required'; ?> />
+                          <?= ($profileComplete && !$isProfileEditable) ? 'disabled' : 'required' ?> />
                       </div>
                     </div>
                     <div class="col-12 col-md-6">
@@ -220,9 +220,9 @@
                           id="guardianName"
                           type="text"
                           name="guardianName"
-                          value="<?php echo escapeOutput(value: $userRecord['student_guardian_name'] ?? ''); ?>"
+                          value="<?= escapeOutput(value: $userRecord['student_guardian_name'] ?? '') ?>"
                           placeholder="Enter your Guardian's Name"
-                          <?php echo ($profileComplete && !$isProfileEditable) ? 'disabled' : 'required'; ?> />
+                          <?= ($profileComplete && !$isProfileEditable) ? 'disabled' : 'required' ?> />
                       </div>
                     </div>
                   </div>
@@ -233,9 +233,9 @@
                       <div class="col-auto">
                         <div class="form-group">
                           <button id="batchBtn" class="btn btn-primary dropdown-toggle mb-3" type="button" disabled>
-                            <?php echo isset($userRecord['student_batch_details']) ? escapeOutput(value: prettyPrintClassCode(code: $userRecord['student_batch_details'])) : 'Select Your Batch Details'; ?>
+                            <?= isset($userRecord['student_batch_details']) ? escapeOutput(value: prettyPrintClassCode(code: $userRecord['student_batch_details'])) : 'Select Your Batch Details' ?>
                           </button>
-                          <input type="hidden" name="batchDetails" value="<?php echo escapeOutput(value: $userRecord['student_batch_details'] ?? ''); ?>"/>
+                          <input type="hidden" name="batchDetails" value="<?= escapeOutput(value: $userRecord['student_batch_details'] ?? '') ?>"/>
                         </div>
                       </div>
                     </div>
@@ -246,7 +246,7 @@
                         <div class="form-group">
                           <p class="form-label">
                             Board of Education
-                            <?php echo $profileComplete ? '<span class="text-primary">(Batch Details can be changed now)</span>' : ''; ?>
+                            <?= $profileComplete ? '<span class="text-primary">(Batch Details can be changed now)</span>' : '' ?>
                           </p>
                           <button
                             id="boardBtn" class="btn btn-primary dropdown-toggle mb-3" type="button"
@@ -294,8 +294,8 @@
                         $js_pretty = json_encode(value: $prettyMap, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
                       ?>
                       <script>
-                        const ALL_BATCHES = <?php echo $js_batches; ?>;
-                        const PRETTY_BATCH_MAP = <?php echo $js_pretty; ?>;
+                        const ALL_BATCHES = <?= $js_batches ?>;
+                        const PRETTY_BATCH_MAP = <?= $js_pretty ?>;
 
                         function populateBatchMenu(filtered) {
                           const menu = document.getElementById('batchMenu');
@@ -360,9 +360,9 @@
                           id="schoolName"
                           type="text"
                           name="schoolName"
-                          value="<?php echo escapeOutput(value: $userRecord['student_school_name'] ?? ''); ?>"
+                          value="<?= escapeOutput(value: $userRecord['student_school_name'] ?? '') ?>"
                           placeholder="Enter your School Name"
-                          <?php echo ($profileComplete && !$isProfileEditable) ? 'disabled' : 'required'; ?> />
+                          <?= ($profileComplete && !$isProfileEditable) ? 'disabled' : 'required' ?> />
                       </div>
                     </div>
                     <div class="col-12 col-md-6">
@@ -373,15 +373,15 @@
                           id="studentBio"
                           type="text"
                           name="studentBio"
-                          value="<?php echo escapeOutput(value: $userRecord['student_bio'] ?? ''); ?>"
+                          value="<?= escapeOutput(value: $userRecord['student_bio'] ?? '') ?>"
                           placeholder="Enter something about you ..."
-                          <?php echo ($profileComplete && !$isProfileEditable) ? 'disabled' : ''; ?> />
+                          <?= ($profileComplete && !$isProfileEditable) ? 'disabled' : '' ?> />
                       </div>
                     </div>
                   </div>
 
                   <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
-                  <?php echo $profileAdditionalInfoFormStatus ?? null; ?>
+                  <?= $profileAdditionalInfoFormStatus ?? null ?>
 
                   <?php if (!$profileComplete): ?>
                     <button
@@ -422,7 +422,7 @@
                       <div class="row align-items-center">
                         <div class="col">
                           <p class="mb-3">E-Mail Notifications on
-                            <span class="text-primary"><?php echo escapeOutput(value: $_SESSION['email'] ?? ''); ?></span>
+                            <span class="text-primary"><?= escapeOutput(value: $_SESSION['email'] ?? '') ?></span>
                           </p>
                           <small class="text-gray-700">You will receive promotional messages/advertisements along with important security notifications regarding your account.</small>
                         </div>
@@ -435,13 +435,13 @@
                                 role="switch"
                                 id="emailNotifications"
                                 name="emailConfiguration"
-                                <?php echo (isset($userRecord['student_has_opted_email_communication']) && $userRecord['student_has_opted_email_communication'] === 1) ? 'checked' : ''; ?> />
+                                <?= (isset($userRecord['student_has_opted_email_communication']) && $userRecord['student_has_opted_email_communication'] === 1) ? 'checked' : '' ?> />
                             </label>
                           </div>
                         </div>
                       </div>
                       <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
-                      <?php echo $profileConfigurationFormStatus ?? null; ?>
+                      <?= $profileConfigurationFormStatus ?? null ?>
                       <button class="btn btn-sm btn-warning rounded-pill text-dark mt-5" type="submit" name="saveConfigurations">Save Configurations</button>
                     </div>
                   </form>
@@ -455,7 +455,7 @@
                 <div class="col">
                   <h4 class="mb-0">Active Sessions</h4>
                   <small class="text-muted">
-                    <?php echo count(value: $activeSessions); ?> device<?php echo count(value: $activeSessions) === 1 ? '' : 's'; ?> signed in
+                    <?= count(value: $activeSessions) ?> device<?= count(value: $activeSessions) === 1 ? '' : 's' ?> signed in
                   </small>
                 </div>
                 <?php if ($otherSessionsExist): ?>
@@ -488,33 +488,33 @@
                     $expiringSoon = $secondsToExpiry > 0 && $secondsToExpiry < 86400;
                     $icon = getDeviceIcon(deviceType: $session['device_type']);
                     ?>
-                    <div class="d-flex align-items-center gap-3 px-4 py-3 <?php echo $isCurrent ? 'bg-success bg-opacity-10' : ''; ?> border-bottom">
+                    <div class="d-flex align-items-center gap-3 px-4 py-3 <?= $isCurrent ? 'bg-success bg-opacity-10' : '' ?> border-bottom">
 
                       <div
                         class="d-flex align-items-center justify-content-center rounded-circle bg-light flex-shrink-0"
                         style="width: 38px; height: 38px;">
-                        <span class="material-symbols-outlined <?php echo $isCurrent ? 'text-success' : 'text-muted'; ?>">
-                          <?php echo escapeOutput(value: $icon); ?>
+                        <span class="material-symbols-outlined <?= $isCurrent ? 'text-success' : 'text-muted' ?>">
+                          <?= escapeOutput(value: $icon) ?>
                         </span>
                       </div>
 
                       <div class="flex-grow-1 min-width-0">
                         <div class="d-flex align-items-center gap-2 flex-wrap">
-                          <strong><?php echo escapeOutput(value: $session['browser']); ?> on <?php echo escapeOutput(value: $session['platform']); ?></strong>
+                          <strong><?= escapeOutput(value: $session['browser']) ?> on <?= escapeOutput(value: $session['platform']) ?></strong>
                           <?php if ($isCurrent): ?>
                             <span class="badge bg-success">This device</span>
                           <?php endif; ?>
                         </div>
                         <small class="text-muted d-block mt-1">
                           <i class="ti ti-map-pin"></i>
-                          <?php echo escapeOutput(value: $session['location'] ?? $session['ip_address']); ?>
+                          <?= escapeOutput(value: $session['location'] ?? $session['ip_address']) ?>
                           &nbsp;·&nbsp;
-                          <?php echo $isCurrent ? 'Active now' : 'Last active ' . escapeOutput(value: formatRelativeTime(timestamp: $session['created_at'])); ?>
+                          <?= $isCurrent ? 'Active now' : 'Last active ' . escapeOutput(value: formatRelativeTime(timestamp: $session['created_at'])) ?>
                           &nbsp;·&nbsp;
                           <?php if ($expiringSoon): ?>
-                            <span class="text-warning">Expires <?php echo escapeOutput(value: formatRelativeTime(timestamp: $session['expires_at'], isFuture: true)); ?></span>
+                            <span class="text-warning">Expires <?= escapeOutput(value: formatRelativeTime(timestamp: $session['expires_at'], isFuture: true)) ?></span>
                           <?php else: ?>
-                            <?php echo ((int)$session['remember_me'] === 1) ? 'Remembered · expires ' . escapeOutput(value: formatRelativeTime(timestamp: $session['expires_at'], isFuture: true)) : 'This session only'; ?>
+                            <?= ((int)$session['remember_me'] === 1) ? 'Remembered · expires ' . escapeOutput(value: formatRelativeTime(timestamp: $session['expires_at'], isFuture: true)) : 'This session only' ?>
                           <?php endif; ?>
                         </small>
                       </div>
@@ -524,7 +524,7 @@
                           method="POST" action="./" class="flex-shrink-0"
                           onsubmit="return confirm('Sign out this device? It will need to log in again.');">
                           <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
-                          <input type="hidden" name="target_session_id" value="<?php echo escapeOutput(value: $session['session_id']); ?>">
+                          <input type="hidden" name="target_session_id" value="<?= escapeOutput(value: $session['session_id']) ?>">
                           <button class="btn btn-sm btn-outline-danger" type="submit" name="revokeSession">Revoke</button>
                         </form>
                       <?php endif; ?>
@@ -605,7 +605,7 @@
             </div>
           <?php endif; ?>
 
-          <div class="col-12 <?php echo $profileComplete ? 'col-lg-9' : ''; ?>">
+          <div class="col-12 <?= $profileComplete ? 'col-lg-9' : '' ?>">
             <!-- FACULTY: FIRST-TIME SETUP NOTICE -->
             <?php if (!$profileComplete): ?>
               <div class="alert bg-success-subtle border-0 border-start border-success border-5 mb-5" role="alert">
@@ -631,7 +631,7 @@
                         class="form-control bg-body"
                         type="text"
                         id="usercode"
-                        value="<?php echo escapeOutput(value: $userRecord['faculty_usercode'] ?? ''); ?>"
+                        value="<?= escapeOutput(value: $userRecord['faculty_usercode'] ?? '') ?>"
                         disabled/>
                     </div>
                   </div>
@@ -642,7 +642,7 @@
                         class="form-control bg-body"
                         type="text"
                         id="email"
-                        value="<?php echo escapeOutput(value: $userRecord['faculty_email'] ?? ''); ?>"
+                        value="<?= escapeOutput(value: $userRecord['faculty_email'] ?? '') ?>"
                         disabled/>
                     </div>
                   </div>
@@ -653,7 +653,7 @@
                         class="form-control bg-body"
                         type="text"
                         id="username"
-                        value="<?php echo escapeOutput(value: $userRecord['faculty_username'] ?? ($profileComplete ? '—' : 'Not set yet')); ?>"
+                        value="<?= escapeOutput(value: $userRecord['faculty_username'] ?? ($profileComplete ? '—' : 'Not set yet')) ?>"
                         disabled/>
                     </div>
                   </div>
@@ -664,7 +664,7 @@
                         class="form-control bg-body"
                         type="text"
                         id="createdAt"
-                        value="<?php echo escapeOutput(value: $userRecord['faculty_account_creation_timestamp'] ?? ''); ?>"
+                        value="<?= escapeOutput(value: $userRecord['faculty_account_creation_timestamp'] ?? '') ?>"
                         disabled/>
                     </div>
                   </div>
@@ -735,9 +735,9 @@
                           id="facultyName"
                           type="text"
                           name="facultyName"
-                          value="<?php echo escapeOutput(value: $userRecord['faculty_name'] ?? ''); ?>"
+                          value="<?= escapeOutput(value: $userRecord['faculty_name'] ?? '') ?>"
                           placeholder="Enter your full name"
-                          <?php echo ($profileComplete && !$isProfileEditable) ? 'disabled' : 'required'; ?> />
+                          <?= ($profileComplete && !$isProfileEditable) ? 'disabled' : 'required' ?> />
                       </div>
                     </div>
                     <div class="col-12 col-md-6">
@@ -748,9 +748,9 @@
                           id="facultyBio"
                           type="text"
                           name="facultyBio"
-                          value="<?php echo escapeOutput(value: $userRecord['faculty_bio'] ?? ''); ?>"
+                          value="<?= escapeOutput(value: $userRecord['faculty_bio'] ?? '') ?>"
                           placeholder="Tell students something about yourself…"
-                          <?php echo ($profileComplete && !$isProfileEditable) ? 'disabled' : ''; ?> />
+                          <?= ($profileComplete && !$isProfileEditable) ? 'disabled' : '' ?> />
                       </div>
                     </div>
                   </div>
@@ -813,11 +813,11 @@
                         <tbody>
                           <?php foreach ($batchList as $index => $pair): ?>
                             <tr>
-                              <td><?php echo $index + 1; ?></td>
+                              <td><?= $index + 1 ?></td>
                               <td>
-                                <code><?php echo escapeOutput(value: prettyPrintClassCode(code: $pair['batch'] ?? '')); ?></code>
+                                <code><?= escapeOutput(value: prettyPrintClassCode(code: $pair['batch'] ?? '')) ?></code>
                               </td>
-                              <td><?php echo escapeOutput(value: $pair['subject'] ?? '—'); ?></td>
+                              <td><?= escapeOutput(value: $pair['subject'] ?? '—') ?></td>
                             </tr>
                           <?php endforeach; ?>
                         </tbody>
@@ -842,7 +842,7 @@
                         <div class="col">
                           <p class="mb-3">
                             E-Mail Notifications on
-                            <span class="text-primary"><?php echo escapeOutput(value: $_SESSION['email'] ?? ''); ?></span>
+                            <span class="text-primary"><?= escapeOutput(value: $_SESSION['email'] ?? '') ?></span>
                           </p>
                           <small class="text-gray-700">
                             You will receive important security notifications and platform announcements for your account.
@@ -856,7 +856,7 @@
                               role="switch"
                               id="emailNotifications"
                               name="emailConfiguration"
-                              <?php echo (isset($userRecord['faculty_has_opted_email_communication']) && $userRecord['faculty_has_opted_email_communication'] === 1) ? 'checked' : ''; ?> />
+                              <?= (isset($userRecord['faculty_has_opted_email_communication']) && $userRecord['faculty_has_opted_email_communication'] === 1) ? 'checked' : '' ?> />
                           </div>
                         </div>
                       </div>
@@ -879,7 +879,7 @@
                 <div class="col">
                   <h4 class="mb-0">Active Sessions</h4>
                   <small class="text-muted">
-                    <?php echo count(value: $activeSessions); ?> device<?php echo count(value: $activeSessions) === 1 ? '' : 's'; ?> signed in
+                    <?= count(value: $activeSessions) ?> device<?= count(value: $activeSessions) === 1 ? '' : 's' ?> signed in
                   </small>
                 </div>
                 <?php if ($otherSessionsExist): ?>
@@ -912,33 +912,33 @@
                     $expiringSoon = $secondsToExpiry > 0 && $secondsToExpiry < 86400;
                     $icon = getDeviceIcon(deviceType: $session['device_type']);
                     ?>
-                    <div class="d-flex align-items-center gap-3 px-4 py-3 <?php echo $isCurrent ? 'bg-success bg-opacity-10' : ''; ?> border-bottom">
+                    <div class="d-flex align-items-center gap-3 px-4 py-3 <?= $isCurrent ? 'bg-success bg-opacity-10' : '' ?> border-bottom">
 
                       <div
                         class="d-flex align-items-center justify-content-center rounded-circle bg-light flex-shrink-0"
                         style="width: 38px; height: 38px;">
-                        <span class="material-symbols-outlined <?php echo $isCurrent ? 'text-success' : 'text-muted'; ?>">
-                          <?php echo escapeOutput(value: $icon); ?>
+                        <span class="material-symbols-outlined <?= $isCurrent ? 'text-success' : 'text-muted' ?>">
+                          <?= escapeOutput(value: $icon) ?>
                         </span>
                       </div>
 
                       <div class="flex-grow-1 min-width-0">
                         <div class="d-flex align-items-center gap-2 flex-wrap">
-                          <strong><?php echo escapeOutput(value: $session['browser']); ?> on <?php echo escapeOutput(value: $session['platform']); ?></strong>
+                          <strong><?= escapeOutput(value: $session['browser']) ?> on <?= escapeOutput(value: $session['platform']) ?></strong>
                           <?php if ($isCurrent): ?>
                             <span class="badge bg-success">This device</span>
                           <?php endif; ?>
                         </div>
                         <small class="text-muted d-block mt-1">
                           <i class="ti ti-map-pin"></i>
-                          <?php echo escapeOutput(value: $session['location'] ?? $session['ip_address']); ?>
+                          <?= escapeOutput(value: $session['location'] ?? $session['ip_address']) ?>
                           &nbsp;·&nbsp;
-                          <?php echo $isCurrent ? 'Active now' : 'Last active ' . escapeOutput(value: formatRelativeTime(timestamp: $session['created_at'])); ?>
+                          <?= $isCurrent ? 'Active now' : 'Last active ' . escapeOutput(value: formatRelativeTime(timestamp: $session['created_at'])) ?>
                           &nbsp;·&nbsp;
                           <?php if ($expiringSoon): ?>
-                            <span class="text-warning">Expires <?php echo escapeOutput(value: formatRelativeTime(timestamp: $session['expires_at'], isFuture: true)); ?></span>
+                            <span class="text-warning">Expires <?= escapeOutput(value: formatRelativeTime(timestamp: $session['expires_at'], isFuture: true)) ?></span>
                           <?php else: ?>
-                            <?php echo ((int)$session['remember_me'] === 1) ? 'Remembered · expires ' . escapeOutput(value: formatRelativeTime(timestamp: $session['expires_at'], isFuture: true)) : 'This session only'; ?>
+                            <?= ((int)$session['remember_me'] === 1) ? 'Remembered · expires ' . escapeOutput(value: formatRelativeTime(timestamp: $session['expires_at'], isFuture: true)) : 'This session only' ?>
                           <?php endif; ?>
                         </small>
                       </div>
@@ -948,7 +948,7 @@
                           method="POST" action="./" class="flex-shrink-0"
                           onsubmit="return confirm('Sign out this device? It will need to log in again.');">
                           <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
-                          <input type="hidden" name="target_session_id" value="<?php echo escapeOutput(value: $session['session_id']); ?>">
+                          <input type="hidden" name="target_session_id" value="<?= escapeOutput(value: $session['session_id']) ?>">
                           <button class="btn btn-sm btn-outline-danger" type="submit" name="revokeSession">Revoke</button>
                         </form>
                       <?php endif; ?>
@@ -1038,7 +1038,7 @@
                         class="form-control bg-body"
                         type="text"
                         id="usercode"
-                        value="<?php echo escapeOutput(value: $userRecord['admin_usercode'] ?? ''); ?>"
+                        value="<?= escapeOutput(value: $userRecord['admin_usercode'] ?? '') ?>"
                         disabled/>
                     </div>
                   </div>
@@ -1049,7 +1049,7 @@
                           class="form-control bg-body"
                           type="text"
                           id="email"
-                          value="<?php echo escapeOutput(value: $userRecord['admin_email'] ?? ''); ?>"
+                          value="<?= escapeOutput(value: $userRecord['admin_email'] ?? '') ?>"
                           disabled/>
                     </div>
                   </div>
@@ -1060,7 +1060,7 @@
                           class="form-control bg-body"
                           type="text"
                           id="username"
-                          value="<?php echo escapeOutput(value: $userRecord['admin_username'] ?? ''); ?>"
+                          value="<?= escapeOutput(value: $userRecord['admin_username'] ?? '') ?>"
                           disabled/>
                     </div>
                   </div>
@@ -1071,7 +1071,7 @@
                         class="form-control bg-body"
                         type="text"
                         id="name"
-                        value="<?php echo escapeOutput(value: $userRecord['admin_name'] ?? ''); ?>" disabled/>
+                        value="<?= escapeOutput(value: $userRecord['admin_name'] ?? '') ?>" disabled/>
                     </div>
                   </div>
                   <div class="col-12">
@@ -1081,7 +1081,7 @@
                         class="form-control bg-body"
                         type="text"
                         id="bio"
-                        value="<?php echo escapeOutput(value: $userRecord['admin_bio'] ?? ''); ?>"
+                        value="<?= escapeOutput(value: $userRecord['admin_bio'] ?? '') ?>"
                         disabled/>
                     </div>
                   </div>
@@ -1104,7 +1104,7 @@
                       <div class="col">
                         <p class="mb-3">
                           E-Mail Notifications on
-                          <span class="text-primary"><?php echo escapeOutput(value: $_SESSION['email'] ?? ''); ?></span>
+                          <span class="text-primary"><?= escapeOutput(value: $_SESSION['email'] ?? '') ?></span>
                         </p>
                         <small class="text-gray-700">
                           You will receive important security notifications and platform announcements for your account.
@@ -1118,7 +1118,7 @@
                             role="switch"
                             id="emailNotifications"
                             name="emailConfiguration"
-                            <?php echo (isset($userRecord['admin_has_opted_email_communication']) && $userRecord['admin_has_opted_email_communication'] === 1) ? 'checked' : ''; ?> />
+                            <?= (isset($userRecord['admin_has_opted_email_communication']) && $userRecord['admin_has_opted_email_communication'] === 1) ? 'checked' : '' ?> />
                         </div>
                       </div>
                     </div>
@@ -1144,22 +1144,22 @@
                   <?php $isCurrent = checkForEquality(value1: $session['session_id'], value2: $_SESSION['sessionID'] ?? null, equalityType: 'strict'); ?>
                   <div class="list-group-item d-flex justify-content-between align-items-center mb-2">
                     <div>
-                      <strong><?php echo escapeOutput(value: $session['browser']); ?> on <?php echo escapeOutput(value: $session['platform']); ?></strong>
+                      <strong><?= escapeOutput(value: $session['browser']) ?> on <?= escapeOutput(value: $session['platform']) ?></strong>
                       <?php if ($isCurrent): ?>
                         <span class="badge bg-success ms-2">This device</span><?php endif; ?>
                       <br>
                       <small class="text-muted">
-                        <?php echo escapeOutput(value: $session['device_type']); ?> ·
-                        <?php echo escapeOutput(value: $session['ip_address']); ?> ·
-                        Created <?php echo escapeOutput(value: formatTimestampForDisplay(storedTimestamp: $session['created_at'])); ?> ·
-                        Expires <?php echo escapeOutput(value: formatTimestampForDisplay(storedTimestamp: $session['expires_at'])); ?>
-                        <?php echo ((int)$session['remember_me'] === 1) ? ' · Remembered' : ' · This session only'; ?>
+                        <?= escapeOutput(value: $session['device_type']) ?> ·
+                        <?= escapeOutput(value: $session['ip_address']) ?> ·
+                        Created <?= escapeOutput(value: formatTimestampForDisplay(storedTimestamp: $session['created_at'])) ?> ·
+                        Expires <?= escapeOutput(value: formatTimestampForDisplay(storedTimestamp: $session['expires_at'])) ?>
+                        <?= ((int)$session['remember_me'] === 1) ? ' · Remembered' : ' · This session only' ?>
                       </small>
                     </div>
                     <?php if (!$isCurrent): ?>
                       <form method="POST" action="./">
                         <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
-                        <input type="hidden" name="target_session_id" value="<?php echo escapeOutput(value: $session['session_id']); ?>">
+                        <input type="hidden" name="target_session_id" value="<?= escapeOutput(value: $session['session_id']) ?>">
                         <button class="btn btn-sm btn-outline-danger" type="submit" name="revokeSession">Revoke</button>
                       </form>
                     <?php endif; ?>

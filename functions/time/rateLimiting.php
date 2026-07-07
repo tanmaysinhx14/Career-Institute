@@ -6,10 +6,8 @@
   function buildRequestRateLimitIdentity(string $extra = ''): string {
     $environment = getUserLoginEnvironment();
     $ipAddress = (string)($environment['ip_address'] ?? 'Unknown');
-    $userAgent = (string)($environment['user_agent'] ?? 'Unknown');
-    $acceptLanguage = (string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
 
-    return hash(algo: 'sha256', data: strtolower(string: $ipAddress) . '|' . $userAgent . '|' . $acceptLanguage . '|' . $extra);
+    return hash(algo: 'sha256', data: strtolower(string: $ipAddress) . '|' . $extra);
   }
 
   /**

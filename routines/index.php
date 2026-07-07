@@ -187,7 +187,7 @@
           <div class="col-12 col-lg-8 col-md-10 px-5 py-8 text-center">
             <p class="mb-4 display-4 fw-bold">
               Routine Viewer
-              <span class="fs-3 mt-3">for <?php echo date(format: 'F') . ' ' . date(format: 'Y'); ?></span>
+              <span class="fs-3 mt-3">for <?php echo escapeOutput(value: date(format: 'F') . ' ' . date(format: 'Y')); ?></span>
             </p>
 
             <p class="my-5 mb-7 text-gray-800 fs-lg" style="max-width:48rem;">
@@ -254,7 +254,7 @@
           <div class="col-12 px-5 py-8">
             <p class="my-10 mb-4 display-4 fw-bold">
               Routine of <?php echo escapeOutput(value: prettyPrintClassCode(code: (string) $selectedBatch)); ?>
-              <span class="d-block fs-3 mt-3">for <?php echo date(format: 'F') . ' ' . date(format: 'Y'); ?></span>
+              <span class="d-block fs-3 mt-3">for <?php echo escapeOutput(value: date(format: 'F') . ' ' . date(format: 'Y')); ?></span>
             </p>
 
             <p class="my-5 mb-7 text-gray-800 fs-lg" style="max-width:48rem;">
@@ -304,7 +304,7 @@
         <div class="col-12 col-lg-8 col-md-10 px-8 py-8">
           <p class="mb-4 display-4 fw-bold text-center">
             Routine Viewer
-            <span class="fs-3 mt-3">for <?php echo date(format: 'F') . ' ' . date(format: 'Y'); ?></span>
+            <span class="fs-3 mt-3">for <?php echo escapeOutput(value: date(format: 'F') . ' ' . date(format: 'Y')); ?></span>
           </p>
 
           <p class="my-5 mb-7 text-gray-800 fs-lg" style="max-width:48rem;">

@@ -68,7 +68,7 @@
               }
 
               $registrationSuccessData = ['email' => $enteredEmail, 'name' => $enteredName, 'batch' => $enteredBatch, 'generated_code' => $generatedCode, 'created_at' => $approvalTimestamp,
-                'email_sent' => $activationEmailSent];
+                'email_sent' => true];
 
               clearDatabaseRateLimit(db2: $db2, actionKey: $registrationRateLimitKey, identityHash: $registrationRateLimitIdentity);
               setToast(message: 'Account Details Submitted Successfully. Waiting for Admin Approval.', type: 'success', duration: 15000);

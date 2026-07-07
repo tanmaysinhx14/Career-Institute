@@ -113,10 +113,10 @@
             <span
               class="material-symbols-outlined align-middle fs-sm"
               style="font-size:1.1rem;">
-              <?php echo $currentAppStatus['value'] === 'MAINTENANCE_MODE' ? 'build' : 'check_circle'; ?>
+              <?php echo escapeOutput(value: $currentAppStatus['value'] === 'MAINTENANCE_MODE' ? 'build' : 'check_circle'); ?>
             </span>
             App Status:
-            <?php echo $currentAppStatus['value'] === 'MAINTENANCE_MODE' ? 'Maintenance' : 'Deployed'; ?>
+            <?php echo escapeOutput(value: $currentAppStatus['value'] === 'MAINTENANCE_MODE' ? 'Maintenance' : 'Deployed'); ?>
           </button>
           <button
             type="button" class="btn btn-outline-secondary rounded-pill px-4"
@@ -517,7 +517,7 @@
       <div class="border rounded-3 px-3 py-3">
         <input
           class="form-check-input me-2" type="checkbox" id="appStatusToggle" name="appStatusToggle"
-          <?php echo $currentAppStatus['value'] === 'MAINTENANCE_MODE' ? 'checked' : ''; ?> />
+          <?php echo escapeOutput(value: $currentAppStatus['value'] === 'MAINTENANCE_MODE' ? 'checked' : ''); ?> />
         <label class="form-check-label fw-semibold" for="appStatusToggle">Maintenance Mode</label>
       </div>
     </div>

@@ -28,7 +28,7 @@
 
     if (!checkForEquality(value1: $selectedBatch, value2: null, equalityType: 'strict')) {
       $studentsInBatch = getStudentsUsingBatchcode(db1: $db1, selectedBatch: $selectedBatch, db2: $db2);
-
+      $validStudentCodes = array_column(array: $studentsInBatch, column_key: 'student_usercode');
       $batchAttendance = getBatchAttendance($db2, $selectedBatch, $batchAttendance);
     }
 
@@ -40,7 +40,6 @@
 
         $postBatch = normalizeInput(value: $_POST['attendance_batch'] ?? '');
         $postDate = normalizeInput(value: $_POST['attendance_date'] ?? '');
-        $presentCodes = array_values(array: array_map(callback: 'strval', array: (array)($_POST['present_students'] ?? [])));
         $timestamp = strtotime(datetime: $postDate . ' 00:00:00');
 
         if (!$timestamp || !$postBatch) {
@@ -55,6 +54,8 @@
           }
           else {
             $formattedTimestamp = formatTimestampForStorage(timestamp: $timestamp);
+            $rawPresentCodes = array_values(array: array_map(callback: 'strval', array: (array)($_POST['present_students'] ?? [])));
+            $presentCodes = array_values(array: array_intersect(array: $rawPresentCodes, arrays: $validStudentCodes));
             $attendanceValue = json_encode(value: $presentCodes);
 
             // Creates attendance record
@@ -73,7 +74,8 @@
 
         $postBatch = normalizeInput(value: $_POST['attendance_batch'] ?? '');
         $postId = isset($_POST['attendance_id']) ? (int)$_POST['attendance_id'] : 0;
-        $presentCodes = array_values(array: array_map(callback: 'strval', array: (array)($_POST['present_students'] ?? [])));
+        $rawPresentCodes = array_values(array: array_map(callback: 'strval', array: (array)($_POST['present_students'] ?? [])));
+        $presentCodes = array_values(array: array_intersect(array: $rawPresentCodes, arrays: $validStudentCodes));
         $attendanceValue = json_encode(value: $presentCodes);
 
         // Updates attendance record

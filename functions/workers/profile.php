@@ -223,9 +223,6 @@
               if ($isBatchEditable) {
                 $isProfileFormFieldsValidated = (validateRequiredFormFields(fields: [$updatedFatherName, $updatedGuardianName, $batchDetails, $updatedSchoolName]) && (in_array(needle: $batchDetails, haystack: $activeBatches, strict: true)));
               }
-              if ($isBatchEditable) {
-                $isProfileFormFieldsValidated = (validateRequiredFormFields(fields: [$updatedFatherName, $updatedGuardianName, $batchDetails, $updatedSchoolName]) && (in_array(needle: $batchDetails, haystack: $activeBatches, strict: true)));
-              }
               else {
                 $isProfileFormFieldsValidated = validateRequiredFormFields(fields: [$updatedFatherName, $updatedGuardianName, $updatedSchoolName]);
               }

@@ -145,15 +145,18 @@
 
   /**
    * @param PDO $db1
-   * @param string $role
+   * @param string $userRole
    * @param string $usercode
    * @param string $oldSessionID
    * @param string $newSessionID
    * @param PDO $db2
    * @return bool
    */
-  function rotateRememberMeSession(PDO $db1, string $role, string $usercode, string $oldSessionID, string $newSessionID, PDO $db2): bool {
-    $roleMap = getRoleDatabaseMap(userRole: $role);
+  function rotateRememberMeSession(PDO $db1, string $userRole, string $usercode, string $oldSessionID, string $newSessionID, PDO $db2): bool {
+    if (!isValidSqlIdentifier(identifier: $userRole)) {
+      return false;
+    }
+    $roleMap = getRoleDatabaseMap(userRole: $userRole);
 
     if (is_null(value: $roleMap)) {
       return false;
@@ -167,8 +170,8 @@
         $updateDevice = $db1->prepare(
           query: 'UPDATE ' . $roleMap['device_table'] . '
        SET ' . $roleMap['device_session_column'] . ' = :newSessionID,
-           ' . $role . '_session_creation_timestamp = :createdAt,
-           ' . $role . '_session_expire_timestamp = :expiresAt,
+           ' . $userRole . '_session_creation_timestamp = :createdAt,
+           ' . $userRole . '_session_expire_timestamp = :expiresAt,
            ' . $roleMap['remember_me_column'] . ' = :rememberMe
        WHERE ' . $roleMap['usercode_column'] . ' = :usercode
          AND ' . $roleMap['device_session_column'] . ' = :oldSessionID
@@ -240,14 +243,18 @@
 
   /**
    * @param PDO $db1
-   * @param string $role
+   * @param string $userRole
    * @param string $usercode
    * @param string $sessionID
    * @param PDO $db2
    * @return array|null
    */
-  function fetchDeviceSessionRecord(PDO $db1, string $role, string $usercode, string $sessionID, PDO $db2): ?array {
-    $roleMap = getRoleDatabaseMap(userRole: $role);
+  function fetchDeviceSessionRecord(PDO $db1, string $userRole, string $usercode, string $sessionID, PDO $db2): ?array {
+    if (!isValidSqlIdentifier(identifier: $userRole)) {
+      return null;
+    }
+
+    $roleMap = getRoleDatabaseMap(userRole: $userRole);
 
     if (is_null(value: $roleMap)) {
       return null;
@@ -321,15 +328,19 @@
 
   /**
    * @param PDO $db1
-   * @param string $role
+   * @param string $userRole
    * @param string $usercode
    * @param string $sessionID
    * @param bool $isRememberMe
    * @param PDO $db2
    * @return void
    */
-  function touchSessionActivity(PDO $db1, string $role, string $usercode, string $sessionID, bool $isRememberMe, PDO $db2): void {
-    $roleMap = getRoleDatabaseMap(userRole: $role);
+  function touchSessionActivity(PDO $db1, string $userRole, string $usercode, string $sessionID, bool $isRememberMe, PDO $db2): void {
+    if (!isValidSqlIdentifier(identifier: $userRole)) {
+      return;
+    }
+
+    $roleMap = getRoleDatabaseMap(userRole: $userRole);
     if (is_null(value: $roleMap)) return;
 
     $maxRetriesForTouchingSessionActivity = 3;
@@ -340,7 +351,7 @@
         if ($isRememberMe) {
           $stmt = $db1->prepare(
             query: 'UPDATE ' . $roleMap['device_table'] . '
-          SET ' . $role . '_last_activity_timestamp = :now
+          SET ' . $userRole . '_last_activity_timestamp = :now
           WHERE ' . $roleMap['usercode_column'] . ' = :usercode
             AND ' . $roleMap['device_session_column'] . ' = :sessionID
           LIMIT 1'
@@ -349,8 +360,8 @@
         else {
           $stmt = $db1->prepare(
             query: 'UPDATE ' . $roleMap['device_table'] . '
-          SET ' . $role . '_session_expire_timestamp = :expiry,
-              ' . $role . '_last_activity_timestamp = :now
+          SET ' . $userRole . '_session_expire_timestamp = :expiry,
+              ' . $userRole . '_last_activity_timestamp = :now
           WHERE ' . $roleMap['usercode_column'] . ' = :usercode
             AND ' . $roleMap['device_session_column'] . ' = :sessionID
           LIMIT 1'
@@ -416,14 +427,14 @@
       return false;
     }
 
-    $deviceRecord = fetchDeviceSessionRecord(db1: $db1, role: $role, usercode: $_SESSION['usercode'], sessionID: $_SESSION['sessionID'], db2: $db2);
+    $deviceRecord = fetchDeviceSessionRecord(db1: $db1, userRole: $role, usercode: $_SESSION['usercode'], sessionID: $_SESSION['sessionID'], db2: $db2);
 
     if (!isDeviceSessionRecordValid(role: $role, deviceRecord: $deviceRecord)) {
       return false;
     }
 
     $isRememberMe = (int) ($deviceRecord[$roleMap['remember_me_column']] ?? 0) === 1;
-    touchSessionActivity(db1: $db1, role: $role, usercode: $_SESSION['usercode'], sessionID: $_SESSION['sessionID'], isRememberMe: $isRememberMe, db2: $db2);
+    touchSessionActivity(db1: $db1, userRole: $role, usercode: $_SESSION['usercode'], sessionID: $_SESSION['sessionID'], isRememberMe: $isRememberMe, db2: $db2);
 
     return true;
   }
@@ -612,14 +623,18 @@
    * @return bool
    */
   function saveDeviceDetails(PDO $db1, string $userType, array $userData, string $rememberMePreference, string $generatedSessionID, PDO $db2): bool {
-    $role = match ($userType) {
+    $userRole = match ($userType) {
       'ST' => 'student',
       'FC' => 'faculty',
       'AD' => 'admin',
       default => null,
     };
 
-    $roleMap = !is_null(value: $role) ? getRoleDatabaseMap(userRole: $role) : null;
+    if (!isValidSqlIdentifier(identifier: $userRole)) {
+      return false;
+    }
+
+    $roleMap = !is_null(value: $userRole) ? getRoleDatabaseMap(userRole: $userRole) : null;
     if (is_null(value: $roleMap) || count(value: $userData) < 3) {
       return false;
     }
@@ -646,16 +661,16 @@
             $roleMap['id_column'],
             $roleMap['usercode_column'],
             $roleMap['email_column'],
-            $role . '_IP_address',
-            $role . '_browser',
-            $role . '_browser_version',
-            $role . '_platform',
-            $role . '_device_type',
-            $role . '_user_agent',
+            $userRole . '_IP_address',
+            $userRole . '_browser',
+            $userRole . '_browser_version',
+            $userRole . '_platform',
+            $userRole . '_device_type',
+            $userRole . '_user_agent',
             $roleMap['device_session_column'],
-            $role . '_session_creation_timestamp',
-            $role . '_session_expire_timestamp',
-            $role . '_last_activity_timestamp',
+            $userRole . '_session_creation_timestamp',
+            $userRole . '_session_expire_timestamp',
+            $userRole . '_last_activity_timestamp',
             $roleMap['remember_me_column'],
           ]) .
           ') VALUES (' .
@@ -719,7 +734,7 @@
             db2: $db2,
             errorCode: ERR_FUNC_DB_T_005,
             usercode: !empty($usercode) ? $usercode : null,
-            userRole: !empty($role) ? $role : null,
+            userRole: !empty($userRole) ? $userRole : null,
             url: getCurrentURL(),
             detail: 'Error saving device details: ' . $ex->getMessage()
           );
@@ -732,7 +747,7 @@
           db2: $db2,
           errorCode: ERR_FUNC_DB_T_006,
           usercode: !empty($usercode) ? $usercode : null,
-          userRole: !empty($role) ? $role : null,
+          userRole: !empty($userRole) ? $userRole : null,
           url: getCurrentURL(),
           detail: 'Error saving device details: Max retry attempts exhausted.'
         );
@@ -763,12 +778,12 @@
       return;
     }
 
-    $deviceRecord = fetchDeviceSessionRecord(db1: $db1, role: $role, usercode: $usercode, sessionID: $sessionID, db2: $db2);
+    $deviceRecord = fetchDeviceSessionRecord(db1: $db1, userRole: $role, usercode: $usercode, sessionID: $sessionID, db2: $db2);
 
     if ($deviceRecord && isDeviceSessionRecordValid(role: $role, deviceRecord: $deviceRecord, requireRememberMe: true)) {
       $rotatedSessionID = generateSessionID();
 
-      if (!rotateRememberMeSession(db1: $db1, role: $role, usercode: $usercode, oldSessionID: $sessionID, newSessionID: $rotatedSessionID, db2: $db2)) {
+      if (!rotateRememberMeSession(db1: $db1, userRole: $role, usercode: $usercode, oldSessionID: $sessionID, newSessionID: $rotatedSessionID, db2: $db2)) {
         deleteRememberMeData(db1: $db1, db2: $db2, role: $role, usercode: $usercode, sessionID: $sessionID);
         return;
       }

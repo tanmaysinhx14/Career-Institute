@@ -220,3 +220,11 @@
       return null;
     }
   }
+
+  function formatBatchLabel(string $code): string {
+    [$grade, $board, $stream] = array_pad(array: explode(separator: '-', string: $code, limit: 3), length: 3, value: 'NULL');
+    $roman = ['5' => 'V', '6' => 'VI', '7' => 'VII', '8' => 'VIII', '9' => 'IX', '10' => 'X', '11' => 'XI', '12' => 'XII'];
+    $gradeLabel = $roman[$grade] ?? $grade;
+    $streamLabel = ($stream && $stream !== 'NULL') ? ' (' . ucfirst(string: strtolower(string: $stream)) . ')' : '';
+    return $gradeLabel . ' ' . $board . $streamLabel;
+  }

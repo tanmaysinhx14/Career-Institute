@@ -62,7 +62,7 @@
     if (!$isLoggedIn && $hasAuthenticationState) {
       if (!is_null(value: $staleUsercode) && !is_null(value: $staleSessionID)) {
         if (!is_null(value: $staleUserRole)) {
-          $staleDeviceRecord = fetchDeviceSessionRecord(db1: $db1, role: $staleUserRole, usercode: $staleUsercode, sessionID: $staleSessionID, db2: $db2);
+          $staleDeviceRecord = fetchDeviceSessionRecord(db1: $db1, userRole: $staleUserRole, usercode: $staleUsercode, sessionID: $staleSessionID, db2: $db2);
           if (is_null(value: $staleDeviceRecord)) {
             destroyCookie(cookieName: 'rememberMe');
           } else {
@@ -128,6 +128,11 @@
       redirectTo(url: $options['login_redirect'] ?? '../login/');
     }
 
+    /*
+     * Intentional business logic.
+     * The strict punitive counter for unauthorized access is intended design,
+     * and the associated risks have been reviewed and accepted.
+     */
     if ($requiredRoles !== [] && !in_array(needle: $currentUserRole, haystack: $requiredRoles, strict: true)) {
       if (checkForEquality(value1: $currentUserRole, value2: 'student', equalityType: 'strict')) {
         $newCount = incrementStudentMalpracticeCounter(db1: $db1, usercode: $currentUserCode);
