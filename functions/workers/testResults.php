@@ -51,7 +51,7 @@
       $currentAttemptForComputingBatchRankTable <= $maxRetriesForComputingBatchRankTable;
       $currentAttemptForComputingBatchRankTable++) {
       try {
-        $stmt = $db2->prepare(
+        $computeBatchRankTable = $db2->prepare(
           query: "SELECT ts.student_usercode,
                          AVG(COALESCE(ts.marks_obtained, 0) / td.full_marks * 100) AS avg_pct,
                          COUNT(*) AS total_tests,
@@ -62,11 +62,11 @@
                    AND td.test_date BETWEEN :start AND :end
                  GROUP BY ts.student_usercode
                  ORDER BY avg_pct DESC");
-        $stmt->bindValue(param: ':batch', value: $batchCode);
-        $stmt->bindValue(param: ':start', value: $start);
-        $stmt->bindValue(param: ':end', value: $end);
-        $stmt->execute();
-        $rows = $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+        $computeBatchRankTable->bindValue(param: ':batch', value: $batchCode);
+        $computeBatchRankTable->bindValue(param: ':start', value: $start);
+        $computeBatchRankTable->bindValue(param: ':end', value: $end);
+        $computeBatchRankTable->execute();
+        $rows = $computeBatchRankTable->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
 
         // Split into eligible (met minimum attendance) and ineligible pools.
         // Ineligible students are ranked below all eligible ones, ordered
@@ -198,29 +198,29 @@
       try {
         $db2->beginTransaction();
 
-        $stmt = $db2->prepare(
+        $updateTestDefinitions = $db2->prepare(
           query: 'UPDATE test_definitions 
                   SET chapter = :chap, full_marks = :full, test_date = :date 
                   WHERE test_id = :id 
                     AND batch_code = :b
                   LIMIT 1');
-        $stmt->bindValue(param: ':chap', value: $chapter);
-        $stmt->bindValue(param: ':full', value: $fullMarks, type: PDO::PARAM_INT);
-        $stmt->bindValue(param: ':date', value: $testDate);
-        $stmt->bindValue(param: ':id', value: $testId, type: PDO::PARAM_INT);
-        $stmt->bindValue(param: ':b', value: $batchCode);
-        $stmt->execute();
+        $updateTestDefinitions->bindValue(param: ':chap', value: $chapter);
+        $updateTestDefinitions->bindValue(param: ':full', value: $fullMarks, type: PDO::PARAM_INT);
+        $updateTestDefinitions->bindValue(param: ':date', value: $testDate);
+        $updateTestDefinitions->bindValue(param: ':id', value: $testId, type: PDO::PARAM_INT);
+        $updateTestDefinitions->bindValue(param: ':b', value: $batchCode);
+        $updateTestDefinitions->execute();
 
-        $updateScore = $db2->prepare(
+        $updateTestScores = $db2->prepare(
           query: 'UPDATE test_scores SET marks_obtained = :marks, status = :status WHERE test_id = :tid AND student_usercode = :uc LIMIT 1');
 
         foreach ($allRosterUsercodes as $studentUsercode) {
           $hasMark = array_key_exists(key: $studentUsercode, array: $scores);
-          $updateScore->bindValue(param: ':marks', value: $hasMark ? min((float)$scores[$studentUsercode], (float)$fullMarks) : null, type: $hasMark ? PDO::PARAM_STR : PDO::PARAM_NULL);
-          $updateScore->bindValue(param: ':status', value: $hasMark ? 'present' : 'absent');
-          $updateScore->bindValue(param: ':tid', value: $testId, type: PDO::PARAM_INT);
-          $updateScore->bindValue(param: ':uc', value: $studentUsercode);
-          $updateScore->execute();
+          $updateTestScores->bindValue(param: ':marks', value: $hasMark ? min((float)$scores[$studentUsercode], (float)$fullMarks) : null, type: $hasMark ? PDO::PARAM_STR : PDO::PARAM_NULL);
+          $updateTestScores->bindValue(param: ':status', value: $hasMark ? 'present' : 'absent');
+          $updateTestScores->bindValue(param: ':tid', value: $testId, type: PDO::PARAM_INT);
+          $updateTestScores->bindValue(param: ':uc', value: $studentUsercode);
+          $updateTestScores->execute();
         }
 
         $db2->commit();
@@ -254,16 +254,16 @@
       $currentAttemptForDeletingTestDefinition++) {
       try {
         // ON DELETE CASCADE on test_scores handles child rows.
-        $stmt = $db2->prepare(
+        $deleteTestDefinitions = $db2->prepare(
           query: 'DELETE FROM test_definitions 
                   WHERE test_id = :id 
                     AND batch_code = :b
                   LIMIT 1');
-        $stmt->bindValue(param: ':id', value: $testId, type: PDO::PARAM_INT);
-        $stmt->bindValue(param: ':b', value: $batchCode, type: PDO::PARAM_STR);
-        $stmt->execute();
+        $deleteTestDefinitions->bindValue(param: ':id', value: $testId, type: PDO::PARAM_INT);
+        $deleteTestDefinitions->bindValue(param: ':b', value: $batchCode, type: PDO::PARAM_STR);
+        $deleteTestDefinitions->execute();
 
-        if ($stmt->rowCount() > 0) {
+        if ($deleteTestDefinitions->rowCount() > 0) {
           invalidateBatchRankCache(db2: $db2, batchCode: $batchCode);
           setToast(message: 'Test record deleted successfully.', type: 'success');
         } else {
@@ -307,21 +307,21 @@
       $currentAttemptForFetchingTestsForBatch <= $maxRetriesForFetchingTestsForBatch;
       $currentAttemptForFetchingTestsForBatch++) {
       try {
-        $sql = 'SELECT td.test_id, td.admin_usercode, td.batch_code, td.subject, td.chapter, td.full_marks, td.test_date, td.created_timestamp
+        $STMT_fetchTestsForBatch = 'SELECT td.test_id, td.admin_usercode, td.batch_code, td.subject, td.chapter, td.full_marks, td.test_date, td.created_timestamp
               FROM test_definitions td
               WHERE td.batch_code = :batch';
         if ($subject !== '') {
-          $sql .= ' AND td.subject = :subject';
+          $STMT_fetchTestsForBatch .= ' AND td.subject = :subject';
         }
-        $sql .= ' ORDER BY td.test_date DESC';
+        $STMT_fetchTestsForBatch .= ' ORDER BY td.test_date DESC';
 
-        $stmt = $db2->prepare(query: $sql);
-        $stmt->bindValue(param: ':batch', value: $batchCode);
+        $fetchTestsForBatch = $db2->prepare(query: $STMT_fetchTestsForBatch);
+        $fetchTestsForBatch->bindValue(param: ':batch', value: $batchCode);
         if ($subject !== '') {
-          $stmt->bindValue(param: ':subject', value: $subject);
+          $fetchTestsForBatch->bindValue(param: ':subject', value: $subject);
         }
-        $stmt->execute();
-        return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+        $fetchTestsForBatch->execute();
+        return $fetchTestsForBatch->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
@@ -363,11 +363,11 @@
       $currentAttemptForFetchingScoresForTests++) {
       try {
         $placeholders = implode(separator: ',', array: array_fill(start_index: 0, count: count(value: $testIds), value: '?'));
-        $stmt = $db2->prepare(query: "SELECT test_id, student_usercode, marks_obtained FROM test_scores WHERE test_id IN ($placeholders)");
-        $stmt->execute(params: array_values(array: $testIds));
+        $fetchScoresForTests = $db2->prepare(query: "SELECT test_id, student_usercode, marks_obtained FROM test_scores WHERE test_id IN ($placeholders)");
+        $fetchScoresForTests->execute(params: array_values(array: $testIds));
 
         $out = [];
-        foreach ($stmt->fetchAll(mode: PDO::FETCH_ASSOC) as $row) {
+        foreach ($fetchScoresForTests->fetchAll(mode: PDO::FETCH_ASSOC) as $row) {
           $out[(int)$row['test_id']][$row['student_usercode']] = $row['marks_obtained'] !== null ? (float)$row['marks_obtained'] : null;
         }
         return $out;
@@ -409,14 +409,14 @@
       $currentAttemptForFetchingFacultyTaughtBatches <= $maxRetriesForFetchingFacultyTaughtBatches;
       $currentAttemptForFetchingFacultyTaughtBatches++) {
       try {
-        $stmt = $db1->prepare(
+        $fetchFacultyTaughtBatches = $db1->prepare(
           query: 'SELECT faculty_batch_subject_map 
                 FROM faculty_configurations 
                 WHERE faculty_usercode = :uc 
                 LIMIT 1');
-        $stmt->bindValue(param: ':uc', value: $currentUsercode);
-        $stmt->execute();
-        $row = $stmt->fetch(mode: PDO::FETCH_ASSOC);
+        $fetchFacultyTaughtBatches->bindValue(param: ':uc', value: $currentUsercode);
+        $fetchFacultyTaughtBatches->execute();
+        $row = $fetchFacultyTaughtBatches->fetch(mode: PDO::FETCH_ASSOC);
         $pairs = json_decode(json: $row['faculty_batch_subject_map'] ?? '[]', associative: true) ?: [];
 
         $batches = [];
@@ -492,7 +492,7 @@
       $currentAttemptForFetchingStudentMonthlyTrend <= $maxRetriesForFetchingStudentMonthlyTrend;
       $currentAttemptForFetchingStudentMonthlyTrend++) {
       try {
-        $stmt = $db2->prepare(
+        $fetchStudentMonthlyTrend = $db2->prepare(
           query: "SELECT DATE_FORMAT(td.test_date, '%Y-%m') AS ym,
                          AVG(COALESCE(ts.marks_obtained, 0) / td.full_marks * 100) AS avg_pct
                   FROM test_scores ts
@@ -500,12 +500,12 @@
                   WHERE ts.student_usercode = :uc
                     AND td.test_date BETWEEN :start AND :end
                   GROUP BY ym");
-        $stmt->bindValue(param: ':uc', value: $studentUsercode);
-        $stmt->bindValue(param: ':start', value: $start);
-        $stmt->bindValue(param: ':end', value: $end);
-        $stmt->execute();
+        $fetchStudentMonthlyTrend->bindValue(param: ':uc', value: $studentUsercode);
+        $fetchStudentMonthlyTrend->bindValue(param: ':start', value: $start);
+        $fetchStudentMonthlyTrend->bindValue(param: ':end', value: $end);
+        $fetchStudentMonthlyTrend->execute();
 
-        foreach ($stmt->fetchAll(mode: PDO::FETCH_ASSOC) as $row) {
+        foreach ($fetchStudentMonthlyTrend->fetchAll(mode: PDO::FETCH_ASSOC) as $row) {
           if (!isset($skeleton[$row['ym']])) continue;
           $skeleton[$row['ym']] = ['pct' => $row['avg_pct'] !== null ? round(num: (float)$row['avg_pct'], precision: 1) : null];
         }
@@ -552,7 +552,7 @@
       $currentAttemptForFetchingStudentSubjectTrend <= $maxRetriesForFetchingStudentSubjectTrend;
       $currentAttemptForFetchingStudentSubjectTrend++) {
       try {
-        $stmt = $db2->prepare(
+        $fetchSubjectSubjectTrend = $db2->prepare(
           query: "SELECT td.subject,
                         DATE_FORMAT(td.test_date, '%Y-%m') AS ym,
                         AVG(COALESCE(ts.marks_obtained, 0) / td.full_marks * 100) AS avg_pct
@@ -562,13 +562,13 @@
                     AND td.test_date BETWEEN :start AND :end
                   GROUP BY td.subject, ym
                   ORDER BY ym");
-        $stmt->bindValue(param: ':uc', value: $studentUsercode);
-        $stmt->bindValue(param: ':start', value: $start);
-        $stmt->bindValue(param: ':end', value: $end);
-        $stmt->execute();
+        $fetchSubjectSubjectTrend->bindValue(param: ':uc', value: $studentUsercode);
+        $fetchSubjectSubjectTrend->bindValue(param: ':start', value: $start);
+        $fetchSubjectSubjectTrend->bindValue(param: ':end', value: $end);
+        $fetchSubjectSubjectTrend->execute();
 
         $out = [];
-        foreach ($stmt->fetchAll(mode: PDO::FETCH_ASSOC) as $row) {
+        foreach ($fetchSubjectSubjectTrend->fetchAll(mode: PDO::FETCH_ASSOC) as $row) {
           $out[$row['subject']][$row['ym']] = $row['avg_pct'] !== null ? round(num: (float)$row['avg_pct'], precision: 1) : null;
         }
         return $out;
@@ -686,11 +686,11 @@
       $currentAttemptForFetchingCachedBatchRankTable <= $maxRetriesForFetchingCachedBatchRankTable;
       $currentAttemptForFetchingCachedBatchRankTable++) {
       try {
-        $stmt = $db2->prepare(query: 'SELECT rank_data FROM class_rank_cache WHERE batch_code = :b AND academic_year_start = :y LIMIT 1');
-        $stmt->bindValue(param: ':b', value: $batchCode);
-        $stmt->bindValue(param: ':y', value: $academicYearStart, type: PDO::PARAM_INT);
-        $stmt->execute();
-        $row = $stmt->fetch(mode: PDO::FETCH_ASSOC);
+        $fetchCachedBatchRankTable = $db2->prepare(query: 'SELECT rank_data FROM class_rank_cache WHERE batch_code = :b AND academic_year_start = :y LIMIT 1');
+        $fetchCachedBatchRankTable->bindValue(param: ':b', value: $batchCode);
+        $fetchCachedBatchRankTable->bindValue(param: ':y', value: $academicYearStart, type: PDO::PARAM_INT);
+        $fetchCachedBatchRankTable->execute();
+        $row = $fetchCachedBatchRankTable->fetch(mode: PDO::FETCH_ASSOC);
         if ($row) return json_decode(json: $row['rank_data'], associative: true) ?: [];
 
         // Break the loop if the query succeeded but no cache was found, so it proceeds to compute.
@@ -727,14 +727,14 @@
     $computed = computeBatchRankTable(db2: $db2, batchCode: $batchCode, academicYearStart: $academicYearStart);
 
     try {
-      $stmt = $db2->prepare(
+      $insertCachedBatchRankTable = $db2->prepare(
         query: 'INSERT INTO class_rank_cache (batch_code, academic_year_start, rank_data)
             VALUES (:b, :y, :data)
             ON DUPLICATE KEY UPDATE rank_data = VALUES(rank_data), computed_at = CURRENT_TIMESTAMP');
-      $stmt->bindValue(param: ':b', value: $batchCode);
-      $stmt->bindValue(param: ':y', value: $academicYearStart, type: PDO::PARAM_INT);
-      $stmt->bindValue(param: ':data', value: json_encode(value: $computed));
-      $stmt->execute();
+      $insertCachedBatchRankTable->bindValue(param: ':b', value: $batchCode);
+      $insertCachedBatchRankTable->bindValue(param: ':y', value: $academicYearStart, type: PDO::PARAM_INT);
+      $insertCachedBatchRankTable->bindValue(param: ':data', value: json_encode(value: $computed));
+      $insertCachedBatchRankTable->execute();
     } catch (PDOException) {}
 
     return $computed;
@@ -748,16 +748,16 @@
       $currentAttemptForFetchingBatchTestsWithinYear <= $maxRetriesForFetchingBatchTestsWithinYear;
       $currentAttemptForFetchingBatchTestsWithinYear++) {
       try {
-        $stmt = $db2->prepare(
+        $fetchBatchTestsWithinYear = $db2->prepare(
           query: 'SELECT test_id, subject, chapter, full_marks, test_date
               FROM test_definitions
               WHERE batch_code = :batch AND test_date BETWEEN :start AND :end
               ORDER BY test_date');
-        $stmt->bindValue(param: ':batch', value: $batchCode);
-        $stmt->bindValue(param: ':start', value: $start);
-        $stmt->bindValue(param: ':end', value: $end);
-        $stmt->execute();
-        return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+        $fetchBatchTestsWithinYear->bindValue(param: ':batch', value: $batchCode);
+        $fetchBatchTestsWithinYear->bindValue(param: ':start', value: $start);
+        $fetchBatchTestsWithinYear->bindValue(param: ':end', value: $end);
+        $fetchBatchTestsWithinYear->execute();
+        return $fetchBatchTestsWithinYear->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {

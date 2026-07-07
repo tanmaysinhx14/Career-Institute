@@ -15,7 +15,7 @@
     $maxRetriesForFetchingActiveSessions = 3;
     for ($currentAttemptForFetchingActiveSessions = 1; $currentAttemptForFetchingActiveSessions <= $maxRetriesForFetchingActiveSessions; $currentAttemptForFetchingActiveSessions++) {
       try {
-        $stmt = $db->prepare(
+        $fetchActiveSessions = $db->prepare(
           query: 'SELECT ' . $roleMap['device_session_column'] . ' AS session_id,
               ' . $role . '_browser AS browser,
               ' . $role . '_platform AS platform,
@@ -28,9 +28,9 @@
       WHERE ' . $roleMap['usercode_column'] . ' = :usercode
       ORDER BY ' . $role . '_session_creation_timestamp DESC'
         );
-        $stmt->bindValue(param: ':usercode', value: $usercode);
-        $stmt->execute();
-        return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+        $fetchActiveSessions->bindValue(param: ':usercode', value: $usercode);
+        $fetchActiveSessions->execute();
+        return $fetchActiveSessions->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {

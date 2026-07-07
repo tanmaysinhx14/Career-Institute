@@ -1218,10 +1218,10 @@
     new Chart(document.getElementById('fChartTimeline'), {
       type: 'line',
       data: {
-        labels: <?php echo json_encode(value: array_keys(array: $fChartTimeline)); ?>,
+        labels: <?php echo json_encode(value: array_keys(array: $fChartTimeline), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
         datasets: [{
           label: 'Classes',
-          data:            <?php echo json_encode(value: array_values(array: $fChartTimeline)); ?>,
+          data:            <?php echo json_encode(value: array_values(array: $fChartTimeline), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
           borderColor: p[0], backgroundColor: p[0] + '1a',
           borderWidth: 2, pointRadius: 2, fill: true, tension: 0.35
         }]
@@ -1245,9 +1245,9 @@
     new Chart(document.getElementById('fChartSubjectBar'), {
       type: 'bar',
       data: {
-        labels: <?php echo json_encode(value: array_keys(array: $fChartSubject)); ?>,
+        labels: <?php echo json_encode(value: array_keys(array: $fChartSubject), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
         datasets: [{
-          data: <?php echo json_encode(value: array_values(array: $fChartSubject)); ?>,
+          data: <?php echo json_encode(value: array_values(array: $fChartSubject), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
           backgroundColor: p.map(c => c + '44'), borderColor: p, borderWidth: 2, borderRadius: 5
         }]
       },
@@ -1262,9 +1262,9 @@
     new Chart(document.getElementById('fChartBatchBar'), {
       type: 'bar',
       data: {
-        labels: <?php echo json_encode(value: array_keys(array: $fChartBatch)); ?>,
+        labels: <?php echo json_encode(value: array_keys(array: $fChartBatch), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
         datasets: [{
-          data: <?php echo json_encode(value: array_values(array: $fChartBatch)); ?>,
+          data: <?php echo json_encode(value: array_values(array: $fChartBatch), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
           backgroundColor: p.map(c => c + '44'), borderColor: p, borderWidth: 2, borderRadius: 5
         }]
       },
@@ -1278,9 +1278,9 @@
     new Chart(document.getElementById('fChartQuality'), {
       type: 'bar',
       data: {
-        labels: <?php echo json_encode(value: array_keys(array: $fChartQuality)); ?>,
+        labels: <?php echo json_encode(value: array_keys(array: $fChartQuality), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
         datasets: [{
-          data: <?php echo json_encode(value: array_values(array: $fChartQuality)); ?>,
+          data: <?php echo json_encode(value: array_values(array: $fChartQuality), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
           backgroundColor: [p[3] + 'cc', p[2] + 'cc', p[0] + 'cc', p[1] + 'cc', p[1]], borderRadius: 5
         }]
       },
@@ -1341,10 +1341,10 @@
   new Chart(document.getElementById('chartFacultyBar'), {
     type: 'bar',
     data: {
-      labels: <?php echo json_encode(value: array_keys(array: $chartFaculty)); ?>,
+      labels: <?php echo json_encode(value: array_keys(array: $chartFaculty), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
       datasets: [{
         label: 'Classes',
-        data:  <?php echo json_encode(value: array_values(array: $chartFaculty)); ?>,
+        data:  <?php echo json_encode(value: array_values(array: $chartFaculty), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
         backgroundColor: palette[0] + '33',
         borderColor: palette[0],
         borderWidth: 2,
@@ -1367,9 +1367,9 @@
   new Chart(document.getElementById('chartBatchDonut'), {
     type: 'doughnut',
     data: {
-      labels: <?php echo json_encode(value: array_keys(array: $chartBatch)); ?>,
+      labels: <?php echo json_encode(value: array_keys(array: $chartBatch), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
       datasets: [{
-        data:            <?php echo json_encode(value: array_values(array: $chartBatch)); ?>,
+        data:            <?php echo json_encode(value: array_values(array: $chartBatch), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
         backgroundColor: palette.map(c => c + 'cc'),
         borderColor: palette,
         borderWidth: 2,
@@ -1388,10 +1388,10 @@
   new Chart(document.getElementById('chartTimeline'), { // Line Chart: Timeline
     type: 'line',
     data: {
-      labels: <?php echo json_encode(value: array_keys(array: $chartTimeline)); ?>,
+      labels: <?php echo json_encode(value: array_keys(array: $chartTimeline), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
       datasets: [{
         label: 'Classes Logged',
-        data:  <?php echo json_encode(value: array_values(array: $chartTimeline)); ?>,
+        data:  <?php echo json_encode(value: array_values(array: $chartTimeline), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
         borderColor: palette[0],
         backgroundColor: palette[0] + '1a',
         borderWidth: 2,
@@ -1423,10 +1423,10 @@
   new Chart(document.getElementById('chartQuality'), {
     type: 'bar',
     data: {
-      labels: <?php echo json_encode(value: array_keys(array: $chartQuality)); ?>,
+      labels: <?php echo json_encode(value: array_keys(array: $chartQuality), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
       datasets: [{
         label: 'Entries',
-        data:  <?php echo json_encode(value: array_values(array: $chartQuality)); ?>,
+        data:  <?php echo json_encode(value: array_values(array: $chartQuality), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
         backgroundColor: [
           palette[3] + 'cc',   // <10   — Danger
           palette[2] + 'cc',   // 10-29 — Warning

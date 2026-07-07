@@ -1,28 +1,5 @@
 <?php
   /**
-   * @param array $rawPairs
-   * @param array $activeBatchlist
-   * @param array $activeSubjects
-   * @return array
-   */
-  function buildValidPairs(array $rawPairs, array $activeBatchlist, array $activeSubjects): array {
-    $validPairs = [];
-    $seenPairs = [];
-
-    foreach ($rawPairs as $pair) {
-      $b = normalizeInput(value: $pair['batch'] ?? null);
-      $s = normalizeInput(value: $pair['subject'] ?? null);
-      $key = $b . '|' . $s;
-
-      if (in_array(needle: $b, haystack: $activeBatchlist, strict: true) && in_array(needle: $s, haystack: $activeSubjects, strict: true) && !isset($seenPairs[$key])) {
-        $seenPairs[$key] = true;
-        $validPairs[] = ['batch' => $b, 'subject' => $s];
-      }
-    }
-    return $validPairs;
-  }
-
-  /**
    * Fetch all faculty records for management.
    *
    * @param PDO $db
@@ -94,9 +71,9 @@
    */
   function isFacultyEmailDuplicate(PDO $db, PDO $db2, string $email, int $excludeId): bool {
     try {
-      $stmt = $db->prepare(query: "SELECT 1 FROM faculty_details WHERE faculty_email = :email AND faculty_id != :id LIMIT 1");
-      $stmt->execute(params: ['email' => $email, 'id' => $excludeId]);
-      return (bool)$stmt->fetchColumn();
+      $checkForDuplicateFacultyEmail = $db->prepare(query: "SELECT 1 FROM faculty_details WHERE faculty_email = :email AND faculty_id != :id LIMIT 1");
+      $checkForDuplicateFacultyEmail->execute(params: ['email' => $email, 'id' => $excludeId]);
+      return (bool)$checkForDuplicateFacultyEmail->fetchColumn();
     }
     catch (PDOException $ex) {
       logAppError(
@@ -126,9 +103,9 @@
     }
 
     try {
-      $stmt = $db->prepare(query: "SELECT 1 FROM faculty_details WHERE faculty_username = :username AND faculty_id != :id LIMIT 1");
-      $stmt->execute(params: ['username' => $username, 'id' => $excludeId]);
-      return (bool)$stmt->fetchColumn();
+      $checkForDuplicateFacultyUsername = $db->prepare(query: "SELECT 1 FROM faculty_details WHERE faculty_username = :username AND faculty_id != :id LIMIT 1");
+      $checkForDuplicateFacultyUsername->execute(params: ['username' => $username, 'id' => $excludeId]);
+      return (bool)$checkForDuplicateFacultyUsername->fetchColumn();
     }
     catch (PDOException $ex) {
       logAppError(

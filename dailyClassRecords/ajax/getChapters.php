@@ -16,15 +16,15 @@
   }
 
   try {
-    $stmt = $db1->prepare(
+    $fetchFacultyBatchSubjectMap = $db1->prepare(
       query: 'SELECT faculty_batch_subject_map 
               FROM faculty_configurations 
               WHERE faculty_usercode = :uc 
               LIMIT 1'
     );
-    $stmt->bindValue(param: ':uc', value: $currentUsercode);
-    $stmt->execute();
-    $row = $stmt->fetch(mode: PDO::FETCH_ASSOC);
+    $fetchFacultyBatchSubjectMap->bindValue(param: ':uc', value: $currentUsercode);
+    $fetchFacultyBatchSubjectMap->execute();
+    $row = $fetchFacultyBatchSubjectMap->fetch(mode: PDO::FETCH_ASSOC);
     $rawPairs = json_decode(json: $row['faculty_batch_subject_map'] ?? '[]', associative: true) ?: [];
   }
   catch (PDOException) {
@@ -46,20 +46,21 @@
   }
 
   try {
-    $STMT = 'SELECT DISTINCT chapter
-               FROM class_records
-               WHERE faculty_usercode = :uc
-                 AND batch_code       = :batch
-                 AND subject          = :subj
-               ORDER BY record_timestamp DESC
-               LIMIT 15';
-    $fetch = $db2->prepare(query: $STMT);
-    $fetch->bindValue(param: ':uc', value: $currentUsercode);
-    $fetch->bindValue(param: ':batch', value: $batchCode);
-    $fetch->bindValue(param: ':subj', value: $subject);
-    $fetch->execute();
+    $fetchDistinctClassRecords = $db2->prepare(
+      query: 'SELECT DISTINCT chapter
+              FROM class_records
+              WHERE faculty_usercode = :uc
+                AND batch_code       = :batch
+                AND subject          = :subj
+              ORDER BY record_timestamp DESC
+              LIMIT 15'
+    );
+    $fetchDistinctClassRecords->bindValue(param: ':uc', value: $currentUsercode);
+    $fetchDistinctClassRecords->bindValue(param: ':batch', value: $batchCode);
+    $fetchDistinctClassRecords->bindValue(param: ':subj', value: $subject);
+    $fetchDistinctClassRecords->execute();
 
-    echo json_encode(value: $fetch->fetchAll(mode: PDO::FETCH_COLUMN));
+    echo json_encode(value: $fetchDistinctClassRecords->fetchAll(mode: PDO::FETCH_COLUMN));
   }
   catch (PDOException) {
     echo json_encode(value: []);

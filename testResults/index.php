@@ -698,7 +698,7 @@
       new Chart(document.getElementById('monthlyTrendChart'), {
         type: 'line',
         data: {
-          labels: <?php echo json_encode(value: $mLabels); ?>,
+          labels: <?php echo json_encode(value: $mLabels, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
           datasets: [{
             label: 'Average %',
             data: [<?php echo implode(separator: ',', array: $mSafeData); ?>],
@@ -721,7 +721,7 @@
       new Chart(document.getElementById('classComparisonChart'), {
         type: 'bar',
         data: {
-          labels: <?php echo json_encode(value: $cSubjects); ?>,
+          labels: <?php echo json_encode(value: $cSubjects, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
           datasets: [
             {label: 'You', data: [<?php echo implode(separator: ',', array: $cSafeSelf); ?>], backgroundColor: p[0]},
             {label: 'Class Avg', data: [<?php echo implode(separator: ',', array: $cSafeClass); ?>], backgroundColor: p[2]}
@@ -732,10 +732,10 @@
 
       // Client-side filtering via matrixScopeToggle is for UX, not security.
       // Full matrix exposure to the browser is a documented feature requirement for batch transparency.
-      const BATCH_TESTS = <?php echo json_encode(value: $batchTests); ?>;
-      const BATCH_ROSTER = <?php echo json_encode(value: array_values(array: $batchRoster)); ?>;
-      const SCORE_MATRIX = <?php echo json_encode(value: $batchScoreMatrix); ?>;
-      const CURRENT_USERCODE = <?php echo json_encode(value: $_SESSION['usercode']); ?>;
+      const BATCH_TESTS = <?php echo json_encode(value: $batchTests, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+      const BATCH_ROSTER = <?php echo json_encode(value: array_values(array: $batchRoster), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+      const SCORE_MATRIX = <?php echo json_encode(value: $batchScoreMatrix, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+      const CURRENT_USERCODE = <?php echo json_encode(value: $_SESSION['usercode'], flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
 
       function escM(str) {
         return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
@@ -829,8 +829,8 @@
       }
     ?>
 
-    const subjLabels = <?php echo json_encode(value: $sLabels); ?>;
-    const baseDatasets = <?php echo json_encode(value: $chartDatasets); ?>;
+    const subjLabels = <?php echo json_encode(value: $sLabels, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+    const baseDatasets = <?php echo json_encode(value: $chartDatasets, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
 
     const datasets = baseDatasets.map(ds => {
       ds.borderColor = p[ds.colorIndex % p.length];

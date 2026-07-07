@@ -12,27 +12,6 @@
   }
 
   /**
-   * @param array $raw
-   * @param array $activeBatches
-   * @param array $activeSubjects
-   * @return array
-   */
-  function dcrBuildValidPairs(array $raw, array $activeBatches, array $activeSubjects): array {
-    $valid = [];
-    $seen = [];
-    foreach ($raw as $pair) {
-      $b = normalizeInput(value: $pair['batch'] ?? null);
-      $s = normalizeInput(value: $pair['subject'] ?? null);
-      $k = "$b|$s";
-      if (in_array(needle: $b, haystack: $activeBatches, strict: true) && in_array(needle: $s, haystack: $activeSubjects, strict: true) && !isset($seen[$k])) {
-        $seen[$k] = true;
-        $valid[] = ['batch' => $b, 'subject' => $s];
-      }
-    }
-    return $valid;
-  }
-
-  /**
    * @param int $wordCount
    * @return string[]
    */
@@ -74,7 +53,7 @@
         $pairsRow = $fetchAssignedPairs->fetch(mode: PDO::FETCH_ASSOC);
         $rawPairs = json_decode(json: $pairsRow['faculty_batch_subject_map'] ?? '[]', associative: true) ?: [];
 
-        return dcrBuildValidPairs(raw: $rawPairs, activeBatches: $activeBatches, activeSubjects: $activeSubjects);
+        return buildValidPairs(rawPairs: $rawPairs, activeBatchlist: $activeBatches, activeSubjects: $activeSubjects);
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {

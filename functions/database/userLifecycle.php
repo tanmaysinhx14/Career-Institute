@@ -44,25 +44,25 @@
         $db1Started = true;
 
         foreach ($db1Tables as $table) {
-          $stmt = $db1->prepare(query: "DELETE FROM `$table` WHERE `{$roleMap['usercode_column']}` = :usercode");
-          $stmt->bindValue(param: ':usercode', value: $usercode);
-          $stmt->execute();
+          $clearMultipleRecordsFromDB1Tables = $db1->prepare(query: "DELETE FROM `$table` WHERE `{$roleMap['usercode_column']}` = :usercode");
+          $clearMultipleRecordsFromDB1Tables->bindValue(param: ':usercode', value: $usercode);
+          $clearMultipleRecordsFromDB1Tables->execute();
         }
 
-        $stmt = $db1->prepare(query: "DELETE FROM `{$roleMap['details_table']}` WHERE `{$roleMap['usercode_column']}` = :usercode LIMIT 1");
-        $stmt->bindValue(param: ':usercode', value: $usercode);
-        $stmt->execute();
+        $clearMultipleRecordsFromDB1Table = $db1->prepare(query: "DELETE FROM `{$roleMap['details_table']}` WHERE `{$roleMap['usercode_column']}` = :usercode LIMIT 1");
+        $clearMultipleRecordsFromDB1Table->bindValue(param: ':usercode', value: $usercode);
+        $clearMultipleRecordsFromDB1Table->execute();
 
         if (!empty($db2Statements)) {
           $db2->beginTransaction();
           $db2Started = true;
 
           foreach ($db2Statements as $statementData) {
-            $stmt = $db2->prepare(query: $statementData['query']);
+            $clearMultipleRecordsFromDB2Tables = $db2->prepare(query: $statementData['query']);
             foreach ($statementData['params'] as $paramName) {
-              $stmt->bindValue(param: $paramName, value: $usercode);
+              $clearMultipleRecordsFromDB2Tables->bindValue(param: $paramName, value: $usercode);
             }
-            $stmt->execute();
+            $clearMultipleRecordsFromDB2Tables->execute();
           }
         }
 

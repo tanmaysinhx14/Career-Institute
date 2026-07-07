@@ -2,16 +2,13 @@
   $functionsRoot = __DIR__ . '/../functions';
 
   require_once $functionsRoot . '/database/database.php';
-
   require_once $functionsRoot . '/security/encryption.php';
+
   loadEnv(filePath: __DIR__ . '/../credentials.env');
 
   require_once $functionsRoot . '/utility/errorLogger.php';
-
   require_once $functionsRoot . '/utility/utilities.php';
-
   require_once $functionsRoot . '/cron/cron.php';
-
 
   echo "[START] Cron started at " . date(format: 'Y-m-d H:i:s') . PHP_EOL;
 
@@ -22,14 +19,15 @@
 
   if ($db1 instanceof PDO) {
     $fetchExpired = $db1->prepare(
-      query: 'SELECT sc.student_usercode
+      query: 'SELECT sc.student_usercode, st.student_account_deactivation_timestamp
               FROM student_configurations sc
               INNER JOIN student_timestamps st
               ON sc.student_usercode COLLATE utf8mb4_unicode_ci = st.student_usercode COLLATE utf8mb4_unicode_ci
               WHERE sc.student_account_activation_status = 0
               AND st.student_account_deactivation_timestamp != :sentinel'
     );
-    $fetchExpired->bindValue(param: ':sentinel', value: '01/01/2000 00:00:00');
+
+    $fetchExpired->bindValue(param: ':sentinel', value: '2000-01-01 00:00:00');
     $fetchExpired->execute();
 
     $candidates = $fetchExpired->fetchAll(mode: PDO::FETCH_ASSOC);
@@ -37,21 +35,7 @@
     foreach ($candidates as $candidate) {
       $usercode = $candidate['student_usercode'];
 
-      $fetchTimestamp = $db1->prepare(
-        query: 'SELECT student_account_deactivation_timestamp
-                FROM student_timestamps
-                WHERE student_usercode = :usercode
-                LIMIT 1'
-      );
-      $fetchTimestamp->bindValue(param: ':usercode', value: $usercode);
-      $fetchTimestamp->execute();
-      $row = $fetchTimestamp->fetch(mode: PDO::FETCH_ASSOC);
-
-      if (!$row) {
-        continue;
-      }
-
-      if (getSecondsPassed(inputTimestamp: $row['student_account_deactivation_timestamp']) <= 2592000) {
+      if (getSecondsPassed(inputTimestamp: $candidate['student_account_deactivation_timestamp']) <= 2592000) {
         continue;
       }
 
@@ -98,4 +82,4 @@
   }
 
   echo "[END] Cron finished at " . date(format: 'Y-m-d H:i:s') .
-       " | Students deleted: $deletedCount" . PHP_EOL;
+    " | Students deleted: $deletedCount" . PHP_EOL;

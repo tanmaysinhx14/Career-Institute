@@ -117,7 +117,7 @@
 
     echo '<script>
       setTimeout(function () {
-        window.location.href = ' . json_encode(value: $safeUrl) . ';
+        window.location.href = ' . json_encode(value: $safeUrl, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ';
       }, ' . ($duration * 1000) . ')
     </script>';
     exit;
@@ -219,4 +219,27 @@
     $gradeLabel = $roman[$grade] ?? $grade;
     $streamLabel = ($stream && $stream !== 'NULL') ? ' (' . ucfirst(string: strtolower(string: $stream)) . ')' : '';
     return $gradeLabel . ' ' . $board . $streamLabel;
+  }
+
+  /**
+   * @param array $rawPairs
+   * @param array $activeBatchlist
+   * @param array $activeSubjects
+   * @return array
+   */
+  function buildValidPairs(array $rawPairs, array $activeBatchlist, array $activeSubjects): array {
+    $validPairs = [];
+    $seenPairs = [];
+
+    foreach ($rawPairs as $pair) {
+      $b = normalizeInput(value: $pair['batch'] ?? null);
+      $s = normalizeInput(value: $pair['subject'] ?? null);
+      $key = $b . '|' . $s;
+
+      if (in_array(needle: $b, haystack: $activeBatchlist, strict: true) && in_array(needle: $s, haystack: $activeSubjects, strict: true) && !isset($seenPairs[$key])) {
+        $seenPairs[$key] = true;
+        $validPairs[] = ['batch' => $b, 'subject' => $s];
+      }
+    }
+    return $validPairs;
   }

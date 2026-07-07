@@ -35,10 +35,10 @@
          $currentAttemptForFetchingDatabaseRateLimitStatus++) {
       try {
         $limiterKey = getRateLimitRecordKey(actionKey: $actionKey, identityHash: $identityHash);
-        $stmt = $db2->prepare(query: 'SELECT attempts, window_started_at, blocked_until FROM app_rate_limits WHERE limiter_key = :limiter_key LIMIT 1');
-        $stmt->bindValue(param: ':limiter_key', value: $limiterKey);
-        $stmt->execute();
-        $record = $stmt->fetch(mode: PDO::FETCH_ASSOC) ?: null;
+        $clearDatabaseRateLimitStatus = $db2->prepare(query: 'SELECT attempts, window_started_at, blocked_until FROM app_rate_limits WHERE limiter_key = :limiter_key LIMIT 1');
+        $clearDatabaseRateLimitStatus->bindValue(param: ':limiter_key', value: $limiterKey);
+        $clearDatabaseRateLimitStatus->execute();
+        $record = $clearDatabaseRateLimitStatus->fetch(mode: PDO::FETCH_ASSOC) ?: null;
 
         if (is_null(value: $record)) {
           return ['limited' => false, 'retry_after' => 0, 'attempts' => 0, 'max_attempts' => $maxAttempts];
@@ -106,10 +106,10 @@
         $attempts = 1;
         $windowStartedAtStored = $nowStored;
 
-        $stmt = $db2->prepare(query: 'SELECT attempts, window_started_at, blocked_until FROM app_rate_limits WHERE limiter_key = :limiter_key LIMIT 1');
-        $stmt->bindValue(param: ':limiter_key', value: $limiterKey);
-        $stmt->execute();
-        $record = $stmt->fetch(mode: PDO::FETCH_ASSOC) ?: null;
+        $registerDatabaseRateLimitFailure = $db2->prepare(query: 'SELECT attempts, window_started_at, blocked_until FROM app_rate_limits WHERE limiter_key = :limiter_key LIMIT 1');
+        $registerDatabaseRateLimitFailure->bindValue(param: ':limiter_key', value: $limiterKey);
+        $registerDatabaseRateLimitFailure->execute();
+        $record = $registerDatabaseRateLimitFailure->fetch(mode: PDO::FETCH_ASSOC) ?: null;
 
         if (!is_null(value: $record)) {
           $blockedUntil = parseStoredTimestamp(inputTimestamp: $record['blocked_until'] ?? null);
@@ -192,9 +192,9 @@
       $currentAttemptForClearingDatabaseRateLimit <= $maxRetriesForClearingDatabaseRateLimit;
       $currentAttemptForClearingDatabaseRateLimit++) {
       try {
-        $stmt = $db2->prepare(query: 'DELETE FROM app_rate_limits WHERE limiter_key = :limiter_key LIMIT 1');
-        $stmt->bindValue(param: ':limiter_key', value: getRateLimitRecordKey(actionKey: $actionKey, identityHash: $identityHash));
-        $stmt->execute();
+        $clearDatabaseRateLimit = $db2->prepare(query: 'DELETE FROM app_rate_limits WHERE limiter_key = :limiter_key LIMIT 1');
+        $clearDatabaseRateLimit->bindValue(param: ':limiter_key', value: getRateLimitRecordKey(actionKey: $actionKey, identityHash: $identityHash));
+        $clearDatabaseRateLimit->execute();
 
         return;
       }
@@ -249,10 +249,10 @@
       $currentAttemptForCheckingDatabaseColumnExists <= $maxRetriesForCheckingDatabaseColumnExists;
       $currentAttemptForCheckingDatabaseColumnExists++) {
       try {
-        $stmt = $db1->prepare(query: 'SHOW COLUMNS FROM `' . $table . '` LIKE :column');
-        $stmt->bindValue(param: ':column', value: $cname);
-        $stmt->execute();
-        $cache[$cacheKey] = $stmt->fetch(mode: PDO::FETCH_ASSOC) !== false;
+        $checkDatabaseColumnExists = $db1->prepare(query: 'SHOW COLUMNS FROM `' . $table . '` LIKE :column');
+        $checkDatabaseColumnExists->bindValue(param: ':column', value: $cname);
+        $checkDatabaseColumnExists->execute();
+        $cache[$cacheKey] = $checkDatabaseColumnExists->fetch(mode: PDO::FETCH_ASSOC) !== false;
         return $cache[$cacheKey];
       }
       catch (PDOException $ex) {
@@ -306,13 +306,13 @@
       $currentAttemptForFetchingUserTimestampRateLimitStatus <= $maxRetriesForFetchingUserTimestampRateLimitStatus;
       $currentAttemptForFetchingUserTimestampRateLimitStatus++) {
       try {
-        $stmt = $db1->prepare(query: 'SELECT `' . $cname . '` AS rate_limit_timestamp
+        $fetchUserTimestampRateLimitStatus = $db1->prepare(query: 'SELECT `' . $cname . '` AS rate_limit_timestamp
          FROM `' . $roleMap['timestamps_table'] . '`
          WHERE `' . $roleMap['usercode_column'] . '` = :usercode
          LIMIT 1');
-        $stmt->bindValue(param: ':usercode', value: $usercode);
-        $stmt->execute();
-        $timestamp = $stmt->fetchColumn();
+        $fetchUserTimestampRateLimitStatus->bindValue(param: ':usercode', value: $usercode);
+        $fetchUserTimestampRateLimitStatus->execute();
+        $timestamp = $fetchUserTimestampRateLimitStatus->fetchColumn();
         $parsed = is_string(value: $timestamp) ? parseStoredTimestamp(inputTimestamp: $timestamp) : null;
 
         if (is_null(value: $parsed)) {
@@ -370,13 +370,13 @@
       $currentAttemptForTouchingUserRateLimitTimestamp <= $maxRetriesForTouchingUserRateLimitTimestamp;
       $currentAttemptForTouchingUserRateLimitTimestamp++) {
       try {
-        $stmt = $db1->prepare(query: 'UPDATE `' . $roleMap['timestamps_table'] . '`
+        $touchUserRateLimitTimestamp = $db1->prepare(query: 'UPDATE `' . $roleMap['timestamps_table'] . '`
          SET `' . $cname . '` = :timestamp
          WHERE `' . $roleMap['usercode_column'] . '` = :usercode
          LIMIT 1');
-        $stmt->bindValue(param: ':timestamp', value: getCurrentTimestamp());
-        $stmt->bindValue(param: ':usercode', value: $usercode);
-        return $stmt->execute();
+        $touchUserRateLimitTimestamp->bindValue(param: ':timestamp', value: getCurrentTimestamp());
+        $touchUserRateLimitTimestamp->bindValue(param: ':usercode', value: $usercode);
+        return $touchUserRateLimitTimestamp->execute();
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {

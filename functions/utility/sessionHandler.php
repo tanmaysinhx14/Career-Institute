@@ -349,7 +349,7 @@
       $currentAttemptForTouchingSessionActivity++) {
       try {
         if ($isRememberMe) {
-          $stmt = $db1->prepare(
+          $touchSessionActivity = $db1->prepare(
             query: 'UPDATE ' . $roleMap['device_table'] . '
           SET ' . $userRole . '_last_activity_timestamp = :now
           WHERE ' . $roleMap['usercode_column'] . ' = :usercode
@@ -358,7 +358,7 @@
           );
         }
         else {
-          $stmt = $db1->prepare(
+          $touchSessionActivity = $db1->prepare(
             query: 'UPDATE ' . $roleMap['device_table'] . '
           SET ' . $userRole . '_session_expire_timestamp = :expiry,
               ' . $userRole . '_last_activity_timestamp = :now
@@ -366,13 +366,13 @@
             AND ' . $roleMap['device_session_column'] . ' = :sessionID
           LIMIT 1'
           );
-          $stmt->bindValue(param: ':expiry', value: getTimestampAfterSeconds(seconds: IDLE_SESSION_LIFETIME_SECONDS));
+          $touchSessionActivity->bindValue(param: ':expiry', value: getTimestampAfterSeconds(seconds: IDLE_SESSION_LIFETIME_SECONDS));
         }
-        $stmt->bindValue(param: ':now', value: getCurrentTimestamp());
-        $stmt->bindValue(param: ':usercode', value: $usercode);
-        $stmt->bindValue(param: ':sessionID', value: $sessionID);
+        $touchSessionActivity->bindValue(param: ':now', value: getCurrentTimestamp());
+        $touchSessionActivity->bindValue(param: ':usercode', value: $usercode);
+        $touchSessionActivity->bindValue(param: ':sessionID', value: $sessionID);
 
-        $stmt->execute();
+        $touchSessionActivity->execute();
         return;
       }
       catch (PDOException $ex) {

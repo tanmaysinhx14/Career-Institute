@@ -34,7 +34,7 @@
       $maxRetriesForFetchingStudentRecords = 3;
       for ($currentAttemptForFetchingStudentRecords = 1; $currentAttemptForFetchingStudentRecords <= $maxRetriesForFetchingStudentRecords; $currentAttemptForFetchingStudentRecords++) {
         try {
-        $stmt = $db->query(
+        $fetchStudentRecords = $db->query(
           query: 'SELECT sd.student_id,
                     sd.student_usercode,
                     sd.student_email,
@@ -65,7 +65,7 @@
               ON sd.student_id = st.student_id
             ORDER BY sd.student_id DESC');
 
-          return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+          return $fetchStudentRecords->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
         }
         catch (PDOException $ex) {
           if (!isRetryablePdoException(ex: $ex)) {
@@ -109,7 +109,7 @@
       $maxRetriesForFetchingFacultyRecords = 3;
       for ($currentAttemptForFetchingFacultyRecords = 1; $currentAttemptForFetchingFacultyRecords <= $maxRetriesForFetchingFacultyRecords; $currentAttemptForFetchingFacultyRecords++) {
         try {
-        $stmt = $db->query(
+        $fetchFacultyRecords = $db->query(
           query: 'SELECT fd.faculty_id,
                     fd.faculty_usercode,
                     fd.faculty_email,
@@ -134,7 +134,7 @@
               ON fd.faculty_id = ft.faculty_id
             ORDER BY fd.faculty_id DESC');
 
-          return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+          return $fetchFacultyRecords->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
         }
         catch (PDOException $ex) {
           if (!isRetryablePdoException(ex: $ex)) {
@@ -178,7 +178,7 @@
       $maxRetriesForFetchingAdminRecords = 3;
       for ($currentAttemptForFetchingAdminRecords = 1; $currentAttemptForFetchingAdminRecords <= $maxRetriesForFetchingAdminRecords; $currentAttemptForFetchingAdminRecords++) {
         try {
-        $stmt = $db->query(
+        $fetchAdminRecords = $db->query(
           query: 'SELECT admin_id,
                     admin_usercode,
                     admin_email,
@@ -189,7 +189,7 @@
             FROM admin_details
             ORDER BY admin_id DESC');
 
-          return $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+          return $fetchAdminRecords->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
         }
         catch (PDOException $ex) {
           if (!isRetryablePdoException(ex: $ex)) {
@@ -231,12 +231,12 @@
      * @return bool
      */
     function ciStudentEmailExists(PDO $db, string $email, int $studentId): bool {
-      $stmt = $db->prepare(query: 'SELECT student_id FROM student_details WHERE student_email = :email AND student_id != :id LIMIT 1');
-      $stmt->bindValue(param: ':email', value: $email);
-      $stmt->bindValue(param: ':id', value: $studentId, type: PDO::PARAM_INT);
-      $stmt->execute();
+      $checkForStudentEmailExistence = $db->prepare(query: 'SELECT student_id FROM student_details WHERE student_email = :email AND student_id != :id LIMIT 1');
+      $checkForStudentEmailExistence->bindValue(param: ':email', value: $email);
+      $checkForStudentEmailExistence->bindValue(param: ':id', value: $studentId, type: PDO::PARAM_INT);
+      $checkForStudentEmailExistence->execute();
 
-      return $stmt->fetchColumn() !== false;
+      return $checkForStudentEmailExistence->fetchColumn() !== false;
     }
 
     /**
@@ -248,12 +248,12 @@
      * @return bool
      */
     function ciStudentUsernameExists(PDO $db, string $username, int $studentId): bool {
-      $stmt = $db->prepare(query: 'SELECT student_id FROM student_details WHERE student_username = :username AND student_id != :id LIMIT 1');
-      $stmt->bindValue(param: ':username', value: $username);
-      $stmt->bindValue(param: ':id', value: $studentId, type: PDO::PARAM_INT);
-      $stmt->execute();
+      $checkForStudentUsernameExistence = $db->prepare(query: 'SELECT student_id FROM student_details WHERE student_username = :username AND student_id != :id LIMIT 1');
+      $checkForStudentUsernameExistence->bindValue(param: ':username', value: $username);
+      $checkForStudentUsernameExistence->bindValue(param: ':id', value: $studentId, type: PDO::PARAM_INT);
+      $checkForStudentUsernameExistence->execute();
 
-      return $stmt->fetchColumn() !== false;
+      return $checkForStudentUsernameExistence->fetchColumn() !== false;
     }
 
     /**
@@ -265,12 +265,12 @@
      * @return bool
      */
     function ciFacultyEmailExists(PDO $db, string $email, int $facultyId): bool {
-      $stmt = $db->prepare(query: 'SELECT faculty_id FROM faculty_details WHERE faculty_email = :email AND faculty_id != :id LIMIT 1');
-      $stmt->bindValue(param: ':email', value: $email);
-      $stmt->bindValue(param: ':id', value: $facultyId, type: PDO::PARAM_INT);
-      $stmt->execute();
+      $checkForFacultyEmailExistence = $db->prepare(query: 'SELECT faculty_id FROM faculty_details WHERE faculty_email = :email AND faculty_id != :id LIMIT 1');
+      $checkForFacultyEmailExistence->bindValue(param: ':email', value: $email);
+      $checkForFacultyEmailExistence->bindValue(param: ':id', value: $facultyId, type: PDO::PARAM_INT);
+      $checkForFacultyEmailExistence->execute();
 
-      return $stmt->fetchColumn() !== false;
+      return $checkForFacultyEmailExistence->fetchColumn() !== false;
     }
 
     /**
@@ -282,12 +282,12 @@
      * @return bool
      */
     function ciFacultyUsernameExists(PDO $db, string $username, int $facultyId): bool {
-      $stmt = $db->prepare(query: 'SELECT faculty_id FROM faculty_details WHERE faculty_username = :username AND faculty_id != :id LIMIT 1');
-      $stmt->bindValue(param: ':username', value: $username);
-      $stmt->bindValue(param: ':id', value: $facultyId, type: PDO::PARAM_INT);
-      $stmt->execute();
+      $checkFacultyUsernameExistence = $db->prepare(query: 'SELECT faculty_id FROM faculty_details WHERE faculty_username = :username AND faculty_id != :id LIMIT 1');
+      $checkFacultyUsernameExistence->bindValue(param: ':username', value: $username);
+      $checkFacultyUsernameExistence->bindValue(param: ':id', value: $facultyId, type: PDO::PARAM_INT);
+      $checkFacultyUsernameExistence->execute();
 
-      return $stmt->fetchColumn() !== false;
+      return $checkFacultyUsernameExistence->fetchColumn() !== false;
     }
 
     /**
@@ -303,10 +303,10 @@
      */
     function ciFetchUsercodeById(PDO $db, PDO $db2, string $table, string $idColumn, string $usercodeColumn, int $id): ?string {
       try {
-        $stmt = $db->prepare(query: "SELECT $usercodeColumn FROM $table WHERE $idColumn = :id LIMIT 1");
-        $stmt->bindValue(param: ':id', value: $id, type: PDO::PARAM_INT);
-        $stmt->execute();
-        $usercode = $stmt->fetchColumn();
+        $fetchUsercodeByID = $db->prepare(query: "SELECT $usercodeColumn FROM $table WHERE $idColumn = :id LIMIT 1");
+        $fetchUsercodeByID->bindValue(param: ':id', value: $id, type: PDO::PARAM_INT);
+        $fetchUsercodeByID->execute();
+        $usercode = $fetchUsercodeByID->fetchColumn();
         return is_string(value: $usercode) && $usercode !== '' ? $usercode : null;
       }
       catch (PDOException $ex) {

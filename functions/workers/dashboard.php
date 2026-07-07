@@ -5,28 +5,28 @@
     for ($currentAttemptForRetrievingNotifications = 1; $currentAttemptForRetrievingNotifications <= $maxRetriesForRetrievingNotifications; $currentAttemptForRetrievingNotifications++) {
       try {
         // 1. Unified Base Query
-        $sql = "SELECT notification_heading,
-                     notification_subheading,
-                     notification_expire_timestamp,
-                     notification_user_role,
-                     notification_batch_value
-              FROM   notification_records
-              WHERE  notification_expire_timestamp > NOW()";
+        $STMT_fetchNotificationRecords = "SELECT notification_heading,
+                                                 notification_subheading,
+                                                 notification_expire_timestamp,
+                                                 notification_user_role,
+                                                 notification_batch_value
+                                          FROM   notification_records
+                                          WHERE  notification_expire_timestamp > NOW()";
 
         // 2. Append for Non-Admin Roles
         if ($role === 'student' || $role === 'faculty') {
-          $sql .= " AND notification_user_role = :role";
+          $STMT_fetchNotificationRecords .= " AND notification_user_role = :role";
         }
-        $sql .= " ORDER BY notification_expire_timestamp";
+        $STMT_fetchNotificationRecords .= " ORDER BY notification_expire_timestamp";
 
-        $stmt = $db2->prepare(query: $sql);
+        $fetchNotificationRecords = $db2->prepare(query: $STMT_fetchNotificationRecords);
 
         if ($role === 'student' || $role === 'faculty') {
-          $stmt->bindValue(param: ':role', value: $role);
+          $fetchNotificationRecords->bindValue(param: ':role', value: $role);
         }
 
-        $stmt->execute();
-        $notificationRows = $stmt->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
+        $fetchNotificationRecords->execute();
+        $notificationRows = $fetchNotificationRecords->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
 
         // 3. Post-Process for Student acc. to batch details
         if ($role === 'student') {

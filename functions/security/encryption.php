@@ -66,7 +66,7 @@
       }
     }
 
-    return hash(algo: 'sha256', data: $secretKey, binary: true);
+    return hash_pbkdf2(algo: 'sha256', password: $secretKey, salt: 'application_master_key_salt', iterations: 600000, length: 32, binary: true);
   }
 
   /**

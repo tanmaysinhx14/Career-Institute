@@ -21,9 +21,12 @@
     $notificationSubheading = normalizeInput(value: $_POST['notification_subheading'] ?? '');
     $notificationExpiry     = normalizeInput(value: $_POST['notification_expire_timestamp'] ?? '');
     $notificationRole       = normalizeInput(value: $_POST['notification_user_role'] ?? '');
-    $batches    = ($notificationRole === 'student' && isset($_POST['notification_batches']))
-      ? array_map(callback: 'normalizeInput', array: $_POST['notification_batches'])
-      : [];
+
+    $rawBatches = ($notificationRole === 'student' && isset($_POST['notification_batches']) && is_array(value: $_POST['notification_batches'])) ? $_POST['notification_batches'] : [];
+    $rawPairs = array_map(callback: fn($b) => ['batch' => $b, 'subject' => 'NA'], array: $rawBatches);
+    $validPairs = buildValidPairs(rawPairs: $rawPairs, activeBatchlist: $activeBatchList, activeSubjects: ['NA']);
+    $batches = array_column(array: $validPairs, column_key: 'batch');
+
     $batchValue = ($notificationRole === 'student') ? json_encode(value: $batches) : json_encode(value: []);
     $csrfTokenValue  = normalizeInput(value: $_POST['csrf_token'] ?? '');
 
@@ -68,9 +71,12 @@
     $notificationSubheading  = normalizeInput(value: $_POST['edit_notification_subheading'] ?? '');
     $notificationExpiry      = normalizeInput(value: $_POST['edit_notification_expire_timestamp'] ?? '');
     $notificationRole        = normalizeInput(value: $_POST['edit_notification_user_role'] ?? '');
-    $notificationBatches     = ($notificationRole === 'student' && isset($_POST['edit_notification_batches']))
-      ? array_map(callback: 'normalizeInput', array: $_POST['edit_notification_batches'])
-      : [];
+
+    $rawEditBatches = ($notificationRole === 'student' && isset($_POST['edit_notification_batches']) && is_array(value: $_POST['edit_notification_batches'])) ? $_POST['edit_notification_batches'] : [];
+    $rawEditPairs = array_map(callback: fn($b) => ['batch' => $b, 'subject' => 'NA'], array: $rawEditBatches);
+    $validEditPairs = buildValidPairs(rawPairs: $rawEditPairs, activeBatchlist: $activeBatchList, activeSubjects: ['NA']);
+    $notificationBatches = array_column(array: $validEditPairs, column_key: 'batch');
+
     $batchValue  = ($notificationRole === 'student') ? json_encode(value: $notificationBatches) : json_encode(value: []);
     $csrfTokenValue   = normalizeInput(value: $_POST['csrf_token'] ?? '');
 

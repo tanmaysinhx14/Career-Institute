@@ -696,8 +696,8 @@
 
   <script type="text/javascript">
     window.ATTENDANCE_CONFIG = {
-      attendanceDates: <?= json_encode(value: array_keys(array: $attendanceByDate)); ?>,
-      attendanceStats: <?= json_encode(value: $attendanceStats); ?>,
+      attendanceDates: <?= json_encode(value: array_keys(array: $attendanceByDate), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
+      attendanceStats: <?= json_encode(value: $attendanceStats, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
       currentMonth: <?= $month; ?>,
       currentYear: <?= $year; ?>
     };
