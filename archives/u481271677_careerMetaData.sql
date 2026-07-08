@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Jul 07, 2026 at 07:53 AM
+-- Generation Time: Jul 08, 2026 at 03:17 PM
 -- Server version: 11.8.8-MariaDB-log
 -- PHP Version: 7.2.34
 
@@ -205,10 +205,10 @@ CREATE TABLE `cron_run_log` (
 --
 
 INSERT INTO `cron_run_log` (`cron_name`, `last_run_timestamp`, `last_status`, `last_summary`) VALUES
-('clearDeviceDetails', '2026-07-06 19:20:06', 'OK', 'Sessions deleted: 0'),
-('clearExpiredNotifications', '2026-07-06 19:20:06', 'OK', 'Notifications deleted: 0'),
-('deleteDeactivatedUsers', '2026-07-06 19:21:04', 'OK', 'Students deleted: 0'),
-('sendQueuedEmails', '2026-07-07 13:23:03', 'OK', 'Sent: 0, Failed: 0');
+('clearDeviceDetails', '2026-07-08 19:21:06', 'OK', 'Sessions deleted: 0'),
+('clearExpiredNotifications', '2026-07-08 19:21:06', 'OK', 'Notifications deleted: 0'),
+('deleteDeactivatedUsers', '2026-07-08 14:40:07', 'OK', 'Students deleted: 0'),
+('sendQueuedEmails', '2026-07-08 20:47:06', 'OK', 'Sent: 0, Failed: 0');
 
 -- --------------------------------------------------------
 
@@ -461,7 +461,7 @@ ALTER TABLE `class_record_payments`
 -- AUTO_INCREMENT for table `email_records`
 --
 ALTER TABLE `email_records`
-  MODIFY `email_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `email_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `notification_records`

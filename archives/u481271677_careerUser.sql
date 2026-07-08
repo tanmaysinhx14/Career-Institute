@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Jul 07, 2026 at 07:54 AM
+-- Generation Time: Jul 08, 2026 at 03:18 PM
 -- Server version: 11.8.8-MariaDB-log
 -- PHP Version: 7.2.34
 
@@ -114,7 +114,7 @@ CREATE TABLE `admin_timestamps` (
 --
 
 INSERT INTO `admin_timestamps` (`admin_id`, `admin_usercode`, `admin_email`, `admin_last_login_timestamp`, `admin_last_OTP_request_timestamp`, `admin_last_email_request_timestamp`, `admin_password_change_rate_limit_timestamp`) VALUES
-(1, 'CI-AD20250001', 'careerinstitutepatna@gmail.com', '2026-07-05 01:46:56', '2026-06-15 13:36:41', '01/01/2000 00:00:00', NULL);
+(1, 'CI-AD20250001', 'careerinstitutepatna@gmail.com', '2026-07-07 14:56:14', '2026-06-15 13:36:41', '01/01/2000 00:00:00', NULL);
 
 -- --------------------------------------------------------
 
@@ -201,7 +201,7 @@ CREATE TABLE `faculty_configurations` (
 --
 
 INSERT INTO `faculty_configurations` (`faculty_id`, `faculty_usercode`, `faculty_email`, `faculty_current_active_session`, `faculty_account_activation_status`, `faculty_batch_subject_map`, `faculty_has_updated_username`, `faculty_has_updated_account_profile`, `faculty_has_updated_password`, `faculty_has_opted_email_communication`) VALUES
-(4, 'CI-FC20260004', 'mail.tanmaysinha@gmail.com', NULL, 1, '[{\"batch\":\"12-CBSE-Science\",\"subject\":\"Physics\"}]', 0, 0, 0, 1);
+(5, 'CI-FC20260005', 'mail.tanmaysinha@gmail.com', NULL, 1, '[{\"batch\":\"12-CBSE-Science\",\"subject\":\"Physics\"},{\"batch\":\"12-CBSE-Science\",\"subject\":\"Chemistry\"},{\"batch\":\"12-CBSE-Science\",\"subject\":\"Biology\"}]', 0, 0, 1, 1);
 
 -- --------------------------------------------------------
 
@@ -225,7 +225,7 @@ CREATE TABLE `faculty_details` (
 --
 
 INSERT INTO `faculty_details` (`faculty_id`, `faculty_usercode`, `faculty_email`, `faculty_username`, `faculty_name`, `faculty_password`, `faculty_reference_code`, `faculty_bio`) VALUES
-(4, 'CI-FC20260004', 'mail.tanmaysinha@gmail.com', NULL, 'Tanmay Sinha', '$2y$10$6OKp5W0OJW8cuF7clPstE.7eqm722zsv81wTFvWW78B7nCAPLl0o.', '84PGC050', 'Hey, I\'m using Career Institute\'s App.');
+(5, 'CI-FC20260005', 'mail.tanmaysinha@gmail.com', NULL, 'Tanmay Sinha', '$2y$10$OKFtRLCZWZc2mQPlnLM8VOejZbRjq2MoPqJ5OJLA8zxth/tVgztIC', 'GFCIA0KN', 'Hey, I\'m using Career Institute\'s App.');
 
 -- --------------------------------------------------------
 
@@ -277,7 +277,7 @@ CREATE TABLE `faculty_timestamps` (
 --
 
 INSERT INTO `faculty_timestamps` (`faculty_id`, `faculty_usercode`, `faculty_email`, `faculty_account_activation_timestamp`, `faculty_account_creation_timestamp`, `faculty_last_login_timestamp`, `faculty_profile_updating_timestamp`, `faculty_last_OTP_request_timestamp`, `faculty_last_email_request_timestamp`, `faculty_profile_rate_limit_timestamp`, `faculty_password_change_rate_limit_timestamp`) VALUES
-(4, 'CI-FC20260004', 'mail.tanmaysinha@gmail.com', '2000-01-01 00:00:00', '2026-07-05 01:17:40', '2026-07-05 01:26:13', '2000-01-01 00:00:00', '2000-01-01 00:00:00', '2000-01-01 00:00:00', NULL, NULL);
+(5, 'CI-FC20260005', 'mail.tanmaysinha@gmail.com', '2000-01-01 00:00:00', '2026-07-07 15:03:20', '2026-07-07 15:19:24', '2000-01-01 00:00:00', '2026-07-07 15:20:34', '2000-01-01 00:00:00', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -531,7 +531,7 @@ ALTER TABLE `admin_details`
 -- AUTO_INCREMENT for table `admin_devicedetails`
 --
 ALTER TABLE `admin_devicedetails`
-  MODIFY `entry_id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `entry_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `approval_users`
@@ -549,13 +549,13 @@ ALTER TABLE `enquiry_details`
 -- AUTO_INCREMENT for table `faculty_details`
 --
 ALTER TABLE `faculty_details`
-  MODIFY `faculty_id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `faculty_id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `faculty_devicedetails`
 --
 ALTER TABLE `faculty_devicedetails`
-  MODIFY `entry_id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `entry_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `student_details`
