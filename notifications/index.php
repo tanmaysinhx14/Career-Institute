@@ -257,7 +257,7 @@
                             <div class="d-flex align-items-center gap-2">
                               <button type="button"
                                       class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1 px-3"
-                                      onclick="openEditModal(this)"
+                                      data-action="open-edit-modal"
                                       data-id="<?php echo $notifId; ?>"
                                       data-heading="<?php echo $displayHeading; ?>"
                                       data-sub="<?php echo $displaySub; ?>"
@@ -270,12 +270,13 @@
                                 </svg>
                                 Edit
                               </button>
-                              <button type="button"
-                                      class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1 px-3"
-                                      onclick="openDeleteModal(this)"
-                                      data-id="<?php echo $notifId; ?>"
-                                      data-heading="<?php echo $displayHeading; ?>"
-                                      title="Delete this notification">
+                              <button
+                                type="button"
+                                class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1 px-3"
+                                data-action="open-delete-modal"
+                                data-id="<?php echo $notifId; ?>"
+                                data-heading="<?php echo $displayHeading; ?>"
+                                title="Delete this notification">
                                 <svg width="13" height="13" fill="currentColor" viewBox="0 0 16 16">
                                   <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
                                   <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
@@ -348,7 +349,8 @@
                     <select class="form-select"
                             id="notification_user_role"
                             name="notification_user_role"
-                            onchange="toggleBatchSection(this.value, 'create')"
+                            data-action="toggle-batch-section"
+                            data-prefix="create"
                             required>
                       <option value="" disabled <?php echo empty($_POST['notification_user_role']) ? 'selected' : ''; ?>>Select role…</option>
                       <option value="faculty" <?php echo escapeOutput(value: (($_POST['notification_user_role'] ?? '') === 'faculty') ? 'selected' : ''); ?>>Faculty</option>
@@ -376,9 +378,23 @@
                         <?php endforeach; ?>
                       </div>
                       <div class="d-flex gap-2 mt-2">
-                        <button type="button" class="btn btn-link btn-sm p-0 fs-xs text-decoration-none" onclick="toggleAllBatches('create', true)">Select All</button>
+                        <button
+                          type="button"
+                          class="btn btn-link btn-sm p-0 fs-xs text-decoration-none"
+                          data-action="toggle-all-batches"
+                          data-prefix="create"
+                          data-state="true">
+                          Select All
+                        </button>
                         <span class="text-body-tertiary fs-xs">·</span>
-                        <button type="button" class="btn btn-link btn-sm p-0 fs-xs text-decoration-none" onclick="toggleAllBatches('create', false)">Deselect All</button>
+                        <button
+                          type="button"
+                          class="btn btn-link btn-sm p-0 fs-xs text-decoration-none"
+                          data-action="toggle-all-batches"
+                          data-prefix="create"
+                          data-state="false">
+                          Deselect All
+                        </button>
                       </div>
                     <?php else: ?>
                       <div class="text-body-secondary fs-sm border rounded-3 p-3">
@@ -413,7 +429,12 @@
         <h5 class="fw-semibold mb-0" id="editNotifDialogTitle">Edit Notification</h5>
         <small class="text-body-secondary">Changes are saved immediately on submit.</small>
       </div>
-      <button type="button" class="ci-dialog__close" onclick="closeDialog('editNotifDialog')" aria-label="Close"></button>
+      <button
+        type="button"
+        class="ci-dialog__close"
+        data-action="close-dialog"
+        data-target="editNotifDialog"
+        aria-label="Close"></button>
     </div>
     <div class="ci-dialog__body d-flex flex-column gap-3">
 
@@ -436,8 +457,13 @@
 
       <div>
         <label class="form-label fw-semibold fs-sm mb-1" for="edit_notification_user_role">Target Role</label>
-        <select class="form-select" id="edit_notification_user_role" name="edit_notification_user_role"
-                onchange="toggleBatchSection(this.value, 'edit')" required>
+        <select
+          class="form-select"
+          id="edit_notification_user_role"
+          name="edit_notification_user_role"
+          data-action="toggle-batch-section"
+          data-prefix="edit"
+          required>
           <option value="faculty">Faculty</option>
           <option value="student">Student</option>
         </select>
@@ -453,7 +479,7 @@
                         type="checkbox"
                         name="edit_notification_batches[]"
                         id="create_batch_<?php echo escapeOutput(value: $batchCode); ?>"
-                        value="<?php echo escapeOutput(value: $batchCode); ?>"
+                        value="<?php echo escapeOutput(value: $batchCode); ?>">
                 <label class="form-check-label fs-sm" for="create_batch_<?php echo escapeOutput(value: $batchCode); ?>">
                   <?php echo escapeOutput(value: formatBatchLabel(code: $batchCode)); ?>
                 </label>
@@ -461,9 +487,23 @@
             <?php endforeach; ?>
           </div>
           <div class="d-flex gap-2 mt-2">
-            <button type="button" class="btn btn-link btn-sm p-0 fs-xs text-decoration-none" onclick="toggleAllBatches('edit', true)">Select All</button>
+            <button
+              type="button"
+              class="btn btn-link btn-sm p-0 fs-xs text-decoration-none"
+              data-action="toggle-all-batches"
+              data-prefix="edit"
+              data-state="true">
+              Select All
+            </button>
             <span class="text-body-tertiary fs-xs">·</span>
-            <button type="button" class="btn btn-link btn-sm p-0 fs-xs text-decoration-none" onclick="toggleAllBatches('edit', false)">Deselect All</button>
+            <button
+              type="button"
+              class="btn btn-link btn-sm p-0 fs-xs text-decoration-none"
+              data-action="toggle-all-batches"
+              data-prefix="edit"
+              data-state="false">
+              Deselect All
+            </button>
           </div>
         <?php else: ?>
           <div class="text-body-secondary fs-sm border rounded-3 p-3">
@@ -474,9 +514,20 @@
 
     </div>
     <div class="ci-dialog__footer">
-      <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('editNotifDialog')">Cancel</button>
+      <button
+        type="button"
+        class="btn btn-outline-secondary rounded-pill px-4"
+        data-action="close-dialog"
+        data-target="editNotifDialog">
+        Cancel
+      </button>
       <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
-      <button type="submit" name="editNotificationBtn" class="btn btn-primary rounded-pill px-4">Save Changes</button>
+      <button
+        type="submit"
+        name="editNotificationBtn"
+        class="btn btn-primary rounded-pill px-4">
+        Save Changes
+      </button>
     </div>
   </form>
 </dialog>
@@ -486,7 +537,12 @@
   <form method="POST" action="./">
     <div class="ci-dialog__header">
       <h5 class="fw-semibold mb-0" id="deleteNotifDialogTitle">Delete Notification</h5>
-      <button type="button" class="ci-dialog__close" onclick="closeDialog('deleteNotifDialog')" aria-label="Close"></button>
+      <button
+        type="button"
+        class="ci-dialog__close"
+        data-action="close-dialog"
+        data-target="deleteNotifDialog"
+        aria-label="Close"></button>
     </div>
     <div class="ci-dialog__body">
       <p class="mb-1">Are you sure you want to delete the notification</p>
@@ -498,65 +554,119 @@
       <input type="hidden" name="delete_notification_id" id="delete_notification_id">
     </div>
     <div class="ci-dialog__footer">
-      <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('deleteNotifDialog')">Cancel</button>
+      <button
+        type="button"
+        class="btn btn-outline-secondary rounded-pill px-4"
+        data-action="close-dialog"
+        data-target="deleteNotifDialog">
+        Cancel
+      </button>
       <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
-      <button type="submit" name="deleteNotificationBtn" class="btn btn-danger rounded-pill px-4">Delete</button>
+      <button
+        type="submit"
+        name="deleteNotificationBtn"
+        class="btn btn-danger rounded-pill px-4">
+        Delete
+      </button>
     </div>
   </form>
 </dialog>
 
-<script type="text/javascript" src="../library/js/utils.js"></script>
+<script nonce="<?= escapeOutput(value: CSP_NONCE); ?>" type="text/javascript" src="../library/js/utils.js"></script>
 
-<script>
-  function toggleBatchSection(role, prefix) {
-    const section = document.getElementById(prefix + '_batch_section');
-    if (!section) return;
-    role === 'student' ? section.classList.remove('d-none') : section.classList.add('d-none');
-  }
-
-  function toggleAllBatches(prefix, state) {
-    const checks = prefix === 'edit'
-      ? document.querySelectorAll('.edit-batch-check')
-      : document.querySelectorAll('[name="notification_batches[]"]');
-    checks.forEach(c => c.checked = state);
-  }
-
-  function openEditModal(btn) {
-    const { id, heading, sub, expiry, role, batches } = btn.dataset;
-
-    document.getElementById('edit_notification_id').value                  = id;
-    document.getElementById('edit_notification_heading').value             = heading;
-    document.getElementById('edit_notification_subheading').value         = sub;
-    document.getElementById('edit_notification_expire_timestamp').value   = expiry;
-    document.getElementById('edit_notification_user_role').value          = role;
-
-    toggleBatchSection(role, 'edit');
-
-    const selectedBatches = JSON.parse(batches || '[]');
-    document.querySelectorAll('.edit-batch-check').forEach(function (chk) {
-      chk.checked = selectedBatches.includes(chk.value);
-    });
-
-    openDialog('editNotifDialog');
-  }
-
-  function openDeleteModal(btn) {
-    const { id, heading } = btn.dataset;
-    document.getElementById('delete_notification_id').value          = id;
-    document.getElementById('delete_notif_heading_display').textContent = heading + '?';
-    openDialog('deleteNotifDialog');
-  }
-
-  initLiveSearch({
-    inputId:      'notifSearchInput',
-    tableBodyId:  'notifTableBody',
-    noResultsId:  'noSearchResults',
-    badgeId:      'notifCountBadge',
-    total:        <?php echo count(value: $notificationRecords); ?>,
-    searchAttrs:  ['searchHeading', 'searchSub'],
-    singularLabel: 'Record',
-    pluralLabel:   'Records',
+<script nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
+  document.addEventListener('change', function(e) {
+    const batchToggle = e.target.closest('[data-action="toggle-batch-section"]');
+    if (batchToggle) {
+      const prefix = batchToggle.getAttribute('data-prefix');
+      const role = batchToggle.value;
+      const section = document.getElementById(prefix + '_batch_section');
+      if (section) {
+        role === 'student' ? section.classList.remove('d-none') : section.classList.add('d-none');
+      }
+    }
   });
+
+  document.addEventListener('click', function(e) {
+    const toggleAllBtn = e.target.closest('[data-action="toggle-all-batches"]');
+    if (toggleAllBtn) {
+      const prefix = toggleAllBtn.getAttribute('data-prefix');
+      const state = toggleAllBtn.getAttribute('data-state') === 'true';
+      const checks = prefix === 'edit'
+        ? document.querySelectorAll('.edit-batch-check')
+        : document.querySelectorAll('[name="notification_batches[]"]');
+      checks.forEach(c => c.checked = state);
+      return;
+    }
+
+    const editModalBtn = e.target.closest('[data-action="open-edit-modal"]');
+    if (editModalBtn) {
+      const { id, heading, sub, expiry, role, batches } = editModalBtn.dataset;
+
+      document.getElementById('edit_notification_id').value                = id;
+      document.getElementById('edit_notification_heading').value           = heading;
+      document.getElementById('edit_notification_subheading').value        = sub;
+      document.getElementById('edit_notification_expire_timestamp').value = expiry;
+      document.getElementById('edit_notification_user_role').value        = role;
+
+      const section = document.getElementById('edit_batch_section');
+      if (section) {
+        role === 'student' ? section.classList.remove('d-none') : section.classList.add('d-none');
+      }
+
+      const selectedBatches = JSON.parse(batches || '[]');
+      document.querySelectorAll('.edit-batch-check').forEach(function (chk) {
+        chk.checked = selectedBatches.includes(chk.value);
+      });
+
+      if (typeof openDialog === 'function') {
+        openDialog('editNotifDialog');
+      } else {
+        const dialog = document.getElementById('editNotifDialog');
+        if (dialog instanceof HTMLDialogElement) dialog.showModal();
+      }
+      return;
+    }
+
+    const deleteModalBtn = e.target.closest('[data-action="open-delete-modal"]');
+    if (deleteModalBtn) {
+      const { id, heading } = deleteModalBtn.dataset;
+      document.getElementById('delete_notification_id').value = id;
+      document.getElementById('delete_notif_heading_display').textContent = heading + '?';
+
+      if (typeof openDialog === 'function') {
+        openDialog('deleteNotifDialog');
+      } else {
+        const dialog = document.getElementById('deleteNotifDialog');
+        if (dialog instanceof HTMLDialogElement) dialog.showModal();
+      }
+      return;
+    }
+
+    const closeBtn = e.target.closest('[data-action="close-dialog"]');
+    if (closeBtn) {
+      const targetId = closeBtn.getAttribute('data-target');
+      if (typeof closeDialog === 'function') {
+        closeDialog(targetId);
+      } else {
+        const dialog = document.getElementById(targetId);
+        if (dialog instanceof HTMLDialogElement) dialog.close();
+      }
+    }
+  });
+
+  if (typeof initLiveSearch === 'function') {
+    initLiveSearch({
+      inputId:      'notifSearchInput',
+      tableBodyId:  'notifTableBody',
+      noResultsId:  'noSearchResults',
+      badgeId:      'notifCountBadge',
+      total:        <?php echo count(value: $notificationRecords); ?>,
+      searchAttrs:  ['searchHeading', 'searchSub'],
+      singularLabel: 'Record',
+      pluralLabel:   'Records',
+    });
+  }
 </script>
 
 <?php require_once __DIR__ . '/../components/accounts/footer.php'; ?>

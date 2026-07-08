@@ -533,14 +533,14 @@
                   name="new_password"
                   placeholder="Enter your new account password..."
                   required>
-                <button
-                  type="button"
-                  class="btn me-2 p-0 border-0 bg-transparent"
-                  style="position: absolute; 
-                         top: 50%;
-                         right: 6px;
-                         transform: translateY(-50%);"
-                  onclick="togglePassword('new_password', this)">
+                <button type="button"
+                        class="btn me-2 p-0 border-0 bg-transparent"
+                        style="position: absolute;
+                               top: 50%;
+                               right: 6px;
+                               transform: translateY(-50%);"
+                        data-action="toggle-password"
+                        data-target="new_password">
                   <svg width="28" height="28" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path class="eye-open" d="M9 4.45962C9.91153 4.16968 10.9104 4 12 4C16.1819 4 19.028 6.49956 20.7251 8.70433C21.575 9.80853 22 10.3606 22 12C22 13.6394 21.575 14.1915 20.7251 15.2957C19.028 17.5004 16.1819 20 12 20C7.81811 20 4.97196 17.5004 3.27489 15.2957C2.42496 14.1915 2 13.6394 2 12C2 10.3606 2.42496 9.80853 3.27489 8.70433C3.75612 8.07914 4.32973 7.43025 5 6.82137" stroke="#1C274C" stroke-width="1.5" stroke-linecap="round"></path>
                     <path class="eye-open" d="M15 12C15 13.6569 13.6569 15 12 15C10.3431 15 9 13.6569 9 12C9 10.3431 10.3431 9 12 9C13.6569 9 15 10.3431 15 12Z" stroke="#1C274C" stroke-width="1.5"></path>
@@ -564,14 +564,14 @@
                   name="confirm_password"
                   placeholder="Re-enter your password..."
                   required>
-                <button
-                  type="button"
-                  class="btn me-2 p-0 border-0 bg-transparent"
-                  style="position: absolute; 
-                         top: 50%;
-                         right: 6px;
-                         transform: translateY(-50%);"
-                  onclick="togglePassword('confirm_password', this)">
+                <button type="button"
+                        class="btn me-2 p-0 border-0 bg-transparent"
+                        style="position: absolute;
+                               top: 50%;
+                               right: 6px;
+                               transform: translateY(-50%);"
+                        data-action="toggle-password"
+                        data-target="confirm_password">
                   <svg width="28" height="28" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path class="eye-open" d="M9 4.45962C9.91153 4.16968 10.9104 4 12 4C16.1819 4 19.028 6.49956 20.7251 8.70433C21.575 9.80853 22 10.3606 22 12C22 13.6394 21.575 14.1915 20.7251 15.2957C19.028 17.5004 16.1819 20 12 20C7.81811 20 4.97196 17.5004 3.27489 15.2957C2.42496 14.1915 2 13.6394 2 12C2 10.3606 2.42496 9.80853 3.27489 8.70433C3.75612 8.07914 4.32973 7.43025 5 6.82137" stroke="#1C274C" stroke-width="1.5" stroke-linecap="round"></path>
                     <path class="eye-open" d="M15 12C15 13.6569 13.6569 15 12 15C10.3431 15 9 13.6569 9 12C9 10.3431 10.3431 9 12 9C13.6569 9 15 10.3431 15 12Z" stroke="#1C274C" stroke-width="1.5"></path>
@@ -610,7 +610,14 @@
 
 <?php endif; ?>
 
-<script type="text/javascript">
+<script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
+  document.addEventListener('click', function(event) {
+    const btn = event.target.closest('[data-action="toggle-password"]');
+    if (!btn) return;
+
+    if (typeof togglePassword === 'function') togglePassword(btn.dataset.target, btn);
+  });
+
   function togglePassword(fieldId, btn) {
     const input = document.getElementById(fieldId);
     const eyeOpen = btn.querySelectorAll('.eye-open');

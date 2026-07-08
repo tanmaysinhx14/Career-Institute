@@ -507,7 +507,7 @@
                                 <button
                                   type="button"
                                   class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1 px-3"
-                                  onclick="openEditModal(this)"
+                                  data-action="open-edit-modal"
                                   data-id="<?php echo $enquiryId; ?>"
                                   data-type="<?php echo $displayType; ?>"
                                   data-category="<?php echo $displayCat; ?>"
@@ -532,7 +532,7 @@
                                 <button
                                   type="button"
                                   class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1 px-3"
-                                  onclick="openDeleteModal(this)"
+                                  data-action="open-delete-modal"
                                   data-id="<?php echo $enquiryId; ?>"
                                   data-name="<?php echo $displayName; ?>">
                                   <svg width="12" height="12" fill="currentColor" viewBox="0 0 16 16">
@@ -577,7 +577,12 @@
           <span id="edit_category_badge" class="badge bg-secondary-subtle text-secondary rounded-pill ms-1"></span>
         </small>
       </div>
-      <button type="button" class="ci-dialog__close" onclick="closeDialog('editEnquiryDialog')" aria-label="Close"></button>
+      <button
+        type="button"
+        class="ci-dialog__close"
+        data-action="close-dialog"
+        data-target="editEnquiryDialog"
+        aria-label="Close"></button>
     </div>
     <div class="ci-dialog__body">
       <input type="hidden" name="edit_enquiry_id" id="edit_enquiry_id">
@@ -586,9 +591,20 @@
       <div id="editFieldsContainer"></div>
     </div>
     <div class="ci-dialog__footer">
-      <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('editEnquiryDialog')">Cancel</button>
+      <button
+        type="button"
+        class="btn btn-outline-secondary rounded-pill px-4"
+        data-action="close-dialog"
+        data-target="editEnquiryDialog">
+        Cancel
+      </button>
       <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
-      <button type="submit" name="editEnquiryBtn" class="btn btn-primary rounded-pill px-4">Save Changes</button>
+      <button
+        type="submit"
+        name="editEnquiryBtn"
+        class="btn btn-primary rounded-pill px-4">
+        Save Changes
+      </button>
     </div>
   </form>
 </dialog>
@@ -598,7 +614,12 @@
   <form method="POST" action="./">
     <div class="ci-dialog__header">
       <h5 class="fw-semibold mb-0" id="deleteEnquiryDialogTitle">Delete Enquiry</h5>
-      <button type="button" class="ci-dialog__close" onclick="closeDialog('deleteEnquiryDialog')" aria-label="Close"></button>
+      <button
+        type="button"
+        class="ci-dialog__close"
+        data-action="close-dialog"
+        data-target="deleteEnquiryDialog"
+        aria-label="Close"></button>
     </div>
     <div class="ci-dialog__body">
       <p class="mb-1">Are you sure you want to delete the enquiry for</p>
@@ -610,15 +631,26 @@
       <input type="hidden" name="delete_enquiry_id" id="delete_enquiry_id">
     </div>
     <div class="ci-dialog__footer">
-      <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('deleteEnquiryDialog')">Cancel</button>
+      <button
+        type="button"
+        class="btn btn-outline-secondary rounded-pill px-4"
+        data-action="close-dialog"
+        data-target="deleteEnquiryDialog">
+        Cancel
+      </button>
       <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
-      <button type="submit" name="deleteEnquiryBtn" class="btn btn-danger rounded-pill px-4">Delete</button>
+      <button
+        type="submit"
+        name="deleteEnquiryBtn"
+        class="btn btn-danger rounded-pill px-4">
+        Delete
+      </button>
     </div>
   </form>
 </dialog>
 
-<script type="text/javascript" src="../library/js/utils.js"></script>
-<script type="text/javascript">
+<script nonce="<?= escapeOutput(value: CSP_NONCE); ?>" type="text/javascript" src="../library/js/utils.js"></script>
+<script nonce="<?= escapeOutput(value: CSP_NONCE); ?>" type="text/javascript">
   // Form visibility
   const enquiryTypeInput = document.getElementById('enquiryType');
   const enquiryCategoryInput = document.getElementById('enquiryCategory');
@@ -668,45 +700,71 @@
     });
   });
 
-  // Edit dialog
   function escapeHtml(str) {
     return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
   }
 
-  function openEditModal(btn) {
-    const {id, type, category, meta} = btn.dataset;
+  document.addEventListener('click', function(e) {
+    const editModalBtn = e.target.closest('[data-action="open-edit-modal"]');
+    if (editModalBtn) {
+      const {id, type, category, meta} = editModalBtn.dataset;
 
-    document.getElementById('edit_enquiry_id').value = id;
-    document.getElementById('edit_enquiry_type').value = type;
-    document.getElementById('edit_enquiry_category').value = category;
-    document.getElementById('edit_type_badge').textContent = type.charAt(0).toUpperCase() + type.slice(1);
-    document.getElementById('edit_category_badge').textContent = category.charAt(0).toUpperCase() + category.slice(1);
+      document.getElementById('edit_enquiry_id').value = id;
+      document.getElementById('edit_enquiry_type').value = type;
+      document.getElementById('edit_enquiry_category').value = category;
+      document.getElementById('edit_type_badge').textContent = type.charAt(0).toUpperCase() + type.slice(1);
+      document.getElementById('edit_category_badge').textContent = category.charAt(0).toUpperCase() + category.slice(1);
 
-    const metadata = JSON.parse(meta || '{}');
-    const container = document.getElementById('editFieldsContainer');
-    const skip = ['enquiry_type', 'enquiry_category'];
+      const metadata = JSON.parse(meta || '{}');
+      const container = document.getElementById('editFieldsContainer');
+      const skip = ['enquiry_type', 'enquiry_category'];
 
-    container.innerHTML = Object.entries(metadata)
-      .filter(([key]) => !skip.includes(key))
-      .map(([key, value]) => {
-        const label = key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-        const inputType = /mobile|phone/.test(key) ? 'tel' : (/experience|fee/.test(key) ? 'number' : 'text');
-        return `<div class="mb-3">
-          <label class="form-label fw-semibold fs-sm mb-1">${escapeHtml(label)}</label>
-          <input class="form-control" type="${inputType}" name="${escapeHtml(key)}" value="${escapeHtml(value)}">
-        </div>`;
-      }).join('');
+      container.innerHTML = Object.entries(metadata)
+        .filter(([key]) => !skip.includes(key))
+        .map(([key, value]) => {
+          const label = key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+          const inputType = /mobile|phone/.test(key) ? 'tel' : (/experience|fee/.test(key) ? 'number' : 'text');
+          return `<div class="mb-3">
+            <label class="form-label fw-semibold fs-sm mb-1">${escapeHtml(label)}</label>
+            <input class="form-control" type="${inputType}" name="${escapeHtml(key)}" value="${escapeHtml(value)}">
+          </div>`;
+        }).join('');
 
-    openDialog('editEnquiryDialog');
-  }
+      if (typeof openDialog === 'function') {
+        openDialog('editEnquiryDialog');
+      } else {
+        const dialog = document.getElementById('editEnquiryDialog');
+        if (dialog instanceof HTMLDialogElement) dialog.showModal();
+      }
+      return;
+    }
 
-  // Delete dialog
-  function openDeleteModal(btn) {
-    const {id, name} = btn.dataset;
-    document.getElementById('delete_enquiry_id').value = id;
-    document.getElementById('delete_enquiry_name_display').textContent = name + '?';
-    openDialog('deleteEnquiryDialog');
-  }
+    const deleteModalBtn = e.target.closest('[data-action="open-delete-modal"]');
+    if (deleteModalBtn) {
+      const {id, name} = deleteModalBtn.dataset;
+      document.getElementById('delete_enquiry_id').value = id;
+      document.getElementById('delete_enquiry_name_display').textContent = name + '?';
+
+      if (typeof openDialog === 'function') {
+        openDialog('deleteEnquiryDialog');
+      } else {
+        const dialog = document.getElementById('deleteEnquiryDialog');
+        if (dialog instanceof HTMLDialogElement) dialog.showModal();
+      }
+      return;
+    }
+
+    const closeBtn = e.target.closest('[data-action="close-dialog"]');
+    if (closeBtn) {
+      const targetId = closeBtn.getAttribute('data-target');
+      if (typeof closeDialog === 'function') {
+        closeDialog(targetId);
+      } else {
+        const dialog = document.getElementById(targetId);
+        if (dialog instanceof HTMLDialogElement) dialog.close();
+      }
+    }
+  });
 
   // Filtering
   function applyFilters() {

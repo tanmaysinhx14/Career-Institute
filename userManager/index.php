@@ -184,14 +184,14 @@
                                 class="btn btn-outline-primary btn-sm rounded-pill px-3 py-1"
                                 data-record="<?php echo escapeOutput(value: json_encode(value: $record)); ?>"
                                 data-role="student"
-                                onclick="openViewRecordDialog(this)">
+                                data-action="open-view-record-dialog">
                                 View
                               </button>
                               <button
                                 type="button"
                                 class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-1"
                                 data-record="<?php echo escapeOutput(value: json_encode(value: $record)); ?>"
-                                onclick="openEditStudentDialog(this)">
+                                data-action="open-edit-student-dialog">
                                 Edit
                               </button>
                               <button
@@ -199,7 +199,7 @@
                                 class="btn btn-outline-danger btn-sm rounded-pill px-3 py-1"
                                 data-id="<?php echo (int)($record['student_id'] ?? 0); ?>"
                                 data-name="<?php echo escapeOutput(value: $displayName ?: $displayUsercode); ?>"
-                                onclick="openDeleteStudentDialog(this)">
+                                data-action="open-delete-student-dialog">
                                 Delete
                               </button>
                             </div>
@@ -233,14 +233,14 @@
                                 class="btn btn-outline-primary btn-sm rounded-pill px-3 py-1"
                                 data-record="<?php echo escapeOutput(value: json_encode(value: $record)); ?>"
                                 data-role="faculty"
-                                onclick="openViewRecordDialog(this)">
+                                data-action="open-view-record-dialog">
                                 View
                               </button>
                               <button
                                 type="button"
                                 class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-1"
                                 data-record="<?php echo escapeOutput(value: json_encode(value: $record)); ?>"
-                                onclick="openEditFacultyDialog(this)">
+                                data-action="open-edit-faculty-dialog">
                                 Edit
                               </button>
                               <button
@@ -248,7 +248,7 @@
                                 class="btn btn-outline-danger btn-sm rounded-pill px-3 py-1"
                                 data-id="<?php echo (int)($record['faculty_id'] ?? 0); ?>"
                                 data-name="<?php echo escapeOutput(value: $displayName ?: $displayUsercode); ?>"
-                                onclick="openDeleteFacultyDialog(this)">
+                                data-action="open-delete-faculty-dialog">
                                 Delete
                               </button>
                             </div>
@@ -270,7 +270,7 @@
                               class="btn btn-outline-primary btn-sm rounded-pill px-3 py-1"
                               data-record="<?php echo escapeOutput(value: json_encode(value: $record)); ?>"
                               data-role="admin"
-                              onclick="openViewRecordDialog(this)">
+                              data-action="open-view-record-dialog">
                               View
                             </button>
                           </td>
@@ -305,7 +305,7 @@
         <h5 class="fw-semibold mb-0" id="viewRecordDialogTitle">Record Details</h5>
         <small class="text-body-secondary" id="viewRecordDialogSubtitle"></small>
       </div>
-      <button type="button" class="ci-dialog__close" onclick="closeDialog('viewRecordDialog')" aria-label="Close"></button>
+      <button type="button" class="ci-dialog__close" data-action="close-dialog" data-target="viewRecordDialog" aria-label="Close"></button>
     </div>
     <div class="ci-dialog__body">
       <div class="ci-record-grid" id="viewRecordGrid"></div>
@@ -314,7 +314,9 @@
       <button
         type="button"
         class="btn btn-outline-secondary rounded-pill px-4"
-        onclick="closeDialog('viewRecordDialog')">Close
+        data-action="close-dialog"
+        data-target="viewRecordDialog">
+        Close
       </button>
     </div>
   </dialog>
@@ -326,7 +328,12 @@
           <h5 class="fw-semibold mb-0" id="editStudentDialogTitle">Edit Student Record</h5>
           <small class="text-body-secondary">Updates apply to details, configuration, and timestamp email references.</small>
         </div>
-        <button type="button" class="ci-dialog__close" onclick="closeDialog('editStudentDialog')" aria-label="Close"></button>
+        <button
+          type="button"
+          class="ci-dialog__close"
+          data-action="close-dialog"
+          data-target="editStudentDialog"
+          aria-label="Close"></button>
       </div>
       <div class="ci-dialog__body">
         <input type="hidden" name="edit_student_id" id="edit_student_id">
@@ -394,9 +401,20 @@
         </div>
       </div>
       <div class="ci-dialog__footer">
-        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('editStudentDialog')">Cancel</button>
+        <button
+          type="button"
+          class="btn btn-outline-secondary rounded-pill px-4"
+          data-action="close-dialog"
+          data-target="editStudentDialog">
+          Cancel
+        </button>
         <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
-        <button type="submit" name="editStudentRecord" class="btn btn-primary rounded-pill px-4">Save Changes</button>
+        <button
+          type="submit"
+          name="editStudentRecord"
+          class="btn btn-primary rounded-pill px-4">
+          Save Changes
+        </button>
       </div>
     </form>
   </dialog>
@@ -408,7 +426,12 @@
           <h5 class="fw-semibold mb-0" id="editFacultyDialogTitle">Edit Faculty Record</h5>
           <small class="text-body-secondary">Updates apply to details, configuration, and timestamp email references.</small>
         </div>
-        <button type="button" class="ci-dialog__close" onclick="closeDialog('editFacultyDialog')" aria-label="Close"></button>
+        <button
+          type="button"
+          class="ci-dialog__close"
+          data-action="close-dialog"
+          data-target="editFacultyDialog"
+          aria-label="Close"></button>
       </div>
       <div class="ci-dialog__body">
         <input type="hidden" name="edit_faculty_id" id="edit_faculty_id">
@@ -475,7 +498,12 @@
                     <?php endforeach; ?>
                   </select>
                 </label>
-                <button type="button" class="btn btn-sm btn-outline-primary" onclick="addUmPair()">Add</button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-primary"
+                  data-action="add-um-pair">
+                  Add
+                </button>
               </div>
               <div id="umChipContainer" class="d-flex flex-wrap gap-2 border rounded-3 p-3" style="min-height:50px;"></div>
               <input type="hidden" name="edit_faculty_batch_subject_map" id="edit_faculty_batch_subject_map">
@@ -489,9 +517,20 @@
         </div>
       </div>
       <div class="ci-dialog__footer">
-        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('editFacultyDialog')">Cancel</button>
+        <button
+          type="button"
+          class="btn btn-outline-secondary rounded-pill px-4"
+          data-action="close-dialog"
+          data-target="editFacultyDialog">
+          Cancel
+        </button>
         <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
-        <button type="submit" name="editFacultyRecord" class="btn btn-primary rounded-pill px-4">Save Changes</button>
+        <button
+          type="submit"
+          name="editFacultyRecord"
+          class="btn btn-primary rounded-pill px-4">
+          Save Changes
+        </button>
       </div>
     </form>
   </dialog>
@@ -500,7 +539,12 @@
     <form method="POST" action="./?view=students">
       <div class="ci-dialog__header">
         <h5 class="fw-semibold mb-0" id="deleteStudentDialogTitle">Delete Student Record</h5>
-        <button type="button" class="ci-dialog__close" onclick="closeDialog('deleteStudentDialog')" aria-label="Close"></button>
+        <button
+          type="button"
+          class="ci-dialog__close"
+          data-action="close-dialog"
+          data-target="deleteStudentDialog"
+          aria-label="Close"></button>
       </div>
       <div class="ci-dialog__body">
         <p class="mb-1">Are you sure you want to delete the record for</p>
@@ -512,9 +556,20 @@
         <input type="hidden" name="delete_student_id" id="delete_student_id">
       </div>
       <div class="ci-dialog__footer">
-        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('deleteStudentDialog')">Cancel</button>
+        <button
+          type="button"
+          class="btn btn-outline-secondary rounded-pill px-4"
+          data-action="close-dialog"
+          data-target="deleteStudentDialog">
+          Cancel
+        </button>
         <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
-        <button type="submit" name="deleteStudentRecord" class="btn btn-danger rounded-pill px-4">Delete</button>
+        <button
+          type="submit"
+          name="deleteStudentRecord"
+          class="btn btn-danger rounded-pill px-4">
+          Delete
+        </button>
       </div>
     </form>
   </dialog>
@@ -523,7 +578,12 @@
     <form method="POST" action="./?view=faculty">
       <div class="ci-dialog__header">
         <h5 class="fw-semibold mb-0" id="deleteFacultyDialogTitle">Delete Faculty Record</h5>
-        <button type="button" class="ci-dialog__close" onclick="closeDialog('deleteFacultyDialog')" aria-label="Close"></button>
+        <button
+          type="button"
+          class="ci-dialog__close"
+          data-action="close-dialog"
+          data-target="deleteFacultyDialog"
+          aria-label="Close"></button>
       </div>
       <div class="ci-dialog__body">
         <p class="mb-1">Are you sure you want to delete the record for</p>
@@ -535,16 +595,27 @@
         <input type="hidden" name="delete_faculty_id" id="delete_faculty_id">
       </div>
       <div class="ci-dialog__footer">
-        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('deleteFacultyDialog')">Cancel</button>
+        <button
+          type="button"
+          class="btn btn-outline-secondary rounded-pill px-4"
+          data-action="close-dialog"
+          data-target="deleteFacultyDialog">
+          Cancel
+        </button>
         <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
-        <button type="submit" name="deleteFacultyRecord" class="btn btn-danger rounded-pill px-4">Delete</button>
+        <button
+          type="submit"
+          name="deleteFacultyRecord"
+          class="btn btn-danger rounded-pill px-4">
+          Delete
+        </button>
       </div>
     </form>
   </dialog>
 
-  <script type="text/javascript" src="../library/js/utils.js"></script>
+  <script nonce="<?= escapeOutput(value: CSP_NONCE); ?>" type="text/javascript" src="../library/js/utils.js"></script>
 
-  <script type="text/javascript">
+  <script nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
     const recordLabels = {
       student_id: 'Student ID',
       student_usercode: 'Student User Code',
@@ -603,6 +674,8 @@
       'faculty_has_updated_account_profile',
       'faculty_has_opted_email_communication'
     ]);
+
+    const pairState = {create: [], edit: []};
 
     function parseRecord(btn) {
       return JSON.parse(btn.dataset.record || '{}');
@@ -678,57 +751,6 @@
       return String(value);
     }
 
-    function openViewRecordDialog(btn) {
-      const record = parseRecord(btn);
-      const role = btn.dataset.role || 'user';
-      const grid = document.getElementById('viewRecordGrid');
-      const title = document.getElementById('viewRecordDialogTitle');
-      const subtitle = document.getElementById('viewRecordDialogSubtitle');
-      const name = record[role + '_name'] || record[role + '_username'] || record[role + '_usercode'] || 'Record Details';
-      const email = record[role + '_email'] || '';
-
-      title.textContent = name;
-      subtitle.textContent = email;
-      grid.innerHTML = '';
-
-      Object.keys(record).forEach(function (key) {
-        const field = document.createElement('div');
-        field.className = 'ci-record-field';
-
-        const label = document.createElement('div');
-        label.className = 'ci-record-field__label';
-        label.textContent = recordLabels[key] || key.replaceAll('_', ' ');
-
-        const value = document.createElement('div');
-        value.className = 'ci-record-field__value';
-        value.textContent = formatRecordValue(key, record[key]);
-
-        field.append(label, value);
-        grid.appendChild(field);
-      });
-
-      openDialog('viewRecordDialog');
-    }
-
-    function openEditStudentDialog(btn) {
-      const record = parseRecord(btn);
-      setValue('edit_student_id', record.student_id);
-      setValue('edit_student_name', record.student_name);
-      setValue('edit_student_email', record.student_email);
-      setValue('edit_student_username', record.student_username);
-      setValue('edit_student_father_name', record.student_father_name);
-      setValue('edit_student_guardian_name', record.student_guardian_name);
-      ensureSelectOption('edit_student_batch_details', record.student_batch_details);
-      setValue('edit_student_batch_details', record.student_batch_details);
-      setValue('edit_student_school_name', record.student_school_name);
-      setValue('edit_student_bio', record.student_bio);
-      setChecked('edit_student_account_activation_status', record.student_account_activation_status);
-      setChecked('edit_student_has_opted_email_communication', record.student_has_opted_email_communication);
-      openDialog('editStudentDialog');
-    }
-
-    const pairState = {create: [], edit: []};
-
     function renderUmChips(mode) {
       const container = document.getElementById('umChipContainer');
       if (!container) return;
@@ -737,74 +759,152 @@
         const chip = document.createElement('span');
         chip.className = 'badge bg-primary-subtle text-primary rounded-pill px-3 py-2 d-flex align-items-center gap-2';
         chip.innerHTML = `${prettyPrintClassCode(pair.batch)} — ${pair.subject}
-        <button type="button" class="btn-close btn-close-sm" style="font-size:.6rem;" onclick="removeUmPair(${idx})"></button>`;
+        <button type="button" class="btn-close btn-close-sm" style="font-size:.6rem;" data-action="remove-um-pair" data-idx="${idx}"></button>`;
         container.appendChild(chip);
       });
       document.getElementById('edit_faculty_batch_subject_map').value = JSON.stringify(pairState[mode]);
     }
 
-    function addUmPair() {
-      const batchSel = document.getElementById('umPickerBatch');
-      const subjSel = document.getElementById('umPickerSubject');
-      const batch = batchSel.value, subject = subjSel.value;
-      if (!batch || !subject) return;
-      const exists = pairState.edit.some(p => p.batch === batch && p.subject === subject);
-      if (exists) return;
-      pairState.edit.push({batch, subject});
-      renderUmChips('edit');
-      batchSel.value = '';
-      subjSel.value = '';
-    }
+    document.addEventListener('click', function(e) {
+      const actionBtn = e.target.closest('[data-action]');
+      if (!actionBtn) return;
 
-    function removeUmPair(idx) {
-      pairState.edit.splice(idx, 1);
-      renderUmChips('edit');
-    }
+      const action = actionBtn.getAttribute('data-action');
 
-    function openEditFacultyDialog(btn) {
-      const record = parseRecord(btn);
-      setValue('edit_faculty_id', record.faculty_id);
-      setValue('edit_faculty_name', record.faculty_name);
-      setValue('edit_faculty_email', record.faculty_email);
-      setValue('edit_faculty_username', record.faculty_username || '-');
-      setValue('edit_faculty_bio', record.faculty_bio);
-      setChecked('edit_faculty_account_activation_status', record.faculty_account_activation_status);
-      setChecked('edit_faculty_has_opted_email_communication', record.faculty_has_opted_email_communication);
+      if (action === 'open-view-record-dialog') {
+        const record = parseRecord(actionBtn);
+        const role = actionBtn.dataset.role || 'user';
+        const grid = document.getElementById('viewRecordGrid');
+        const title = document.getElementById('viewRecordDialogTitle');
+        const subtitle = document.getElementById('viewRecordDialogSubtitle');
+        const name = record[role + '_name'] || record[role + '_username'] || record[role + '_usercode'] || 'Record Details';
+        const email = record[role + '_email'] || '';
 
-      pairState.edit = JSON.parse(record.faculty_batch_subject_map || '[]');
-      renderUmChips('edit');
+        title.textContent = name;
+        subtitle.textContent = email;
+        grid.innerHTML = '';
 
-      openDialog('editFacultyDialog');
-    }
+        Object.keys(record).forEach(function (key) {
+          const field = document.createElement('div');
+          field.className = 'ci-record-field';
 
-    function openDeleteStudentDialog(btn) {
-      setValue('delete_student_id', btn.dataset.id);
-      document.getElementById('delete_student_name_display').textContent = (btn.dataset.name || 'this student') + '?';
-      openDialog('deleteStudentDialog');
-    }
+          const label = document.createElement('div');
+          label.className = 'ci-record-field__label';
+          label.textContent = recordLabels[key] || key.replaceAll('_', ' ');
 
-    function openDeleteFacultyDialog(btn) {
-      setValue('delete_faculty_id', btn.dataset.id);
-      document.getElementById('delete_faculty_name_display').textContent = (btn.dataset.name || 'this faculty member') + '?';
-      openDialog('deleteFacultyDialog');
-    }
+          const value = document.createElement('div');
+          value.className = 'ci-record-field__value';
+          value.textContent = formatRecordValue(key, record[key]);
 
-    document.querySelector('#editFacultyDialog form').addEventListener('submit', function () {
-      const usernameInput = document.getElementById('edit_faculty_username');
+          field.append(label, value);
+          grid.appendChild(field);
+        });
 
-      if (usernameInput.value.trim() === '-') {
-        usernameInput.value = '';
+        if (typeof openDialog === 'function') openDialog('viewRecordDialog');
+        return;
+      }
+
+      if (action === 'open-edit-student-dialog') {
+        const record = parseRecord(actionBtn);
+        setValue('edit_student_id', record.student_id);
+        setValue('edit_student_name', record.student_name);
+        setValue('edit_student_email', record.student_email);
+        setValue('edit_student_username', record.student_username);
+        setValue('edit_student_father_name', record.student_father_name);
+        setValue('edit_student_guardian_name', record.student_guardian_name);
+        ensureSelectOption('edit_student_batch_details', record.student_batch_details);
+        setValue('edit_student_batch_details', record.student_batch_details);
+        setValue('edit_student_school_name', record.student_school_name);
+        setValue('edit_student_bio', record.student_bio);
+        setChecked('edit_student_account_activation_status', record.student_account_activation_status);
+        setChecked('edit_student_has_opted_email_communication', record.student_has_opted_email_communication);
+
+        if (typeof openDialog === 'function') openDialog('editStudentDialog');
+        return;
+      }
+
+      if (action === 'open-edit-faculty-dialog') {
+        const record = parseRecord(actionBtn);
+        setValue('edit_faculty_id', record.faculty_id);
+        setValue('edit_faculty_name', record.faculty_name);
+        setValue('edit_faculty_email', record.faculty_email);
+        setValue('edit_faculty_username', record.faculty_username || '-');
+        setValue('edit_faculty_bio', record.faculty_bio);
+        setChecked('edit_faculty_account_activation_status', record.faculty_account_activation_status);
+        setChecked('edit_faculty_has_opted_email_communication', record.faculty_has_opted_email_communication);
+
+        pairState.edit = JSON.parse(record.faculty_batch_subject_map || '[]');
+        renderUmChips('edit');
+
+        if (typeof openDialog === 'function') openDialog('editFacultyDialog');
+        return;
+      }
+
+      if (action === 'open-delete-student-dialog') {
+        setValue('delete_student_id', actionBtn.dataset.id);
+        document.getElementById('delete_student_name_display').textContent = (actionBtn.dataset.name || 'this student') + '?';
+        if (typeof openDialog === 'function') openDialog('deleteStudentDialog');
+        return;
+      }
+
+      if (action === 'open-delete-faculty-dialog') {
+        setValue('delete_faculty_id', actionBtn.dataset.id);
+        document.getElementById('delete_faculty_name_display').textContent = (actionBtn.dataset.name || 'this faculty member') + '?';
+        if (typeof openDialog === 'function') openDialog('deleteFacultyDialog');
+        return;
+      }
+
+      if (action === 'add-um-pair') {
+        const batchSel = document.getElementById('umPickerBatch');
+        const subjSel = document.getElementById('umPickerSubject');
+        const batch = batchSel.value, subject = subjSel.value;
+        if (!batch || !subject) return;
+        const exists = pairState.edit.some(p => p.batch === batch && p.subject === subject);
+        if (exists) return;
+        pairState.edit.push({batch, subject});
+        renderUmChips('edit');
+        batchSel.value = '';
+        subjSel.value = '';
+        return;
+      }
+
+      if (action === 'remove-um-pair') {
+        const idx = parseInt(actionBtn.getAttribute('data-idx'), 10);
+        pairState.edit.splice(idx, 1);
+        renderUmChips('edit');
+        return;
+      }
+
+      if (action === 'close-dialog') {
+        const target = actionBtn.getAttribute('data-target');
+        if (typeof closeDialog === 'function') {
+          closeDialog(target);
+        } else {
+          const dialog = document.getElementById(target);
+          if (dialog instanceof HTMLDialogElement) dialog.close();
+        }
       }
     });
 
-    initLiveSearch({
-      inputId: 'recordSearchInput',
-      tableBodyId: 'recordTableBody',
-      noResultsId: 'noRecordResults',
-      badgeId: 'recordCountBadge',
-      total: <?php echo count(value: $fetchedRecords); ?>,
-      searchAttrs: ['searchName', 'searchEmail', 'searchUsercode'],
+    document.addEventListener('submit', function (e) {
+      if (e.target.closest('#editFacultyDialog')) {
+        const usernameInput = document.getElementById('edit_faculty_username');
+        if (usernameInput && usernameInput.value.trim() === '-') {
+          usernameInput.value = '';
+        }
+      }
     });
+
+    if (typeof initLiveSearch === 'function') {
+      initLiveSearch({
+        inputId: 'recordSearchInput',
+        tableBodyId: 'recordTableBody',
+        noResultsId: 'noRecordResults',
+        badgeId: 'recordCountBadge',
+        total: <?php echo count(value: $fetchedRecords); ?>,
+        searchAttrs: ['searchName', 'searchEmail', 'searchUsercode'],
+      });
+    }
   </script>
 
 <?php require_once __DIR__ . '/../components/accounts/footer.php'; ?>

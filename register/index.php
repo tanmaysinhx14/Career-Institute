@@ -361,7 +361,8 @@
                                   top: 50%;
                                   right: 6px;
                                   transform: translateY(-50%);"
-                        onclick="togglePassword('new_password', this)">
+                        data-action="toggle-password"
+                        data-target="new_password">
                         <svg width="28" height="28" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                           <path class="eye-open" d="M9 4.45962C9.91153 4.16968 10.9104 4 12 4C16.1819 4 19.028 6.49956 20.7251 8.70433C21.575 9.80853 22 10.3606 22 12C22 13.6394 21.575 14.1915 20.7251 15.2957C19.028 17.5004 16.1819 20 12 20C7.81811 20 4.97196 17.5004 3.27489 15.2957C2.42496 14.1915 2 13.6394 2 12C2 10.3606 2.42496 9.80853 3.27489 8.70433C3.75612 8.07914 4.32973 7.43025 5 6.82137" stroke="#1C274C" stroke-width="1.5" stroke-linecap="round"></path>
                           <path class="eye-open" d="M15 12C15 13.6569 13.6569 15 12 15C10.3431 15 9 13.6569 9 12C9 10.3431 10.3431 9 12 9C13.6569 9 15 10.3431 15 12Z" stroke="#1C274C" stroke-width="1.5"></path>
@@ -398,7 +399,8 @@
                                   top: 50%;
                                   right: 6px;
                                   transform: translateY(-50%);"
-                        onclick="togglePassword('confirm_password', this)">
+                        data-action="toggle-password"
+                        data-target="confirm_password">
                         <svg width="28" height="28" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                           <path class="eye-open" d="M9 4.45962C9.91153 4.16968 10.9104 4 12 4C16.1819 4 19.028 6.49956 20.7251 8.70433C21.575 9.80853 22 10.3606 22 12C22 13.6394 21.575 14.1915 20.7251 15.2957C19.028 17.5004 16.1819 20 12 20C7.81811 20 4.97196 17.5004 3.27489 15.2957C2.42496 14.1915 2 13.6394 2 12C2 10.3606 2.42496 9.80853 3.27489 8.70433C3.75612 8.07914 4.32973 7.43025 5 6.82137" stroke="#1C274C" stroke-width="1.5" stroke-linecap="round"></path>
                           <path class="eye-open" d="M15 12C15 13.6569 13.6569 15 12 15C10.3431 15 9 13.6569 9 12C9 10.3431 10.3431 9 12 9C13.6569 9 15 10.3431 15 12Z" stroke="#1C274C" stroke-width="1.5"></path>
@@ -459,22 +461,28 @@
   </div>
 </section>
 
-<script type="text/javascript">
-  function togglePassword(fieldId, btn) {
-    const input = document.getElementById(fieldId);
-    const eyeOpen = btn.querySelectorAll('.eye-open');
-    const eyeClosed = btn.querySelector('.eye-closed');
+<script nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
+  document.addEventListener('click', function(e) {
+    const toggleBtn = e.target.closest('[data-action="toggle-password"]');
+    if (toggleBtn) {
+      const fieldId = toggleBtn.getAttribute('data-target');
+      const input = document.getElementById(fieldId);
+      if (input) {
+        const eyeOpen = toggleBtn.querySelectorAll('.eye-open');
+        const eyeClosed = toggleBtn.querySelector('.eye-closed');
 
-    if (input.type === 'password') {
-      input.type = 'text';
-      eyeOpen.forEach(p => p.classList.add('d-none'));
-      eyeClosed.classList.remove('d-none');
-    } else {
-      input.type = 'password';
-      eyeOpen.forEach(p => p.classList.remove('d-none'));
-      eyeClosed.classList.add('d-none');
+        if (input.type === 'password') {
+          input.type = 'text';
+          eyeOpen.forEach(p => p.classList.add('d-none'));
+          if (eyeClosed) eyeClosed.classList.remove('d-none');
+        } else {
+          input.type = 'password';
+          eyeOpen.forEach(p => p.classList.remove('d-none'));
+          if (eyeClosed) eyeClosed.classList.add('d-none');
+        }
+      }
     }
-  }
+  });
 
   const boardSelect = document.getElementById('boardSelect');
   if (boardSelect) {

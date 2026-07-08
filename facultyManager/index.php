@@ -251,7 +251,7 @@
                                 <button
                                   type="button"
                                   class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1 px-3"
-                                  onclick="openEditModal(this)"
+                                  data-action="open-edit-modal"
                                   data-id="<?php echo $facultyId; ?>"
                                   data-name="<?php echo $displayFacultyName; ?>"
                                   data-email="<?php echo $displayFacultyEmail; ?>"
@@ -268,7 +268,7 @@
                                 <button
                                   type="button"
                                   class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1 px-3"
-                                  onclick="openDeleteModal(this)"
+                                  data-action="open-delete-modal"
                                   data-id="<?php echo $facultyId; ?>"
                                   data-name="<?php echo $displayFacultyName; ?>"
                                   title="Delete this faculty record">
@@ -371,7 +371,13 @@
                         </select>
                       </label>
 
-                      <button type="button" class="btn btn-sm btn-outline-primary" onclick="addBatchSubjectPair('create')">Add</button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-primary"
+                        data-action="add-batch-subject-pair"
+                        data-mode="create">
+                        Add
+                      </button>
                     </div>
                     <div id="pairChipContainer_create" class="d-flex flex-wrap gap-2 border rounded-3 p-3" style="min-height:50px;"></div>
                     <input type="hidden" name="faculty_batch_subject_map" id="faculty_batch_subject_map">
@@ -415,7 +421,12 @@
         <h5 class="fw-semibold mb-0" id="editDialogTitle">Edit Faculty Record</h5>
         <small class="text-body-secondary">Changes are saved immediately on submit.</small>
       </div>
-      <button type="button" class="ci-dialog__close" onclick="closeDialog('editFacultyDialog')" aria-label="Close"></button>
+      <button
+        type="button"
+        class="ci-dialog__close"
+        data-action="close-dialog"
+        data-target="editFacultyDialog"
+        aria-label="Close"></button>
     </div>
     <div class="ci-dialog__body">
 
@@ -509,7 +520,13 @@
               </select>
             </label>
 
-            <button type="button" class="btn btn-sm btn-outline-primary" onclick="addBatchSubjectPair('edit')">Add</button>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-primary"
+              data-action="add-batch-subject-pair"
+              data-mode="edit">
+              Add
+            </button>
           </div>
           <div id="pairChipContainer_edit" class="d-flex flex-wrap gap-2 border rounded-3 p-3" style="min-height:50px;"></div>
           <input type="hidden" name="edit_faculty_batch_subject_map" id="edit_faculty_batch_subject_map">
@@ -519,9 +536,20 @@
       </div>
     </div>
     <div class="ci-dialog__footer">
-      <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('editFacultyDialog')">Cancel</button>
+      <button
+        type="button"
+        class="btn btn-outline-secondary rounded-pill px-4"
+        data-action="close-dialog"
+        data-target="editFacultyDialog">
+        Cancel
+      </button>
       <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
-      <button type="submit" name="editFacultyBtn" class="btn btn-primary rounded-pill px-4">Save Changes</button>
+      <button
+        type="submit"
+        name="editFacultyBtn"
+        class="btn btn-primary rounded-pill px-4">
+        Save Changes
+      </button>
     </div>
   </form>
 </dialog>
@@ -531,7 +559,12 @@
   <form method="POST" action="./">
     <div class="ci-dialog__header">
       <h5 class="fw-semibold mb-0" id="deleteDialogTitle">Delete Faculty Record</h5>
-      <button type="button" class="ci-dialog__close" onclick="closeDialog('deleteFacultyDialog')" aria-label="Close"></button>
+      <button
+        type="button"
+        class="ci-dialog__close"
+        data-action="close-dialog"
+        data-target="deleteFacultyDialog"
+        aria-label="Close"></button>
     </div>
     <div class="ci-dialog__body">
       <p class="mb-1">Are you sure you want to delete the record for</p>
@@ -543,16 +576,22 @@
       <input type="hidden" name="delete_faculty_id" id="delete_faculty_id">
     </div>
     <div class="ci-dialog__footer">
-      <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('deleteFacultyDialog')">Cancel</button>
+      <button
+        type="button"
+        class="btn btn-outline-secondary rounded-pill px-4"
+        data-action="close-dialog"
+        data-target="deleteFacultyDialog">
+        Cancel
+      </button>
       <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
       <button type="submit" name="deleteFacultyBtn" class="btn btn-danger rounded-pill px-4">Delete</button>
     </div>
   </form>
 </dialog>
 
-<script type="text/javascript" src="../library/js/utils.js"></script>
+<script nonce="<?= escapeOutput(value: CSP_NONCE); ?>" type="text/javascript" src="../library/js/utils.js"></script>
 
-<script type="text/javascript">
+<script nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
   const pairState = {create: [], edit: []};
 
   function renderChips(mode) {
@@ -562,66 +601,12 @@
       const chip = document.createElement('span');
       chip.className = 'badge bg-primary-subtle text-primary rounded-pill px-3 py-2 d-flex align-items-center gap-2';
       chip.innerHTML = `${formatBatchLabelJS(pair.batch)} — ${pair.subject}
-      <button type="button" class="btn-close btn-close-sm" style="font-size:.6rem;" onclick="removePair('${mode}', ${idx})"></button>`;
+      <button type="button" class="btn-close btn-close-sm" style="font-size:.6rem;" data-action="remove-pair" data-mode="${mode}" data-idx="${idx}"></button>`;
       container.appendChild(chip);
     });
     document.getElementById((mode === 'create' ? 'faculty_batch_subject_map' : 'edit_faculty_batch_subject_map')).value = JSON.stringify(pairState[mode]);
   }
 
-  // Edit dialog
-  function openEditModal(btn) {
-    const {
-      id,
-      name,
-      email,
-      username,
-      bio,
-      activated,
-      batches
-    } = btn.dataset;
-    document.getElementById('edit_faculty_id').value = id;
-    document.getElementById('edit_faculty_name').value = name;
-    document.getElementById('edit_faculty_email').value = email;
-    document.getElementById('edit_faculty_username').value = username;
-    document.getElementById('edit_faculty_bio').value = bio;
-    document.getElementById('edit_faculty_account_activation_status').checked = activated === '1';
-
-    pairState.edit = JSON.parse(batches || '[]');
-    renderChips('edit');
-
-    openDialog('editFacultyDialog');
-  }
-
-  // Delete dialog
-  function openDeleteModal(btn) {
-    const {
-      id,
-      name
-    } = btn.dataset;
-    document.getElementById('delete_faculty_id').value = id;
-    document.getElementById('delete_faculty_name_display').textContent = name + '?';
-    openDialog('deleteFacultyDialog');
-  }
-
-  function addBatchSubjectPair(mode) {
-    const batchSel = document.getElementById(mode === 'create' ? 'pickerBatch' : 'editPickerBatch');
-    const subjSel = document.getElementById(mode === 'create' ? 'pickerSubject' : 'editPickerSubject');
-    const batch = batchSel.value, subject = subjSel.value;
-    if (!batch || !subject) return;
-    const exists = pairState[mode].some(p => p.batch === batch && p.subject === subject);
-    if (exists) return;
-    pairState[mode].push({batch, subject});
-    renderChips(mode);
-    batchSel.value = '';
-    subjSel.value = '';
-  }
-
-  function removePair(mode, idx) {
-    pairState[mode].splice(idx, 1);
-    renderChips(mode);
-  }
-
-  // crude client-side label formatter mirroring PHP's formatBatchLabel()
   function formatBatchLabelJS(code) {
     const roman = {5: 'V', 6: 'VI', 7: 'VII', 8: 'VIII', 9: 'IX', 10: 'X', 11: 'XI', 12: 'XII'};
     const [grade, board, stream] = code.split('-');
@@ -630,17 +615,95 @@
     return `${g} ${board}${s}`;
   }
 
-  // Live search
-  initLiveSearch({
-    inputId: 'facultySearchInput',
-    tableBodyId: 'facultyTableBody',
-    noResultsId: 'noSearchResults',
-    badgeId: 'facultyCountBadge',
-    total: <?php echo count(value: $facultyRecords); ?>,
-    searchAttrs: ['searchName', 'searchEmail'],
-    singularLabel: 'Member',
-    pluralLabel: 'Members',
+  document.addEventListener('click', function(e) {
+    const addPairBtn = e.target.closest('[data-action="add-batch-subject-pair"]');
+    if (addPairBtn) {
+      const mode = addPairBtn.getAttribute('data-mode');
+      const batchSel = document.getElementById(mode === 'create' ? 'pickerBatch' : 'editPickerBatch');
+      const subjSel = document.getElementById(mode === 'create' ? 'pickerSubject' : 'editPickerSubject');
+      const batch = batchSel.value, subject = subjSel.value;
+
+      if (!batch || !subject) return;
+      const exists = pairState[mode].some(p => p.batch === batch && p.subject === subject);
+      if (exists) return;
+
+      pairState[mode].push({batch, subject});
+      renderChips(mode);
+      batchSel.value = '';
+      subjSel.value = '';
+      return;
+    }
+
+    const removePairBtn = e.target.closest('[data-action="remove-pair"]');
+    if (removePairBtn) {
+      const mode = removePairBtn.getAttribute('data-mode');
+      const idx = parseInt(removePairBtn.getAttribute('data-idx'), 10);
+      pairState[mode].splice(idx, 1);
+      renderChips(mode);
+      return;
+    }
+
+    const editModalBtn = e.target.closest('[data-action="open-edit-modal"]');
+    if (editModalBtn) {
+      const { id, name, email, username, bio, activated, batches } = editModalBtn.dataset;
+      document.getElementById('edit_faculty_id').value = id;
+      document.getElementById('edit_faculty_name').value = name;
+      document.getElementById('edit_faculty_email').value = email;
+      document.getElementById('edit_faculty_username').value = username;
+      document.getElementById('edit_faculty_bio').value = bio;
+      document.getElementById('edit_faculty_account_activation_status').checked = activated === '1';
+
+      pairState.edit = JSON.parse(batches || '[]');
+      renderChips('edit');
+
+      if (typeof openDialog === 'function') {
+        openDialog('editFacultyDialog');
+      } else {
+        const dialog = document.getElementById('editFacultyDialog');
+        if (dialog instanceof HTMLDialogElement) dialog.showModal();
+      }
+      return;
+    }
+
+    const deleteModalBtn = e.target.closest('[data-action="open-delete-modal"]');
+    if (deleteModalBtn) {
+      const { id, name } = deleteModalBtn.dataset;
+      document.getElementById('delete_faculty_id').value = id;
+      document.getElementById('delete_faculty_name_display').textContent = name + '?';
+
+      if (typeof openDialog === 'function') {
+        openDialog('deleteFacultyDialog');
+      } else {
+        const dialog = document.getElementById('deleteFacultyDialog');
+        if (dialog instanceof HTMLDialogElement) dialog.showModal();
+      }
+      return;
+    }
+
+    const closeBtn = e.target.closest('[data-action="close-dialog"]');
+    if (closeBtn) {
+      const targetId = closeBtn.getAttribute('data-target');
+      if (typeof closeDialog === 'function') {
+        closeDialog(targetId);
+      } else {
+        const dialog = document.getElementById(targetId);
+        if (dialog instanceof HTMLDialogElement) dialog.close();
+      }
+    }
   });
+
+  if (typeof initLiveSearch === 'function') {
+    initLiveSearch({
+      inputId: 'facultySearchInput',
+      tableBodyId: 'facultyTableBody',
+      noResultsId: 'noSearchResults',
+      badgeId: 'facultyCountBadge',
+      total: <?php echo count(value: $facultyRecords); ?>,
+      searchAttrs: ['searchName', 'searchEmail'],
+      singularLabel: 'Member',
+      pluralLabel: 'Members',
+    });
+  }
 </script>
 
 <?php require_once __DIR__ . '/../components/accounts/footer.php'; ?>

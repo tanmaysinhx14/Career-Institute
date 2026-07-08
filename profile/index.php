@@ -293,7 +293,7 @@
                         $js_batches = json_encode(value: $batches, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
                         $js_pretty = json_encode(value: $prettyMap, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
                       ?>
-                      <script>
+                      <script nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
                         const ALL_BATCHES = <?= $js_batches ?>;
                         const PRETTY_BATCH_MAP = <?= $js_pretty ?>;
 
@@ -313,36 +313,6 @@
                             menu.appendChild(li);
                           });
                         }
-
-                        document.querySelectorAll('.board-option').forEach(item => {
-                          item.addEventListener('click', e => {
-                            e.preventDefault();
-                            const board = item.getAttribute('data-value').trim();
-                            document.getElementById('boardInput').value = board;
-                            document.getElementById('boardBtn').innerText = board;
-                            const filtered = ALL_BATCHES.filter(code => String(code).includes(board));
-                            populateBatchMenu(filtered);
-                            const batchBtn = document.getElementById('batchBtn');
-                            if (filtered.length) {
-                              batchBtn.removeAttribute('disabled');
-                              batchBtn.setAttribute('aria-disabled', 'false');
-                            } else {
-                              batchBtn.setAttribute('disabled', '');
-                              batchBtn.setAttribute('aria-disabled', 'true');
-                            }
-                          });
-                        });
-
-                        document.getElementById('batchMenu').addEventListener('click', e => {
-                          const target = e.target;
-                          if (target && target.classList.contains('batch-option')) {
-                            e.preventDefault();
-                            const code = target.getAttribute('data-value').trim();
-                            const pretty = PRETTY_BATCH_MAP[code] || code;
-                            document.getElementById('batchInput').value = code;
-                            document.getElementById('batchBtn').innerText = pretty;
-                          }
-                        });
                       </script>
                     </div>
 
@@ -387,7 +357,7 @@
                     <button
                       class="mt-7 btn btn-sm btn-primary rounded-pill"
                       type="button"
-                      onclick="confirmFirstTimeSave()">
+                      data-action="confirm-first-time-save">
                       Save Profile &amp; Set Username
                     </button>
                     <button id="realSubmitBtn" class="d-none" type="submit" name="saveAdditionalDetails"></button>
@@ -462,7 +432,8 @@
                   <form
                     method="POST"
                     action="./"
-                    onsubmit="return confirm('Sign out every other session? You\'ll stay signed in on this device.');"
+                    data-action="confirm-submit"
+                    data-confirm-message="Sign out every other session? You'll stay signed in on this device."
                     class="col-auto">
                     <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                     <button class="btn btn-sm btn-danger d-flex align-items-center" type="submit" name="revokeAllOtherSessions">
@@ -522,7 +493,8 @@
                       <?php if (!$isCurrent): ?>
                         <form
                           method="POST" action="./" class="flex-shrink-0"
-                          onsubmit="return confirm('Sign out this device? It will need to log in again.');">
+                          data-action="confirm-submit"
+                          data-confirm-message="Sign out this device? It will need to log in again.">
                           <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                           <input type="hidden" name="target_session_id" value="<?= escapeOutput(value: $session['session_id']) ?>">
                           <button class="btn btn-sm btn-outline-danger" type="submit" name="revokeSession">Revoke</button>
@@ -761,7 +733,7 @@
                     <button
                       class="btn btn-sm btn-warning rounded-pill text-dark"
                       type="button"
-                      onclick="confirmFirstTimeSave()">
+                      data-action="confirm-first-time-save">
                       Save Profile &amp; Set Username
                     </button>
                   <?php elseif ($isProfileEditable): ?>
@@ -886,7 +858,8 @@
                   <form
                     method="POST"
                     action="./"
-                    onsubmit="return confirm('Sign out every other session? You\'ll stay signed in on this device.');"
+                    data-action="confirm-submit"
+                    data-confirm-message="Sign out every other session? You'll stay signed in on this device."
                     class="col-auto">
                     <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                     <button class="btn btn-sm btn-danger d-flex align-items-center" type="submit" name="revokeAllOtherSessions">
@@ -946,7 +919,8 @@
                       <?php if (!$isCurrent): ?>
                         <form
                           method="POST" action="./" class="flex-shrink-0"
-                          onsubmit="return confirm('Sign out this device? It will need to log in again.');">
+                          data-action="confirm-submit"
+                          data-confirm-message="Sign out this device? It will need to log in again.">
                           <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                           <input type="hidden" name="target_session_id" value="<?= escapeOutput(value: $session['session_id']) ?>">
                           <button class="btn btn-sm btn-outline-danger" type="submit" name="revokeSession">Revoke</button>
@@ -1174,5 +1148,85 @@
   </section>
 
 <?php endif; ?>
+
+<script nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
+  document.addEventListener('click', function(e) {
+    const firstTimeSaveBtn = e.target.closest('[data-action="confirm-first-time-save"]');
+    if (firstTimeSaveBtn) {
+      const input = document.getElementById('updatedUsername') || document.getElementById('facultyUsername');
+      const username = input instanceof HTMLInputElement ? input.value.trim() : '';
+
+      if (!username) {
+        alert('Please enter a username before saving.');
+        return;
+      }
+
+      const confirmed = confirm(
+        'You are about to set your username to "' + username + '".\n\nThis CANNOT be changed once saved.\n\nAre you sure you want to continue?'
+      );
+
+      if (confirmed) {
+        const btn = document.getElementById('realSubmitBtn');
+        if (btn instanceof HTMLButtonElement) {
+          btn.click();
+        }
+      }
+      return;
+    }
+
+    const boardOption = e.target.closest('.board-option');
+    if (boardOption) {
+      e.preventDefault();
+      const board = boardOption.getAttribute('data-value').trim();
+      const boardInput = document.getElementById('boardInput');
+      const boardBtn = document.getElementById('boardBtn');
+
+      if (boardInput && boardBtn) {
+        boardInput.value = board;
+        boardBtn.innerText = board;
+
+        if (typeof ALL_BATCHES !== 'undefined' && typeof populateBatchMenu === 'function') {
+          const filtered = ALL_BATCHES.filter(code => String(code).includes(board));
+          populateBatchMenu(filtered);
+          const batchBtn = document.getElementById('batchBtn');
+          if (batchBtn) {
+            if (filtered.length) {
+              batchBtn.removeAttribute('disabled');
+              batchBtn.setAttribute('aria-disabled', 'false');
+            } else {
+              batchBtn.setAttribute('disabled', '');
+              batchBtn.setAttribute('aria-disabled', 'true');
+            }
+          }
+        }
+      }
+      return;
+    }
+
+    const batchOption = e.target.closest('.batch-option');
+    if (batchOption) {
+      e.preventDefault();
+      const code = batchOption.getAttribute('data-value').trim();
+      const batchInput = document.getElementById('batchInput');
+      const batchBtn = document.getElementById('batchBtn');
+
+      if (batchInput && batchBtn) {
+        const pretty = (typeof PRETTY_BATCH_MAP !== 'undefined' && PRETTY_BATCH_MAP[code]) ? PRETTY_BATCH_MAP[code] : code;
+        batchInput.value = code;
+        batchBtn.innerText = pretty;
+      }
+    }
+  });
+
+  document.addEventListener('submit', function(e) {
+    const confirmForm = e.target.closest('form[data-action="confirm-submit"]');
+    if (confirmForm) {
+      const message = confirmForm.getAttribute('data-confirm-message');
+      if (message && !confirm(message)) {
+        e.preventDefault();
+      }
+    }
+  });
+</script>
 
 <?php require_once __DIR__ . '/../components/accounts/footer.php'; ?>

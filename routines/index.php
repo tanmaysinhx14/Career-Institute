@@ -139,7 +139,7 @@
                       <label class="form-label fw-semibold">Select Batch</label>
                       <label>
                         <select class="form-select form-select-lg" name="batch" required>
-                          <option value="" disabled <?php echo $is_null(value: $selectedBatch) ? 'selected' : ''; ?>>
+                          <option value="" disabled <?php echo is_null(value: $selectedBatch) ? 'selected' : ''; ?>>
                             Choose Batch for Routine Viewing
                           </option>
                           <?php foreach ($activeBatchList as $batch): ?>
@@ -370,7 +370,12 @@
   <dialog class="ci-dialog ci-dialog--sm" id="routineMigrationDialog" aria-labelledby="routineMigrationDialogTitle">
     <div class="ci-dialog__header">
       <h4 class="fw-semibold mb-0" id="routineMigrationDialogTitle">Routines Are Moving</h4>
-      <button type="button" class="ci-dialog__close" onclick="closeDialog('routineMigrationDialog')" aria-label="Close"></button>
+      <button
+        type="button"
+        class="ci-dialog__close"
+        data-action="close-dialog"
+        data-target="routineMigrationDialog"
+        aria-label="Close"></button>
     </div>
     <div class="ci-dialog__body">
       <p class="text-body-secondary fs-sm mb-0">
@@ -382,18 +387,42 @@
       </p>
     </div>
     <div class="ci-dialog__footer">
-      <button type="button" class="btn btn-primary rounded-pill px-4" onclick="closeDialog('routineMigrationDialog')">Got it</button>
+      <button
+        type="button"
+        class="btn btn-primary rounded-pill px-4"
+        data-action="close-dialog"
+        data-target="routineMigrationDialog">
+        Got it
+      </button>
     </div>
   </dialog>
 
-  <script type="text/javascript">
+  <script nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
     document.addEventListener('DOMContentLoaded', function () {
-      openDialog('routineMigrationDialog');
+      if (typeof openDialog === 'function') {
+        openDialog('routineMigrationDialog');
+      } else {
+        const dialog = document.getElementById('routineMigrationDialog');
+        if (dialog instanceof HTMLDialogElement) dialog.showModal();
+      }
+    });
+
+    document.addEventListener('click', function(e) {
+      const closeBtn = e.target.closest('[data-action="close-dialog"]');
+      if (closeBtn) {
+        const targetId = closeBtn.getAttribute('data-target');
+        if (typeof closeDialog === 'function') {
+          closeDialog(targetId);
+        } else {
+          const dialog = document.getElementById(targetId);
+          if (dialog instanceof HTMLDialogElement) dialog.close();
+        }
+      }
     });
   </script>
-  
+
 <?php endif; ?>
 
-<script type="text/javascript" src="../library/js/utils.js"></script>
+  <script nonce="<?= escapeOutput(value: CSP_NONCE); ?>" type="text/javascript" src="../library/js/utils.js"></script>
 
 <?php require_once __DIR__ . '/../components/accounts/footer.php'; ?>

@@ -176,12 +176,11 @@
                           </form>
 
                           <!-- Delete -->
-                          <button
-                            type="button"
-                            class="btn btn-outline-danger btn-sm rounded-3 px-3 py-1"
-                            onclick="openDeleteApprovalDialog(this)"
-                            data-email="<?php echo escapeOutput(value: $rowEmail); ?>"
-                            data-name="<?php echo escapeOutput(value: $rowName); ?>">
+                          <button type="button"
+                                  class="btn btn-outline-danger btn-sm rounded-3 px-3 py-1"
+                                  data-action="open-delete-dialog"
+                                  data-email="<?php echo escapeOutput(value: $rowEmail); ?>"
+                                  data-name="<?php echo escapeOutput(value: $rowName); ?>">
                             Delete
                           </button>
 
@@ -220,7 +219,11 @@
     <form method="POST" action="./">
       <div class="ci-dialog__header">
         <h5 class="fw-semibold mb-0" id="deleteApprovalDialogTitle">Delete Approval Request</h5>
-        <button type="button" class="ci-dialog__close" onclick="closeDialog('deleteApprovalDialog')" aria-label="Close"></button>
+        <button type="button"
+                class="ci-dialog__close"
+                data-action="close-dialog"
+                data-dialog-id="deleteApprovalDialog"
+                aria-label="Close"></button>
       </div>
       <div class="ci-dialog__body">
         <p class="mb-1">Are you sure you want to delete the request for</p>
@@ -232,10 +235,11 @@
         <input type="hidden" name="delete_email" id="deleteApprovalEmail">
       </div>
       <div class="ci-dialog__footer">
-        <button
-          type="button"
-          class="btn btn-outline-secondary rounded-pill px-4"
-          onclick="closeDialog('deleteApprovalDialog')">Cancel
+        <button type="button"
+                class="btn btn-outline-secondary rounded-pill px-4"
+                data-action="close-dialog"
+                data-dialog-id="deleteApprovalDialog">
+          Cancel
         </button>
         <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
         <button type="submit" name="deleteApprovalRecord" class="btn btn-danger rounded-pill px-4">Delete</button>
@@ -243,15 +247,21 @@
     </form>
   </dialog>
 
-  <script type="text/javascript" src="../library/js/utils.js"></script>
+  <script type="text/javascript" src="../library/js/utils.js" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
 
-  <script type="text/javascript">
-    function openDeleteApprovalDialog(btn) {
-      const {email, name} = btn.dataset;
-      document.getElementById('deleteApprovalEmail').value = email;
-      document.getElementById('deleteApprovalNameDisplay').textContent = name + '?';
-      openDialog('deleteApprovalDialog');
-    }
+  <script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
+    document.addEventListener('click', function(event) {
+      const target = event.target.closest('[data-action]');
+      if (!target) return;
+
+      if (target.dataset.action === 'open-delete-dialog') {
+        document.getElementById('deleteApprovalEmail').value = target.dataset.email;
+        document.getElementById('deleteApprovalNameDisplay').textContent = target.dataset.name + '?';
+        if (typeof openDialog === 'function') openDialog('deleteApprovalDialog');
+      } else if (target.dataset.action === 'close-dialog') {
+        if (typeof closeDialog === 'function') closeDialog(target.dataset.dialogId);
+      }
+    });
 
     initLiveSearch({
       inputId: 'approvalSearchInput',

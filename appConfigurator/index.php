@@ -107,9 +107,10 @@
           <p class="text-body-secondary mb-0">Select the active batches for your institute.</p>
         </div>
         <div class="d-flex gap-2 flex-wrap">
-          <button
-            type="button" class="btn btn-outline-secondary rounded-pill px-4"
-            onclick="openDialog('appStatusDialog')">
+          <button type="button"
+                  class="btn btn-outline-secondary rounded-pill px-4"
+                  data-action="open-dialog"
+                  data-dialog-id="appStatusDialog">
             <span
               class="material-symbols-outlined align-middle fs-sm"
               style="font-size:1.1rem;">
@@ -118,9 +119,10 @@
             App Status:
             <?php echo escapeOutput(value: $currentAppStatus['value'] === 'MAINTENANCE_MODE' ? 'Maintenance' : 'Deployed'); ?>
           </button>
-          <button
-            type="button" class="btn btn-outline-secondary rounded-pill px-4"
-            onclick="openDialog('subjectListDialog')">
+          <button type="button"
+                  class="btn btn-outline-secondary rounded-pill px-4"
+                  data-action="open-dialog"
+                  data-dialog-id="subjectListDialog">
             <span class="material-symbols-outlined align-middle fs-sm" style="font-size:1.1rem;">book</span>
             Manage Subjects
           </button>
@@ -508,7 +510,11 @@
   <form method="POST" action="./">
     <div class="ci-dialog__header">
       <h5 class="fw-semibold mb-0" id="appStatusDialogTitle">App Status</h5>
-      <button type="button" class="ci-dialog__close" onclick="closeDialog('appStatusDialog')" aria-label="Close"></button>
+      <button type="button"
+              class="ci-dialog__close"
+              data-action="close-dialog"
+              data-dialog-id="appStatusDialog"
+              aria-label="Close"></button>
     </div>
     <div class="ci-dialog__body">
       <p class="text-body-secondary fs-sm mb-3">
@@ -522,7 +528,10 @@
       </div>
     </div>
     <div class="ci-dialog__footer">
-      <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('appStatusDialog')">Cancel</button>
+      <button type="button"
+              class="btn btn-outline-secondary rounded-pill px-4"
+              data-action="close-dialog"
+              data-dialog-id="appStatusDialog">Cancel</button>
       <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>"/>
       <button type="submit" name="submitAppStatus" class="btn btn-primary rounded-pill px-4">Save</button>
     </div>
@@ -534,7 +543,11 @@
   <form method="POST" action="./">
     <div class="ci-dialog__header">
       <h5 class="fw-semibold mb-0" id="subjectListDialogTitle">Active Subject List</h5>
-      <button type="button" class="ci-dialog__close" onclick="closeDialog('subjectListDialog')" aria-label="Close"></button>
+      <button type="button"
+              class="ci-dialog__close"
+              data-action="close-dialog"
+              data-dialog-id="subjectListDialog"
+              aria-label="Close"></button>
     </div>
     <div class="ci-dialog__body">
       <div class="row row-cols-2 row-cols-md-3 g-2">
@@ -553,13 +566,29 @@
       </div>
     </div>
     <div class="ci-dialog__footer">
-      <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('subjectListDialog')">Cancel</button>
+      <button type="button"
+              class="btn btn-outline-secondary rounded-pill px-4"
+              data-action="close-dialog"
+              data-dialog-id="subjectListDialog">Cancel</button>
       <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>"/>
       <button type="submit" name="submitActiveSubjectlist" class="btn btn-primary rounded-pill px-4">Save</button>
     </div>
   </form>
 </dialog>
 
-<script type="text/javascript" src="../library/js/utils.js"></script>
+<script type="text/javascript" src="../library/js/utils.js" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
+
+<script nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
+  document.addEventListener('click', function(event) {
+    const target = event.target.closest('[data-action]');
+    if (!target) return;
+
+    if (target.dataset.action === 'open-dialog') {
+      if (typeof openDialog === 'function') openDialog(target.dataset.dialogId);
+    } else if (target.dataset.action === 'close-dialog') {
+      if (typeof closeDialog === 'function') closeDialog(target.dataset.dialogId);
+    }
+  });
+</script>
 
 <?php require_once __DIR__ . '/../components/accounts/footer.php'; ?>

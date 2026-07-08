@@ -58,7 +58,8 @@
                 }
             </style>
             <button class="badge bg-success rounded-pill border-0 px-4 mb-5 fs-sm fw-bold"
-                    onclick="openDialog('notifDialog')">
+                    data-action="open-dialog"
+                    data-target="notifDialog">
               Notifications
               <svg class="notif-arrow" width="24px" height="24px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
@@ -264,7 +265,8 @@
             </style>
             <button
               class="badge bg-success rounded-pill border-0 px-4 mb-5 fs-sm fw-bold"
-              onclick="openDialog('notifDialog')">
+              data-action="open-dialog"
+              data-target="notifDialog">
               Notifications
               <svg class="notif-arrow" width="24px" height="24px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
@@ -699,7 +701,10 @@
 <dialog class="ci-dialog" id="notifDialog">
   <div class="ci-dialog__header">
     <h5 class="fw-semibold mb-0">Notifications</h5>
-    <button class="ci-dialog__close" onclick="closeDialog('notifDialog')"></button>
+    <button
+      class="ci-dialog__close"
+      data-action="close-dialog"
+      data-target="notifDialog"></button>
   </div>
 
   <div class="ci-dialog__body">
@@ -733,44 +738,53 @@
   <div class="ci-dialog__footer">
     <button
       class="btn btn-outline-secondary rounded-pill px-4"
-      onclick="closeDialog('notifDialog')">
+      data-action="close-dialog"
+      data-target="notifDialog">
       Close
     </button>
   </div>
 </dialog>
 
-<script type="text/javascript">
-  function openDialog(id) {
-    const dialog = document.getElementById(id);
-    if (dialog instanceof HTMLDialogElement) {
-      dialog.showModal();
+<script nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
+  document.addEventListener('click', function(e) {
+    const openBtn = e.target.closest('[data-action="open-dialog"]');
+    if (openBtn) {
+      const targetId = openBtn.getAttribute('data-target');
+      const dialog = document.getElementById(targetId);
+      if (dialog instanceof HTMLDialogElement) {
+        dialog.showModal();
+      }
+      return;
     }
-  }
 
-  function closeDialog(id) {
-    const dialog = document.getElementById(id);
-    if (dialog instanceof HTMLDialogElement) {
-      dialog.close();
+    const closeBtn = e.target.closest('[data-action="close-dialog"]');
+    if (closeBtn) {
+      const targetId = closeBtn.getAttribute('data-target');
+      const dialog = document.getElementById(targetId);
+      if (dialog instanceof HTMLDialogElement) {
+        dialog.close();
+      }
+      return;
     }
-  }
-</script>
 
-<script type="text/javascript">
-  function dismissNotif(index) {
-    const el = document.getElementById('notif-' + index);
-    if (el instanceof HTMLElement) {
-      el.style.transition = 'opacity .2s ease, transform .2s ease';
-      el.style.opacity = '0';
-      el.style.transform = 'translateY(-6px)';
-      setTimeout(function () {
-        el.remove();
-        const list = document.getElementById('notifList');
-        if (list && !list.querySelector('.card')) {
-          list.closest('.container').remove();
-        }
-      }, 200);
+    const dismissBtn = e.target.closest('[data-action="dismiss-notif"]');
+    if (dismissBtn) {
+      const index = dismissBtn.getAttribute('data-index');
+      const el = document.getElementById('notif-' + index);
+      if (el instanceof HTMLElement) {
+        el.style.transition = 'opacity .2s ease, transform .2s ease';
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(function () {
+          el.remove();
+          const list = document.getElementById('notifList');
+          if (list && !list.querySelector('.card')) {
+            list.closest('.container').remove();
+          }
+        }, 200);
+      }
     }
-  }
+  });
 </script>
 
 <?php require_once __DIR__ . '/../components/accounts/footer.php'; ?>

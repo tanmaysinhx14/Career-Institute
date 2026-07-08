@@ -2,8 +2,7 @@
   require __DIR__ . '/../bootstrap.php';
 
   $bootstrapData = bootstrapAccounts(
-    options: ['require_login' => true, 'required_roles' => ['faculty', 'admin']]
-  );
+    options: ['require_login' => true, 'required_roles' => ['faculty', 'admin']]);
 
   extract(array: $bootstrapData);
 
@@ -45,11 +44,11 @@
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
 
-      $submittedBatch   = normalizeInput(value: $_POST['batch_code'] ?? '');
+      $submittedBatch = normalizeInput(value: $_POST['batch_code'] ?? '');
       $submittedSubject = normalizeInput(value: $_POST['subject'] ?? '');
-      $chapter          = normalizeInput(value: $_POST['chapter'] ?? '');
-      $topic            = normalizeInput(value: $_POST['topic'] ?? '');
-      $description      = normalizeInput(value: $_POST['description'] ?? '');
+      $chapter = normalizeInput(value: $_POST['chapter'] ?? '');
+      $topic = normalizeInput(value: $_POST['topic'] ?? '');
+      $description = normalizeInput(value: $_POST['description'] ?? '');
 
       $pairValid = false;
       foreach ($assignedPairs as $pair) {
@@ -109,8 +108,8 @@
       unsetCsrfToken(token: $csrfTokenValue);
 
       $payFacUc = normalizeInput(value: $_POST['pay_faculty_uc'] ?? '');
-      $payFrom  = normalizeInput(value: $_POST['pay_from'] ?? '');
-      $payTo    = normalizeInput(value: $_POST['pay_to'] ?? '');
+      $payFrom = normalizeInput(value: $_POST['pay_from'] ?? '');
+      $payTo = normalizeInput(value: $_POST['pay_to'] ?? '');
       $payNotes = trim(string: normalizeInput(value: $_POST['pay_notes'] ?? ''));
 
       $dateValid = preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $payFrom) && preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $payTo) && $payFrom <= $payTo;
@@ -246,8 +245,8 @@
 
     if (!empty($_GET['pay_uc']) && !empty($_GET['pay_from']) && !empty($_GET['pay_to'])) {
       $paymentPreviewFaculty = normalizeInput(value: $_GET['pay_uc']);
-      $paymentPreviewFrom    = normalizeInput(value: $_GET['pay_from']);
-      $paymentPreviewTo      = normalizeInput(value: $_GET['pay_to']);
+      $paymentPreviewFrom = normalizeInput(value: $_GET['pay_from']);
+      $paymentPreviewTo = normalizeInput(value: $_GET['pay_to']);
       $paymentPreviewFacultyName = $facultyNameMap[$paymentPreviewFaculty] ?? $paymentPreviewFaculty;
 
       if ($paymentPreviewFaculty && preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $paymentPreviewFrom) && preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $paymentPreviewTo) && $paymentPreviewFrom <= $paymentPreviewTo) {
@@ -295,8 +294,11 @@
               <p class="text-body-secondary mb-0">Log your class activity and track your teaching history.</p>
             </div>
             <?php if (!empty($facultyDailyClassRecords)): ?>
-              <button class="btn btn-sm btn-outline-primary flex-shrink-0" id="fChartToggleBtn"
-                      onclick="toggleFacultyCharts(this)" style="margin-top:.2rem">
+              <button
+                class="btn btn-sm btn-outline-primary flex-shrink-0"
+                id="fChartToggleBtn"
+                data-action="toggle-faculty-charts"
+                style="margin-top:.2rem">
                 <span class="material-symbols-outlined align-middle" style="font-size:.9rem;vertical-align:-2px">bar_chart</span>
                 <span id="fChartToggleLbl">Charts</span>
               </button>
@@ -312,8 +314,9 @@
                 <div class="col-6 col-md-3">
                   <div class="card border shadow-sm h-100">
                     <div class="card-body d-flex align-items-center gap-3 px-4 py-4">
-                      <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center"
-                           style="width:44px;height:44px;flex-shrink:0;">
+                      <div
+                        class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center"
+                        style="width:44px;height:44px;flex-shrink:0;">
                         <span class="material-symbols-outlined" style="font-size:1.25rem;">
                           <?php echo escapeOutput(value: $card['icon']); ?>
                         </span>
@@ -394,25 +397,28 @@
                       <small class="text-body-secondary">Your submitted class entries</small>
                     </div>
                     <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fs-sm" id="recordCountBadge">
-                    <?php echo count(value: $facultyDailyClassRecords); ?><?php echo count(value: $facultyDailyClassRecords) === 1 ? ' Entry' : ' Entries'; ?>
-                  </span>
+                      <?php echo count(value: $facultyDailyClassRecords); ?><?php echo count(value: $facultyDailyClassRecords) === 1 ? ' Entry' : ' Entries'; ?>
+                    </span>
                   </div>
 
                   <?php if (!empty($facultyDailyClassRecords)): ?>
                     <div class="d-flex gap-2 flex-wrap">
                       <div class="flex-grow-1 position-relative">
-                      <span class="material-symbols-outlined position-absolute text-body-tertiary"
-                            style="top:50%;
+                        <span
+                          class="material-symbols-outlined position-absolute text-body-tertiary"
+                          style="top:50%;
                                    right: 1rem;
                                    transform:translateY(-50%);
                                    font-size:1.5rem;
-                                   pointer-events:none;">search</span>
+                                   pointer-events:none;">search
+                        </span>
                         <label for="recordSearchInput" class="w-100">
-                          <input type="search"
-                                 id="recordSearchInput"
-                                 class="form-control form-control-sm"
-                                 placeholder="Search chapter, topic, batch…"
-                                 autocomplete="off"/>
+                          <input
+                            type="search"
+                            id="recordSearchInput"
+                            class="form-control form-control-sm"
+                            placeholder="Search chapter, topic, batch…"
+                            autocomplete="off"/>
                         </label>
                       </div>
                       <label for="recordBatchFilter">
@@ -445,33 +451,34 @@
                       <table class="table table-sm table-hover table-striped align-middle mb-0" id="recordsTable">
                         <thead class="table-light">
                           <tr>
-                            <th class="px-0 ps-4 fw-semibold text-body-secondary text-uppercase fs-sm"
-                                style="min-width: 100px;">Batch / Subject</th>
+                            <th
+                              class="px-0 ps-4 fw-semibold text-body-secondary text-uppercase fs-sm"
+                              style="min-width: 100px;">Batch / Subject
+                            </th>
                             <th class="fw-semibold text-body-secondary text-uppercase fs-sm">Chapter / Topic / Date</th>
-                            <th class="px-0 fw-semibold text-body-secondary text-uppercase fs-sm text-center"
-                                style="min-width: 100px;">Quality</th>
+                            <th
+                              class="px-0 fw-semibold text-body-secondary text-uppercase fs-sm text-center"
+                              style="min-width: 100px;">Quality
+                            </th>
                             <th class="px-0 pe-4 fw-semibold text-body-secondary text-uppercase fs-sm" style="min-width: 40px;"></th>
                           </tr>
                         </thead>
                         <tbody id="recordsTableBody">
-                        <?php foreach ($facultyDailyClassRecords as $record):
-                          $displayBatch = dcrFormatBatchLabel(code: $record['batch_code']);
-                          $displaySubject = $record['subject'];
-                          $displayChapter = $record['chapter'];
-                          $displayTopic = $record['topic'];
-                          $displayDesc = $record['description'] ?? '';
-                          $displayDate = date(format: 'd M Y, h:i A', timestamp: strtotime(datetime: $record['record_timestamp']));
-                          $score = dcrGenuinenessScore(wordCount: (int)$record['word_count']);
-                          $recordId = (int)$record['record_id'];
-                          ?>
-                          // Example Line 384
-                          <option value="<?php echo escapeOutput(value: $ub); ?>">
-
-                            // Example Lines 411-414
-                            <tr data-search-chapter="<?php echo escapeOutput(value: strtolower(string: $displayChapter)); ?>"
-                                data-search-topic="<?php echo escapeOutput(value: strtolower(string: $displayTopic)); ?>"
-                                data-search-batch="<?php echo escapeOutput(value: strtolower(string: $displayBatch)); ?>"
-                                data-batch-code="<?php echo escapeOutput(value: $record['batch_code']); ?>">
+                          <?php foreach ($facultyDailyClassRecords as $record):
+                            $displayBatch = dcrFormatBatchLabel(code: $record['batch_code']);
+                            $displaySubject = $record['subject'];
+                            $displayChapter = $record['chapter'];
+                            $displayTopic = $record['topic'];
+                            $displayDesc = $record['description'] ?? '';
+                            $displayDate = date(format: 'd M Y, h:i A', timestamp: strtotime(datetime: $record['record_timestamp']));
+                            $score = dcrGenuinenessScore(wordCount: (int)$record['word_count']);
+                            $recordId = (int)$record['record_id'];
+                            ?>
+                            <tr
+                              data-search-chapter="<?php echo escapeOutput(value: strtolower(string: $displayChapter)); ?>"
+                              data-search-topic="<?php echo escapeOutput(value: strtolower(string: $displayTopic)); ?>"
+                              data-search-batch="<?php echo escapeOutput(value: strtolower(string: $displayBatch)); ?>"
+                              data-batch-code="<?php echo escapeOutput(value: $record['batch_code']); ?>">
                               <td class="px-0 ps-4 py-1">
                                 <div class="fw-semibold lh-sm"><?php echo escapeOutput(value: $displayBatch); ?></div>
                                 <div class="text-body-secondary fs-sm"><?php echo escapeOutput(value: $displaySubject); ?></div>
@@ -481,32 +488,39 @@
                                 <div class="text-body-secondary fs-sm"><?php echo escapeOutput(value: $displayTopic); ?></div>
                                 <div class="fs-sm"><?php echo escapeOutput(value: $displayDate); ?></div>
                               </td>
-                            <td class="px-0 py-1 text-center">
-                              <span class="badge rounded-pill px-3 <?php echo escapeOutput(value: $score['class']); ?>">
-                                <?php echo escapeOutput(value: $score['label']); ?>
-                              </span>
-                              <div class="text-body-tertiary fs-sm"><?php echo (int)$record['word_count']; ?> words</div>
-                            </td>
-                            <td class="px-2 py-1">
-                              <div class="d-flex flex-column gap-2">
-                                <?php if (!empty($displayDesc)): ?>
-                                  <button type="button"
-                                          class="btn btn-sm btn-secondary text-white p-0"
-                                          onclick="openDescModal(<?php echo escapeOutput(value: json_encode(value: $displayDesc)); ?>, <?php echo escapeOutput(value: json_encode(value: $displayChapter)); ?>, <?php echo escapeOutput(value: json_encode(value: $displayTopic)); ?>)"
-                                          title="View description">
-                                    <span class="material-symbols-outlined" style="font-size:.95rem;vertical-align:middle;">visibility</span>
+                              <td class="px-0 py-1 text-center">
+                                <span class="badge rounded-pill px-3 <?php echo escapeOutput(value: $score['class']); ?>">
+                                  <?php echo escapeOutput(value: $score['label']); ?>
+                                </span>
+                                <div class="text-body-tertiary fs-sm"><?php echo (int)$record['word_count']; ?> words</div>
+                              </td>
+                              <td class="px-2 py-1">
+                                <div class="d-flex flex-column gap-2">
+                                  <?php if (!empty($displayDesc)): ?>
+                                    <button
+                                      type="button"
+                                      class="btn btn-sm btn-secondary text-white p-0"
+                                      data-action="open-desc-modal"
+                                      data-desc="<?php echo escapeOutput(value: $displayDesc); ?>"
+                                      data-chapter="<?php echo escapeOutput(value: $displayChapter); ?>"
+                                      data-topic="<?php echo escapeOutput(value: $displayTopic); ?>"
+                                      title="View description">
+                                      <span class="material-symbols-outlined" style="font-size:.95rem;vertical-align:middle;">visibility</span>
+                                    </button>
+                                  <?php endif; ?>
+                                  <button
+                                    type="button"
+                                    class="btn btn-sm btn-danger p-0"
+                                    data-action="open-delete-modal"
+                                    data-id="<?php echo $recordId; ?>"
+                                    data-chapter="<?php echo escapeOutput(value: $displayChapter); ?>"
+                                    title="Delete this record">
+                                    <span class="material-symbols-outlined" style="font-size:.95rem;vertical-align:middle;">delete</span>
                                   </button>
-                                <?php endif; ?>
-                                <button type="button"
-                                        class="btn btn-sm btn-danger p-0"
-                                        onclick="openDeleteModal(<?php echo $recordId; ?>, <?php echo escapeOutput(value: json_encode(value: $displayChapter)); ?>)"
-                                        title="Delete this record">
-                                  <span class="material-symbols-outlined" style="font-size:.95rem;vertical-align:middle;">delete</span>
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        <?php endforeach; ?>
+                                </div>
+                              </td>
+                            </tr>
+                          <?php endforeach; ?>
                         </tbody>
                       </table>
                       <div id="noRecordResults" class="text-center py-7 px-4 d-none">
@@ -558,14 +572,15 @@
                         <!-- Chapter (datalist — allows new entries) -->
                         <div class="form-group col-12 col-sm-6 col-lg-12 mb-0">
                           <label class="form-label fw-semibold fs-sm mb-1" for="chapter_input">Chapter</label>
-                          <input class="form-control"
-                                 type="text"
-                                 id="chapter_input"
-                                 name="chapter"
-                                 list="chapter_datalist"
-                                 placeholder="Enter or select chapter…"
-                                 autocomplete="off"
-                                 required/>
+                          <input
+                            class="form-control"
+                            type="text"
+                            id="chapter_input"
+                            name="chapter"
+                            list="chapter_datalist"
+                            placeholder="Enter or select chapter…"
+                            autocomplete="off"
+                            required/>
                           <datalist id="chapter_datalist"></datalist>
                           <div class="form-text">Start typing — recent chapters will appear.</div>
                         </div>
@@ -574,14 +589,15 @@
                       <!-- Topic (datalist — depends on chapter) -->
                       <div class="form-group">
                         <label class="form-label fw-semibold fs-sm mb-1" for="topic_input">Topic</label>
-                        <input class="form-control"
-                               type="text"
-                               id="topic_input"
-                               name="topic"
-                               list="topic_datalist"
-                               placeholder="Enter or select topic…"
-                               autocomplete="off"
-                               required/>
+                        <input
+                          class="form-control"
+                          type="text"
+                          id="topic_input"
+                          name="topic"
+                          list="topic_datalist"
+                          placeholder="Enter or select topic…"
+                          autocomplete="off"
+                          required/>
                         <datalist id="topic_datalist"></datalist>
                         <div class="form-text">Topics from the same chapter will appear after you fill in Chapter.</div>
                       </div>
@@ -592,12 +608,13 @@
                           Class Description
                           <span class="text-body-tertiary fw-normal">(optional)</span>
                         </label>
-                        <textarea class="form-control"
-                                  id="description_input"
-                                  name="description"
-                                  rows="4"
-                                  maxlength="3000"
-                                  placeholder="Briefly describe what was covered, key points discussed, homework assigned…"></textarea>
+                        <textarea
+                          class="form-control"
+                          id="description_input"
+                          name="description"
+                          rows="4"
+                          maxlength="3000"
+                          placeholder="Briefly describe what was covered, key points discussed, homework assigned…"></textarea>
                         <div class="d-flex justify-content-between mt-1">
                           <div class="form-text">Detailed descriptions improve your quality score.</div>
                           <div class="text-body-tertiary" id="wordCounter">0 words</div>
@@ -609,9 +626,10 @@
 
                 <?php if (!empty($assignedPairs)): ?>
                   <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
-                  <button class="btn btn-primary rounded-pill"
-                          name="submitClassRecord"
-                          type="submit">
+                  <button
+                    class="btn btn-primary rounded-pill"
+                    name="submitClassRecord"
+                    type="submit">
                     Submit Class Record
                   </button>
 
@@ -635,10 +653,11 @@
               <p class="text-body-secondary mb-0">Monitor class activity and entry quality across all faculty members.</p>
             </div>
             <?php if (!empty($allRecords)): ?>
-              <button class="btn btn-sm btn-outline-primary flex-shrink-0"
-                      id="adminChartToggleBtn"
-                      onclick="toggleAdminCharts(this)"
-                      style="margin-top:.2rem">
+              <button
+                class="btn btn-sm btn-outline-primary flex-shrink-0"
+                id="adminChartToggleBtn"
+                data-action="toggle-admin-charts"
+                style="margin-top:.2rem">
                 <span class="material-symbols-outlined align-middle" style="font-size:.9rem;vertical-align:-2px">bar_chart</span>
                 <span id="adminChartToggleLbl">Charts</span>
               </button>
@@ -654,8 +673,9 @@
                 <div class="col-6 col-md-3">
                   <div class="card border shadow-sm h-100">
                     <div class="card-body d-flex align-items-center gap-3 px-4 py-4">
-                      <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center"
-                           style="width:44px;height:44px;flex-shrink:0;">
+                      <div
+                        class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center"
+                        style="width:44px;height:44px;flex-shrink:0;">
                         <span class="material-symbols-outlined" style="font-size:1.25rem;"><?php echo $card['icon']; ?></span>
                       </div>
                       <div>
@@ -742,15 +762,16 @@
                       <small class="text-body-secondary">Complete log across all faculty members</small>
                     </div>
                     <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fs-sm" id="adminRecordCountBadge">
-                    <?php echo count(value: $allRecords); ?><?php echo count(value: $allRecords) === 1 ? ' Entry' : ' Entries'; ?>
-                  </span>
+                      <?php echo count(value: $allRecords); ?><?php echo count(value: $allRecords) === 1 ? ' Entry' : ' Entries'; ?>
+                    </span>
                   </div>
 
                   <?php if (!empty($allRecords)): ?>
                     <div class="d-flex gap-2 flex-wrap">
                       <div class="flex-grow-1 position-relative">
-                        <span class="material-symbols-outlined position-absolute text-body-tertiary"
-                              style="top:50%;
+                        <span
+                          class="material-symbols-outlined position-absolute text-body-tertiary"
+                          style="top:50%;
                                      right: 1rem;
                                      transform:translateY(-50%);
                                      font-size:1.5rem;
@@ -758,11 +779,12 @@
                           search
                         </span>
                         <label for="adminSearchInput" class="w-100">
-                          <input type="search"
-                                 id="adminSearchInput"
-                                 class="form-control ps-5 form-control-sm"
-                                 placeholder="Search faculty, batch, chapter, topic…"
-                                 autocomplete="off"/>
+                          <input
+                            type="search"
+                            id="adminSearchInput"
+                            class="form-control ps-5 form-control-sm"
+                            placeholder="Search faculty, batch, chapter, topic…"
+                            autocomplete="off"/>
                         </label>
                       </div>
                       <label for="adminFacultyFilter" class="col">
@@ -800,89 +822,106 @@
                     <div class="table-responsive">
                       <table class="table table-sm table-hover table-striped table-align-middle mb-0" id="adminRecordsTable">
                         <thead class="table-light">
-                        <tr class="text-center">
-                          <th class="px-0 ps-4 fw-semibold text-body-secondary text-uppercase fs-sm"
-                              style="min-width: 100px;">Faculty</th>
-                          <th class="px-0 fw-semibold text-body-secondary text-uppercase fs-sm">Batch /Subject</th>
-                          <th class="px-0 fw-semibold text-body-secondary text-uppercase fs-sm">Chapter /Topic /Timestamp</th>
-                          <th class="px-0 fw-semibold text-body-secondary text-uppercase fs-sm">Description</th>
-                          <th class="px-0 fw-semibold text-body-secondary text-uppercase fs-sm text-center"
-                              style="min-width: 100px;">Quality</th>
-                          <th class="px-0 pe-4 fw-semibold text-body-secondary text-uppercase fs-sm"
-                              style="min-width: 40px;">Action</th>
-                        </tr>
+                          <tr class="text-center">
+                            <th
+                              class="px-0 ps-4 fw-semibold text-body-secondary text-uppercase fs-sm"
+                              style="min-width: 100px;">Faculty
+                            </th>
+                            <th class="px-0 fw-semibold text-body-secondary text-uppercase fs-sm">Batch /Subject</th>
+                            <th class="px-0 fw-semibold text-body-secondary text-uppercase fs-sm">Chapter /Topic /Timestamp</th>
+                            <th class="px-0 fw-semibold text-body-secondary text-uppercase fs-sm">Description</th>
+                            <th
+                              class="px-0 fw-semibold text-body-secondary text-uppercase fs-sm text-center"
+                              style="min-width: 100px;">Quality
+                            </th>
+                            <th
+                              class="px-0 pe-4 fw-semibold text-body-secondary text-uppercase fs-sm"
+                              style="min-width: 40px;">Action
+                            </th>
+                          </tr>
                         </thead>
                         <tbody id="adminRecordsTableBody">
-                        <?php foreach ($allRecords as $record):
-                          $displayFacultyName = $record['faculty_name'];
-                          $displayFacultyUc = $record['faculty_usercode'];
-                          $displayBatch = dcrFormatBatchLabel(code: $record['batch_code']);
-                          $displaySubject = $record['subject'];
-                          $displayChapter = $record['chapter'];
-                          $displayTopic = $record['topic'];
-                          $displayDesc = $record['description'] ?? '';
-                          $displayTs = date(format: 'd M Y, h:i A', timestamp: strtotime(datetime: $record['record_timestamp']));
-                          $score = dcrGenuinenessScore(wordCount: (int)$record['word_count']);
-                          $recordId = (int)$record['record_id'];
-                          ?>
-                          <tr data-search-faculty="<?php echo escapeOutput(value: strtolower(string: $displayFacultyName)); ?>"
+                          <?php foreach ($allRecords as $record):
+                            $displayFacultyName = $record['faculty_name'];
+                            $displayFacultyUc = $record['faculty_usercode'];
+                            $displayBatch = dcrFormatBatchLabel(code: $record['batch_code']);
+                            $displaySubject = $record['subject'];
+                            $displayChapter = $record['chapter'];
+                            $displayTopic = $record['topic'];
+                            $displayDesc = $record['description'] ?? '';
+                            $displayTs = date(format: 'd M Y, h:i A', timestamp: strtotime(datetime: $record['record_timestamp']));
+                            $score = dcrGenuinenessScore(wordCount: (int)$record['word_count']);
+                            $recordId = (int)$record['record_id'];
+                            ?>
+                            <tr
+                              data-search-faculty="<?php echo escapeOutput(value: strtolower(string: $displayFacultyName)); ?>"
                               data-search-chapter="<?php echo escapeOutput(value: strtolower(string: $displayChapter)); ?>"
                               data-search-topic="<?php echo escapeOutput(value: strtolower(string: $displayTopic)); ?>"
                               data-search-batch="<?php echo escapeOutput(value: strtolower(string: $displayBatch)); ?>"
                               data-faculty-uc="<?php echo escapeOutput(value: $displayFacultyUc); ?>"
                               data-quality="<?php echo escapeOutput(value: $score['label']); ?>">
-                            <td class="ps-4 py-3">
-                              <div class="d-flex align-items-center gap-2">
-                                <div class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold"
-                                     style="width:34px;height:34px;font-size:.8rem;flex-shrink:0;">
-                                  <?php echo escapeOutput(value: strtoupper(string: substr(string: $record['faculty_name'] ?? '?', offset: 0, length: 1))); ?>
+                              <td class="ps-4 py-3">
+                                <div class="d-flex align-items-center gap-2">
+                                  <div
+                                    class="rounded-circle bg-primary-subtle text-primary d-flex align-items-center justify-content-center fw-bold"
+                                    style="width:34px;height:34px;font-size:.8rem;flex-shrink:0;">
+                                    <?php echo escapeOutput(value: strtoupper(string: substr(string: $record['faculty_name'] ?? '?', offset: 0, length: 1))); ?>
+                                  </div>
+                                  <div>
+                                    <div class="fw-semibold lh-sm fs-sm"><?php echo escapeOutput(value: $displayFacultyName); ?></div>
+                                    <code class="fs-sm text-body-tertiary"><?php echo escapeOutput(value: $displayFacultyUc); ?></code>
+                                  </div>
                                 </div>
-                                <div>
-                                  <div class="fw-semibold lh-sm fs-sm"><?php echo escapeOutput(value: $displayFacultyName); ?></div>
-                                  <code class="fs-sm text-body-tertiary"><?php echo escapeOutput(value: $displayFacultyUc); ?></code>
-                                </div>
-                              </div>
-                            </td>
-                            <td class="py-3">
-                              <div class="fw-semibold lh-sm fs-sm"><?php echo escapeOutput(value: $displayBatch); ?></div>
-                              <div class="text-body-secondary fs-sm"><?php echo escapeOutput(value: $displaySubject); ?></div>
-                            </td>
-                            <td class="py-3">
-                              <div class="fw-semibold lh-sm fs-sm"><?php echo escapeOutput(value: $displayChapter); ?></div>
-                              <div class="text-body-secondary fs-sm"><?php echo escapeOutput(value: $displayTopic); ?></div>
-                              <div class="fs-sm"><?php echo escapeOutput(value: $displayTs); ?></div>
-                            </td>
-                            <td class="py-3" style="max-width:200px;">
-                              <?php if (!empty($displayDesc)): ?>
-                                <p class="mb-0 fs-sm text-body-secondary text-truncate" style="max-width:200px;"
-                                   title="<?php echo escapeOutput(value: $displayDesc); ?>">
-                                  <?php echo escapeOutput(value: $displayDesc); ?>
-                                </p>
-                                <button type="button"
-                                        class="btn btn-link btn-sm p-0 fs-sm"
-                                        onclick="openDescModal(<?php echo escapeOutput(value: json_encode(value: $displayDesc)); ?>, <?php echo escapeOutput(value: json_encode(value: $displayChapter)); ?>, <?php echo escapeOutput(value: json_encode(value: $displayTopic)); ?>)">
-                                  View full
+                              </td>
+                              <td class="py-3">
+                                <div class="fw-semibold lh-sm fs-sm"><?php echo escapeOutput(value: $displayBatch); ?></div>
+                                <div class="text-body-secondary fs-sm"><?php echo escapeOutput(value: $displaySubject); ?></div>
+                              </td>
+                              <td class="py-3">
+                                <div class="fw-semibold lh-sm fs-sm"><?php echo escapeOutput(value: $displayChapter); ?></div>
+                                <div class="text-body-secondary fs-sm"><?php echo escapeOutput(value: $displayTopic); ?></div>
+                                <div class="fs-sm"><?php echo escapeOutput(value: $displayTs); ?></div>
+                              </td>
+                              <td class="py-3" style="max-width:200px;">
+                                <?php if (!empty($displayDesc)): ?>
+                                  <p
+                                    class="mb-0 fs-sm text-body-secondary text-truncate" style="max-width:200px;"
+                                    title="<?php echo escapeOutput(value: $displayDesc); ?>">
+                                    <?php echo escapeOutput(value: $displayDesc); ?>
+                                  </p>
+                                  <button
+                                    type="button"
+                                    class="btn btn-sm btn-secondary text-white p-0"
+                                    data-action="open-desc-modal"
+                                    data-desc="<?php echo escapeOutput(value: $displayDesc); ?>"
+                                    data-chapter="<?php echo escapeOutput(value: $displayChapter); ?>"
+                                    data-topic="<?php echo escapeOutput(value: $displayTopic); ?>"
+                                    title="View Full">
+                                    View full
+                                  </button>
+                                <?php else: ?>
+                                  <span class="text-body-tertiary fst-italic fs-sm">—</span>
+                                <?php endif; ?>
+                              </td>
+                              <td class="py-3 text-center">
+                                <span class="badge rounded-pill px-3 <?php echo escapeOutput(value: $score['class']); ?>">
+                                  <?php echo escapeOutput(value: $score['label']); ?>
+                                </span>
+                                <div class="text-body-tertiary fs-sm mt-1"><?php echo (int)$record['word_count']; ?> words</div>
+                              </td>
+                              <td class="px-2 py-1">
+                                <button
+                                  type="button"
+                                  class="btn btn-sm btn-danger p-0"
+                                  data-action="open-delete-modal"
+                                  data-id="<?php echo $recordId; ?>"
+                                  data-chapter="<?php echo escapeOutput(value: $displayChapter); ?>"
+                                  title="Delete record">
+                                  <span class="material-symbols-outlined" style="font-size:.95rem;vertical-align:middle;">delete</span>
                                 </button>
-                              <?php else: ?>
-                                <span class="text-body-tertiary fst-italic fs-sm">—</span>
-                              <?php endif; ?>
-                            </td>
-                            <td class="py-3 text-center">
-                              <span class="badge rounded-pill px-3 <?php echo escapeOutput(value: $score['class']); ?>">
-                                <?php echo escapeOutput(value: $score['label']); ?>
-                              </span>
-                              <div class="text-body-tertiary fs-sm mt-1"><?php echo (int)$record['word_count']; ?> words</div>
-                            </td>
-                            <td class="px-2 py-1">
-                              <button type="button"
-                                      class="btn btn-sm btn-danger text-white px-1 py-0"
-                                      onclick="openDeleteModal(<?php echo $recordId; ?>, <?php echo escapeOutput(value: json_encode(value: $displayChapter)); ?>)"
-                                      title="Delete record">
-                                <span class="material-symbols-outlined" style="font-size:.95rem;vertical-align:middle;">delete</span>
-                              </button>
-                            </td>
-                          </tr>
-                        <?php endforeach; ?>
+                              </td>
+                            </tr>
+                          <?php endforeach; ?>
                         </tbody>
                       </table>
 
@@ -914,7 +953,8 @@
                       <select class="form-select" id="payFacultySelect" name="pay_uc" required>
                         <option value="">Select faculty…</option>
                         <?php foreach ($facultyNameMap as $uc => $name): ?>
-                          <option value="<?php echo escapeOutput(value: $uc); ?>"
+                          <option
+                            value="<?php echo escapeOutput(value: $uc); ?>"
                             <?php echo $paymentPreviewFaculty === $uc ? 'selected' : ''; ?>>
                             <?php echo escapeOutput(value: $name); ?>
                           </option>
@@ -923,13 +963,15 @@
                     </div>
                     <div class="col-auto">
                       <label class="form-label fw-semibold fs-sm mb-1" for="payFromDate">From</label>
-                      <input type="date" class="form-control" id="payFromDate" name="pay_from"
-                             value="<?php echo escapeOutput(value: $paymentPreviewFrom); ?>" required>
+                      <input
+                        type="date" class="form-control" id="payFromDate" name="pay_from"
+                        value="<?php echo escapeOutput(value: $paymentPreviewFrom); ?>" required>
                     </div>
                     <div class="col-auto">
                       <label class="form-label fw-semibold fs-sm mb-1" for="payToDate">To</label>
-                      <input type="date" class="form-control" id="payToDate" name="pay_to"
-                             value="<?php echo escapeOutput(value: $paymentPreviewTo); ?>" required>
+                      <input
+                        type="date" class="form-control" id="payToDate" name="pay_to"
+                        value="<?php echo escapeOutput(value: $paymentPreviewTo); ?>" required>
                     </div>
                     <div class="col-auto">
                       <button type="submit" class="btn btn-primary w-100">Fetch Class Records</button>
@@ -950,50 +992,51 @@
                     <div class="table-responsive mb-4">
                       <table class="table table-sm table-hover table-striped align-middle mb-0">
                         <thead class="table-light">
-                        <tr>
-                          <th class="ps-3 py-2 fw-semibold text-body-secondary text-uppercase fs-sm">Date</th>
-                          <th class="py-2 fw-semibold text-body-secondary text-uppercase fs-sm">Batch / Subject</th>
-                          <th class="py-2 fw-semibold text-body-secondary text-uppercase fs-sm">Chapter / Topic</th>
-                          <th class="py-2 fw-semibold text-body-secondary text-uppercase fs-sm text-center">Quality</th>
-                          <th class="pe-3 py-2 fw-semibold text-body-secondary text-uppercase fs-sm">Payment</th>
-                        </tr>
+                          <tr>
+                            <th class="ps-3 py-2 fw-semibold text-body-secondary text-uppercase fs-sm">Date</th>
+                            <th class="py-2 fw-semibold text-body-secondary text-uppercase fs-sm">Batch / Subject</th>
+                            <th class="py-2 fw-semibold text-body-secondary text-uppercase fs-sm">Chapter / Topic</th>
+                            <th class="py-2 fw-semibold text-body-secondary text-uppercase fs-sm text-center">Quality</th>
+                            <th class="pe-3 py-2 fw-semibold text-body-secondary text-uppercase fs-sm">Payment</th>
+                          </tr>
                         </thead>
                         <tbody>
-                        <?php foreach ($paymentPreview as $pvRec):
-                          $pvScore = dcrGenuinenessScore(wordCount: (int)$pvRec['word_count']);
-                          ?>
-                          <tr>
-                            <td class="ps-3 py-2 fs-sm"><?php echo escapeOutput(value: $pvRec['ts_display']); ?></td>
-                            <td class="py-2">
-                              <div class="fw-semibold fs-sm"><?php echo escapeOutput(value: dcrFormatBatchLabel(code: $pvRec['batch_code'])); ?></div>
-                              <div class="text-body-secondary fs-sm"><?php echo escapeOutput(value: $pvRec['subject']); ?></div>
-                            </td>
-                            <td class="py-2">
-                              <div class="fw-semibold fs-sm"><?php echo escapeOutput(value: $pvRec['chapter']); ?></div>
-                              <div class="text-body-secondary fs-sm"><?php echo escapeOutput(value: $pvRec['topic']); ?></div>
-                            </td>
-                            <td class="py-2 text-center">
-                              <span class="badge rounded-pill fs-sm px-2 <?php echo escapeOutput(value: $pvScore['class']); ?>"><?php echo escapeOutput(value: $pvScore['label']); ?></span>
-                            </td>
-                            <td class="pe-3 py-2">
-                              <?php if ($pvRec['payment_ref']): ?>
-                                <span class="badge bg-success-subtle text-success rounded-pill px-2 fs-sm">
+                          <?php foreach ($paymentPreview as $pvRec):
+                            $pvScore = dcrGenuinenessScore(wordCount: (int)$pvRec['word_count']);
+                            ?>
+                            <tr>
+                              <td class="ps-3 py-2 fs-sm"><?php echo escapeOutput(value: $pvRec['ts_display']); ?></td>
+                              <td class="py-2">
+                                <div class="fw-semibold fs-sm"><?php echo escapeOutput(value: dcrFormatBatchLabel(code: $pvRec['batch_code'])); ?></div>
+                                <div class="text-body-secondary fs-sm"><?php echo escapeOutput(value: $pvRec['subject']); ?></div>
+                              </td>
+                              <td class="py-2">
+                                <div class="fw-semibold fs-sm"><?php echo escapeOutput(value: $pvRec['chapter']); ?></div>
+                                <div class="text-body-secondary fs-sm"><?php echo escapeOutput(value: $pvRec['topic']); ?></div>
+                              </td>
+                              <td class="py-2 text-center">
+                                <span class="badge rounded-pill fs-sm px-2 <?php echo escapeOutput(value: $pvScore['class']); ?>"><?php echo escapeOutput(value: $pvScore['label']); ?></span>
+                              </td>
+                              <td class="pe-3 py-2">
+                                <?php if ($pvRec['payment_ref']): ?>
+                                  <span class="badge bg-success-subtle text-success rounded-pill px-2 fs-sm">
                                     <span class="material-symbols-outlined align-middle" style="font-size:.7rem;vertical-align:-1px">check_circle</span>
                                     <?php echo escapeOutput(value: $pvRec['payment_ref']); ?>
                                   </span>
-                              <?php else: ?>
-                                <span class="badge bg-warning-subtle text-warning rounded-pill px-2 fs-sm">Unpaid</span>
-                              <?php endif; ?>
-                            </td>
-                          </tr>
-                        <?php endforeach; ?>
+                                <?php else: ?>
+                                  <span class="badge bg-warning-subtle text-warning rounded-pill px-2 fs-sm">Unpaid</span>
+                                <?php endif; ?>
+                              </td>
+                            </tr>
+                          <?php endforeach; ?>
                         </tbody>
                       </table>
                     </div>
 
                     <?php if ($paymentPreviewStats['unpaid'] > 0): ?>
-                      <form method="POST"
-                            action="./?pay_uc=<?php echo urlencode(string: $paymentPreviewFaculty); ?>&pay_from=<?php echo urlencode(string: $paymentPreviewFrom); ?>&pay_to=<?php echo urlencode(string: $paymentPreviewTo); ?>#paymentSection">
+                      <form
+                        method="POST"
+                        action="./?pay_uc=<?php echo urlencode(string: $paymentPreviewFaculty); ?>&pay_from=<?php echo urlencode(string: $paymentPreviewFrom); ?>&pay_to=<?php echo urlencode(string: $paymentPreviewTo); ?>#paymentSection">
                         <input type="hidden" name="pay_faculty_uc" value="<?php echo escapeOutput(value: $paymentPreviewFaculty); ?>">
                         <input type="hidden" name="pay_from" value="<?php echo escapeOutput(value: $paymentPreviewFrom); ?>">
                         <input type="hidden" name="pay_to" value="<?php echo escapeOutput(value: $paymentPreviewTo); ?>">
@@ -1001,8 +1044,9 @@
                         <div class="row g-3 align-items-end">
                           <div class="col-12 col-md-8">
                             <label class="form-label fw-semibold fs-sm mb-1" for="payNotesInput">Payment Notes (optional)</label>
-                            <input type="text" class="form-control" id="payNotesInput" name="pay_notes"
-                                   maxlength="255" placeholder="e.g. June 2026 salary, advance…">
+                            <input
+                              type="text" class="form-control" id="payNotesInput" name="pay_notes"
+                              maxlength="255" placeholder="e.g. June 2026 salary, advance…">
                           </div>
                           <div class="col-12 col-md-4">
                             <button type="submit" name="markRecordsPaid" class="btn btn-success w-100">
@@ -1041,13 +1085,24 @@
       <h5 class="fw-semibold mb-0" id="descViewTitle">Class Description</h5>
       <small class="text-body-secondary" id="descViewSubtitle"></small>
     </div>
-    <button type="button" class="ci-dialog__close" onclick="closeDialog('descViewDialog')" aria-label="Close"></button>
+    <button
+      type="button"
+      class="ci-dialog__close"
+      data-action="close-dialog"
+      data-dialog-id="descViewDialog"
+      aria-label="Close"></button>
   </div>
   <div class="ci-dialog__body">
     <p class="mb-0" id="descViewBody" style="white-space:pre-wrap;line-height:1.7;"></p>
   </div>
   <div class="ci-dialog__footer">
-    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('descViewDialog')">Close</button>
+    <button
+      type="button"
+      class="btn btn-outline-secondary rounded-pill px-4"
+      data-action="close-dialog"
+      data-dialog-id="descViewDialog">
+      Close
+    </button>
   </div>
 </dialog>
 
@@ -1056,7 +1111,12 @@
   <form method="POST" action="./">
     <div class="ci-dialog__header">
       <h5 class="fw-semibold mb-0" id="deleteRecordTitle">Delete Record</h5>
-      <button type="button" class="ci-dialog__close" onclick="closeDialog('deleteRecordDialog')" aria-label="Close"></button>
+      <button
+        type="button"
+        class="ci-dialog__close"
+        data-action="close-dialog"
+        data-dialog-id="deleteRecordDialog"
+        aria-label="Close"></button>
     </div>
     <div class="ci-dialog__body">
       <p class="mb-1">Are you sure you want to delete the record for</p>
@@ -1068,35 +1128,63 @@
       <input type="hidden" name="record_id" id="deleteRecordIdInput">
     </div>
     <div class="ci-dialog__footer">
-      <button type="button" class="btn btn-outline-secondary rounded-pill px-4" onclick="closeDialog('deleteRecordDialog')">Cancel</button>
+      <button
+        type="button"
+        class="btn btn-outline-secondary rounded-pill px-4"
+        data-action="close-dialog"
+        data-dialog-id="deleteRecordDialog">
+        Cancel
+      </button>
       <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
       <button type="submit" name="deleteClassRecord" class="btn btn-danger rounded-pill px-4">Delete</button>
     </div>
   </form>
 </dialog>
 
-<script src="/library/js/chart.js" type="text/javascript"></script>
-<script src="../library/js/utils.js" type="text/javascript"></script>
+<script src="/library/js/chart.js" type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
+<script src="../library/js/utils.js" type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
 
-<script type="text/javascript">
+<script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
   /* eslint-disable */
   // noinspection JSUnresolvedFunction
 
-  /* global openDialog, closeDialog, toggleFacultyCharts, toggleAdminCharts */
+  /* global openDialog, closeDialog */
 
-  // Shared Functions
-  function openDescModal(desc, chapter, topic) {
-    document.getElementById('descViewTitle').textContent = chapter;
-    document.getElementById('descViewSubtitle').textContent = topic;
-    document.getElementById('descViewBody').textContent = desc;
-    openDialog('descViewDialog');
-  }
+  document.addEventListener('click', function (event) {
+    const btn = event.target.closest('[data-action]');
+    if (!btn) return;
 
-  function openDeleteModal(id, chapter) {
-    document.getElementById('deleteRecordIdInput').value = id;
-    document.getElementById('deleteRecordChapterDisplay').textContent = chapter + '?';
-    openDialog('deleteRecordDialog');
-  }
+    const action = btn.dataset.action;
+
+    if (action === 'open-desc-modal') {
+      document.getElementById('descViewTitle').textContent = btn.dataset.chapter;
+      document.getElementById('descViewSubtitle').textContent = btn.dataset.topic;
+      document.getElementById('descViewBody').textContent = btn.dataset.desc;
+      if (typeof openDialog === 'function') openDialog('descViewDialog');
+    } else if (action === 'open-delete-modal') {
+      document.getElementById('deleteRecordIdInput').value = btn.dataset.id;
+      document.getElementById('deleteRecordChapterDisplay').textContent = btn.dataset.chapter + '?';
+      if (typeof openDialog === 'function') openDialog('deleteRecordDialog');
+    } else if (action === 'close-dialog') {
+      if (typeof closeDialog === 'function') closeDialog(btn.dataset.dialogId);
+    } else if (action === 'toggle-faculty-charts') {
+      const section = document.getElementById('fChartsSection');
+      if (!section) return;
+      const hidden = !section.classList.contains('d-none');
+      section.classList.toggle('d-none', hidden);
+      document.getElementById('fChartToggleLbl').textContent = hidden ? 'Charts' : 'Hide';
+      btn.classList.toggle('btn-outline-primary', hidden);
+      btn.classList.toggle('btn-primary', !hidden);
+    } else if (action === 'toggle-admin-charts') {
+      const section = document.getElementById('adminChartsSection');
+      if (!section) return;
+      const hidden = !section.classList.contains('d-none');
+      section.classList.toggle('d-none', hidden);
+      document.getElementById('adminChartToggleLbl').textContent = hidden ? 'Charts' : 'Hide Charts';
+      btn.classList.toggle('btn-outline-primary', hidden);
+      btn.classList.toggle('btn-primary', !hidden);
+    }
+  });
 
   <?php if ($isFaculty): // Faculty Charts ?>
   /** @type {HTMLInputElement|null} */
@@ -1292,39 +1380,7 @@
     <?php endif; ?>
   })();
 
-  function toggleFacultyCharts(btn) {
-    const section = document.getElementById('fChartsSection');
-    if (!section) return;
-    let hidden;
-    if (section.classList.contains('d-none')) {
-      section.classList.remove('d-none');
-      hidden = false;
-    } else {
-      section.classList.add('d-none');
-      hidden = true;
-    }
-    document.getElementById('fChartToggleLbl').textContent = hidden ? 'Charts' : 'Hide';
-    btn.classList.toggle('btn-outline-primary', hidden);
-    btn.classList.toggle('btn-primary', !hidden);
-  }
-
   <?php elseif ($isAdmin): // Admin Charts ?>
-  function toggleAdminCharts(btn) {
-    const section = document.getElementById('adminChartsSection');
-    if (!section) return;
-    let hidden;
-    if (section.classList.contains('d-none')) {
-      section.classList.remove('d-none');
-      hidden = false;
-    } else {
-      section.classList.add('d-none');
-      hidden = true;
-    }
-    document.getElementById('adminChartToggleLbl').textContent = hidden ? 'Charts' : 'Hide Charts';
-    btn.classList.toggle('btn-outline-primary', hidden);
-    btn.classList.toggle('btn-primary', !hidden);
-  }
-
   const chartDefaults = {
     font: {family: "'Inter', sans-serif", size: 12},
     color: '#6c757d',
@@ -1361,6 +1417,7 @@
       }
     }
   });
+
   <?php endif; ?>
 
   <?php if (!empty($chartBatch)): // Donut Chart: Classes per Batch ──?>

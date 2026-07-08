@@ -1,4 +1,4 @@
-<?php // Bootstrapper + Page Worker Integration
+<?php
   require __DIR__ . '/../bootstrap.php';
 
   $bootstrapData = bootstrapAccounts(
@@ -13,7 +13,7 @@
   require __DIR__ . '/../functions/workers/attendance.php';
 ?>
 
-<?php // Backend for Attendances
+<?php
   if ($currentUserRole === 'admin') {
     $activeBatchListRaw = retrieveActiveBatchlist(db2: $db2);
     $activeBatchList = json_decode(json: (string)($activeBatchListRaw['value'] ?? '[]'), associative: true);
@@ -25,6 +25,7 @@
     $selectedBatch = isset($_GET['batch']) ? normalizeInput(value: $_GET['batch']) : null;
     $studentsInBatch = [];
     $batchAttendance = [];
+    $validStudentCodes = [];
 
     if (!checkForEquality(value1: $selectedBatch, value2: null, equalityType: 'strict')) {
       $studentsInBatch = getStudentsUsingBatchcode(db1: $db1, selectedBatch: $selectedBatch, db2: $db2);
@@ -35,7 +36,7 @@
     if (isset($_POST['createAttendance'])) {
       $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
-      if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      if (validateCSRFToken(token: $csrfTokenValue)) {
         unsetCsrfToken(token: $csrfTokenValue);
 
         $postBatch = normalizeInput(value: $_POST['attendance_batch'] ?? '');
@@ -51,7 +52,6 @@
             setToast(message: 'Invalid batch or date.', type: 'danger');
           }
           else {
-            // Checks presence of existing attendance record
             $isAttendanceRecordPresent = getAttendanceRecordPresent(db2: $db2, postBatch: $postBatch, timestamp: $timestamp);
 
             if ($isAttendanceRecordPresent !== false) {
@@ -59,11 +59,14 @@
             }
             else {
               $formattedTimestamp = formatTimestampForStorage(timestamp: $timestamp);
+
+              $studentsInPostBatch = getStudentsUsingBatchcode(db1: $db1, selectedBatch: $postBatch, db2: $db2);
+              $validStudentCodesForPost = array_column(array: $studentsInPostBatch, column_key: 'student_usercode');
+
               $rawPresentCodes = array_values(array: array_map(callback: 'strval', array: (array)($_POST['present_students'] ?? [])));
-              $presentCodes = array_values(array: array_intersect(array: $rawPresentCodes, arrays: $validStudentCodes));
+              $presentCodes = array_values(array: array_intersect(array: $rawPresentCodes, arrays: $validStudentCodesForPost));
               $attendanceValue = json_encode(value: $presentCodes);
 
-              // Creates attendance record
               createAttendanceRecord(
                 db2: $db2,
                 postBatch: $postBatch,
@@ -80,7 +83,7 @@
     if (isset($_POST['updateAttendance'])) {
       $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
-      if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      if (validateCSRFToken(token: $csrfTokenValue)) {
         unsetCsrfToken(token: $csrfTokenValue);
 
         $postId = isset($_POST['attendance_id']) ? (int)$_POST['attendance_id'] : 0;
@@ -89,12 +92,13 @@
           setToast(message: 'Action denied: The selected batch is inactive or invalid.', type: 'danger');
         }
         else {
+          $studentsInPostBatch = getStudentsUsingBatchcode(db1: $db1, selectedBatch: $postBatch, db2: $db2);
+          $validStudentCodesForPost = array_column(array: $studentsInPostBatch, column_key: 'student_usercode');
 
           $rawPresentCodes = array_values(array: array_map(callback: 'strval', array: (array)($_POST['present_students'] ?? [])));
-          $presentCodes = array_values(array: array_intersect(array: $rawPresentCodes, arrays: $validStudentCodes));
+          $presentCodes = array_values(array: array_intersect(array: $rawPresentCodes, arrays: $validStudentCodesForPost));
           $attendanceValue = json_encode(value: $presentCodes);
 
-          // Updates attendance record
           updateAttendanceRecord(
             db2: $db2, attendanceValue: $attendanceValue, postId: $postId, postBatch: $postBatch);
         }
@@ -105,7 +109,7 @@
     if (isset($_POST['deleteAttendance'])) {
       $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
-      if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      if (validateCSRFToken(token: $csrfTokenValue)) {
         unsetCsrfToken(token: $csrfTokenValue);
 
         $postBatch = normalizeInput(value: $_POST['attendance_batch'] ?? '');
@@ -119,7 +123,7 @@
       }
       else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     }
-    
+
     $csrfTokenValue = generateCsrfToken();
   }
 
@@ -134,7 +138,7 @@
   }
 ?>
 
-<?php // Headers
+<?php
   $page_title = "Attendance | Career Institute";
 
   require_once '../components/accounts/header.php';
@@ -205,27 +209,25 @@
               <div class="alert alert-light border">No students found in this batch.</div>
             <?php else: ?>
 
-              <!-- Mode Toggle -->
               <div class="d-flex gap-2 mb-10">
-                <button
-                  type="button"
-                  id="btnManageMode"
-                  class="btn btn-primary rounded-pill px-4"
-                  onclick="setMode('manage')">
+                <button type="button"
+                        id="btnManageMode"
+                        class="btn btn-primary rounded-pill px-4"
+                        data-action="set-mode"
+                        data-mode="manage">
                   <span class="material-symbols-outlined align-middle me-1" style="font-size:1rem;">edit_calendar</span>
                   Manage Records
                 </button>
-                <button
-                  type="button"
-                  id="btnViewMode"
-                  class="btn btn-outline-secondary rounded-pill px-4"
-                  onclick="setMode('view')">
+                <button type="button"
+                        id="btnViewMode"
+                        class="btn btn-outline-secondary rounded-pill px-4"
+                        data-action="set-mode"
+                        data-mode="view">
                   <span class="material-symbols-outlined align-middle me-1" style="font-size:1rem;">table_view</span>
                   View Table
                 </button>
               </div>
 
-              <!-- ATTENDANCE MANAGE MODE -->
               <div id="managePane">
                 <div class="mx-auto p-6 rounded-3 bg-secondary-subtle" style="max-width: 500px;">
                   <div class="d-flex align-items-center justify-content-between mb-3">
@@ -256,7 +258,6 @@
                   </div>
                 </div>
 
-                <!-- Attendance Dialog (Create/Edit) -->
                 <dialog class="ci-dialog" id="attendanceDialog" aria-labelledby="attendanceDialogTitle">
                   <form method="POST" action="./?batch=<?= escapeOutput(value: rawurlencode(string: $selectedBatch)); ?>" id="attendanceForm">
                     <div class="ci-dialog__header">
@@ -264,7 +265,11 @@
                         <h5 class="fw-semibold mb-0" id="attendanceDialogTitle">Attendance</h5>
                         <small class="text-body-secondary" id="attendanceDialogSub"></small>
                       </div>
-                      <button type="button" class="ci-dialog__close" onclick="closeDialog('attendanceDialog')" aria-label="Close"></button>
+                      <button type="button"
+                              class="ci-dialog__close"
+                              data-action="close-dialog"
+                              data-dialog-id="attendanceDialog"
+                              aria-label="Close"></button>
                     </div>
                     <div class="ci-dialog__body">
                       <input type="hidden" name="attendance_batch" value="<?= escapeOutput(value: $selectedBatch); ?>">
@@ -275,8 +280,18 @@
                       <div class="d-flex align-items-center justify-content-center mb-2">
                         <label class="col fw-semibold fs-sm">Students Present</label>
                         <div class="col-auto d-flex gap-2">
-                          <button type="button" class="btn btn-xs btn-success rounded-pill px-2 py-0" onclick="toggleAll(true)">All Present</button>
-                          <button type="button" class="btn btn-xs btn-danger  rounded-pill px-2 py-0" onclick="toggleAll(false)">All Absent</button>
+                          <button type="button"
+                                  class="btn btn-xs btn-success rounded-pill px-2 py-0"
+                                  data-action="toggle-all"
+                                  data-checked="true">
+                            All Present
+                          </button>
+                          <button type="button"
+                                  class="btn btn-xs btn-danger rounded-pill px-2 py-0"
+                                  data-action="toggle-all"
+                                  data-checked="false">
+                            All Absent
+                          </button>
                         </div>
                       </div>
                       <div id="studentChecklist" class="border rounded-3" style="max-height:340px;overflow-y:auto;"></div>
@@ -285,12 +300,15 @@
                   </form>
                 </dialog>
 
-                <!-- Attendance Dialog (Delete Confirmation) -->
                 <dialog class="ci-dialog ci-dialog--sm" id="deleteConfirmDialog" aria-labelledby="deleteConfirmTitle">
                   <form method="POST" action="./?batch=<?= escapeOutput(value: rawurlencode(string: $selectedBatch)); ?>">
                     <div class="ci-dialog__header">
                       <h5 class="fw-semibold mb-0" id="deleteConfirmTitle">Delete Attendance Record</h5>
-                      <button type="button" class="ci-dialog__close" onclick="closeDialog('deleteConfirmDialog')" aria-label="Close"></button>
+                      <button type="button"
+                              class="ci-dialog__close"
+                              data-action="close-dialog"
+                              data-dialog-id="deleteConfirmDialog"
+                              aria-label="Close"></button>
                     </div>
                     <div class="ci-dialog__body">
                       <p class="mb-1">Are you sure you want to delete the attendance record for</p>
@@ -304,14 +322,18 @@
                       <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                     </div>
                     <div class="ci-dialog__footer">
-                      <button type="button" class="btn btn-outline-secondary rounded-pill px-4 py-1" onclick="closeDialog('deleteConfirmDialog')">Cancel</button>
+                      <button type="button"
+                              class="btn btn-outline-secondary rounded-pill px-4 py-1"
+                              data-action="close-dialog"
+                              data-dialog-id="deleteConfirmDialog">
+                        Cancel
+                      </button>
                       <button type="submit" name="deleteAttendance" class="btn btn-danger rounded-pill px-4 py-1">Delete</button>
                     </div>
                   </form>
                 </dialog>
               </div>
 
-              <!-- ATTENDANCE VIEW MODE -->
               <div id="viewPane" class="w-100 d-none d-flex flex-column align-items-center">
                 <div class="d-flex align-items-center justify-content-center mb-4" style="width: fit-content; min-width: 300px;">
                   <button type="button" class="col-auto btn btn-sm btn-secondary px-3" id="prevViewMonth">
@@ -363,9 +385,23 @@
     </div>
   </section>
 
-  <script type="text/javascript">
+  <script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
+    document.addEventListener('click', function(event) {
+      const target = event.target.closest('[data-action]');
+      if (!target) return;
+
+      if (target.dataset.action === 'set-mode') {
+        if (typeof setMode === 'function') setMode(target.dataset.mode);
+      } else if (target.dataset.action === 'close-dialog') {
+        if (typeof closeDialog === 'function') closeDialog(target.dataset.dialogId);
+      } else if (target.dataset.action === 'toggle-all') {
+        if (typeof toggleAll === 'function') toggleAll(target.dataset.checked === 'true');
+      } else if (target.dataset.action === 'open-delete-confirm') {
+        if (typeof openDeleteConfirm === 'function') openDeleteConfirm(target.dataset.date, parseInt(target.dataset.recordId, 10));
+      }
+    });
+
     const BATCH_STUDENTS = <?= json_encode(value: array_values(array: $studentsInBatch), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
-    /** @type {{[key: string]: {id: number, usercodes: string[]}}} */
     const BATCH_ATTENDANCE = <?= json_encode(value: $batchAttendance, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
     const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -489,15 +525,24 @@
       if (isEdit) {
         footer.innerHTML =
           `<button type="button" class="btn btn-outline-danger rounded-pill px-4 py-1 me-auto"
-                   onclick="openDeleteConfirm('${esc(dateKey)}', ${rec.id})">Delete Record</button>
+                   data-action="open-delete-confirm" data-date="${esc(dateKey)}" data-record-id="${rec.id}">Delete Record</button>
            <button type="button" class="btn btn-outline-secondary rounded-pill px-4 py-1"
-                   onclick="closeDialog('attendanceDialog')">Cancel</button>
+                   data-action="close-dialog" data-dialog-id="attendanceDialog">Cancel</button>
            <button type="submit" name="updateAttendance" class="btn btn-primary rounded-pill px-4 py-1">Update</button>`;
-      } else {
+      }
+      else {
         footer.innerHTML =
-          `<button type="button" class="btn btn-outline-secondary rounded-pill px-4 py-1"
-                   onclick="closeDialog('attendanceDialog')">Cancel</button>
-           <button type="submit" name="createAttendance" class="btn btn-primary rounded-pill px-4 py-1">Create Record</button>`;
+          `<button type="button"
+                   class="btn btn-outline-secondary rounded-pill px-4 py-1"
+                   data-action="close-dialog"
+                   data-dialog-id="attendanceDialog">
+             Cancel
+           </button>
+           <button type="submit"
+                   name="createAttendance"
+                   class="btn btn-primary rounded-pill px-4 py-1">
+             Create Record
+           </button>`;
       }
 
       const dialog = document.getElementById('attendanceDialog');
@@ -543,7 +588,6 @@
       const today = new Date();
       const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
-      // Collect dates that have records in this month
       const monthDates = [];
       for (let d = 1; d <= totalDays; d++) {
         monthDates.push(`${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
@@ -554,7 +598,6 @@
       document.getElementById('tableWrapper').classList.toggle('d-none', !hasAnyRecord);
       if (!hasAnyRecord) return;
 
-      // Build thead
       let theadRow = '<tr><th class="student-name-cell text-start px-3" rowspan="1">Student</th>';
       theadRow += '<th class="student-cell text-start px-3">Code</th>';
       for (let d = 1; d <= totalDays; d++) {
@@ -565,7 +608,6 @@
       }
       theadRow += '<th>Present</th><th>Absent</th></tr>';
 
-      // Build tbody
       let tbodyHtml = '';
       BATCH_STUDENTS.forEach((s, rowIdx) => {
         let presentCount = 0;
@@ -621,7 +663,6 @@
     <div class="container-xxl d-flex flex-column">
       <div class="row gx-0 align-items-center justify-content-center">
 
-        <!-- CALENDAR -->
         <div class="col-12 col-xl-5 px-8 py-8">
           <div class="d-flex row align-items-center mb-3 text-center mb-5">
             <button
@@ -657,7 +698,6 @@
           </div>
         </div>
 
-        <!-- TABULAR SUMMARY -->
         <div class="col-12 col-xl-7 px-8 py-8 border-start">
           <div class="d-flex align-items-center justify-content-center mb-4">
             <p class="col fw-bold mb-0">Academic Year Summary</p>
@@ -694,7 +734,7 @@
     </div>
   </section>
 
-  <script type="text/javascript">
+  <script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
     window.ATTENDANCE_CONFIG = {
       attendanceDates: <?= json_encode(value: array_keys(array: $attendanceByDate), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
       attendanceStats: <?= json_encode(value: $attendanceStats, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
@@ -702,7 +742,6 @@
       currentYear: <?= $year; ?>
     };
 
-    /* ── Academic year summary table ───────────────────────────────── */
     const ACADEMIC_MONTH_ORDER = [4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3];
     const MONTH_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -753,7 +792,7 @@
     renderSummaryTable(acadYearStart);
   </script>
 
-  <script src="./attendance-controller.js" defer></script>
+  <script src="./attendance-controller.js" defer nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
 
 <?php endif; ?>
 
