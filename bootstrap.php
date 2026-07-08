@@ -1,4 +1,7 @@
 <?php
+
+  use Random\RandomException;
+
   require_once __DIR__ . '/functions/database/database.php';
   require_once __DIR__ . '/functions/database/dataRetrievers.php';
   require_once __DIR__ . '/functions/database/userLifecycle.php';
@@ -26,8 +29,12 @@
   require_once __DIR__ . '/functions/utility/utilities.php';
 
   require_once __DIR__ . '/functions/validation/validations.php';
+  require_once __DIR__ . '/functions/workers/malpracticePenalty.php';
   require_once __DIR__ . '/vendor/autoload.php';
 
+  /**
+   * @throws RandomException
+   */
   function bootstrapAccounts(array $options = []): array {
     static $sharedLoaded = false;
 
@@ -98,7 +105,7 @@
       }
     }
 
-    $malpracticeThreshold = $options['malpractice_threshold'] ?? 3;
+    $malpracticeThreshold = $options['malpractice_threshold'] ?? retrieveMalpracticeThreshold(db2: $db2);
 
     $isMalpracticeLocked = $isLoggedIn
       && checkForEquality(value1: $currentUserRole, value2: 'student', equalityType: 'strict')
@@ -135,7 +142,7 @@
      */
     if ($requiredRoles !== [] && !in_array(needle: $currentUserRole, haystack: $requiredRoles, strict: true)) {
       if (checkForEquality(value1: $currentUserRole, value2: 'student', equalityType: 'strict')) {
-        $newCount = incrementStudentMalpracticeCounter(db1: $db1, usercode: $currentUserCode);
+        $newCount = incrementStudentMalpracticeCounter(db1: $db1, usercode: $currentUserCode, db2: $db2);
 
         if ($newCount >= $malpracticeThreshold) {
           setToast(message: 'Your account has been restricted due to repeated unauthorized access attempts. Contact the administration.', type: 'danger', duration: 9000);

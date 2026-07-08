@@ -353,6 +353,61 @@
     return null;
   }
 
+  /**
+   * @param PDO $db2
+   * @return int
+   */
+  function retrieveMalpracticeThreshold(PDO $db2): int {
+    $default = 3;
+    $maxRetriesForRetrievingMalpracticeThreshold = 3;
+
+    for ($currentAttemptForRetrievingMalpracticeThreshold = 1;
+      $currentAttemptForRetrievingMalpracticeThreshold <= $maxRetriesForRetrievingMalpracticeThreshold;
+      $currentAttemptForRetrievingMalpracticeThreshold++) {
+      try {
+        $retrieveMalpracticeThreshold = $db2->prepare(
+          query: "SELECT value FROM app_configurations
+                  WHERE parameter = :parameter
+                  LIMIT 1"
+        );
+        $retrieveMalpracticeThreshold->bindValue(param: ':parameter', value: 'malpractice_threshold');
+        $retrieveMalpracticeThreshold->execute();
+
+        $value = $retrieveMalpracticeThreshold->fetchColumn();
+        return (is_string(value: $value) && ctype_digit(text: $value) && (int)$value > 0) ? (int)$value : $default;
+      }
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(
+            db2: $db2,
+            errorCode: ERR_FUNC_DB_R_029,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
+            url: getCurrentURL(),
+            detail: 'Failed to retrieve malpractice threshold: ' . $ex->getMessage()
+          );
+          return $default;
+        }
+
+        if ($currentAttemptForRetrievingMalpracticeThreshold === $maxRetriesForRetrievingMalpracticeThreshold) {
+          logAppError(
+            db2: $db2,
+            errorCode: ERR_FUNC_DB_R_030,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
+            url: getCurrentURL(),
+            detail: 'Failed to retrieve malpractice threshold: Max retry attempts exhausted.'
+          );
+          return $default;
+        }
+
+        sleep(seconds: 2 ** $currentAttemptForRetrievingMalpracticeThreshold);
+      }
+    }
+
+    return $default;
+  }
+
   # Checks the status of the application by querying the app_configurations table.
   /**
    * @param PDO $db2

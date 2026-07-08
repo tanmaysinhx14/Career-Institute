@@ -46,6 +46,15 @@
     if (shouldRunCron(db2: $db2, cronName: 'deleteDeactivatedUsers', minIntervalSeconds: 86400)) {
       runScript(path: $root . '/deleteDeactivatedUsers.php', php: $php);
     }
+    if (shouldRunCron(db2: $db2, cronName: 'decayMalpracticeCounters', minIntervalSeconds: 86400)) {
+      runScript(path: $root . '/decayMalpracticeCounters.php', php: $php);
+    }
+    if (shouldRunCron(db2: $db2, cronName: 'reportMalpracticeActivity', minIntervalSeconds: 86400)) {
+      runScript(path: $root . '/reportMalpracticeActivity.php', php: $php);
+    }
+    if (shouldRunCron(db2: $db2, cronName: 'clearExpiredRateLimits', minIntervalSeconds: 86400)) {
+      runScript(path: $root . '/clearExpiredRateLimits.php', php: $php);
+    }
   }
 
   if ($db2 instanceof PDO) {

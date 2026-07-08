@@ -70,11 +70,14 @@
    * CI-CPWD-ML_S-002   | Change Password       | functions/workers/changePassword.php      | Password reset OTP email queue retries are exhausted.          | error
    * CI-CPWD-ML_S-003   | Change Password       | functions/workers/changePassword.php      | Password reset success email could not be queued.              | warning
    *
+   * CI-CRON-ML_S-001   | Cron Jobs             | cronJobs/sendQueuedEmails.php             | Queued email cron records a mail processing failure.           | warning
    * CI-CRON-DB_W-001   | Cron Jobs             | cronJobs/clearDeviceDetails.php           | Device session cleanup delete fails.                           | warning
    * CI-CRON-DB_W-002   | Cron Jobs             | cronJobs/clearExpiredNotifications.php    | Expired notification delete fails.                             | warning
    * CI-CRON-DB_W-003   | Cron Jobs             | cronJobs/deleteDeactivatedUsers.php       | Deactivated student delete fails.                              | warning
-   * CI-CRON-DB_W-004   | Cron Jobs             | cronJobs/deleteDeactivatedUsers.php       | Stuudent Deactivation script threw an exception.               | error
-   * CI-CRON-ML_S-001   | Cron Jobs             | cronJobs/sendQueuedEmails.php             | Queued email cron records a mail processing failure.           | warning
+   * CI-CRON-DB_W-004   | Cron Jobs             | cronJobs/deleteDeactivatedUsers.php       | Student Deactivation script threw an exception.                | error
+   * CI-CRON-DB_W-005   | Cron Jobs             | cronJobs/decayMalpracticeCounters.php     | Malpractice counter decay operation fails.                     | error
+   * CI-CRON-DB_W-006   | Cron Jobs             | cronJobs/decayMalpracticeCounters.php     | Malpractice activity report generation fails.                  | error
+   * CI-CRON-DB_W-007   | Cron Jobs             | cronJobs/decayMalpracticeCounters.php     | Rate limit cleanup fails.                                      | error
    *
    * CI-DCRS-DB_R-001   | Daily Class Records   | functions/workers/dailyClassRecords.php   | Faculty Batch-Subject Pair fetch fails.                        | error
    * CI-DCRS-DB_R-002   | Daily Class Records   | functions/workers/dailyClassRecords.php   | Faculty Batch-Subject Pair fetch retries are exhausted.        | error
@@ -134,6 +137,13 @@
    * CI-FUNC-DB_R-008   | Functions             | functions/database/dataRetrievers.php     | App status availability check retries are exhausted.           | error
    * CI-FUNC-DB_R-009   | Functions             | functions/database/dataRetrievers.php     | Active batch list fetch fails.                                 | error
    * CI-FUNC-DB_R-010   | Functions             | functions/database/dataRetrievers.php     | Active batch list fetch retries are exhausted.                 | error
+   * CI-FUNC-DB_R-029   |
+   *
+   *
+   * Edit all DB_Rs
+   *
+   *
+   * CI-FUNC-DB_R-030   |
    * CI-FUNC-DB_R-011   | Functions             | functions/database/dataRetrievers.php     | Active subject list fetch fails.                               | error
    * CI-FUNC-DB_R-012   | Functions             | functions/database/dataRetrievers.php     | Active subject list fetch retries are exhausted.               | error
    * CI-FUNC-DB_T-001   | Functions             | functions/database/userLifecycle.php      | User Record deletion fails.                                    | error
@@ -531,6 +541,27 @@
     'module' => 'Cron Jobs',
     'type' => 'DB_W',
     'admin_msg' => 'Student Deactivation script threw an exception.',
+    'public_msg' => 'A scheduled cleanup task fails.',
+    'severity' => 'warning'];
+  const ERR_CRON_DB_W_005 = [
+    'code' => 'CI-CRON-DB_W-005',
+    'module' => 'Cron Jobs',
+    'type' => 'DB_W',
+    'admin_msg' => 'Malpractice counter decay operation fails.',
+    'public_msg' => 'A scheduled maintenance task fails.',
+    'severity' => 'warning'];
+  const ERR_CRON_DB_W_006 = [
+    'code' => 'CI-CRON-DB_W-006',
+    'module' => 'Cron Jobs',
+    'type' => 'DB_W',
+    'admin_msg' => 'Malpractice activity report generation fails.',
+    'public_msg' => 'A scheduled reporting task fails.',
+    'severity' => 'warning'];
+  const ERR_CRON_DB_W_007 = [
+    'code' => 'CI-CRON-DB_W-007',
+    'module' => 'Cron Jobs',
+    'type' => 'DB_W',
+    'admin_msg' => 'Rate limit cleanup fails.',
     'public_msg' => 'A scheduled cleanup task fails.',
     'severity' => 'warning'];
 
@@ -966,6 +997,24 @@
     'admin_msg' => 'Active batch list fetch fails.',
     'public_msg' => 'We could not load the batch list right now. Please try again.',
     'severity' => 'error'];
+
+  const ERR_FUNC_DB_R_029 = [
+    'code' => 'CI-FUNC-DB_R-029',
+    'module' => 'Functions',
+    'type' => 'DB_R',
+    'admin_msg' => 'Malpractice threshold fetch fails.',
+    'public_msg' => 'We could not load a system configuration value right now.',
+    'severity' => 'error'
+  ];
+
+  const ERR_FUNC_DB_R_030 = [
+    'code' => 'CI-FUNC-DB_R-030',
+    'module' => 'Functions',
+    'type' => 'DB_R',
+    'admin_msg' => 'Malpractice threshold fetch retries are exhausted.',
+    'public_msg' => 'We could not load a system configuration value right now.',
+    'severity' => 'error'
+  ];
 
   const ERR_FUNC_DB_R_011 = [
     'code' => 'CI-FUNC-DB_R-011',
