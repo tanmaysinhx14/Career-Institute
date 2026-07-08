@@ -572,9 +572,9 @@
   </form>
 </dialog>
 
-<script nonce="<?= escapeOutput(value: CSP_NONCE); ?>" type="text/javascript" src="../library/js/utils.js"></script>
+<script type="text/javascript" src="../library/js/utils.js" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
 
-<script nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
+<script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
   document.addEventListener('change', function(e) {
     const batchToggle = e.target.closest('[data-action="toggle-batch-section"]');
     if (batchToggle) {

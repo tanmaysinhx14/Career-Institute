@@ -1,5 +1,5 @@
-    <script src="/library/js/vendor.bundle.js"></script>
-    <script src="/library/js/theme.bundle.js"></script>
+    <script type="text/javascript" src="/library/js/vendor.bundle.js" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
+    <script type="text/javascript" src="/library/js/theme.bundle.js" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
 
     <footer>
       <div class="row text-center bg-dark text-white py-5">

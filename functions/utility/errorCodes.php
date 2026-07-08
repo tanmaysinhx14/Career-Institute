@@ -231,21 +231,28 @@
    * CI-TSTR-DB_R-015   | Test Results          | functions/workers/testResults.php         | Yearly Batch Test record fetch fails.                          | error
    * CI-TSTR-DB_R-016   | Test Results          | functions/workers/testResults.php         | Yearly Batch Test record fetch retries are exhausted.          | error
    *
-   * CI-USRM-DB_W-001   | User Manager          | functions/workers/userManager.php         | Student record update fails.                                   | error
-   * CI-USRM-DB_W-002   | User Manager          | functions/workers/userManager.php         | Student record update retries are exhausted.                   | error
-   * CI-USRM-DB_T-001   | User Manager          | functions/workers/userManager.php         | Faculty record update fails.                                   | error
-   * CI-USRM-DB_T-002   | User Manager          | functions/workers/userManager.php         | Faculty record update retries are exhausted.                   | error
-   * CI-USRM-DB_W-003   | User Manager          | functions/workers/userManager.php         | Student record delete fails.                                   | error
-   * CI-USRM-DB_W-004   | User Manager          | functions/workers/userManager.php         | Faculty record delete fails.                                   | error
+   * CI-USRM-DB_W-001   | User Manager          | functions/workers/userManager.php         | Student record delete fails.                                   | error
+   * CI-USRM-DB_W-002   | User Manager          | functions/workers/userManager.php         | Faculty record delete fails.                                   | error
    * CI-USRM-DB_R-001   | User Manager          | functions/workers/userManager.php         | Student record fetch fails.                                    | error
    * CI-USRM-DB_R-002   | User Manager          | functions/workers/userManager.php         | Student record fetch retries are exhausted.                    | error
    * CI-USRM-DB_R-003   | User Manager          | functions/workers/userManager.php         | Faculty record fetch fails.                                    | error
    * CI-USRM-DB_R-004   | User Manager          | functions/workers/userManager.php         | Faculty record fetch retries are exhausted.                    | error
    * CI-USRM-DB_R-005   | User Manager          | functions/workers/userManager.php         | Administrator record fetch fails.                              | error
    * CI-USRM-DB_R-006   | User Manager          | functions/workers/userManager.php         | Administrator record fetch retries are exhausted.              | error
-   * CI-USRM-DB_R-007   | User Manager          | functions/workers/userManager.php         | Managed user lookup or duplicate check fails.                  | error
-   * CI-USRM-DB_R-008   | User Manager          | functions/workers/userManager.php         | Student duplicate-field validation fails.                      | error
-   * CI-USRM-DB_R-009   | User Manager          | functions/workers/userManager.php         | Faculty duplicate-field validation fails.                      | error
+   * CI-USRM-DB_R-007   | User Manager          | functions/workers/userManager.php         | Student email record check fails.                              | error
+   * CI-USRM-DB_R-008   | User Manager          | functions/workers/userManager.php         | Student email record check retries are exhausted.              | error
+   * CI-USRM-DB_R-009   | User Manager          | functions/workers/userManager.php         | Student username record check fails.                           | error
+   * CI-USRM-DB_R-010   | User Manager          | functions/workers/userManager.php         | Student username record check retries are exhausted.           | error
+   * CI-USRM-DB_R-011   | User Manager          | functions/workers/userManager.php         | Faculty email record check fails.                              | error
+   * CI-USRM-DB_R-012   | User Manager          | functions/workers/userManager.php         | Faculty email record check retries are exhausted.              | error
+   * CI-USRM-DB_R-013   | User Manager          | functions/workers/userManager.php         | Faculty username record check fails.                           | error
+   * CI-USRM-DB_R-014   | User Manager          | functions/workers/userManager.php         | Faculty username record check retries are exhausted.           | error
+   * CI-USRM-DB_R-015   | User Manager          | functions/workers/userManager.php         | Managed usercode fetch fails.                                  | error
+   * CI-USRM-DB_R-016   | User Manager          | functions/workers/userManager.php         | Managed usercode fetch retries are exhausted.                  | error
+   * CI-USRM-DB_T-001   | User Manager          | functions/workers/userManager.php         | Student record update fails.                                   | error
+   * CI-USRM-DB_T-002   | User Manager          | functions/workers/userManager.php         | Student record update retries are exhausted.                   | error
+   * CI-USRM-DB_T-003   | User Manager          | functions/workers/userManager.php         | Faculty record update fails.                                   | error
+   * CI-USRM-DB_T-004   | User Manager          | functions/workers/userManager.php         | Faculty record update retries are exhausted.                   | error
    */
 
   const ERR_CFGR_DB_W_001 = [
@@ -1703,48 +1710,48 @@
     'severity' => 'error'
   ];
 
-  const ERR_USRM_DB_W_001 = [
-    'code' => 'CI-USRM-DB_W-001',
+  const ERR_USRM_DB_T_001 = [
+    'code' => 'CI-USRM-DB_T-001',
     'module' => 'User Manager',
     'type' => 'DB_W',
     'admin_msg' => 'Student record update fails.',
     'public_msg' => 'We could not update the student record right now. Please try again.',
     'severity' => 'error'];
 
-  const ERR_USRM_DB_W_002 = [
-    'code' => 'CI-USRM-DB_W-002',
+  const ERR_USRM_DB_T_002 = [
+    'code' => 'CI-USRM-DB_T-002',
     'module' => 'User Manager',
     'type' => 'DB_W',
     'admin_msg' => 'Student record update retries are exhausted.',
     'public_msg' => 'We could not update the student record right now. Please try again.',
     'severity' => 'error'];
 
-  const ERR_USRM_DB_T_001 = [
-    'code' => 'CI-USRM-DB_T-001',
+  const ERR_USRM_DB_T_003 = [
+    'code' => 'CI-USRM-DB_T-003',
     'module' => 'User Manager',
     'type' => 'DB_W',
     'admin_msg' => 'Faculty record update fails.',
     'public_msg' => 'We could not update the faculty record right now. Please try again.',
     'severity' => 'error'];
 
-  const ERR_USRM_DB_T_002 = [
-    'code' => 'CI-USRM-DB_T-002',
+  const ERR_USRM_DB_T_004 = [
+    'code' => 'CI-USRM-DB_T-004',
     'module' => 'User Manager',
     'type' => 'DB_W',
     'admin_msg' => 'Faculty record update retries are exhausted.',
     'public_msg' => 'We could not update the faculty record right now. Please try again.',
     'severity' => 'error'];
 
-  const ERR_USRM_DB_W_003 = [
-    'code' => 'CI-USRM-DB_W-003',
+  const ERR_USRM_DB_W_001 = [
+    'code' => 'CI-USRM-DB_W-001',
     'module' => 'User Manager',
     'type' => 'DB_W',
     'admin_msg' => 'Student record delete fails.',
     'public_msg' => 'We could not delete the student record right now. Please try again.',
     'severity' => 'error'];
 
-  const ERR_USRM_DB_W_004 = [
-    'code' => 'CI-USRM-DB_W-004',
+  const ERR_USRM_DB_W_002 = [
+    'code' => 'CI-USRM-DB_W-002',
     'module' => 'User Manager',
     'type' => 'DB_W',
     'admin_msg' => 'Faculty record delete fails.',
@@ -1803,7 +1810,7 @@
     'code' => 'CI-USRM-DB_R-007',
     'module' => 'User Manager',
     'type' => 'DB_R',
-    'admin_msg' => 'Managed usercode lookup fails.',
+    'admin_msg' => 'Student email record check fails.',
     'public_msg' => 'We could not load or validate user records right now. Please try again.',
     'severity' => 'error'];
 
@@ -1811,7 +1818,7 @@
     'code' => 'CI-USRM-DB_R-008',
     'module' => 'User Manager',
     'type' => 'DB_R',
-    'admin_msg' => 'Student duplicate-field validation fails.',
+    'admin_msg' => 'Student email record check retries are exhausted.',
     'public_msg' => 'We could not load or validate user records right now. Please try again.',
     'severity' => 'error'];
 
@@ -1819,6 +1826,62 @@
     'code' => 'CI-USRM-DB_R-009',
     'module' => 'User Manager',
     'type' => 'DB_R',
-    'admin_msg' => 'Faculty duplicate-field validation fails.',
+    'admin_msg' => 'Student username record check fails.',
+    'public_msg' => 'We could not load or validate user records right now. Please try again.',
+    'severity' => 'error'];
+
+  const ERR_USRM_DB_R_010 = [
+    'code' => 'CI-USRM-DB_R-010',
+    'module' => 'User Manager',
+    'type' => 'DB_R',
+    'admin_msg' => 'Student username record check retries are exhausted.',
+    'public_msg' => 'We could not load or validate user records right now. Please try again.',
+    'severity' => 'error'];
+
+  const ERR_USRM_DB_R_011 = [
+    'code' => 'CI-USRM-DB_R-011',
+    'module' => 'User Manager',
+    'type' => 'DB_R',
+    'admin_msg' => 'Faculty email record check fails.',
+    'public_msg' => 'We could not load or validate user records right now. Please try again.',
+    'severity' => 'error'];
+
+  const ERR_USRM_DB_R_012 = [
+    'code' => 'CI-USRM-DB_R-012',
+    'module' => 'User Manager',
+    'type' => 'DB_R',
+    'admin_msg' => 'Faculty email record check retries are exhausted.',
+    'public_msg' => 'We could not load or validate user records right now. Please try again.',
+    'severity' => 'error'];
+
+  const ERR_USRM_DB_R_013 = [
+    'code' => 'CI-USRM-DB_R-013',
+    'module' => 'User Manager',
+    'type' => 'DB_R',
+    'admin_msg' => 'Faculty username record check fails.',
+    'public_msg' => 'We could not load or validate user records right now. Please try again.',
+    'severity' => 'error'];
+
+  const ERR_USRM_DB_R_014 = [
+    'code' => 'CI-USRM-DB_R-014',
+    'module' => 'User Manager',
+    'type' => 'DB_R',
+    'admin_msg' => 'Faculty username record check retries are exhausted.',
+    'public_msg' => 'We could not load or validate user records right now. Please try again.',
+    'severity' => 'error'];
+
+  const ERR_USRM_DB_R_015 = [
+    'code' => 'CI-USRM-DB_R-015',
+    'module' => 'User Manager',
+    'type' => 'DB_R',
+    'admin_msg' => 'Managed usercode fetch fails.',
+    'public_msg' => 'We could not load or validate user records right now. Please try again.',
+    'severity' => 'error'];
+
+  const ERR_USRM_DB_R_016 = [
+    'code' => 'CI-USRM-DB_R-016',
+    'module' => 'User Manager',
+    'type' => 'DB_R',
+    'admin_msg' => 'Managed usercode fetch retries are exhausted.',
     'public_msg' => 'We could not load or validate user records right now. Please try again.',
     'severity' => 'error'];

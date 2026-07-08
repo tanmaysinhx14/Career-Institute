@@ -14,8 +14,266 @@
 ?>
 
 <?php
-  // Runs user manager backend actions and fetches render data.
-  extract(array: runUserManagerBackend(db1: $db1, db2: $db2));
+  $allowedParameter = ['student', 'faculty', 'admin', null];
+  $viewParameter = $_GET['view'] ?? null;
+
+  if (!in_array(needle: $viewParameter, haystack: $allowedParameter, strict: true)) {
+    redirectTo(url: './');
+    // Redirect To Function is equivalent of using exit; statement
+  }
+
+  $batchListConfig = retrieveActiveBatchlist(db2: $db2);
+  $activeBatchList = json_decode(json: (string)($batchListConfig['value'] ?? '[]'), associative: true);
+
+  if (!is_array(value: $activeBatchList)) {
+    $activeBatchList = [];
+  }
+
+  if (isset($_POST['viewUserBtn'])) {
+    $selectedUserRole = normalizeInput(value: $_POST['user_role'] ?? null);
+
+    switch ($selectedUserRole) {
+      case 'student':
+        redirectTo(url: './?view=student');
+      // Redirect To Function is equivalent of using break; statement
+      case 'faculty':
+        redirectTo(url: './?view=faculty');
+      // Redirect To Function is equivalent of using break; statement
+      case 'admin':
+        redirectTo(url: './?view=admin');
+      // Redirect To Function is equivalent of using break; statement
+      default:
+        redirectTo(url: './');
+      // Redirect To Function is equivalent of using break; statement
+    }
+  }
+
+  if (isset($_POST['editStudentRecord'])) {
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
+
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken(token: $csrfTokenValue);
+
+      $studentId = (int)($_POST['edit_student_id'] ?? 0);
+      $studentName         = normalizeInput(value: $_POST['edit_student_name'] ?? null);
+      $studentEmail        = normalizeInput(value: $_POST['edit_student_email'] ?? null);
+      $studentUsername     = ciNullableString(value: $_POST['edit_student_username'] ?? null);
+      $studentFatherName   = ciNullableString(value: $_POST['edit_student_father_name'] ?? null);
+      $studentGuardianName = ciNullableString(value: $_POST['edit_student_guardian_name'] ?? null);
+      $studentBatchDetails = ciNullableString(value: $_POST['edit_student_batch_details'] ?? null);
+      $studentSchoolName   = ciNullableString(value: $_POST['edit_student_school_name'] ?? null);
+      $studentBio          = ciNullableString(value: $_POST['edit_student_bio'] ?? null);
+      $activationStatus    = isset($_POST['edit_student_account_activation_status']) ? 1 : 0;
+      $emailPreference     = isset($_POST['edit_student_has_opted_email_communication']) ? 1 : 0;
+      $malpracticeCounter  = max(0, min(9, (int)($_POST['edit_student_malpractice_counter'] ?? 0)));
+
+      $isValid = true;
+
+      if ($studentId <= 0 || $studentName === '' || strlen(string: $studentName) < 2) {
+        setToast(message: 'Please provide a valid student record and name.', type: 'danger');
+        $isValid = false;
+      }
+
+      if ($isValid && !validateEmailForRegistration(email: $studentEmail)) {
+        setToast(message: 'Please provide a valid student email address.', type: 'danger');
+        $isValid = false;
+      }
+
+      if (!is_null(value: $isValid && $studentUsername) && !validateUsername(username: $studentUsername)) {
+        setToast(message: 'Student username must be 3-16 alphanumeric characters and include both letters and numbers.', type: 'danger');
+        $isValid = false;
+      }
+      if ($isValid && !is_null($studentBatchDetails) && !in_array(needle: $studentBatchDetails, haystack: $activeBatchList, strict: true)) {
+        setToast(message: 'The selected batch does not exist in the active roster.', type: 'danger');
+        $isValid = false;
+      }
+
+      if ($isValid) {
+        if (ciStudentEmailExists(db1: $db1, email: $studentEmail, studentId: $studentId, db2: $db2)) {
+          setToast(message: 'This email address is already used by another student.', type: 'danger');
+          $isValid = false;
+        }
+        elseif (!is_null(value: $studentUsername) && ciStudentUsernameExists(db1: $db1, username: $studentUsername, studentId: $studentId, db2: $db2)) {
+          setToast(message: 'This username is already used by another student.', type: 'danger');
+          $isValid = false;
+        }
+      }
+
+      if ($isValid) {
+        updateStudentRecord(
+          db1: $db1,
+          db2: $db2,
+          studentId: $studentId,
+          studentEmail: $studentEmail,
+          studentUsername: $studentUsername,
+          studentName: $studentName,
+          studentFatherName: $studentFatherName,
+          studentGuardianName: $studentGuardianName,
+          studentBatchDetails: $studentBatchDetails,
+          studentSchoolName: $studentSchoolName,
+          studentBio: $studentBio,
+          activationStatus: $activationStatus,
+          emailPreference: $emailPreference,
+          malpracticeCounter: $malpracticeCounter
+        );
+      }
+    }
+    else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+  }
+
+  if (isset($_POST['editFacultyRecord'])) {
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
+
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken(token: $csrfTokenValue);
+
+      $facultyId = (int)($_POST['edit_faculty_id'] ?? 0);
+      $facultyName = normalizeInput(value: $_POST['edit_faculty_name'] ?? null);
+      $facultyEmail = normalizeInput(value: $_POST['edit_faculty_email'] ?? null);
+      $facultyUsername = ciNullableString(value: $_POST['edit_faculty_username'] ?? null);
+      $facultyBio = ciNullableString(value: $_POST['edit_faculty_bio'] ?? null);
+      $activationStatus = isset($_POST['edit_faculty_account_activation_status']) ? 1 : 0;
+      $emailPreference = isset($_POST['edit_faculty_has_opted_email_communication']) ? 1 : 0;
+
+      $rawEditPairs = json_decode(json: $_POST['edit_faculty_batch_subject_map'] ?? '[]', associative: true) ?: [];
+      $activeSubjectsRaw = retrieveActiveSubjectlist(db2: $db2);
+      $activeSubjectsList = json_decode(json: $activeSubjectsRaw['value'] ?? '[]', associative: true) ?: [];
+
+      $editPairs = [];
+      $editSeen = [];
+      foreach ($rawEditPairs as $pair) {
+        $b = normalizeInput(value: $pair['batch'] ?? null);
+        $s = normalizeInput(value: $pair['subject'] ?? null);
+        $pairKey = $b . '|' . $s;
+        if (in_array(needle: $b, haystack: $activeBatchList, strict: true) && in_array(needle: $s, haystack: $activeSubjectsList, strict: true) && !isset($editSeen[$pairKey])) {
+          $editSeen[$pairKey] = true;
+          $editPairs[] = ['batch' => $b, 'subject' => $s];
+        }
+      }
+      $editBatchValue = json_encode(value: $editPairs);
+
+      $isValid = true;
+
+      if ($facultyId <= 0 || $facultyName === '' || strlen(string: $facultyName) < 2) {
+        setToast(message: 'Please provide a valid faculty record and name.', type: 'danger');
+        $isValid = false;
+      }
+
+      if ($isValid && !validateEmailForRegistration(email: $facultyEmail)) {
+        setToast(message: 'Please provide a valid faculty email address.', type: 'danger');
+        $isValid = false;
+      }
+
+      if (!is_null(value: $isValid && $facultyUsername) && !validateUsername(username: $facultyUsername)) {
+        setToast(message: 'Faculty username must be 3-16 alphanumeric characters and include both letters and numbers.', type: 'danger');
+        $isValid = false;
+      }
+      if ($isValid && empty($editPairs)) {
+        setToast(message: 'Please select at least one batch for this faculty member.', type: 'danger');
+        $isValid = false;
+      }
+
+      if ($isValid) {
+        if (ciFacultyEmailExists(db1: $db1, email: $facultyEmail, facultyId: $facultyId, db2: $db2)) {
+          setToast(message: 'This email address is already used by another faculty member.', type: 'danger');
+          $isValid = false;
+        }
+        elseif (!is_null(value: $facultyUsername) && ciFacultyUsernameExists(db1: $db1, username: $facultyUsername, facultyId: $facultyId, db2: $db2)) {
+          setToast(message: 'This username is already used by another faculty member.', type: 'danger');
+          $isValid = false;
+        }
+      }
+
+      if ($isValid) {
+        updateFacultyRecord(
+          db1: $db1,
+          db2: $db2,
+          facultyId: $facultyId,
+          facultyEmail: $facultyEmail,
+          facultyUsername: $facultyUsername,
+          facultyName: $facultyName,
+          facultyBio: $facultyBio,
+          activationStatus: $activationStatus,
+          emailPreference: $emailPreference,
+          editBatchValue: $editBatchValue
+        );
+      }
+    }
+    else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+  }
+
+  if (isset($_POST['deleteStudentRecord'])) {
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
+
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken(token: $csrfTokenValue);
+
+      $studentId = (int)($_POST['delete_student_id'] ?? 0);
+      $studentUsercode = $studentId > 0 ? ciFetchUsercodeById(db: $db1, db2: $db2, table: 'student_details', idColumn: 'student_id', usercodeColumn: 'student_usercode', id: $studentId) : null;
+
+      if (is_null(value: $studentUsercode)) {
+        setToast(message: 'Invalid student record. Please try again.', type: 'danger');
+      }
+      else {
+        if (purgeUserEverywhere(db1: $db1, db2: $db2, role: 'student', usercode: $studentUsercode)) {
+          setToast(message: 'Student record deleted successfully.', type: 'success');
+          redirectTo(url: './?view=students');
+        }
+        else { // User Cleanup Function automatically logs failure message. No need to log another message here.
+          setToast(message: ERR_USRM_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_001['code']);
+        }
+      }
+    }
+    else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+  }
+
+  if (isset($_POST['deleteFacultyRecord'])) {
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
+
+    if (validateCSRFToken(token: $csrfTokenValue)) {
+      unsetCsrfToken(token: $csrfTokenValue);
+      $facultyId = (int)($_POST['delete_faculty_id'] ?? 0);
+      $facultyUsercode = $facultyId > 0 ? ciFetchUsercodeById(db: $db1, db2: $db2, table: 'faculty_details', idColumn: 'faculty_id', usercodeColumn: 'faculty_usercode', id: $facultyId) : null;
+
+      if (is_null(value: $facultyUsercode)) {
+        setToast(message: 'Invalid faculty record. Please try again.', type: 'danger');
+      }
+      else {
+        if (purgeUserEverywhere(db1: $db1, db2: $db2, role: 'faculty', usercode: $facultyUsercode)) {
+          setToast(message: 'Faculty record deleted successfully.', type: 'success');
+          redirectTo(url: './?view=faculty');
+        }
+        else {
+          setToast(message: ERR_USRM_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_002['code']);
+        }
+      }
+    }
+    else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+  }
+
+  $fetchedRecords = [];
+  $activeRecordRole = null;
+  $pageHeading = 'User Records';
+  $pageSubheading = 'Choose a record type to inspect account data.';
+
+  if (checkForEquality(value1: $viewParameter, value2: 'student', equalityType: 'strict')) {
+    $fetchedRecords = ciFetchStudentRecords(db: $db1, db2: $db2);
+    $activeRecordRole = 'student';
+    $pageHeading = 'Student Records';
+    $pageSubheading = 'View, edit, or delete registered student accounts.';
+  }
+  elseif (checkForEquality(value1: $viewParameter, value2: 'faculty', equalityType: 'strict')) {
+    $fetchedRecords = ciFetchFacultyRecords(db: $db1, db2: $db2);
+    $activeRecordRole = 'faculty';
+    $pageHeading = 'Faculty Records';
+    $pageSubheading = 'View, edit, or delete registered faculty accounts.';
+  }
+  elseif (checkForEquality(value1: $viewParameter, value2: 'admin', equalityType: 'strict')) {
+    $fetchedRecords = ciFetchAdminRecords(db: $db1, db2: $db2);
+    $activeRecordRole = 'admin';
+    $pageHeading = 'Admin Records';
+    $pageSubheading = 'View registered administrator accounts.';
+  }
 
   $csrfTokenValue = generateCsrfToken();
 ?>
@@ -613,9 +871,9 @@
     </form>
   </dialog>
 
-  <script nonce="<?= escapeOutput(value: CSP_NONCE); ?>" type="text/javascript" src="../library/js/utils.js"></script>
+  <script type="text/javascript" src="../library/js/utils.js" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
 
-  <script nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
+  <script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
     const recordLabels = {
       student_id: 'Student ID',
       student_usercode: 'Student User Code',

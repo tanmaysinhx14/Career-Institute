@@ -65,7 +65,7 @@
       <?php unset($_SESSION['toasts']); ?>
     <?php endif; ?>
 
-    <script type="text/javascript">
+    <script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
       window.addEventListener('load', () => {
         document.querySelectorAll('.toast').forEach(toast => {
           const duration = parseInt(toast.dataset.duration, 10) || 7000;

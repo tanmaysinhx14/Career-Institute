@@ -649,8 +649,8 @@
   </form>
 </dialog>
 
-<script nonce="<?= escapeOutput(value: CSP_NONCE); ?>" type="text/javascript" src="../library/js/utils.js"></script>
-<script nonce="<?= escapeOutput(value: CSP_NONCE); ?>" type="text/javascript">
+<script type="text/javascript" src="../library/js/utils.js" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
+<script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
   // Form visibility
   const enquiryTypeInput = document.getElementById('enquiryType');
   const enquiryCategoryInput = document.getElementById('enquiryCategory');

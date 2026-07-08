@@ -293,7 +293,7 @@
                         $js_batches = json_encode(value: $batches, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
                         $js_pretty = json_encode(value: $prettyMap, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
                       ?>
-                      <script nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
+                      <script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
                         const ALL_BATCHES = <?= $js_batches ?>;
                         const PRETTY_BATCH_MAP = <?= $js_pretty ?>;
 
@@ -513,7 +513,7 @@
   </section>
 
   <?php if (!$profileComplete): ?>
-    <script type="text/javascript">
+    <script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
       function confirmFirstTimeSave() {
         const input = document.getElementById('updatedUsername');
 
@@ -939,7 +939,7 @@
   </section>
 
   <?php if (!$profileComplete): ?>
-    <script type="text/javascript">
+    <script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
       function confirmFirstTimeSave() {
         const input = document.getElementById('updatedUsername');
 
@@ -1149,7 +1149,7 @@
 
 <?php endif; ?>
 
-<script nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
+<script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
   document.addEventListener('click', function(e) {
     const firstTimeSaveBtn = e.target.closest('[data-action="confirm-first-time-save"]');
     if (firstTimeSaveBtn) {

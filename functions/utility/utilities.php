@@ -107,7 +107,7 @@
    * @param int $duration
    * @return void
    */
-  function redirectTo(string $url, int $duration = 0): void {
+  function redirectTo(string $url, int $duration = 7): void {
     $safeUrl = preg_replace(pattern: '/[\r\n]+/', replacement: '', subject: $url);
 
     if ($duration <= 0 && !headers_sent()) {
@@ -115,11 +115,11 @@
       exit;
     }
 
-    echo '<script>
-      setTimeout(function () {
-        window.location.href = ' . json_encode(value: $safeUrl, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ';
-      }, ' . ($duration * 1000) . ')
-    </script>';
+    echo '<script nonce="' . escapeOutput(value: CSP_NONCE) . '">
+    setTimeout(function () {
+      window.location.href = ' . json_encode(value: $safeUrl, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ';
+    }, ' . ($duration * 1000) . ')
+  </script>';
     exit;
   }
 

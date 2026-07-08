@@ -578,7 +578,7 @@
 
 <script type="text/javascript" src="../library/js/utils.js" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
 
-<script nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
+<script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
   document.addEventListener('click', function(event) {
     const target = event.target.closest('[data-action]');
     if (!target) return;

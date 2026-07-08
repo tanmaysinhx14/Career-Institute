@@ -589,9 +589,9 @@
   </form>
 </dialog>
 
-<script nonce="<?= escapeOutput(value: CSP_NONCE); ?>" type="text/javascript" src="../library/js/utils.js"></script>
+<script type="text/javascript" src="../library/js/utils.js" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
 
-<script nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
+<script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
   const pairState = {create: [], edit: []};
 
   function renderChips(mode) {

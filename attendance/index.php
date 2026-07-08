@@ -792,7 +792,7 @@
     renderSummaryTable(acadYearStart);
   </script>
 
-  <script src="./attendance-controller.js" defer nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
+  <script type="text/javascript" src="./attendance-controller.js" defer nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
 
 <?php endif; ?>
 

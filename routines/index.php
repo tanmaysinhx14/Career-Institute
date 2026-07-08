@@ -397,7 +397,7 @@
     </div>
   </dialog>
 
-  <script nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
+  <script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
     document.addEventListener('DOMContentLoaded', function () {
       if (typeof openDialog === 'function') {
         openDialog('routineMigrationDialog');
@@ -423,6 +423,6 @@
 
 <?php endif; ?>
 
-  <script nonce="<?= escapeOutput(value: CSP_NONCE); ?>" type="text/javascript" src="../library/js/utils.js"></script>
+  <script type="text/javascript" src="../library/js/utils.js" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
 
 <?php require_once __DIR__ . '/../components/accounts/footer.php'; ?>

@@ -461,7 +461,7 @@
   </div>
 </section>
 
-<script nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
+<script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
   document.addEventListener('click', function(e) {
     const toggleBtn = e.target.closest('[data-action="toggle-password"]');
     if (toggleBtn) {

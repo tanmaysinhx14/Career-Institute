@@ -669,9 +669,9 @@
 
 <?php endif; ?>
 
-  <script nonce="<?= escapeOutput(value: CSP_NONCE); ?>" src="../library/js/chart.js" type="text/javascript"></script>
-  <script nonce="<?= escapeOutput(value: CSP_NONCE); ?>" src="../library/js/utils.js" type="text/javascript"></script>
-  <script nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
+  <script type="text/javascript" src="../library/js/chart.js" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
+  <script type="text/javascript" src="../library/js/utils.js" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
+  <script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
     /* global Chart, openDialog, closeDialog */
     Chart.defaults.font = {family: "'Inter', sans-serif", size: 12};
     Chart.defaults.color = '#6c757d';

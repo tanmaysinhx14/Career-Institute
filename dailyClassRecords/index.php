@@ -1141,8 +1141,8 @@
   </form>
 </dialog>
 
-<script src="/library/js/chart.js" type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
-<script src="../library/js/utils.js" type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
+<script type="text/javascript" src="/library/js/chart.js" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
+<script type="text/javascript" src="../library/js/utils.js" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
 
 <script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
   /* eslint-disable */
