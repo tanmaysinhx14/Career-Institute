@@ -38,10 +38,10 @@
       }
       while ($rowsThisBatch === $batchSize);
     }
-    catch (Throwable $ex) {
+    catch (PDOException $ex) {
       logAppError(
         db2: $db2,
-        errorCode: ERR_CRON_DB_W_007,
+        errorCode: ERR_CRON_DB_W_005,
         usercode: 'SYSTEM',
         userRole: 'SYSTEM',
         url: 'cron://clearExpiredRateLimits',

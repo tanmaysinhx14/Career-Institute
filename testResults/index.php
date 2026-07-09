@@ -50,7 +50,18 @@
         else {
           $studentsInBatch = getStudentsUsingBatchcode(db1: $db1, selectedBatch: $postBatch, db2: $db2);
           $rosterUsercodes = array_column(array: $studentsInBatch, column_key: 'student_usercode');
-          insertTestDefinition(db2: $db2, adminUsercode: $_SESSION['usercode'], batchCode: $postBatch, subject: $postSubject, chapter: $postChapter, fullMarks: $postFullMarks, testDate: $postDate, scores: $scores, allRosterUsercodes: $rosterUsercodes);
+
+          insertTestRecord(
+            db2: $db2,
+            adminUsercode: $_SESSION['usercode'],
+            batchCode: $postBatch,
+            subject: $postSubject,
+            chapter: $postChapter,
+            fullMarks: $postFullMarks,
+            testDate: $postDate,
+            scores: $scores,
+            allRosterUsercodes: $rosterUsercodes
+          );
         }
       }
       else setToast(message: 'Page Reload Activity detected.', type: 'danger');
@@ -77,7 +88,17 @@
         if ($testId > 0 && $postFullMarks > 0 && strlen(string: trim(string: $postChapter)) >= 2 && $batchCode !== '' && preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $postDate)) {
           $rosterForUpdate = getStudentsUsingBatchcode(db1: $db1, selectedBatch: $batchCode, db2: $db2);
           $rosterUsercodesForUpdate = array_column(array: $rosterForUpdate, column_key: 'student_usercode');
-          updateTestRecord(db2: $db2, testId: $testId, batchCode: $batchCode, chapter: $postChapter, fullMarks: $postFullMarks, testDate: $postDate, scores: $scores, allRosterUsercodes: $rosterUsercodesForUpdate);
+
+          updateTestRecord(
+            db2: $db2,
+            testId: $testId,
+            batchCode: $batchCode,
+            chapter: $postChapter,
+            fullMarks: $postFullMarks,
+            testDate: $postDate,
+            scores: $scores,
+            allRosterUsercodes: $rosterUsercodesForUpdate
+          );
         }
         else setToast(message: 'Invalid test data.', type: 'danger');
       }
@@ -92,7 +113,11 @@
         $batchCode = normalizeInput(value: $_GET['batch'] ?? '');
 
         if ($deleteId > 0 && $batchCode !== '')
-          deleteTestDefinition(db2: $db2, testId: $deleteId, batchCode: $batchCode);
+          deleteTestDefinition(
+            db2: $db2,
+            testId: $deleteId,
+            batchCode: $batchCode
+          );
       }
       else setToast(message: 'Page Reload Activity detected.', type: 'danger');
     }

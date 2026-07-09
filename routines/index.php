@@ -79,6 +79,7 @@
       }
     }
   }
+
   else { // User Logged Out
     $selectedBatch = normalizeInput(value: $_GET['batch'] ?? null);
 

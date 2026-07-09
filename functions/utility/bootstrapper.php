@@ -1,7 +1,4 @@
 <?php
-
-  use Random\RandomException;
-
   /**
    * Determine whether the current request uses HTTPS.
    *
@@ -14,8 +11,6 @@
   /**
    * Send baseline security headers for the current request.
    *
-   * @return void
-   * @throws RandomException
    */
   function issueSecurityHeaders(): void {
     if (headers_sent()) {
@@ -23,7 +18,10 @@
     }
 
     if (!defined(constant_name: 'CSP_NONCE')) {
-      define(constant_name: 'CSP_NONCE', value: base64_encode(string: random_bytes(length: 16)));
+      try {
+        define(constant_name: 'CSP_NONCE', value: base64_encode(string: random_bytes(length: 16)));
+      }
+      catch (Exception) {}
     }
 
     $cspPolicy = sprintf(format:"base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self' 'nonce-%s';", values: CSP_NONCE);

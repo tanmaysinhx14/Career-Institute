@@ -41,12 +41,12 @@
 
     for ($currentAttemptForFetchingAssignedPairs = 1; $currentAttemptForFetchingAssignedPairs <= $maxAttemptsForFetchingAssignedPairs; $currentAttemptForFetchingAssignedPairs++) {
       try {
-        $STMT_fetchAssignedPairs = 'SELECT faculty_batch_subject_map
-                                    FROM faculty_configurations
-                                    WHERE faculty_usercode = :uc
-                                    LIMIT 1';
-
-        $fetchAssignedPairs = $db1->prepare(query: $STMT_fetchAssignedPairs);
+        $fetchAssignedPairs = $db1->prepare(
+          query: 'SELECT faculty_batch_subject_map
+                  FROM faculty_configurations
+                  WHERE faculty_usercode = :uc
+                  LIMIT 1'
+        );
         $fetchAssignedPairs->bindValue(param: ':uc', value: $currentUsercode);
         $fetchAssignedPairs->execute();
 
@@ -175,7 +175,6 @@
        LIMIT 1';
 
     $maxAttemptsForDeletingClassRecord = 3;
-
     for ($currentAttemptForDeletingClassRecord = 1; $currentAttemptForDeletingClassRecord <= $maxAttemptsForDeletingClassRecord; $currentAttemptForDeletingClassRecord++) {
       try {
         $deleteClassRecord = $db2->prepare(query: $STMT_deleteClassRecord);

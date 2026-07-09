@@ -71,5 +71,5 @@
       sleep(seconds: 2 ** $currentAttemptForRetrievingNotifications);
     }
 
-    return [];
+    return []; // Defense for Return Type
   }

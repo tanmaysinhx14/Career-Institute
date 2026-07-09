@@ -66,7 +66,7 @@
       'email' => $email,
       'known_identity' => $knownIdentity,
       'otp_hash' => password_hash(password: (string)$otp, algo: PASSWORD_DEFAULT),
-      'otp_expires_at' => time() + max(120, $ttlSeconds),
+      'otp_expires_at' => time() + max(value: 120, values: $ttlSeconds),
       'attempts' => 0,
       'max_attempts' => 5,
       'verified' => false,
@@ -250,13 +250,13 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_CPWD_DB_W_001,
+            errorCode: ERR_CPWD_DB_T_001,
             usercode: $resetIdentity['usercode'],
             userRole: $resetIdentity['role'],
             url: getCurrentURL(),
             detail: 'Error occurred while updating user password: ' . $ex->getMessage()
           );
-          setToast(message: ERR_CPWD_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_CPWD_DB_W_001['code']);
+          setToast(message: ERR_CPWD_DB_T_001['public_msg'], type: 'danger', errorCode: ERR_CPWD_DB_T_001['code']);
           return;
         }
       }
@@ -264,13 +264,13 @@
       if ($currentAttemptForUpdatingUserPassword === $maxAttemptsForUpdatingUserPassword) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_CPWD_DB_W_002,
+          errorCode: ERR_CPWD_DB_T_002,
           usercode: $resetIdentity['usercode'],
           userRole: $resetIdentity['role'],
           url: getCurrentURL(),
           detail: 'Error occurred while updating user password: ' . $ex->getMessage()
         );
-        setToast(message: ERR_CPWD_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_CPWD_DB_W_002['code']);
+        setToast(message: ERR_CPWD_DB_T_002['public_msg'], type: 'danger', errorCode: ERR_CPWD_DB_T_002['code']);
         return;
       }
 

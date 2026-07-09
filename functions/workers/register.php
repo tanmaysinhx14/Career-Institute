@@ -50,87 +50,85 @@
    * @param string $approvalTimestamp
    * @return bool
    */
-    function logApprovalUser(PDO $db1, PDO $db2, string $enteredEmail, string $hashedPassword, string $generatedCode, string $enteredName, string $enteredFatherName, string $enteredBatch, string $registrationIpAddress, string $approvalTimestamp): bool {
-      $maxAttemptsForLoggingApprovalUser = 3;
+  function logApprovalUser(PDO $db1, PDO $db2, string $enteredEmail, string $hashedPassword, string $generatedCode, string $enteredName, string $enteredFatherName, string $enteredBatch, string $registrationIpAddress, string $approvalTimestamp): bool {
+    $maxAttemptsForLoggingApprovalUser = 3;
 
-      for ($currentAttemptForLoggingApprovalUser = 1; $currentAttemptForLoggingApprovalUser <= $maxAttemptsForLoggingApprovalUser; $currentAttemptForLoggingApprovalUser++) {
-        try {
-          $db1->beginTransaction();
+    for ($currentAttemptForLoggingApprovalUser = 1; $currentAttemptForLoggingApprovalUser <= $maxAttemptsForLoggingApprovalUser; $currentAttemptForLoggingApprovalUser++) {
+      try {
+        $db1->beginTransaction();
 
-          $STMT_logApprovalUser = 'INSERT INTO approval_users
-                                    (approval_email, approval_password, approval_code, approval_name, approval_father_name, approval_batch_details, approval_IP_address, approval_timestamp)
-                                  VALUES
-                                    (:approval_email, :approval_password, :approval_code, :approval_name, :approval_father_name, :approval_batch_details, :approval_IP_address, :approval_timestamp)';
-          $logApprovalUser = $db1->prepare(query: $STMT_logApprovalUser);
-          $logApprovalUser->bindValue(param: ':approval_email', value: $enteredEmail);
-          $logApprovalUser->bindValue(param: ':approval_password', value: $hashedPassword);
-          $logApprovalUser->bindValue(param: ':approval_code', value: $generatedCode);
-          $logApprovalUser->bindValue(param: ':approval_name', value: $enteredName);
-          $logApprovalUser->bindValue(param: ':approval_father_name', value: $enteredFatherName);
-          $logApprovalUser->bindValue(param: ':approval_batch_details', value: $enteredBatch);
-          $logApprovalUser->bindValue(param: ':approval_IP_address', value: $registrationIpAddress);
-          $logApprovalUser->bindValue(param: ':approval_timestamp', value: $approvalTimestamp);
-          $logApprovalUser->execute();
+        $STMT_logApprovalUser = 'INSERT INTO approval_users
+                                  (approval_email, approval_password, approval_code, approval_name, approval_father_name, approval_batch_details, approval_IP_address, approval_timestamp)
+                                VALUES
+                                  (:approval_email, :approval_password, :approval_code, :approval_name, :approval_father_name, :approval_batch_details, :approval_IP_address, :approval_timestamp)';
+        $logApprovalUser = $db1->prepare(query: $STMT_logApprovalUser);
+        $logApprovalUser->bindValue(param: ':approval_email', value: $enteredEmail);
+        $logApprovalUser->bindValue(param: ':approval_password', value: $hashedPassword);
+        $logApprovalUser->bindValue(param: ':approval_code', value: $generatedCode);
+        $logApprovalUser->bindValue(param: ':approval_name', value: $enteredName);
+        $logApprovalUser->bindValue(param: ':approval_father_name', value: $enteredFatherName);
+        $logApprovalUser->bindValue(param: ':approval_batch_details', value: $enteredBatch);
+        $logApprovalUser->bindValue(param: ':approval_IP_address', value: $registrationIpAddress);
+        $logApprovalUser->bindValue(param: ':approval_timestamp', value: $approvalTimestamp);
+        $logApprovalUser->execute();
 
-          $isRegistrationEmailQueued = queueStudentRegistrationEmail(db2: $db2, usercode: $generatedCode, email: $enteredEmail, refCode: $generatedCode);
+        $isRegistrationEmailQueued = queueStudentRegistrationEmail(db2: $db2, usercode: $generatedCode, email: $enteredEmail, refCode: $generatedCode);
 
-          if (!$isRegistrationEmailQueued) {
-            $db1->rollBack();
+        if (!$isRegistrationEmailQueued) {
+          $db1->rollBack();
 
-            if ($currentAttemptForLoggingApprovalUser === $maxAttemptsForLoggingApprovalUser) {
-              logAppError(
-                db2: $db2, 
-                errorCode: ERR_REGS_ML_S_001, 
-                usercode: $_SESSION['usercode'] ?? null,
-                userRole: $_SESSION['role'] ?? null,
-                url: getCurrentURL(), 
-                detail: 'Failed to queue student registration email.'
-              );
-              setToast(message: ERR_REGS_ML_S_001['public_msg'], type: 'danger', errorCode: ERR_REGS_ML_S_001['code']);
-              return false;
-            }
-
-            sleep(seconds: 2 ** $currentAttemptForLoggingApprovalUser);
-            continue;
-          }
-
-          $db1->commit();
-          return true;
-
-        } catch (PDOException $ex) {
-          if ($db1->inTransaction()) {
-            $db1->rollBack();
-          }
-
-          if (!isRetryablePdoException(ex: $ex)) {
+          if ($currentAttemptForLoggingApprovalUser === $maxAttemptsForLoggingApprovalUser) {
             logAppError(
               db2: $db2,
-              errorCode: ERR_REGS_DB_W_001,
+              errorCode: ERR_REGS_ML_S_001,
               usercode: $_SESSION['usercode'] ?? null,
               userRole: $_SESSION['role'] ?? null,
               url: getCurrentURL(),
-              detail: 'Error occurred while Registering Student: ' . $ex->getMessage())
-            ;
-            setToast(message: ERR_REGS_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_REGS_DB_W_001['code']);
+              detail: 'Failed to queue student registration email.'
+            );
+            setToast(message: ERR_REGS_ML_S_001['public_msg'], type: 'danger', errorCode: ERR_REGS_ML_S_001['code']);
             return false;
           }
+
+          sleep(seconds: 2 ** $currentAttemptForLoggingApprovalUser);
+          continue;
         }
 
-        if ($currentAttemptForLoggingApprovalUser === $maxAttemptsForLoggingApprovalUser) {
+        $db1->commit();
+        return true;
+
+      }
+      catch (PDOException $ex) {
+        if ($db1->inTransaction()) {
+          $db1->rollBack();
+        }
+
+        if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db2: $db2, 
-            errorCode: ERR_REGS_DB_W_002, 
+            db2: $db2,
+            errorCode: ERR_REGS_DB_T_001,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: $_SESSION['role'] ?? null,
-            url: getCurrentURL(), 
-            detail: 'Error occurred while Registering Student: Max retry attempts exhausted.'
-          );
-          setToast(message: ERR_REGS_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_REGS_DB_W_002['code']);
+            url: getCurrentURL(),
+            detail: 'Error occurred while Registering Student: ' . $ex->getMessage())
+          ;
+          setToast(message: ERR_REGS_DB_T_001['public_msg'], type: 'danger', errorCode: ERR_REGS_DB_T_001['code']);
           return false;
         }
-
-        sleep(seconds: 2 ** $currentAttemptForLoggingApprovalUser);
       }
-
-      return false;
+      if ($currentAttemptForLoggingApprovalUser === $maxAttemptsForLoggingApprovalUser) {
+        logAppError(
+          db2: $db2,
+          errorCode: ERR_REGS_DB_T_002,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
+          url: getCurrentURL(),
+          detail: 'Error occurred while Registering Student: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_REGS_DB_T_002['public_msg'], type: 'danger', errorCode: ERR_REGS_DB_T_002['code']);
+        return false;
+      }
+      sleep(seconds: 2 ** $currentAttemptForLoggingApprovalUser);
     }
+    return false; // Defense for Return Type
+  }

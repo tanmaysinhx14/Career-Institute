@@ -32,25 +32,47 @@
         continue;
       }
 
-      try {
-        $deleteNotif = $db2->prepare(
-          query: 'DELETE FROM notification_records WHERE id = :id LIMIT 1'
-        );
-        $deleteNotif->bindValue(param: ':id', value: (int) $record['id'], type: PDO::PARAM_INT);
-        $deleteNotif->execute();
+      $maxRetriesForDeletingNotificationRecord = 3;
+      for ($currentAttemptForDeletingNotificationRecord = 1;
+           $currentAttemptForDeletingNotificationRecord <= $maxRetriesForDeletingNotificationRecord;
+           $currentAttemptForDeletingNotificationRecord++) {
+        try {
+          $deleteNotif = $db2->prepare(
+            query: 'DELETE FROM notification_records WHERE id = :id LIMIT 1'
+          );
+          $deleteNotif->bindValue(param: ':id', value: (int) $record['id'], type: PDO::PARAM_INT);
+          $deleteNotif->execute();
 
-        $deletedCount++;
-        echo "[DELETED] Notification ID: " . $record['id'] . " | " . $record['notification_heading'] . PHP_EOL;
-      }
-      catch (Throwable $ex) {
-        logAppError(
-          db2: $db2,
-          errorCode: ERR_CRON_DB_W_002,
-          usercode: 'SYSTEM',
-          userRole: 'SYSTEM',
-          url: 'cron://deleteExpiredNotifications',
-          detail: 'Notification deletion failed: ' . $ex->getMessage()
-        );
+          $deletedCount++;
+
+          echo "[DELETED] Notification ID: " . $record['id'] . " | " . $record['notification_heading'] . PHP_EOL;
+          break;
+        }
+        catch (PDOException $ex) {
+          if (!isRetryablePdoException(ex: $ex)) {
+            logAppError(
+              db2: $db2,
+              errorCode: ERR_CRON_DB_W_003,
+              usercode: 'SYSTEM',
+              userRole: 'SYSTEM',
+              url: 'cron://deleteExpiredNotifications',
+              detail: 'Notification deletion failed: ' . $ex->getMessage()
+            );
+            break;
+          }
+        }
+        if ($currentAttemptForDeletingNotificationRecord === $maxRetriesForDeletingNotificationRecord) {
+          logAppError(
+            db2: $db2,
+            errorCode: ERR_CRON_DB_W_004,
+            usercode: 'SYSTEM',
+            userRole: 'SYSTEM',
+            url: 'cron://deleteExpiredNotifications',
+            detail: 'Notification deletion failed: ' . $ex->getMessage()
+          );
+          break;
+        }
+        sleep(seconds: 2 ** $currentAttemptForDeletingNotificationRecord);
       }
     }
   }

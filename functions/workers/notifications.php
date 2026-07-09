@@ -1,25 +1,25 @@
 <?php
-  /**
-   * Fetch notification records for admin display.
-   *
+  /** Fetch notification records for admin display.
    * @param PDO $db2
    * @param string|null $currentUsercode
    * @return array
    */
   function fetchNotificationRecords(PDO $db2, ?string $currentUsercode): array {
     $maxAttemptsForFetchingNotificationRecords = 3;
-
-    for ($currentAttemptForFetchingNotificationRecords = 1; $currentAttemptForFetchingNotificationRecords <= $maxAttemptsForFetchingNotificationRecords; $currentAttemptForFetchingNotificationRecords++) {
+    for ($currentAttemptForFetchingNotificationRecords = 1;
+         $currentAttemptForFetchingNotificationRecords <= $maxAttemptsForFetchingNotificationRecords;
+         $currentAttemptForFetchingNotificationRecords++) {
       try {
-        $STMT_fetchNotificationRecords = 'SELECT id,
-                                          notification_heading,
-                                          notification_subheading,
-                                          notification_expire_timestamp,
-                                          notification_user_role,
-                                          notification_batch_value
-                                  FROM notification_records
-                                  ORDER BY id DESC';
-        $fetchNotificationRecords = $db2->query(query: $STMT_fetchNotificationRecords);
+        $fetchNotificationRecords = $db2->query(
+          query: 'SELECT id,
+                         notification_heading,
+                         notification_subheading,
+                         notification_expire_timestamp,
+                         notification_user_role,
+                         notification_batch_value
+                  FROM notification_records
+                  ORDER BY id DESC'
+        );
         return $fetchNotificationRecords->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
       }
       catch (PDOException $ex) {
@@ -32,23 +32,30 @@
             url: getCurrentURL(),
             detail: 'Error fetching notification records: ' . $ex->getMessage()
           );
+          setToast(message: ERR_NOTF_DB_R_001['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_R_001['code']);
           return [];
         }
       }
 
       if ($currentAttemptForFetchingNotificationRecords === $maxAttemptsForFetchingNotificationRecords) {
+        logAppError(
+          db2: $db2,
+          errorCode: ERR_NOTF_DB_R_002,
+          usercode: $currentUsercode,
+          userRole: !is_null(value: $currentUsercode) ? getUserRoleUsingUsercode(usercode: $currentUsercode) : null,
+          url: getCurrentURL(),
+          detail: 'Error fetching notification records: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_NOTF_DB_R_002['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_R_002['code']);
         return [];
       }
-
       sleep(seconds: 2 ** $currentAttemptForFetchingNotificationRecords);
     }
 
-    return [];
+    return []; // Defense for Return Type
   }
 
-  /**
-   * Create a notification record.
-   *
+  /** Create a notification record.
    * @param PDO $db2
    * @param string $notificationHeading
    * @param string $notificationSubheading
@@ -62,9 +69,8 @@
 
     for ($currentAttemptForInsertingNotificationRecord = 1; $currentAttemptForInsertingNotificationRecord <= $maxAttemptsForInsertingNotificationRecord; $currentAttemptForInsertingNotificationRecord++) {
       try {
-        $STMT_insertNotificationRecord = 'INSERT INTO notification_records
-                                          (notification_heading, notification_subheading, notification_expire_timestamp, notification_user_role, notification_batch_value)
-                                          VALUES (:heading, :subheading, :expiry, :role, :batches)';
+        $STMT_insertNotificationRecord = 'INSERT INTO notification_records (notification_heading, notification_subheading, notification_expire_timestamp, notification_user_role, notification_batch_value)
+                                                                    VALUES (:heading, :subheading, :expiry, :role, :batches)';
         $insertNotificationRecord = $db2->prepare(query: $STMT_insertNotificationRecord);
         $insertNotificationRecord->bindValue(param: ':heading', value: $notificationHeading);
         $insertNotificationRecord->bindValue(param: ':subheading', value: $notificationSubheading);
@@ -78,7 +84,6 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_NOTF_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_W_001['code']);
           logAppError(
             db2: $db2,
             errorCode: ERR_NOTF_DB_W_001,
@@ -87,22 +92,28 @@
             url: getCurrentURL(),
             detail: 'Error creating notification: ' . $ex->getMessage()
           );
+          setToast(message: ERR_NOTF_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_W_001['code']);
           return;
         }
       }
 
       if ($currentAttemptForInsertingNotificationRecord === $maxAttemptsForInsertingNotificationRecord) {
-        setToast(message: ERR_NOTF_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_W_001['code']);
+        logAppError(
+          db2: $db2,
+          errorCode: ERR_NOTF_DB_W_002,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
+          url: getCurrentURL(),
+          detail: 'Error creating notification: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_NOTF_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_W_002['code']);
         return;
       }
-
       sleep(seconds: 2 ** $currentAttemptForInsertingNotificationRecord);
     }
   }
 
-  /**
-   * Update a notification record.
-   *
+  /** Update a notification record.
    * @param PDO $db2
    * @param int $notificationEditID
    * @param string $notificationHeading
@@ -139,21 +150,29 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_NOTF_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_W_002['code']);
           logAppError(
             db2: $db2,
-            errorCode: ERR_NOTF_DB_W_002,
+            errorCode: ERR_NOTF_DB_W_003,
             usercode: $_SESSION['usercode'] ?? null,
-          userRole: $_SESSION['role'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error updating notification: ' . $ex->getMessage()
           );
+          setToast(message: ERR_NOTF_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_W_003['code']);
           return;
         }
       }
 
       if ($currentAttemptForUpdatingNotificationRecord === $maxAttemptsForUpdatingNotificationRecord) {
-        setToast(message: ERR_NOTF_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_W_002['code']);
+        logAppError(
+          db2: $db2,
+          errorCode: ERR_NOTF_DB_W_004,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
+          url: getCurrentURL(),
+          detail: 'Error updating notification: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_NOTF_DB_W_004['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_W_004['code']);
         return;
       }
 
@@ -161,9 +180,7 @@
     }
   }
 
-  /**
-   * Delete a notification record.
-   *
+  /** Delete a notification record.
    * @param PDO $db2
    * @param int $notificationDeleteID
    * @return void
@@ -183,24 +200,31 @@
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
-          setToast(message: ERR_NOTF_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_W_003['code']);
           logAppError(
             db2: $db2,
-            errorCode: ERR_NOTF_DB_W_003,
+            errorCode: ERR_NOTF_DB_W_005,
             usercode: $_SESSION['usercode'] ?? null,
-          userRole: $_SESSION['role'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error deleting notification: ' . $ex->getMessage()
           );
+          setToast(message: ERR_NOTF_DB_W_005['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_W_005['code']);
           return;
         }
       }
 
       if ($currentAttemptForDeletingNotificationRecord === $maxAttemptsForDeletingNotificationRecord) {
-        setToast(message: ERR_NOTF_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_W_003['code']);
+        logAppError(
+          db2: $db2,
+          errorCode: ERR_NOTF_DB_W_006,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
+          url: getCurrentURL(),
+          detail: 'Error deleting notification: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_NOTF_DB_W_006['public_msg'], type: 'danger', errorCode: ERR_NOTF_DB_W_006['code']);
         return;
       }
-
       sleep(seconds: 2 ** $currentAttemptForDeletingNotificationRecord);
     }
   }

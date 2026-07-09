@@ -89,11 +89,11 @@
       }
 
       if ($isValid) {
-        if (ciStudentEmailExists(db1: $db1, email: $studentEmail, studentId: $studentId, db2: $db2)) {
+        if (studentEmailExists(db1: $db1, email: $studentEmail, studentId: $studentId, db2: $db2)) {
           setToast(message: 'This email address is already used by another student.', type: 'danger');
           $isValid = false;
         }
-        elseif (!is_null(value: $studentUsername) && ciStudentUsernameExists(db1: $db1, username: $studentUsername, studentId: $studentId, db2: $db2)) {
+        elseif (!is_null(value: $studentUsername) && studentUsernameExists(db1: $db1, username: $studentUsername, studentId: $studentId, db2: $db2)) {
           setToast(message: 'This username is already used by another student.', type: 'danger');
           $isValid = false;
         }
@@ -174,11 +174,11 @@
       }
 
       if ($isValid) {
-        if (ciFacultyEmailExists(db1: $db1, email: $facultyEmail, facultyId: $facultyId, db2: $db2)) {
+        if (facultyEmailExists(db1: $db1, email: $facultyEmail, facultyId: $facultyId, db2: $db2)) {
           setToast(message: 'This email address is already used by another faculty member.', type: 'danger');
           $isValid = false;
         }
-        elseif (!is_null(value: $facultyUsername) && ciFacultyUsernameExists(db1: $db1, username: $facultyUsername, facultyId: $facultyId, db2: $db2)) {
+        elseif (!is_null(value: $facultyUsername) && facultyUsernameExists(db1: $db1, username: $facultyUsername, facultyId: $facultyId, db2: $db2)) {
           setToast(message: 'This username is already used by another faculty member.', type: 'danger');
           $isValid = false;
         }
@@ -209,7 +209,7 @@
       unsetCsrfToken(token: $csrfTokenValue);
 
       $studentId = (int)($_POST['delete_student_id'] ?? 0);
-      $studentUsercode = $studentId > 0 ? ciFetchUsercodeById(db: $db1, db2: $db2, table: 'student_details', idColumn: 'student_id', usercodeColumn: 'student_usercode', id: $studentId) : null;
+      $studentUsercode = $studentId > 0 ? fetchUsercodeById(db: $db1, db2: $db2, table: 'student_details', idColumn: 'student_id', usercodeColumn: 'student_usercode', id: $studentId) : null;
 
       if (is_null(value: $studentUsercode)) {
         setToast(message: 'Invalid student record. Please try again.', type: 'danger');
@@ -233,7 +233,7 @@
     if (validateCSRFToken(token: $csrfTokenValue)) {
       unsetCsrfToken(token: $csrfTokenValue);
       $facultyId = (int)($_POST['delete_faculty_id'] ?? 0);
-      $facultyUsercode = $facultyId > 0 ? ciFetchUsercodeById(db: $db1, db2: $db2, table: 'faculty_details', idColumn: 'faculty_id', usercodeColumn: 'faculty_usercode', id: $facultyId) : null;
+      $facultyUsercode = $facultyId > 0 ? fetchUsercodeById(db: $db1, db2: $db2, table: 'faculty_details', idColumn: 'faculty_id', usercodeColumn: 'faculty_usercode', id: $facultyId) : null;
 
       if (is_null(value: $facultyUsercode)) {
         setToast(message: 'Invalid faculty record. Please try again.', type: 'danger');
@@ -257,19 +257,19 @@
   $pageSubheading = 'Choose a record type to inspect account data.';
 
   if (checkForEquality(value1: $viewParameter, value2: 'student', equalityType: 'strict')) {
-    $fetchedRecords = ciFetchStudentRecords(db: $db1, db2: $db2);
+    $fetchedRecords = fetchStudentRecords(db: $db1, db2: $db2);
     $activeRecordRole = 'student';
     $pageHeading = 'Student Records';
     $pageSubheading = 'View, edit, or delete registered student accounts.';
   }
   elseif (checkForEquality(value1: $viewParameter, value2: 'faculty', equalityType: 'strict')) {
-    $fetchedRecords = ciFetchFacultyRecords(db: $db1, db2: $db2);
+    $fetchedRecords = fetchFacultyRecords(db: $db1, db2: $db2);
     $activeRecordRole = 'faculty';
     $pageHeading = 'Faculty Records';
     $pageSubheading = 'View, edit, or delete registered faculty accounts.';
   }
   elseif (checkForEquality(value1: $viewParameter, value2: 'admin', equalityType: 'strict')) {
-    $fetchedRecords = ciFetchAdminRecords(db: $db1, db2: $db2);
+    $fetchedRecords = fetchAdminRecords(db: $db1, db2: $db2);
     $activeRecordRole = 'admin';
     $pageHeading = 'Admin Records';
     $pageSubheading = 'View registered administrator accounts.';

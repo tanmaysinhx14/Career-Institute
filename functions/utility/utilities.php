@@ -203,7 +203,7 @@
     catch (Exception $ex) {
       logAppError(
         db2: $db2,
-        errorCode: ERR_FUNC_SV_002,
+        errorCode: ERR_FUNC_SV_003,
         usercode: $_SESSION['usercode'] ?? null,
         userRole: $_SESSION['role'] ?? null,
         url: getCurrentURL(),

@@ -70,26 +70,26 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_W_009,
+            errorCode: ERR_FUNC_DB_W_005,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error queuing email record: ' . $ex->getMessage()
           );
-          setToast(message: ERR_FUNC_DB_W_009['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_W_009['code']);
+          setToast(message: ERR_FUNC_DB_W_005['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_W_005['code']);
           return false;
         }
       }
       if ($currentAttemptForInsertingEmailRecords === $maxAttemptsForInsertingEmailRecords) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_FUNC_DB_W_010,
+          errorCode: ERR_FUNC_DB_W_006,
           usercode: $_SESSION['usercode'] ?? null,
           userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error queuing email record: Max retry attempts exhausted.'
         );
-        setToast(message: ERR_FUNC_DB_W_010['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_W_010['code']);
+        setToast(message: ERR_FUNC_DB_W_006['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_W_006['code']);
         return false;
       }
       sleep(seconds: 2 ** $currentAttemptForInsertingEmailRecords);
@@ -103,94 +103,94 @@
     $safeReferenceCode = escapeOutput(value: $referenceCode);
 
     return '<!DOCTYPE html>
-          <html lang="en">
-          <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Account Activation</title>
-          </head>
-          <body style="margin:0; padding:0; background-color:#f4f7f9; font-family:-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f7f9; padding:20px 0;">
-              <tr>
-                <td align="center" style="padding:40px 16px;">
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background-color:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.05);">
-
-                    <tr>
-                      <td align="center" style="background-color:#007BFF; padding:15px 24px;">
-                        <h1 style="margin:0; font-size:28px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Career Institute</h1>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td style="padding:36px 32px 16px;">
-                        <h2 style="margin:0 0 16px; font-size:20px; font-weight:600; color:#111827;">
-                          Welcome, ' . $safeEmail . '!
-                        </h2>
-                        <p style="margin:0 0 16px; font-size:15px; color:#4b5563; line-height:1.6;">
-                          Thank you for creating an account with Career Institute.
-                        </p>
-                        <p style="margin:0 0 24px; font-size:15px; color:#4b5563; line-height:1.6;">
-                          To activate your account, please reach out to us at the office and provide the activation code below.
-                        </p>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td align="center" style="padding:0 32px 24px;">
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                          <tr>
-                            <td align="center" style="background-color:#f8faff; border:2px dashed #007BFF; border-radius:6px; padding:16px;">
-                              <span style="display:inline-block; font-size:24px; font-weight:700; letter-spacing:4px; color:#007BFF;">
-                                ' . $safeReferenceCode . '
-                              </span>
-                            </td>
-                          </tr>
-                        </table>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td style="padding:0 32px 24px;">
-                        <p style="margin:0 0 16px; font-size:14px; color:#6b7280; line-height:1.6;">
-                          If you did not create an account with Career Institute, you can safely ignore this email.
-                          If you have any concerns, please contact us at
-                          <a href="mailto:careerinstitutepatna@gmail.com" style="color:#007BFF; text-decoration:none; font-weight:500;">careerinstitutepatna@gmail.com</a>
-                          or visit our
-                          <a href="https://careerinstitute.co.in/contactUs/" style="color:#007BFF; text-decoration:none; font-weight:500;">Contact Us</a> page.
-                        </p>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td style="padding:0 32px 32px;">
-                        <hr style="border:none; border-top:1px solid #e5e7eb; margin:0 0 20px;">
-                        <p style="margin:0 0 4px; font-size:14px; color:#4b5563;">Best regards,</p>
-                        <p style="margin:0 0 4px; font-size:14px; font-weight:600; color:#111827;">The Career Institute Team</p>
-                        <p style="margin:0; font-size:13px; color:#9ca3af; font-style:italic;">Your Future, Our Commitment.</p>
-                      </td>
-                    </tr>
-
-                  </table>
-                  
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
-                    <tr>
-                      <td align="center" style="padding:24px 20px; color:#9ca3af;">
-                        <p style="margin:0 0 8px; font-size:12px; line-height:1.6;">
-                          You are receiving this email because your email address was used to create an account at
-                          <a href="https://careerinstitute.co.in" style="color:#9ca3af; text-decoration:underline;">Career Institute</a>.
-                        </p>
-                        <p style="margin:0; font-size:12px;">
-                          K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020
-                        </p>
-                      </td>
-                    </tr>
-                  </table>
-
-                </td>
-              </tr>
-            </table>
-          </body>
-          </html>';
+            <html lang="en">
+            <head>
+              <meta charset="UTF-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <title>Account Activation</title>
+            </head>
+            <body style="margin:0; padding:0; background-color:#f4f7f9; font-family:-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f7f9; padding:20px 0;">
+                <tr>
+                  <td align="center" style="padding:40px 16px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background-color:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.05);">
+  
+                      <tr>
+                        <td align="center" style="background-color:#007BFF; padding:15px 24px;">
+                          <h1 style="margin:0; font-size:28px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Career Institute</h1>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td style="padding:36px 32px 16px;">
+                          <h2 style="margin:0 0 16px; font-size:20px; font-weight:600; color:#111827;">
+                            Welcome, ' . $safeEmail . '!
+                          </h2>
+                          <p style="margin:0 0 16px; font-size:15px; color:#4b5563; line-height:1.6;">
+                            Thank you for creating an account with Career Institute.
+                          </p>
+                          <p style="margin:0 0 24px; font-size:15px; color:#4b5563; line-height:1.6;">
+                            To activate your account, please reach out to us at the office and provide the activation code below.
+                          </p>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td align="center" style="padding:0 32px 24px;">
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                            <tr>
+                              <td align="center" style="background-color:#f8faff; border:2px dashed #007BFF; border-radius:6px; padding:16px;">
+                                <span style="display:inline-block; font-size:24px; font-weight:700; letter-spacing:4px; color:#007BFF;">
+                                  ' . $safeReferenceCode . '
+                                </span>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td style="padding:0 32px 24px;">
+                          <p style="margin:0 0 16px; font-size:14px; color:#6b7280; line-height:1.6;">
+                            If you did not create an account with Career Institute, you can safely ignore this email.
+                            If you have any concerns, please contact us at
+                            <a href="mailto:careerinstitutepatna@gmail.com" style="color:#007BFF; text-decoration:none; font-weight:500;">careerinstitutepatna@gmail.com</a>
+                            or visit our
+                            <a href="https://careerinstitute.co.in/contactUs/" style="color:#007BFF; text-decoration:none; font-weight:500;">Contact Us</a> page.
+                          </p>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td style="padding:0 32px 32px;">
+                          <hr style="border:none; border-top:1px solid #e5e7eb; margin:0 0 20px;">
+                          <p style="margin:0 0 4px; font-size:14px; color:#4b5563;">Best regards,</p>
+                          <p style="margin:0 0 4px; font-size:14px; font-weight:600; color:#111827;">The Career Institute Team</p>
+                          <p style="margin:0; font-size:13px; color:#9ca3af; font-style:italic;">Your Future, Our Commitment.</p>
+                        </td>
+                      </tr>
+  
+                    </table>
+                    
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
+                      <tr>
+                        <td align="center" style="padding:24px 20px; color:#9ca3af;">
+                          <p style="margin:0 0 8px; font-size:12px; line-height:1.6;">
+                            You are receiving this email because your email address was used to create an account at
+                            <a href="https://careerinstitute.co.in" style="color:#9ca3af; text-decoration:underline;">Career Institute</a>.
+                          </p>
+                          <p style="margin:0; font-size:12px;">
+                            K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020
+                          </p>
+                        </td>
+                      </tr>
+                    </table>
+  
+                  </td>
+                </tr>
+              </table>
+            </body>
+            </html>';
   }
 
   function queueStudentRegistrationEmail(PDO $db2, string $usercode, string $email, string $refCode): bool {
@@ -208,94 +208,94 @@
     $safeEmail = escapeOutput(value: $email);
 
     return '<!DOCTYPE html>
-          <html lang="en">
-          <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Account Approved</title>
-          </head>
-          <body style="margin:0; padding:0; background-color:#f4f7f9; font-family:-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f7f9; padding:20px 0;">
-              <tr>
-                <td align="center" style="padding:40px 16px;">
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background-color:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.05);">
-
-                    <tr>
-                      <td align="center" style="background-color:#007BFF; padding:15px 24px;">
-                        <h1 style="margin:0; font-size:28px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Career Institute</h1>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td style="padding:36px 32px 16px;">
-                        <h2 style="margin:0 0 16px; font-size:20px; font-weight:600; color:#111827;">
-                          Account Approved!
-                        </h2>
-                        <p style="margin:0 0 16px; font-size:15px; color:#4b5563; line-height:1.6;">
-                          Welcome back, <strong style="color:#111827;">' . $safeEmail . '</strong>.
-                        </p>
-                        <p style="margin:0 0 24px; font-size:15px; color:#4b5563; line-height:1.6;">
-                          We are pleased to inform you that your account has been successfully approved by the administrator. You can now log in to the portal using your registered credentials.
-                        </p>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td align="center" style="padding:0 32px 28px;">
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                          <tr>
-                            <td align="center">
-                              <a href="https://careerinstitute.co.in/" target="_blank"
-                                style="display:inline-block; padding:14px 32px; background-color:#007BFF; color:#ffffff; font-size:15px; font-weight:600; text-decoration:none; border-radius:6px; letter-spacing:1px;">
-                                Log In Now
-                              </a>
-                            </td>
-                          </tr>
-                        </table>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td style="padding:0 32px 24px;">
-                        <p style="margin:0 0 16px; font-size:14px; color:#6b7280; line-height:1.6;">
-                          If you have any questions, please contact us at
-                          <a href="mailto:careerinstitutepatna@gmail.com" style="color:#007BFF; text-decoration:none; font-weight:500;">careerinstitutepatna@gmail.com</a>
-                          or visit our
-                          <a href="https://careerinstitute.co.in/contactUs/" style="color:#007BFF; text-decoration:none; font-weight:500;">Contact Us</a> page.
-                        </p>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td style="padding:0 32px 32px;">
-                        <hr style="border:none; border-top:1px solid #e5e7eb; margin:0 0 20px;">
-                        <p style="margin:0 0 4px; font-size:14px; color:#4b5563;">Best regards,</p>
-                        <p style="margin:0 0 4px; font-size:14px; font-weight:600; color:#111827;">The Career Institute Team</p>
-                        <p style="margin:0; font-size:13px; color:#9ca3af; font-style:italic;">Your Future, Our Commitment.</p>
-                      </td>
-                    </tr>
-
-                  </table>
-                  
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
-                    <tr>
-                      <td align="center" style="padding:24px 20px; color:#9ca3af;">
-                        <p style="margin:0 0 8px; font-size:12px; line-height:1.6;">
-                          You are receiving this email because you have an active account at
-                          <a href="https://careerinstitute.co.in" style="color:#9ca3af; text-decoration:underline;">Career Institute</a>.
-                        </p>
-                        <p style="margin:0; font-size:12px;">
-                          K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020
-                        </p>
-                      </td>
-                    </tr>
-                  </table>
-
-                </td>
-              </tr>
-            </table>
-          </body>
-          </html>';
+            <html lang="en">
+            <head>
+              <meta charset="UTF-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <title>Account Approved</title>
+            </head>
+            <body style="margin:0; padding:0; background-color:#f4f7f9; font-family:-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f7f9; padding:20px 0;">
+                <tr>
+                  <td align="center" style="padding:40px 16px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background-color:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.05);">
+  
+                      <tr>
+                        <td align="center" style="background-color:#007BFF; padding:15px 24px;">
+                          <h1 style="margin:0; font-size:28px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Career Institute</h1>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td style="padding:36px 32px 16px;">
+                          <h2 style="margin:0 0 16px; font-size:20px; font-weight:600; color:#111827;">
+                            Account Approved!
+                          </h2>
+                          <p style="margin:0 0 16px; font-size:15px; color:#4b5563; line-height:1.6;">
+                            Welcome back, <strong style="color:#111827;">' . $safeEmail . '</strong>.
+                          </p>
+                          <p style="margin:0 0 24px; font-size:15px; color:#4b5563; line-height:1.6;">
+                            We are pleased to inform you that your account has been successfully approved by the administrator. You can now log in to the portal using your registered credentials.
+                          </p>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td align="center" style="padding:0 32px 28px;">
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                            <tr>
+                              <td align="center">
+                                <a href="https://careerinstitute.co.in/" target="_blank"
+                                  style="display:inline-block; padding:14px 32px; background-color:#007BFF; color:#ffffff; font-size:15px; font-weight:600; text-decoration:none; border-radius:6px; letter-spacing:1px;">
+                                  Log In Now
+                                </a>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td style="padding:0 32px 24px;">
+                          <p style="margin:0 0 16px; font-size:14px; color:#6b7280; line-height:1.6;">
+                            If you have any questions, please contact us at
+                            <a href="mailto:careerinstitutepatna@gmail.com" style="color:#007BFF; text-decoration:none; font-weight:500;">careerinstitutepatna@gmail.com</a>
+                            or visit our
+                            <a href="https://careerinstitute.co.in/contactUs/" style="color:#007BFF; text-decoration:none; font-weight:500;">Contact Us</a> page.
+                          </p>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td style="padding:0 32px 32px;">
+                          <hr style="border:none; border-top:1px solid #e5e7eb; margin:0 0 20px;">
+                          <p style="margin:0 0 4px; font-size:14px; color:#4b5563;">Best regards,</p>
+                          <p style="margin:0 0 4px; font-size:14px; font-weight:600; color:#111827;">The Career Institute Team</p>
+                          <p style="margin:0; font-size:13px; color:#9ca3af; font-style:italic;">Your Future, Our Commitment.</p>
+                        </td>
+                      </tr>
+  
+                    </table>
+                    
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
+                      <tr>
+                        <td align="center" style="padding:24px 20px; color:#9ca3af;">
+                          <p style="margin:0 0 8px; font-size:12px; line-height:1.6;">
+                            You are receiving this email because you have an active account at
+                            <a href="https://careerinstitute.co.in" style="color:#9ca3af; text-decoration:underline;">Career Institute</a>.
+                          </p>
+                          <p style="margin:0; font-size:12px;">
+                            K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020
+                          </p>
+                        </td>
+                      </tr>
+                    </table>
+  
+                  </td>
+                </tr>
+              </table>
+            </body>
+            </html>';
   }
 
   function queueStudentAccountCreationEmail(PDO $db2, string $usercode, string $email): bool {
@@ -314,96 +314,96 @@
     $safeOtp = escapeOutput(value: (string)$otp);
 
     return '<!DOCTYPE html>
-          <html lang="en">
-          <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Password Reset OTP</title>
-          </head>
-          <body style="margin:0; padding:0; background-color:#f4f7f9; font-family:-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f7f9; padding:20px 0;">
-              <tr>
-                <td align="center" style="padding:40px 16px;">
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background-color:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.05);">
-
-                    <tr>
-                      <td align="center" style="background-color:#007BFF; padding:15px 24px;">
-                        <h1 style="margin:0; font-size:28px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Career Institute</h1>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td style="padding:36px 32px 16px;">
-                        <h2 style="margin:0 0 16px; font-size:20px; font-weight:600; color:#111827;">
-                          Password Reset Request
-                        </h2>
-                        <p style="margin:0 0 16px; font-size:15px; color:#4b5563; line-height:1.6;">
-                          We received a request to reset the password for <strong style="color:#111827;">' . $safeEmail . '</strong>.
-                        </p>
-                        <p style="margin:0 0 24px; font-size:15px; color:#4b5563; line-height:1.6;">
-                          Use the following One-Time Password (OTP) to complete your request. This code is valid for a limited time.
-                        </p>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td align="center" style="padding:0 32px 28px;">
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                          <tr>
-                            <td align="center" style="background-color:#f8faff; border:2px dashed #007BFF; border-radius:6px; padding:16px;">
-                              <span style="display:inline-block; font-size:28px; font-weight:700; font-family:\'Courier New\', Courier, monospace; letter-spacing:6px; color:#007BFF;">
-                                ' . $safeOtp . '
-                              </span>
-                            </td>
-                          </tr>
-                        </table>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td style="padding:0 32px 24px;">
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#fffbeb; border-left:4px solid #f59e0b; border-radius:4px;">
-                          <tr>
-                            <td style="padding:16px;">
-                              <p style="margin:0; font-size:14px; color:#92400e; line-height:1.6;">
-                                <strong>Didn\'t request this?</strong> If you did not ask to reset your password, you can safely ignore this email. Your account remains secure.
-                              </p>
-                            </td>
-                          </tr>
-                        </table>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td style="padding:0 32px 32px;">
-                        <hr style="border:none; border-top:1px solid #e5e7eb; margin:0 0 20px;">
-                        <p style="margin:0 0 4px; font-size:14px; color:#4b5563;">Best regards,</p>
-                        <p style="margin:0 0 4px; font-size:14px; font-weight:600; color:#111827;">The Career Institute Team</p>
-                        <p style="margin:0; font-size:13px; color:#9ca3af; font-style:italic;">Your Future, Our Commitment.</p>
-                      </td>
-                    </tr>
-
-                  </table>
-                  
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
-                    <tr>
-                      <td align="center" style="padding:24px 20px; color:#9ca3af;">
-                        <p style="margin:0 0 8px; font-size:12px; line-height:1.6;">
-                          You are receiving this email because a password reset was requested for your account at
-                          <a href="https://careerinstitute.co.in" style="color:#9ca3af; text-decoration:underline;">Career Institute</a>.
-                        </p>
-                        <p style="margin:0; font-size:12px;">
-                          K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020
-                        </p>
-                      </td>
-                    </tr>
-                  </table>
-
-                </td>
-              </tr>
-            </table>
-          </body>
-          </html>';
+            <html lang="en">
+            <head>
+              <meta charset="UTF-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <title>Password Reset OTP</title>
+            </head>
+            <body style="margin:0; padding:0; background-color:#f4f7f9; font-family:-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f7f9; padding:20px 0;">
+                <tr>
+                  <td align="center" style="padding:40px 16px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background-color:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.05);">
+  
+                      <tr>
+                        <td align="center" style="background-color:#007BFF; padding:15px 24px;">
+                          <h1 style="margin:0; font-size:28px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Career Institute</h1>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td style="padding:36px 32px 16px;">
+                          <h2 style="margin:0 0 16px; font-size:20px; font-weight:600; color:#111827;">
+                            Password Reset Request
+                          </h2>
+                          <p style="margin:0 0 16px; font-size:15px; color:#4b5563; line-height:1.6;">
+                            We received a request to reset the password for <strong style="color:#111827;">' . $safeEmail . '</strong>.
+                          </p>
+                          <p style="margin:0 0 24px; font-size:15px; color:#4b5563; line-height:1.6;">
+                            Use the following One-Time Password (OTP) to complete your request. This code is valid for a limited time.
+                          </p>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td align="center" style="padding:0 32px 28px;">
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                            <tr>
+                              <td align="center" style="background-color:#f8faff; border:2px dashed #007BFF; border-radius:6px; padding:16px;">
+                                <span style="display:inline-block; font-size:28px; font-weight:700; font-family:\'Courier New\', Courier, monospace; letter-spacing:6px; color:#007BFF;">
+                                  ' . $safeOtp . '
+                                </span>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td style="padding:0 32px 24px;">
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#fffbeb; border-left:4px solid #f59e0b; border-radius:4px;">
+                            <tr>
+                              <td style="padding:16px;">
+                                <p style="margin:0; font-size:14px; color:#92400e; line-height:1.6;">
+                                  <strong>Didn\'t request this?</strong> If you did not ask to reset your password, you can safely ignore this email. Your account remains secure.
+                                </p>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td style="padding:0 32px 32px;">
+                          <hr style="border:none; border-top:1px solid #e5e7eb; margin:0 0 20px;">
+                          <p style="margin:0 0 4px; font-size:14px; color:#4b5563;">Best regards,</p>
+                          <p style="margin:0 0 4px; font-size:14px; font-weight:600; color:#111827;">The Career Institute Team</p>
+                          <p style="margin:0; font-size:13px; color:#9ca3af; font-style:italic;">Your Future, Our Commitment.</p>
+                        </td>
+                      </tr>
+  
+                    </table>
+                    
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
+                      <tr>
+                        <td align="center" style="padding:24px 20px; color:#9ca3af;">
+                          <p style="margin:0 0 8px; font-size:12px; line-height:1.6;">
+                            You are receiving this email because a password reset was requested for your account at
+                            <a href="https://careerinstitute.co.in" style="color:#9ca3af; text-decoration:underline;">Career Institute</a>.
+                          </p>
+                          <p style="margin:0; font-size:12px;">
+                            K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020
+                          </p>
+                        </td>
+                      </tr>
+                    </table>
+  
+                  </td>
+                </tr>
+              </table>
+            </body>
+            </html>';
   }
 
   function queuePasswordResetOTPEmail(PDO $db2, string $usercode, string $email, int $otp): bool {
@@ -445,79 +445,79 @@
     }
 
     return '<!DOCTYPE html>
-          <html lang="en">
-          <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Password Changed Successfully</title>
-          </head>
-          <body style="margin:0; padding:0; background-color:#f4f7f9; font-family:-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f7f9; padding:20px 0;">
-              <tr>
-                <td align="center" style="padding:40px 16px;">
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background-color:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.05);">
-
-                    <tr>
-                      <td align="center" style="background-color:#007BFF; padding:15px 24px;">
-                        <h1 style="margin:0; font-size:28px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Career Institute</h1>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td style="padding:36px 32px 24px;">
-                        <h2 style="margin:0 0 16px; font-size:20px; font-weight:600; color:#111827;">Password Changed Successfully</h2>
-                        <p style="margin:0 0 24px; font-size:15px; color:#4b5563; line-height:1.6;">
-                          The password was recently changed for <strong style="color:#111827;">' . $safeEmail . '</strong>.
-                          Here are the details of this activity:
-                        </p>
-
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse; border-radius:8px; overflow:hidden; border:1px solid #e5e7eb;">
-                          ' . $tableRows . '
-                        </table>
-
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 0; background-color:#fffbeb; border-left:4px solid #f59e0b; border-radius:4px;">
-                          <tr>
-                            <td style="padding:16px;">
-                              <p style="margin:0; font-size:14px; color:#92400e; line-height:1.6;">
-                                <strong>Didn\'t make this change?</strong> Please contact
-                                <a href="mailto:careerinstitutepatna@gmail.com" style="color:#d97706; text-decoration:underline; font-weight:500;">Career Institute support</a> immediately to secure your account.
-                              </p>
-                            </td>
-                          </tr>
-                        </table>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td style="padding:0 32px 32px;">
-                        <hr style="border:none; border-top:1px solid #e5e7eb; margin:0 0 20px;">
-                        <p style="margin:0 0 4px; font-size:14px; color:#4b5563;">Best regards,</p>
-                        <p style="margin:0 0 4px; font-size:14px; font-weight:600; color:#111827;">The Career Institute Team</p>
-                        <p style="margin:0; font-size:13px; color:#9ca3af; font-style:italic;">Your Future, Our Commitment.</p>
-                      </td>
-                    </tr>
-
-                  </table>
-                  
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
-                    <tr>
-                      <td align="center" style="padding:24px 20px; color:#9ca3af;">
-                        <p style="margin:0 0 8px; font-size:12px; line-height:1.6;">
-                          You received this because sensitive account activity was detected on your
-                          <a href="https://careerinstitute.co.in" style="color:#9ca3af; text-decoration:underline;">Career Institute</a> account.
-                        </p>
-                        <p style="margin:0; font-size:12px;">
-                          K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020
-                        </p>
-                      </td>
-                    </tr>
-                  </table>
-
-                </td>
-              </tr>
-            </table>
-          </body>
-          </html>';
+            <html lang="en">
+            <head>
+              <meta charset="UTF-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <title>Password Changed Successfully</title>
+            </head>
+            <body style="margin:0; padding:0; background-color:#f4f7f9; font-family:-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f7f9; padding:20px 0;">
+                <tr>
+                  <td align="center" style="padding:40px 16px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background-color:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.05);">
+  
+                      <tr>
+                        <td align="center" style="background-color:#007BFF; padding:15px 24px;">
+                          <h1 style="margin:0; font-size:28px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Career Institute</h1>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td style="padding:36px 32px 24px;">
+                          <h2 style="margin:0 0 16px; font-size:20px; font-weight:600; color:#111827;">Password Changed Successfully</h2>
+                          <p style="margin:0 0 24px; font-size:15px; color:#4b5563; line-height:1.6;">
+                            The password was recently changed for <strong style="color:#111827;">' . $safeEmail . '</strong>.
+                            Here are the details of this activity:
+                          </p>
+  
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse; border-radius:8px; overflow:hidden; border:1px solid #e5e7eb;">
+                            ' . $tableRows . '
+                          </table>
+  
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 0; background-color:#fffbeb; border-left:4px solid #f59e0b; border-radius:4px;">
+                            <tr>
+                              <td style="padding:16px;">
+                                <p style="margin:0; font-size:14px; color:#92400e; line-height:1.6;">
+                                  <strong>Didn\'t make this change?</strong> Please contact
+                                  <a href="mailto:careerinstitutepatna@gmail.com" style="color:#d97706; text-decoration:underline; font-weight:500;">Career Institute support</a> immediately to secure your account.
+                                </p>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td style="padding:0 32px 32px;">
+                          <hr style="border:none; border-top:1px solid #e5e7eb; margin:0 0 20px;">
+                          <p style="margin:0 0 4px; font-size:14px; color:#4b5563;">Best regards,</p>
+                          <p style="margin:0 0 4px; font-size:14px; font-weight:600; color:#111827;">The Career Institute Team</p>
+                          <p style="margin:0; font-size:13px; color:#9ca3af; font-style:italic;">Your Future, Our Commitment.</p>
+                        </td>
+                      </tr>
+  
+                    </table>
+                    
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
+                      <tr>
+                        <td align="center" style="padding:24px 20px; color:#9ca3af;">
+                          <p style="margin:0 0 8px; font-size:12px; line-height:1.6;">
+                            You received this because sensitive account activity was detected on your
+                            <a href="https://careerinstitute.co.in" style="color:#9ca3af; text-decoration:underline;">Career Institute</a> account.
+                          </p>
+                          <p style="margin:0; font-size:12px;">
+                            K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020
+                          </p>
+                        </td>
+                      </tr>
+                    </table>
+  
+                  </td>
+                </tr>
+              </table>
+            </body>
+            </html>';
   }
 
   function queuePasswordResetSuccessEmail(PDO $db2, string $usercode, string $email, array $deviceDetails): bool {
@@ -557,79 +557,79 @@
     }
 
     return '<!DOCTYPE html>
-          <html lang="en">
-          <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>New Login Detected</title>
-          </head>
-          <body style="margin:0; padding:0; background-color:#f4f7f9; font-family:-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f7f9; padding:20px 0;">
-              <tr>
-                <td align="center" style="padding:40px 16px;">
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background-color:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.05);">
-
-                    <tr>
-                      <td align="center" style="background-color:#007BFF; padding:15px 24px;">
-                        <h1 style="margin:0; font-size:28px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Career Institute</h1>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td style="padding:36px 32px 24px;">
-                        <h2 style="margin:0 0 16px; font-size:20px; font-weight:600; color:#111827;">New Login Detected</h2>
-                        <p style="margin:0 0 24px; font-size:15px; color:#4b5563; line-height:1.6;">
-                          A successful login was recorded for <strong style="color:#111827;">' . $safeEmail . '</strong>.
-                          Here are the details of the session:
-                        </p>
-
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse; border-radius:8px; overflow:hidden; border:1px solid #e5e7eb;">
-                          ' . $tableRows . '
-                        </table>
-
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 0; background-color:#fffbeb; border-left:4px solid #f59e0b; border-radius:4px;">
-                          <tr>
-                            <td style="padding:16px;">
-                              <p style="margin:0; font-size:14px; color:#92400e; line-height:1.6;">
-                                <strong>Don\'t recognize this activity?</strong> Change your password immediately or contact
-                                <a href="mailto:careerinstitutepatna@gmail.com" style="color:#d97706; text-decoration:underline; font-weight:500;">Career Institute support</a>.
-                              </p>
-                            </td>
-                          </tr>
-                        </table>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td style="padding:0 32px 32px;">
-                        <hr style="border:none; border-top:1px solid #e5e7eb; margin:0 0 20px;">
-                        <p style="margin:0 0 4px; font-size:14px; color:#4b5563;">Best regards,</p>
-                        <p style="margin:0 0 4px; font-size:14px; font-weight:600; color:#111827;">The Career Institute Team</p>
-                        <p style="margin:0; font-size:13px; color:#9ca3af; font-style:italic;">Your Future, Our Commitment.</p>
-                      </td>
-                    </tr>
-
-                  </table>
-                  
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
-                    <tr>
-                      <td align="center" style="padding:24px 20px; color:#9ca3af;">
-                        <p style="margin:0 0 8px; font-size:12px; line-height:1.6;">
-                          You received this because a login was detected on your
-                          <a href="https://careerinstitute.co.in" style="color:#9ca3af; text-decoration:underline;">Career Institute</a> account.
-                        </p>
-                        <p style="margin:0; font-size:12px;">
-                          K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020
-                        </p>
-                      </td>
-                    </tr>
-                  </table>
-
-                </td>
-              </tr>
-            </table>
-          </body>
-          </html>';
+            <html lang="en">
+            <head>
+              <meta charset="UTF-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <title>New Login Detected</title>
+            </head>
+            <body style="margin:0; padding:0; background-color:#f4f7f9; font-family:-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f7f9; padding:20px 0;">
+                <tr>
+                  <td align="center" style="padding:40px 16px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background-color:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.05);">
+  
+                      <tr>
+                        <td align="center" style="background-color:#007BFF; padding:15px 24px;">
+                          <h1 style="margin:0; font-size:28px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Career Institute</h1>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td style="padding:36px 32px 24px;">
+                          <h2 style="margin:0 0 16px; font-size:20px; font-weight:600; color:#111827;">New Login Detected</h2>
+                          <p style="margin:0 0 24px; font-size:15px; color:#4b5563; line-height:1.6;">
+                            A successful login was recorded for <strong style="color:#111827;">' . $safeEmail . '</strong>.
+                            Here are the details of the session:
+                          </p>
+  
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse; border-radius:8px; overflow:hidden; border:1px solid #e5e7eb;">
+                            ' . $tableRows . '
+                          </table>
+  
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 0; background-color:#fffbeb; border-left:4px solid #f59e0b; border-radius:4px;">
+                            <tr>
+                              <td style="padding:16px;">
+                                <p style="margin:0; font-size:14px; color:#92400e; line-height:1.6;">
+                                  <strong>Don\'t recognize this activity?</strong> Change your password immediately or contact
+                                  <a href="mailto:careerinstitutepatna@gmail.com" style="color:#d97706; text-decoration:underline; font-weight:500;">Career Institute support</a>.
+                                </p>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td style="padding:0 32px 32px;">
+                          <hr style="border:none; border-top:1px solid #e5e7eb; margin:0 0 20px;">
+                          <p style="margin:0 0 4px; font-size:14px; color:#4b5563;">Best regards,</p>
+                          <p style="margin:0 0 4px; font-size:14px; font-weight:600; color:#111827;">The Career Institute Team</p>
+                          <p style="margin:0; font-size:13px; color:#9ca3af; font-style:italic;">Your Future, Our Commitment.</p>
+                        </td>
+                      </tr>
+  
+                    </table>
+                    
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
+                      <tr>
+                        <td align="center" style="padding:24px 20px; color:#9ca3af;">
+                          <p style="margin:0 0 8px; font-size:12px; line-height:1.6;">
+                            You received this because a login was detected on your
+                            <a href="https://careerinstitute.co.in" style="color:#9ca3af; text-decoration:underline;">Career Institute</a> account.
+                          </p>
+                          <p style="margin:0; font-size:12px;">
+                            K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020
+                          </p>
+                        </td>
+                      </tr>
+                    </table>
+  
+                  </td>
+                </tr>
+              </table>
+            </body>
+            </html>';
   }
 
   function queueLoginAttemptEmail(PDO $db2, string $usercode, string $email, array $deviceDetails): bool {
@@ -646,87 +646,87 @@
     $safeEmail = escapeOutput(value: $email);
 
     return '<!DOCTYPE html>
-          <html lang="en">
-          <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Account Deactivated</title>
-          </head>
-          <body style="margin:0; padding:0; background-color:#f4f7f9; font-family:-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f7f9; padding:20px 0;">
-              <tr>
-                <td align="center" style="padding:40px 16px;">
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background-color:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.05);">
-
-                    <tr>
-                      <td align="center" style="background-color:#007BFF; padding:15px 24px;">
-                        <h1 style="margin:0; font-size:28px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Career Institute</h1>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td style="padding:36px 32px 16px;">
-                        <h2 style="margin:0 0 16px; font-size:20px; font-weight:600; color:#111827;">Account Deactivated</h2>
-                        <p style="margin:0 0 16px; font-size:15px; color:#4b5563; line-height:1.6;">
-                          Hi <strong style="color:#111827;">' . $safeEmail . '</strong>,
-                        </p>
-                        <p style="margin:0 0 24px; font-size:15px; color:#4b5563; line-height:1.6;">
-                          Your Career Institute account has been successfully deactivated.
-                        </p>
-
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0; background-color:#fef2f2; border-left:4px solid #ef4444; border-radius:4px;">
-                          <tr>
-                            <td style="padding:16px;">
-                              <p style="margin:0; font-size:14px; color:#991b1b; line-height:1.6;">
-                                Your account and all associated data will be <strong>permanently deleted in 30 days</strong>.
-                                To cancel this, reactivate your account before the deadline.
-                              </p>
-                            </td>
-                          </tr>
-                        </table>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td style="padding:0 32px 24px;">
-                        <p style="margin:0 0 16px; font-size:14px; color:#6b7280; line-height:1.6;">
-                          If you have any concerns, reach us at
-                          <a href="mailto:careerinstitutepatna@gmail.com" style="color:#007BFF; text-decoration:none; font-weight:500;">careerinstitutepatna@gmail.com</a>
-                          or visit our <a href="https://careerinstitute.co.in/servicePages/contactUs/" style="color:#007BFF; text-decoration:none; font-weight:500;">Contact Us</a> page.
-                        </p>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td style="padding:0 32px 32px;">
-                        <hr style="border:none; border-top:1px solid #e5e7eb; margin:0 0 20px;">
-                        <p style="margin:0 0 4px; font-size:14px; color:#4b5563;">Best regards,</p>
-                        <p style="margin:0 0 4px; font-size:14px; font-weight:600; color:#111827;">The Career Institute Team</p>
-                        <p style="margin:0; font-size:13px; color:#9ca3af; font-style:italic;">Your Future, Our Commitment.</p>
-                      </td>
-                    </tr>
-
-                  </table>
-                  
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
-                    <tr>
-                      <td align="center" style="padding:24px 20px; color:#9ca3af;">
-                        <p style="margin:0 0 8px; font-size:12px; line-height:1.6;">
-                          You received this because your email was associated with a
-                          <a href="https://careerinstitute.co.in" style="color:#9ca3af; text-decoration:underline;">Career Institute</a> account.
-                        </p>
-                        <p style="margin:0; font-size:12px;">
-                          K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020
-                        </p>
-                      </td>
-                    </tr>
-                  </table>
-
-                </td>
-              </tr>
-            </table>
-          </body>
-          </html>';
+            <html lang="en">
+            <head>
+              <meta charset="UTF-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <title>Account Deactivated</title>
+            </head>
+            <body style="margin:0; padding:0; background-color:#f4f7f9; font-family:-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f7f9; padding:20px 0;">
+                <tr>
+                  <td align="center" style="padding:40px 16px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background-color:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.05);">
+  
+                      <tr>
+                        <td align="center" style="background-color:#007BFF; padding:15px 24px;">
+                          <h1 style="margin:0; font-size:28px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Career Institute</h1>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td style="padding:36px 32px 16px;">
+                          <h2 style="margin:0 0 16px; font-size:20px; font-weight:600; color:#111827;">Account Deactivated</h2>
+                          <p style="margin:0 0 16px; font-size:15px; color:#4b5563; line-height:1.6;">
+                            Hi <strong style="color:#111827;">' . $safeEmail . '</strong>,
+                          </p>
+                          <p style="margin:0 0 24px; font-size:15px; color:#4b5563; line-height:1.6;">
+                            Your Career Institute account has been successfully deactivated.
+                          </p>
+  
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0; background-color:#fef2f2; border-left:4px solid #ef4444; border-radius:4px;">
+                            <tr>
+                              <td style="padding:16px;">
+                                <p style="margin:0; font-size:14px; color:#991b1b; line-height:1.6;">
+                                  Your account and all associated data will be <strong>permanently deleted in 30 days</strong>.
+                                  To cancel this, reactivate your account before the deadline.
+                                </p>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td style="padding:0 32px 24px;">
+                          <p style="margin:0 0 16px; font-size:14px; color:#6b7280; line-height:1.6;">
+                            If you have any concerns, reach us at
+                            <a href="mailto:careerinstitutepatna@gmail.com" style="color:#007BFF; text-decoration:none; font-weight:500;">careerinstitutepatna@gmail.com</a>
+                            or visit our <a href="https://careerinstitute.co.in/servicePages/contactUs/" style="color:#007BFF; text-decoration:none; font-weight:500;">Contact Us</a> page.
+                          </p>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td style="padding:0 32px 32px;">
+                          <hr style="border:none; border-top:1px solid #e5e7eb; margin:0 0 20px;">
+                          <p style="margin:0 0 4px; font-size:14px; color:#4b5563;">Best regards,</p>
+                          <p style="margin:0 0 4px; font-size:14px; font-weight:600; color:#111827;">The Career Institute Team</p>
+                          <p style="margin:0; font-size:13px; color:#9ca3af; font-style:italic;">Your Future, Our Commitment.</p>
+                        </td>
+                      </tr>
+  
+                    </table>
+                    
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
+                      <tr>
+                        <td align="center" style="padding:24px 20px; color:#9ca3af;">
+                          <p style="margin:0 0 8px; font-size:12px; line-height:1.6;">
+                            You received this because your email was associated with a
+                            <a href="https://careerinstitute.co.in" style="color:#9ca3af; text-decoration:underline;">Career Institute</a> account.
+                          </p>
+                          <p style="margin:0; font-size:12px;">
+                            K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020
+                          </p>
+                        </td>
+                      </tr>
+                    </table>
+  
+                  </td>
+                </tr>
+              </table>
+            </body>
+            </html>';
   }
 
   function queueDeactivationAttemptEmail(PDO $db2, string $usercode, string $email): bool {
@@ -767,79 +767,79 @@
     }
 
     return '<!DOCTYPE html>
-          <html lang="en">
-          <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Account Reactivated</title>
-          </head>
-          <body style="margin:0; padding:0; background-color:#f4f7f9; font-family:-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f7f9; padding:20px 0;">
-              <tr>
-                <td align="center" style="padding:40px 16px;">
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background-color:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.05);">
-
-                    <tr>
-                      <td align="center" style="background-color:#007BFF; padding:15px 24px;">
-                        <h1 style="margin:0; font-size:28px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Career Institute</h1>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td style="padding:36px 32px 24px;">
-                        <h2 style="margin:0 0 16px; font-size:20px; font-weight:600; color:#111827;">Account Reactivated</h2>
-                        <p style="margin:0 0 24px; font-size:15px; color:#4b5563; line-height:1.6;">
-                          A reactivation request was successfully completed for <strong style="color:#111827;">' . $safeEmail . '</strong>.
-                          Here are the details of the session:
-                        </p>
-
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse; border-radius:8px; overflow:hidden; border:1px solid #e5e7eb;">
-                          ' . $tableRows . '
-                        </table>
-
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 0; background-color:#fffbeb; border-left:4px solid #f59e0b; border-radius:4px;">
-                          <tr>
-                            <td style="padding:16px;">
-                              <p style="margin:0; font-size:14px; color:#92400e; line-height:1.6;">
-                                <strong>Didn\'t do this?</strong> Change your password immediately or contact
-                                <a href="mailto:careerinstitutepatna@gmail.com" style="color:#d97706; text-decoration:underline; font-weight:500;">Career Institute support</a> to secure your account.
-                              </p>
-                            </td>
-                          </tr>
-                        </table>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td style="padding:0 32px 32px;">
-                        <hr style="border:none; border-top:1px solid #e5e7eb; margin:0 0 20px;">
-                        <p style="margin:0 0 4px; font-size:14px; color:#4b5563;">Best regards,</p>
-                        <p style="margin:0 0 4px; font-size:14px; font-weight:600; color:#111827;">The Career Institute Team</p>
-                        <p style="margin:0; font-size:13px; color:#9ca3af; font-style:italic;">Your Future, Our Commitment.</p>
-                      </td>
-                    </tr>
-
-                  </table>
-                  
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
-                    <tr>
-                      <td align="center" style="padding:24px 20px; color:#9ca3af;">
-                        <p style="margin:0 0 8px; font-size:12px; line-height:1.6;">
-                          You received this because a reactivation was detected on your
-                          <a href="https://careerinstitute.co.in" style="color:#9ca3af; text-decoration:underline;">Career Institute</a> account.
-                        </p>
-                        <p style="margin:0; font-size:12px;">
-                          K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020
-                        </p>
-                      </td>
-                    </tr>
-                  </table>
-
-                </td>
-              </tr>
-            </table>
-          </body>
-          </html>';
+            <html lang="en">
+            <head>
+              <meta charset="UTF-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <title>Account Reactivated</title>
+            </head>
+            <body style="margin:0; padding:0; background-color:#f4f7f9; font-family:-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f7f9; padding:20px 0;">
+                <tr>
+                  <td align="center" style="padding:40px 16px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background-color:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.05);">
+  
+                      <tr>
+                        <td align="center" style="background-color:#007BFF; padding:15px 24px;">
+                          <h1 style="margin:0; font-size:28px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Career Institute</h1>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td style="padding:36px 32px 24px;">
+                          <h2 style="margin:0 0 16px; font-size:20px; font-weight:600; color:#111827;">Account Reactivated</h2>
+                          <p style="margin:0 0 24px; font-size:15px; color:#4b5563; line-height:1.6;">
+                            A reactivation request was successfully completed for <strong style="color:#111827;">' . $safeEmail . '</strong>.
+                            Here are the details of the session:
+                          </p>
+  
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse; border-radius:8px; overflow:hidden; border:1px solid #e5e7eb;">
+                            ' . $tableRows . '
+                          </table>
+  
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 0; background-color:#fffbeb; border-left:4px solid #f59e0b; border-radius:4px;">
+                            <tr>
+                              <td style="padding:16px;">
+                                <p style="margin:0; font-size:14px; color:#92400e; line-height:1.6;">
+                                  <strong>Didn\'t do this?</strong> Change your password immediately or contact
+                                  <a href="mailto:careerinstitutepatna@gmail.com" style="color:#d97706; text-decoration:underline; font-weight:500;">Career Institute support</a> to secure your account.
+                                </p>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td style="padding:0 32px 32px;">
+                          <hr style="border:none; border-top:1px solid #e5e7eb; margin:0 0 20px;">
+                          <p style="margin:0 0 4px; font-size:14px; color:#4b5563;">Best regards,</p>
+                          <p style="margin:0 0 4px; font-size:14px; font-weight:600; color:#111827;">The Career Institute Team</p>
+                          <p style="margin:0; font-size:13px; color:#9ca3af; font-style:italic;">Your Future, Our Commitment.</p>
+                        </td>
+                      </tr>
+  
+                    </table>
+                    
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
+                      <tr>
+                        <td align="center" style="padding:24px 20px; color:#9ca3af;">
+                          <p style="margin:0 0 8px; font-size:12px; line-height:1.6;">
+                            You received this because a reactivation was detected on your
+                            <a href="https://careerinstitute.co.in" style="color:#9ca3af; text-decoration:underline;">Career Institute</a> account.
+                          </p>
+                          <p style="margin:0; font-size:12px;">
+                            K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020
+                          </p>
+                        </td>
+                      </tr>
+                    </table>
+  
+                  </td>
+                </tr>
+              </table>
+            </body>
+            </html>';
   }
 
   function queueReactivationAttemptEmail(PDO $db2, string $usercode, string $email, array $deviceDetails): bool {
@@ -857,92 +857,92 @@
     $safeReferenceCode = escapeOutput(value: $referenceCode);
 
     return '<!DOCTYPE html>
-          <html lang="en">
-          <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Account Activation</title>
-          </head>
-          <body style="margin:0; padding:0; background-color:#f4f7f9; font-family:-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f7f9; padding:20px 0;">
-              <tr>
-                <td align="center" style="padding:40px 16px;">
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background-color:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.05);">
-                    <tr>
-                      <td align="center" style="background-color:#007BFF; padding:15px 24px;">
-                        <h1 style="margin:0; font-size:28px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Career Institute</h1>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td style="padding:36px 32px 16px;">
-                        <h2 style="margin:0 0 16px; font-size:20px; font-weight:600; color:#111827;">
-                          Welcome, ' . $safeEmail . '!
-                        </h2>
-                        <p style="margin:0 0 16px; font-size:15px; color:#4b5563; line-height:1.6;">
-                          Thank you for creating an account with Career Institute.
-                        </p>
-                        <p style="margin:0 0 24px; font-size:15px; color:#4b5563; line-height:1.6;">
-                          Use the below reference code as your password for logging into your account.
-                        </p>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td align="center" style="padding:0 32px 24px;">
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                          <tr>
-                            <td align="center" style="background-color:#f8faff; border:2px dashed #007BFF; border-radius:6px; padding:16px;">
-                              <span style="display:inline-block; font-size:24px; font-weight:700; letter-spacing:4px; color:#007BFF;">
-                                ' . $safeReferenceCode . '
-                              </span>
-                            </td>
-                          </tr>
-                        </table>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td style="padding:0 32px 24px;">
-                        <p style="margin:0 0 16px; font-size:14px; color:#6b7280; line-height:1.6;">
-                          If you did not create an account with Career Institute, you can safely ignore this email.
-                          If you have any concerns, please contact us at
-                          <a href="mailto:careerinstitutepatna@gmail.com" style="color:#007BFF; text-decoration:none; font-weight:500;">careerinstitutepatna@gmail.com</a>
-                          or visit our
-                          <a href="https://careerinstitute.co.in/contactUs/" style="color:#007BFF; text-decoration:none; font-weight:500;">Contact Us</a> page.
-                        </p>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td style="padding:0 32px 32px;">
-                        <hr style="border:none; border-top:1px solid #e5e7eb; margin:0 0 20px;">
-                        <p style="margin:0 0 4px; font-size:14px; color:#4b5563;">Best regards,</p>
-                        <p style="margin:0 0 4px; font-size:14px; font-weight:600; color:#111827;">The Career Institute Team</p>
-                        <p style="margin:0; font-size:13px; color:#9ca3af; font-style:italic;">Your Future, Our Commitment.</p>
-                      </td>
-                    </tr>
-
-                  </table>
-                  
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
-                    <tr>
-                      <td align="center" style="padding:24px 20px; color:#9ca3af;">
-                        <p style="margin:0 0 8px; font-size:12px; line-height:1.6;">
-                          You are receiving this email because your email address was used to create an account at
-                          <a href="https://careerinstitute.co.in" style="color:#9ca3af; text-decoration:underline;">Career Institute</a>.
-                        </p>
-                        <p style="margin:0; font-size:12px;">
-                          K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020
-                        </p>
-                      </td>
-                    </tr>
-                  </table>
-
-                </td>
-              </tr>
-            </table>
-          </body>
-          </html>';
+            <html lang="en">
+            <head>
+              <meta charset="UTF-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <title>Account Activation</title>
+            </head>
+            <body style="margin:0; padding:0; background-color:#f4f7f9; font-family:-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f7f9; padding:20px 0;">
+                <tr>
+                  <td align="center" style="padding:40px 16px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background-color:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.05);">
+                      <tr>
+                        <td align="center" style="background-color:#007BFF; padding:15px 24px;">
+                          <h1 style="margin:0; font-size:28px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;">Career Institute</h1>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding:36px 32px 16px;">
+                          <h2 style="margin:0 0 16px; font-size:20px; font-weight:600; color:#111827;">
+                            Welcome, ' . $safeEmail . '!
+                          </h2>
+                          <p style="margin:0 0 16px; font-size:15px; color:#4b5563; line-height:1.6;">
+                            Thank you for creating an account with Career Institute.
+                          </p>
+                          <p style="margin:0 0 24px; font-size:15px; color:#4b5563; line-height:1.6;">
+                            Use the below reference code as your password for logging into your account.
+                          </p>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td align="center" style="padding:0 32px 24px;">
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                            <tr>
+                              <td align="center" style="background-color:#f8faff; border:2px dashed #007BFF; border-radius:6px; padding:16px;">
+                                <span style="display:inline-block; font-size:24px; font-weight:700; letter-spacing:4px; color:#007BFF;">
+                                  ' . $safeReferenceCode . '
+                                </span>
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td style="padding:0 32px 24px;">
+                          <p style="margin:0 0 16px; font-size:14px; color:#6b7280; line-height:1.6;">
+                            If you did not create an account with Career Institute, you can safely ignore this email.
+                            If you have any concerns, please contact us at
+                            <a href="mailto:careerinstitutepatna@gmail.com" style="color:#007BFF; text-decoration:none; font-weight:500;">careerinstitutepatna@gmail.com</a>
+                            or visit our
+                            <a href="https://careerinstitute.co.in/contactUs/" style="color:#007BFF; text-decoration:none; font-weight:500;">Contact Us</a> page.
+                          </p>
+                        </td>
+                      </tr>
+  
+                      <tr>
+                        <td style="padding:0 32px 32px;">
+                          <hr style="border:none; border-top:1px solid #e5e7eb; margin:0 0 20px;">
+                          <p style="margin:0 0 4px; font-size:14px; color:#4b5563;">Best regards,</p>
+                          <p style="margin:0 0 4px; font-size:14px; font-weight:600; color:#111827;">The Career Institute Team</p>
+                          <p style="margin:0; font-size:13px; color:#9ca3af; font-style:italic;">Your Future, Our Commitment.</p>
+                        </td>
+                      </tr>
+  
+                    </table>
+                    
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;">
+                      <tr>
+                        <td align="center" style="padding:24px 20px; color:#9ca3af;">
+                          <p style="margin:0 0 8px; font-size:12px; line-height:1.6;">
+                            You are receiving this email because your email address was used to create an account at
+                            <a href="https://careerinstitute.co.in" style="color:#9ca3af; text-decoration:underline;">Career Institute</a>.
+                          </p>
+                          <p style="margin:0; font-size:12px;">
+                            K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020
+                          </p>
+                        </td>
+                      </tr>
+                    </table>
+  
+                  </td>
+                </tr>
+              </table>
+            </body>
+            </html>';
   }
 
   function queueFacultyRegistrationEmail(PDO $db2, string $usercode, string $email, string $refCode): bool {

@@ -44,36 +44,60 @@
           continue;
         }
 
-        try {
-          $deleteSession = $db1->prepare(
-            query: 'DELETE FROM ' . $roleMap['device_table'] . '
+        $maxRetriesForDeletingSession = 3;
+        for ($currentAttemptForDeletingSession = 1;
+             $currentAttemptForDeletingSession <= $maxRetriesForDeletingSession;
+             $currentAttemptForDeletingSession++) {
+          try {
+            $deleteSession = $db1->prepare(
+              query: 'DELETE FROM ' . $roleMap['device_table'] . '
              WHERE ' . $roleMap['usercode_column'] . ' = :usercode
                AND ' . $roleMap['device_session_column'] . ' = :sessionID'
-          );
-          $deleteSession->bindValue(param: ':usercode', value: $session['usercode']);
-          $deleteSession->bindValue(param: ':sessionID', value: $session['session_id']);
-          $deleteSession->execute();
+            );
+            $deleteSession->bindValue(param: ':usercode', value: $session['usercode']);
+            $deleteSession->bindValue(param: ':sessionID', value: $session['session_id']);
+            $deleteSession->execute();
 
-          $deletedCount++;
-        }
-        catch (Throwable $ex) {
-          if ($db2 instanceof PDO) {
+            $deletedCount++;
+            break;
+          }
+          catch (PDOException $ex) {
+            if (!isRetryablePdoException(ex: $ex)) {
+              logAppError(
+                db2: $db2,
+                errorCode: ERR_CRON_DB_W_001,
+                usercode: 'SYSTEM',
+                userRole: 'SYSTEM',
+                url: 'cron://clearDeviceDetails',
+                detail: ucfirst(string: $role) . ' session cleanup failed: ' . $ex->getMessage()
+              );
+              break;
+            }
+          }
+          if ($currentAttemptForDeletingSession === $maxRetriesForDeletingSession) {
             logAppError(
               db2: $db2,
-              errorCode: ERR_CRON_DB_W_001,
+              errorCode: ERR_CRON_DB_W_002,
               usercode: 'SYSTEM',
               userRole: 'SYSTEM',
               url: 'cron://clearDeviceDetails',
-              detail: ucfirst(string: $role) . ' session cleanup failed: ' . $ex->getMessage()
+              detail: ucfirst(string: $role) . ' session cleanup failed: Max retry attempts exhausted.'
             );
+            break;
           }
+          sleep(seconds: 2 ** $currentAttemptForDeletingSession);
         }
       }
     }
   }
 
   if ($db2 instanceof PDO) {
-    updateCronRunLog(db2: $db2, cronName: 'clearDeviceDetails', status: 'OK', summary: "Sessions deleted: $deletedCount");
+    updateCronRunLog(
+      db2: $db2,
+      cronName: 'clearDeviceDetails',
+      status: 'OK',
+      summary: "Sessions deleted: $deletedCount"
+    );
   }
 
   echo "[END] Cron finished at " . date(format: 'Y-m-d H:i:s') .

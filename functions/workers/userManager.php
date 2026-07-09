@@ -18,47 +18,47 @@
     $stmt->bindValue(param: $parameter, value: $value, type: is_null(value: $value) ? PDO::PARAM_NULL : PDO::PARAM_STR);
   }
 
-  /**
-   * Fetch student records for user management.
-   *
+  /** Fetch student records for user management.
    * @param PDO $db
    * @param PDO $db2
    * @return array
    */
-  function ciFetchStudentRecords(PDO $db, PDO $db2): array {
+  function fetchStudentRecords(PDO $db, PDO $db2): array {
     $maxRetriesForFetchingStudentRecords = 3;
-    for ($currentAttemptForFetchingStudentRecords = 1; $currentAttemptForFetchingStudentRecords <= $maxRetriesForFetchingStudentRecords; $currentAttemptForFetchingStudentRecords++) {
+    for ($currentAttemptForFetchingStudentRecords = 1;
+         $currentAttemptForFetchingStudentRecords <= $maxRetriesForFetchingStudentRecords;
+         $currentAttemptForFetchingStudentRecords++) {
       try {
-      $fetchStudentRecords = $db->query(
-        query: 'SELECT sd.student_id,
-                  sd.student_usercode,
-                  sd.student_email,
-                  sd.student_username,
-                  sd.student_name,
-                  sd.student_father_name,
-                  sd.student_guardian_name,
-                  sd.student_batch_details,
-                  sd.student_school_name,
-                  sd.student_bio,
-                  sc.student_current_active_session,
-                  sc.student_account_activation_status,
-                  sc.student_has_updated_username,
-                  sc.student_has_updated_account_profile,
-                  sc.student_has_opted_email_communication,
-                  sc.student_malpractice_counter,
-                  st.student_account_creation_timestamp,
-                  st.student_last_login_timestamp,
-                  st.student_last_OTP_request_timestamp,
-                  st.student_last_email_request_timestamp,
-                  st.student_batch_updating_timestamp,
-                  st.student_profile_updating_timestamp,
-                  st.student_account_deactivation_timestamp
-          FROM student_details sd
-          LEFT JOIN student_configurations sc
-            ON sd.student_id = sc.student_id
-          LEFT JOIN student_timestamps st
-            ON sd.student_id = st.student_id
-          ORDER BY sd.student_id DESC');
+        $fetchStudentRecords = $db->query(
+          query: 'SELECT sd.student_id,
+                    sd.student_usercode,
+                    sd.student_email,
+                    sd.student_username,
+                    sd.student_name,
+                    sd.student_father_name,
+                    sd.student_guardian_name,
+                    sd.student_batch_details,
+                    sd.student_school_name,
+                    sd.student_bio,
+                    sc.student_current_active_session,
+                    sc.student_account_activation_status,
+                    sc.student_has_updated_username,
+                    sc.student_has_updated_account_profile,
+                    sc.student_has_opted_email_communication,
+                    sc.student_malpractice_counter,
+                    st.student_account_creation_timestamp,
+                    st.student_last_login_timestamp,
+                    st.student_last_OTP_request_timestamp,
+                    st.student_last_email_request_timestamp,
+                    st.student_batch_updating_timestamp,
+                    st.student_profile_updating_timestamp,
+                    st.student_account_deactivation_timestamp
+            FROM student_details sd
+            LEFT JOIN student_configurations sc
+              ON sd.student_id = sc.student_id
+            LEFT JOIN student_timestamps st
+              ON sd.student_id = st.student_id
+            ORDER BY sd.student_id DESC');
 
         return $fetchStudentRecords->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
       }
@@ -90,44 +90,44 @@
       }
       sleep(seconds: 2 ** $currentAttemptForFetchingStudentRecords);
     }
-    return [];
+    return []; // Defense for Return Type
   }
 
-  /**
-   * Fetch faculty records for user management.
-   *
+  /** Fetch faculty records for user management.
    * @param PDO $db
    * @param PDO $db2
    * @return array
    */
-  function ciFetchFacultyRecords(PDO $db, PDO $db2): array {
+  function fetchFacultyRecords(PDO $db, PDO $db2): array {
     $maxRetriesForFetchingFacultyRecords = 3;
-    for ($currentAttemptForFetchingFacultyRecords = 1; $currentAttemptForFetchingFacultyRecords <= $maxRetriesForFetchingFacultyRecords; $currentAttemptForFetchingFacultyRecords++) {
+    for ($currentAttemptForFetchingFacultyRecords = 1;
+         $currentAttemptForFetchingFacultyRecords <= $maxRetriesForFetchingFacultyRecords;
+         $currentAttemptForFetchingFacultyRecords++) {
       try {
-      $fetchFacultyRecords = $db->query(
-        query: 'SELECT fd.faculty_id,
-                  fd.faculty_usercode,
-                  fd.faculty_email,
-                  fd.faculty_username,
-                  fd.faculty_name,
-                  fd.faculty_bio,
-                  fc.faculty_current_active_session,
-                  fc.faculty_account_activation_status,
-                  fc.faculty_batch_subject_map,
-                  fc.faculty_has_updated_username,
-                  fc.faculty_has_updated_account_profile,
-                  fc.faculty_has_opted_email_communication,
-                  ft.faculty_account_activation_timestamp,
-                  ft.faculty_account_creation_timestamp,
-                  ft.faculty_last_login_timestamp,
-                  ft.faculty_last_OTP_request_timestamp,
-                  ft.faculty_last_email_request_timestamp
-          FROM faculty_details fd
-          LEFT JOIN faculty_configurations fc
-            ON fd.faculty_id = fc.faculty_id
-          LEFT JOIN faculty_timestamps ft
-            ON fd.faculty_id = ft.faculty_id
-          ORDER BY fd.faculty_id DESC');
+        $fetchFacultyRecords = $db->query(
+          query: 'SELECT fd.faculty_id,
+                    fd.faculty_usercode,
+                    fd.faculty_email,
+                    fd.faculty_username,
+                    fd.faculty_name,
+                    fd.faculty_bio,
+                    fc.faculty_current_active_session,
+                    fc.faculty_account_activation_status,
+                    fc.faculty_batch_subject_map,
+                    fc.faculty_has_updated_username,
+                    fc.faculty_has_updated_account_profile,
+                    fc.faculty_has_opted_email_communication,
+                    ft.faculty_account_activation_timestamp,
+                    ft.faculty_account_creation_timestamp,
+                    ft.faculty_last_login_timestamp,
+                    ft.faculty_last_OTP_request_timestamp,
+                    ft.faculty_last_email_request_timestamp
+            FROM faculty_details fd
+            LEFT JOIN faculty_configurations fc
+              ON fd.faculty_id = fc.faculty_id
+            LEFT JOIN faculty_timestamps ft
+              ON fd.faculty_id = ft.faculty_id
+            ORDER BY fd.faculty_id DESC');
 
         return $fetchFacultyRecords->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
       }
@@ -159,30 +159,30 @@
       }
       sleep(seconds: 2 ** $currentAttemptForFetchingFacultyRecords);
     }
-    return [];
+    return []; // Defense for Return Type
   }
 
-  /**
-   * Fetch administrator records for user management.
-   *
+  /** Fetch administrator records for user management.
    * @param PDO $db
    * @param PDO $db2
    * @return array
    */
-  function ciFetchAdminRecords(PDO $db, PDO $db2): array {
+  function fetchAdminRecords(PDO $db, PDO $db2): array {
     $maxRetriesForFetchingAdminRecords = 3;
-    for ($currentAttemptForFetchingAdminRecords = 1; $currentAttemptForFetchingAdminRecords <= $maxRetriesForFetchingAdminRecords; $currentAttemptForFetchingAdminRecords++) {
+    for ($currentAttemptForFetchingAdminRecords = 1;
+         $currentAttemptForFetchingAdminRecords <= $maxRetriesForFetchingAdminRecords;
+         $currentAttemptForFetchingAdminRecords++) {
       try {
-      $fetchAdminRecords = $db->query(
-        query: 'SELECT admin_id,
-                  admin_usercode,
-                  admin_email,
-                  admin_username,
-                  admin_name,
-                  admin_bio,
-                  admin_current_active_session
-          FROM admin_details
-          ORDER BY admin_id DESC');
+        $fetchAdminRecords = $db->query(
+          query: 'SELECT admin_id,
+                    admin_usercode,
+                    admin_email,
+                    admin_username,
+                    admin_name,
+                    admin_bio,
+                    admin_current_active_session
+            FROM admin_details
+            ORDER BY admin_id DESC');
 
         return $fetchAdminRecords->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
       }
@@ -217,16 +217,14 @@
     return [];
   }
 
-  /**
-   * Check whether another student record uses an email.
-   *
+  /** Check whether another student record uses an email.
    * @param PDO $db1
    * @param string $email
    * @param int $studentId
    * @param PDO $db2
    * @return bool
    */
-  function ciStudentEmailExists(PDO $db1, string $email, int $studentId, PDO $db2): bool {
+  function studentEmailExists(PDO $db1, string $email, int $studentId, PDO $db2): bool {
     $maxRetriesForCheckingStudentEmailRecord = 3;
     for ($currentAttemptForCheckingStudentEmailRecord = 1;
          $currentAttemptForCheckingStudentEmailRecord <= $maxRetriesForCheckingStudentEmailRecord;
@@ -250,8 +248,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_USRM_DB_R_007,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['role']) ? $_SESSION['role'] : null,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error fetching student email record: ' . $ex->getMessage()
           );
@@ -263,8 +261,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_USRM_DB_R_008,
-          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-          userRole: !empty($_SESSION['role']) ? $_SESSION['role'] : null,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error fetching student email record: Max retry attempts exhausted.'
         );
@@ -276,16 +274,14 @@
     return false; // Defense for Return Type
   }
 
-  /**
-   * Check whether another student record uses a username.
-   *
+  /** Check whether another student record uses a username.
    * @param PDO $db1
    * @param string $username
    * @param int $studentId
    * @param PDO $db2
    * @return bool
    */
-  function ciStudentUsernameExists(PDO $db1, string $username, int $studentId, PDO $db2): bool {
+  function studentUsernameExists(PDO $db1, string $username, int $studentId, PDO $db2): bool {
     $maxRetriesForCheckingStudentUsernameRecord = 3;
     for ($currentAttemptForCheckingStudentUsernameRecord = 1;
          $currentAttemptForCheckingStudentUsernameRecord <= $maxRetriesForCheckingStudentUsernameRecord;
@@ -309,8 +305,8 @@
           logAppError(
             db2: $db2,
             errorCode: ERR_USRM_DB_R_009,
-            usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-            userRole: !empty($_SESSION['role']) ? $_SESSION['role'] : null,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error fetching student username record: ' . $ex->getMessage()
           );
@@ -322,8 +318,8 @@
         logAppError(
           db2: $db2,
           errorCode: ERR_USRM_DB_R_010,
-          usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null,
-          userRole: !empty($_SESSION['role']) ? $_SESSION['role'] : null,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error fetching student username record: Max retry attempts exhausted.'
         );
@@ -335,16 +331,14 @@
     return false; // Defense for Return Type
   }
 
-  /**
-   * Check whether another faculty record uses an email.
-   *
+  /** Check whether another faculty record uses an email.
    * @param PDO $db1
    * @param string $email
    * @param int $facultyId
    * @param PDO $db2
    * @return bool
    */
-  function ciFacultyEmailExists(PDO $db1, string $email, int $facultyId, PDO $db2): bool {
+  function facultyEmailExists(PDO $db1, string $email, int $facultyId, PDO $db2): bool {
     $maxRetriesForCheckingFacultyEmailRecord = 3;
     for ($currentAttemptForCheckingFacultyEmailRecord = 1;
       $currentAttemptForCheckingFacultyEmailRecord <= $maxRetriesForCheckingFacultyEmailRecord;
@@ -391,19 +385,17 @@
       }
       sleep(seconds: 2 ** $currentAttemptForCheckingFacultyEmailRecord);
     }
-    return false;
+    return false; // Defense for Return Type
   }
 
-  /**
-   * Check whether another faculty record uses a username.
-   *
+  /** Check whether another faculty record uses a username.
    * @param PDO $db1
    * @param string $username
    * @param int $facultyId
    * @param PDO $db2
    * @return bool
    */
-  function ciFacultyUsernameExists(PDO $db1, string $username, int $facultyId, PDO $db2): bool {
+  function facultyUsernameExists(PDO $db1, string $username, int $facultyId, PDO $db2): bool {
     $maxRetriesForCheckingFacultyUsernameRecord = 3;
     for ($currentAttemptForCheckingFacultyUsernameRecord = 1;
       $currentAttemptForCheckingFacultyUsernameRecord <= $maxRetriesForCheckingFacultyUsernameRecord;
@@ -450,12 +442,10 @@
       }
       sleep(seconds: 2 ** $currentAttemptForCheckingFacultyUsernameRecord);
     }
-    return false;
+    return false; // Defense for Return Type
   }
 
-  /**
-   * Fetch a usercode for a selected record.
-   *
+  /** Fetch a usercode for a selected record.
    * @param PDO $db
    * @param PDO $db2
    * @param string $table
@@ -464,11 +454,11 @@
    * @param int $id
    * @return string|null
    */
-  function ciFetchUsercodeById(PDO $db, PDO $db2, string $table, string $idColumn, string $usercodeColumn, int $id): ?string {
+  function fetchUsercodeById(PDO $db, PDO $db2, string $table, string $idColumn, string $usercodeColumn, int $id): ?string {
     $maxRetriesForFetchingUsercode = 3;
     for ($currentAttemptForFetchingUsercode = 1;
-      $currentAttemptForFetchingUsercode <= $maxRetriesForFetchingUsercode;
-      $currentAttemptForFetchingUsercode++) {
+         $currentAttemptForFetchingUsercode <= $maxRetriesForFetchingUsercode;
+         $currentAttemptForFetchingUsercode++) {
       try {
         $fetchUsercodeByID = $db->prepare(query: "SELECT $usercodeColumn FROM $table WHERE $idColumn = :id LIMIT 1");
         $fetchUsercodeByID->bindValue(param: ':id', value: $id, type: PDO::PARAM_INT);
@@ -505,12 +495,10 @@
       }
       sleep(seconds: 2 ** $currentAttemptForFetchingUsercode);
     }
-    return null;
+    return null; // Defense for Return Type
   }
 
-  /**
-   * Update an existing student record across multiple tables.
-   *
+  /**Update an existing student record across multiple tables.
    * @param PDO $db1
    * @param PDO $db2
    * @param int $studentId
@@ -530,22 +518,24 @@
   function updateStudentRecord(PDO $db1, PDO $db2, int $studentId, string $studentEmail, ?string $studentUsername, string $studentName, ?string $studentFatherName, ?string $studentGuardianName, ?string $studentBatchDetails, ?string $studentSchoolName, ?string $studentBio, int $activationStatus, int $emailPreference, int $malpracticeCounter): void {
     $maxRetriesForUpdatingStudentRecord = 3;
 
-    for ($currentAttemptForUpdatingStudentRecord = 1; $currentAttemptForUpdatingStudentRecord <= $maxRetriesForUpdatingStudentRecord; $currentAttemptForUpdatingStudentRecord++) {
+    for ($currentAttemptForUpdatingStudentRecord = 1;
+         $currentAttemptForUpdatingStudentRecord <= $maxRetriesForUpdatingStudentRecord;
+         $currentAttemptForUpdatingStudentRecord++) {
       try {
         $db1->beginTransaction();
 
         $updateDetails = $db1->prepare(
           query: 'UPDATE student_details
-              SET student_email = :email,
-                  student_username = :username,
-                  student_name = :name,
-                  student_father_name = :fatherName,
-                  student_guardian_name = :guardianName,
-                  student_batch_details = :batchDetails,
-                  student_school_name = :schoolName,
-                  student_bio = :bio
-              WHERE student_id = :id
-              LIMIT 1'
+                  SET student_email = :email,
+                      student_username = :username,
+                      student_name = :name,
+                      student_father_name = :fatherName,
+                      student_guardian_name = :guardianName,
+                      student_batch_details = :batchDetails,
+                      student_school_name = :schoolName,
+                      student_bio = :bio
+                  WHERE student_id = :id
+                  LIMIT 1'
         );
         $updateDetails->bindValue(param: ':email', value: $studentEmail);
         ciBindNullableString(stmt: $updateDetails, parameter: ':username', value: $studentUsername);
@@ -560,12 +550,12 @@
 
         $updateConfig = $db1->prepare(
           query: 'UPDATE student_configurations
-              SET student_email = :email,
-                  student_account_activation_status = :activationStatus,
-                  student_has_opted_email_communication = :emailPreference,
-                  student_malpractice_counter = :malpracticeCounter
-              WHERE student_id = :id
-              LIMIT 1'
+                  SET student_email = :email,
+                      student_account_activation_status = :activationStatus,
+                      student_has_opted_email_communication = :emailPreference,
+                      student_malpractice_counter = :malpracticeCounter
+                  WHERE student_id = :id
+                  LIMIT 1'
         );
         $updateConfig->bindValue(param: ':email', value: $studentEmail);
         $updateConfig->bindValue(param: ':activationStatus', value: $activationStatus, type: PDO::PARAM_INT);
@@ -576,10 +566,10 @@
 
         $updateTimestamps = $db1->prepare(
           query: 'UPDATE student_timestamps
-              SET student_email = :email,
-                  student_profile_updating_timestamp = :profileUpdatedAt
-              WHERE student_id = :id
-              LIMIT 1'
+                  SET student_email = :email,
+                      student_profile_updating_timestamp = :profileUpdatedAt
+                  WHERE student_id = :id
+                  LIMIT 1'
         );
         $updateTimestamps->bindValue(param: ':email', value: $studentEmail);
         $updateTimestamps->bindValue(param: ':profileUpdatedAt', value: getCurrentTimestamp());
@@ -588,8 +578,8 @@
 
         $updateDeviceDetails = $db1->prepare(
           query: 'UPDATE student_devicedetails
-              SET student_email = :email
-              WHERE student_id = :id'
+                  SET student_email = :email
+                  WHERE student_id = :id'
         );
         $updateDeviceDetails->bindValue(param: ':email', value: $studentEmail);
         $updateDeviceDetails->bindValue(param: ':id', value: $studentId, type: PDO::PARAM_INT);
@@ -617,28 +607,25 @@
           setToast(message: ERR_USRM_DB_T_001['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_T_001['code']);
           return;
         }
-
-        if ($currentAttemptForUpdatingStudentRecord === $maxRetriesForUpdatingStudentRecord) {
-          logAppError(
-            db2: $db2,
-            errorCode: ERR_USRM_DB_T_002,
-            usercode: $_SESSION['usercode'] ?? null,
-            userRole: $_SESSION['role'] ?? null,
-            url: getCurrentURL(),
-            detail: 'Error updating student record: Max retry attempts exhausted.'
-          );
-          setToast(message: ERR_USRM_DB_T_002['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_T_002['code']);
-          return;
-        }
-
-        sleep(seconds: 2 ** $currentAttemptForUpdatingStudentRecord);
       }
+      if ($currentAttemptForUpdatingStudentRecord === $maxRetriesForUpdatingStudentRecord) {
+        logAppError(
+          db2: $db2,
+          errorCode: ERR_USRM_DB_T_002,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
+          url: getCurrentURL(),
+          detail: 'Error updating student record: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_USRM_DB_T_002['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_T_002['code']);
+        return;
+      }
+
+      sleep(seconds: 2 ** $currentAttemptForUpdatingStudentRecord);
     }
   }
 
-  /**
-   * Update an existing faculty record across multiple tables.
-   *
+  /** Update an existing faculty record across multiple tables.
    * @param PDO $db1
    * @param PDO $db2
    * @param int $facultyId
@@ -654,7 +641,9 @@
   function updateFacultyRecord(PDO $db1, PDO $db2, int $facultyId, string $facultyEmail, ?string $facultyUsername, string $facultyName, ?string $facultyBio, int $activationStatus, int $emailPreference, string $editBatchValue): void {
     $maxRetriesForUpdatingFacultyRecord = 3;
 
-    for ($currentAttemptForUpdatingFacultyRecord = 1; $currentAttemptForUpdatingFacultyRecord <= $maxRetriesForUpdatingFacultyRecord; $currentAttemptForUpdatingFacultyRecord++) {
+    for ($currentAttemptForUpdatingFacultyRecord = 1;
+         $currentAttemptForUpdatingFacultyRecord <= $maxRetriesForUpdatingFacultyRecord;
+         $currentAttemptForUpdatingFacultyRecord++) {
       try {
         $db1->beginTransaction();
 
@@ -731,21 +720,20 @@
           setToast(message: ERR_USRM_DB_T_003['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_T_003['code']);
           return;
         }
-
-        if ($currentAttemptForUpdatingFacultyRecord === $maxRetriesForUpdatingFacultyRecord) {
-          logAppError(
-            db2: $db2,
-            errorCode: ERR_USRM_DB_T_004,
-            usercode: $_SESSION['usercode'] ?? null,
-            userRole: $_SESSION['role'] ?? null,
-            url: getCurrentURL(),
-            detail: 'Error updating faculty record: Max retry attempts exhausted.'
-          );
-          setToast(message: ERR_USRM_DB_T_004['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_T_004['code']);
-          return;
-        }
-
-        sleep(seconds: 2 ** $currentAttemptForUpdatingFacultyRecord);
       }
+      if ($currentAttemptForUpdatingFacultyRecord === $maxRetriesForUpdatingFacultyRecord) {
+        logAppError(
+          db2: $db2,
+          errorCode: ERR_USRM_DB_T_004,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
+          url: getCurrentURL(),
+          detail: 'Error updating faculty record: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_USRM_DB_T_004['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_T_004['code']);
+        return;
+      }
+
+      sleep(seconds: 2 ** $currentAttemptForUpdatingFacultyRecord);
     }
   }

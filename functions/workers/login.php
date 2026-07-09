@@ -80,13 +80,13 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_AUTH_DB_W_001,
+            errorCode: ERR_AUTH_DB_T_001,
             usercode: $userRecord['student_usercode'],
             userRole: 'student',
             url: getCurrentURL(),
             detail: 'Error activating account: ' . $ex->getMessage()
           );
-          setToast(message: ERR_AUTH_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_AUTH_DB_W_001['code']);
+          setToast(message: ERR_AUTH_DB_T_001['public_msg'], type: 'danger', errorCode: ERR_AUTH_DB_T_001['code']);
           return false;
         }
       }
@@ -94,13 +94,13 @@
       if ($currentAttemptForReactivatingStudentAccount === $maxAttemptsForReactivatingStudentAccount) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_AUTH_DB_W_002,
+          errorCode: ERR_AUTH_DB_T_002,
           usercode: $userRecord['student_usercode'],
           userRole: 'student',
           url: getCurrentURL(),
           detail: 'Error activating account: Max retry attempts exhausted.'
         );
-        setToast(message: ERR_AUTH_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_AUTH_DB_W_002['code']);
+        setToast(message: ERR_AUTH_DB_T_002['public_msg'], type: 'danger', errorCode: ERR_AUTH_DB_T_002['code']);
         return false;
       }
       sleep(seconds: 2 ** $currentAttemptForReactivatingStudentAccount);
@@ -129,9 +129,21 @@
       return;
     }
 
-    if (!queueLoginAttemptEmail(db2: $db2, usercode: $usercode, email: $email, deviceDetails: getUserLoginEnvironment())) {
-      logAppError(db2: $db2, errorCode: ERR_AUTH_ML_S_001, usercode: $usercode, userRole: $role, url: getCurrentURL(), detail: 'Error queueing login email.');
+    try {
+      queueLoginAttemptEmail(db2: $db2, usercode: $usercode, email: $email, deviceDetails: getUserLoginEnvironment());
+      return;
+    }
+    catch (Exception $ex) {
+      logAppError(
+        db2: $db2,
+        errorCode: ERR_AUTH_ML_S_001,
+        usercode: $usercode,
+        userRole: $role,
+        url: getCurrentURL(),
+        detail: 'Error queueing login email: ' . $ex->getMessage()
+      );
       setToast(message: ERR_AUTH_ML_S_001['public_msg'], type: 'danger', errorCode: ERR_AUTH_ML_S_001['code']);
+      return;
     }
   }
 
@@ -155,16 +167,19 @@
       return;
     }
 
-    if (!queueReactivationAttemptEmail(db2: $db2, usercode: $usercode, email: $email, deviceDetails: getUserLoginEnvironment())) {
+    try {
+      queueReactivationAttemptEmail(db2: $db2, usercode: $usercode, email: $email, deviceDetails: getUserLoginEnvironment());
+      return;
+    }
+    catch (Exception $ex) {
       logAppError(
         db2: $db2,
         errorCode: ERR_AUTH_ML_S_002,
         usercode: $usercode,
         userRole: $role,
         url: getCurrentURL(),
-        detail: 'Error queueing reactivation email.'
+        detail: 'Error queueing reactivation email: ' . $ex->getMessage()
       );
       setToast(message: ERR_AUTH_ML_S_002['public_msg'], type: 'danger', errorCode: ERR_AUTH_ML_S_002['code']);
     }
-
   }

@@ -1,7 +1,4 @@
 <?php
-
-  use Random\RandomException;
-
   require_once __DIR__ . '/functions/database/database.php';
   require_once __DIR__ . '/functions/database/dataRetrievers.php';
   require_once __DIR__ . '/functions/database/userLifecycle.php';
@@ -32,9 +29,6 @@
   require_once __DIR__ . '/functions/workers/malpracticePenalty.php';
   require_once __DIR__ . '/vendor/autoload.php';
 
-  /**
-   * @throws RandomException
-   */
   function bootstrapAccounts(array $options = []): array {
     static $sharedLoaded = false;
 

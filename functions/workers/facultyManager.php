@@ -70,22 +70,50 @@
    * @return bool
    */
   function isFacultyEmailDuplicate(PDO $db, PDO $db2, string $email, int $excludeId): bool {
-    try {
-      $checkForDuplicateFacultyEmail = $db->prepare(query: "SELECT 1 FROM faculty_details WHERE faculty_email = :email AND faculty_id != :id LIMIT 1");
-      $checkForDuplicateFacultyEmail->execute(params: ['email' => $email, 'id' => $excludeId]);
-      return (bool)$checkForDuplicateFacultyEmail->fetchColumn();
+    $maxRetriesForCheckingFacultyEmail = 3;
+    for ($currentAttemptForCheckingFacultyEmail = 1;
+         $currentAttemptForCheckingFacultyEmail <= $maxRetriesForCheckingFacultyEmail;
+         $currentAttemptForCheckingFacultyEmail++) {
+      try {
+        $checkForDuplicateFacultyEmail = $db->prepare(
+          query: "SELECT 1 
+                  FROM faculty_details 
+                  WHERE faculty_email = :email 
+                    AND faculty_id != :id 
+                  LIMIT 1"
+        );
+        $checkForDuplicateFacultyEmail->execute(params: ['email' => $email, 'id' => $excludeId]);
+        return (bool)$checkForDuplicateFacultyEmail->fetchColumn();
+      }
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(
+            db2: $db2,
+            errorCode: ERR_FACM_DB_R_003,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
+            url: getCurrentURL(),
+            detail: 'Error checking faculty email duplication: ' . $ex->getMessage()
+          );
+          setToast(message: ERR_FACM_DB_R_003['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_R_003['code']);
+          return false;
+        }
+      }
+      if ($currentAttemptForCheckingFacultyEmail === $maxRetriesForCheckingFacultyEmail) {
+        logAppError(
+          db2: $db2,
+          errorCode: ERR_FACM_DB_R_004,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
+          url: getCurrentURL(),
+          detail: 'Error checking faculty email duplication: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_FACM_DB_R_004['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_R_004['code']);
+        return false;
+      }
+      sleep(seconds: 2 ** $currentAttemptForCheckingFacultyEmail);
     }
-    catch (PDOException $ex) {
-      logAppError(
-        db2: $db2,
-        errorCode: ERR_FACM_DB_R_003,
-        usercode: $_SESSION['usercode'] ?? null,
-        userRole: $_SESSION['role'] ?? null,
-        url: getCurrentURL(),
-        detail: 'Error checking faculty email duplication: ' . $ex->getMessage()
-      );
-      return false;
-    }
+    return false; // Defense for Return Type
   }
 
   /**
@@ -102,22 +130,43 @@
       return false;
     }
 
-    try {
-      $checkForDuplicateFacultyUsername = $db->prepare(query: "SELECT 1 FROM faculty_details WHERE faculty_username = :username AND faculty_id != :id LIMIT 1");
-      $checkForDuplicateFacultyUsername->execute(params: ['username' => $username, 'id' => $excludeId]);
-      return (bool)$checkForDuplicateFacultyUsername->fetchColumn();
+    $maxRetryForCheckingFacultyUsername = 3;
+    for ($currentAttemptForCheckingFacultyUsername = 1;
+         $currentAttemptForCheckingFacultyUsername <= $maxRetryForCheckingFacultyUsername;
+         $currentAttemptForCheckingFacultyUsername++) {
+      try {
+        $checkForDuplicateFacultyUsername = $db->prepare(query: "SELECT 1 FROM faculty_details WHERE faculty_username = :username AND faculty_id != :id LIMIT 1");
+        $checkForDuplicateFacultyUsername->execute(params: ['username' => $username, 'id' => $excludeId]);
+        return (bool)$checkForDuplicateFacultyUsername->fetchColumn();
+      }
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(
+            db2: $db2,
+            errorCode: ERR_FACM_DB_R_005,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
+            url: getCurrentURL(),
+            detail: 'Error checking faculty username duplication: ' . $ex->getMessage()
+          );
+          setToast(message: ERR_FACM_DB_R_005['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_R_005['code']);
+          return false;
+        }
+      }
+      if ($currentAttemptForCheckingFacultyUsername === $maxRetryForCheckingFacultyUsername) {
+        logAppError(
+          db2: $db2,
+          errorCode: ERR_FACM_DB_R_006,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
+          url: getCurrentURL(),
+          detail: 'Error checking faculty username duplication: ' . $ex->getMessage()
+        );
+        setToast(message: ERR_FACM_DB_R_006['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_R_006['code']);
+        return false;
+      }
     }
-    catch (PDOException $ex) {
-      logAppError(
-        db2: $db2,
-        errorCode: ERR_FACM_DB_R_003,
-        usercode: $_SESSION['usercode'] ?? null,
-        userRole: $_SESSION['role'] ?? null,
-        url: getCurrentURL(),
-        detail: 'Error checking faculty username duplication: ' . $ex->getMessage()
-      );
-      return false;
-    }
+    return false;
   }
 
   /**
@@ -209,31 +258,30 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FACM_DB_W_001,
+            errorCode: ERR_FACM_DB_T_001,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error creating faculty record: ' . $ex->getMessage()
           );
-          setToast(message: ERR_FACM_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_W_001['code']);
-          return; // Terminal failure, exit function
+          setToast(message: ERR_FACM_DB_T_001['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_T_001['code']);
+          return;
         }
-
-        if ($currentAttemptForInsertingFacultyData === $maxRetriesForInsertingFacultyData) {
-          logAppError(
-            db2: $db2,
-            errorCode: ERR_FACM_DB_W_002,
-            usercode: $_SESSION['usercode'] ?? null,
-            userRole: $_SESSION['role'] ?? null,
-            url: getCurrentURL(),
-            detail: 'Error creating faculty record: Max retry attempts exhausted.'
-          );
-          setToast(message: ERR_FACM_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_W_002['code']);
-          return; // Terminal failure, exit function
-        }
-
-        sleep(seconds: 2 ** $currentAttemptForInsertingFacultyData);
       }
+      if ($currentAttemptForInsertingFacultyData === $maxRetriesForInsertingFacultyData) {
+        logAppError(
+          db2: $db2,
+          errorCode: ERR_FACM_DB_T_002,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
+          url: getCurrentURL(),
+          detail: 'Error creating faculty record: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_FACM_DB_T_002['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_T_002['code']);
+        return;
+      }
+
+      sleep(seconds: 2 ** $currentAttemptForInsertingFacultyData);
     }
   }
 
@@ -305,26 +353,26 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FACM_DB_W_003,
+            errorCode: ERR_FACM_DB_T_003,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error updating faculty record: ' . $ex->getMessage()
           );
-          setToast(message: ERR_FACM_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_W_003['code']);
+          setToast(message: ERR_FACM_DB_T_003['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_T_003['code']);
           return;
         }
 
         if ($currentAttemptForUpdatingFacultyRecord === $maxRetriesForUpdatingFacultyRecord) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FACM_DB_W_004,
+            errorCode: ERR_FACM_DB_T_004,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error updating faculty record: Max retry attempts exhausted.'
           );
-          setToast(message: ERR_FACM_DB_W_004['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_W_004['code']);
+          setToast(message: ERR_FACM_DB_T_004['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_T_004['code']);
           return;
         }
 

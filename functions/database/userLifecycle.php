@@ -83,13 +83,25 @@
 
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
-            db2: $db2, errorCode: ERR_FUNC_DB_T_001, usercode: $usercode, userRole: $role, url: getCurrentURL(), detail: 'purgeUserEverywhere failed for ' . $role . ': ' . $ex->getMessage());
+            db2: $db2,
+            errorCode: ERR_FUNC_DB_T_001,
+            usercode: $usercode,
+            userRole: $role,
+            url: getCurrentURL(),
+            detail: 'purgeUserEverywhere failed for ' . $role . ': ' . $ex->getMessage()
+          );
           return false;
         }
       }
       if ($currentAttemptForPurgingUser === $maxAttemptsForPurgingUser) {
         logAppError(
-          db2: $db2, errorCode: ERR_FUNC_DB_T_002, usercode: $usercode, userRole: $role, url: getCurrentURL(), detail: 'purgeUserEverywhere retries exhausted for ' . $role);
+          db2: $db2,
+          errorCode: ERR_FUNC_DB_T_002,
+          usercode: $usercode,
+          userRole: $role,
+          url: getCurrentURL(),
+          detail: 'purgeUserEverywhere retries exhausted for ' . $role
+        );
         return false;
       }
 
@@ -97,4 +109,3 @@
     }
     return false;
   }
-?>

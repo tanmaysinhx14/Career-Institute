@@ -67,7 +67,7 @@
     }
     logAppError(
       db2: $db2,
-      errorCode: ERR_FUNC_SC_001,
+      errorCode: ERR_FUNC_SV_002,
       usercode: !empty($usercode) ? $usercode : null,
       userRole: !empty($usercode) ? getUserRoleUsingUsercode(usercode: $usercode) : null,
       url: getCurrentURL(),
@@ -169,13 +169,13 @@
 
         $updateDevice = $db1->prepare(
           query: 'UPDATE ' . $roleMap['device_table'] . '
-       SET ' . $roleMap['device_session_column'] . ' = :newSessionID,
-           ' . $userRole . '_session_creation_timestamp = :createdAt,
-           ' . $userRole . '_session_expire_timestamp = :expiresAt,
-           ' . $roleMap['remember_me_column'] . ' = :rememberMe
-       WHERE ' . $roleMap['usercode_column'] . ' = :usercode
-         AND ' . $roleMap['device_session_column'] . ' = :oldSessionID
-       LIMIT 1'
+                  SET ' . $roleMap['device_session_column'] . ' = :newSessionID,
+                      ' . $userRole . '_session_creation_timestamp = :createdAt,
+                      ' . $userRole . '_session_expire_timestamp = :expiresAt,
+                      ' . $roleMap['remember_me_column'] . ' = :rememberMe
+                  WHERE ' . $roleMap['usercode_column'] . ' = :usercode
+                    AND ' . $roleMap['device_session_column'] . ' = :oldSessionID
+                  LIMIT 1'
         );
         $updateDevice->bindValue(param: ':newSessionID', value: $newSessionID);
         $updateDevice->bindValue(param: ':createdAt', value: getCurrentTimestamp());
@@ -196,9 +196,9 @@
         if (!is_null(value: $roleMap['timestamps_table']) && !is_null(value: $roleMap['last_login_column'])) {
           $updateLastLogin = $db1->prepare(
             query: 'UPDATE ' . $roleMap['timestamps_table'] . '
-         SET ' . $roleMap['last_login_column'] . ' = :lastLogin
-         WHERE ' . $roleMap['usercode_column'] . ' = :usercode
-         LIMIT 1'
+                    SET ' . $roleMap['last_login_column'] . ' = :lastLogin
+                    WHERE ' . $roleMap['usercode_column'] . ' = :usercode
+                    LIMIT 1'
           );
           $updateLastLogin->bindValue(param: ':lastLogin', value: getCurrentTimestamp());
           $updateLastLogin->bindValue(param: ':usercode', value: $usercode);
@@ -216,7 +216,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_T_003,
+            errorCode: ERR_FUNC_DB_T_005,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
@@ -229,7 +229,7 @@
       if ($currentRetriesForRotatingRememberMeSession === $maxRetriesForRotatingRememberMeSession) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_FUNC_DB_T_004,
+          errorCode: ERR_FUNC_DB_T_006,
           usercode: $_SESSION['usercode'] ?? null,
           userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
@@ -238,7 +238,7 @@
         return false;
       }
     }
-    return false;
+    return false; // Defense for Return Type
   }
 
   /**
@@ -267,9 +267,9 @@
       try {
         $fetchDeviceSessionRecord = $db1->prepare(
           query: 'SELECT * FROM ' . $roleMap['device_table'] . '
-       WHERE ' . $roleMap['usercode_column'] . ' = :usercode
-         AND ' . $roleMap['device_session_column'] . ' = :sessionID
-       LIMIT 1'
+                  WHERE ' . $roleMap['usercode_column'] . ' = :usercode
+                    AND ' . $roleMap['device_session_column'] . ' = :sessionID
+                  LIMIT 1'
         );
         $fetchDeviceSessionRecord->bindValue(param: ':usercode', value: $usercode);
         $fetchDeviceSessionRecord->bindValue(param: ':sessionID', value: $sessionID);
@@ -282,7 +282,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_R_027,
+            errorCode: ERR_FUNC_DB_R_033,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
@@ -294,7 +294,7 @@
       if ($currentAttemptForFetchingDeviceSessionRecord === $maxRetriesForFetchingDeviceSessionRecord) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_FUNC_DB_R_028,
+          errorCode: ERR_FUNC_DB_R_034,
           usercode: $_SESSION['usercode'] ?? null,
           userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
@@ -303,7 +303,7 @@
         return null;
       }
     }
-    return null;
+    return null; // Defense for Return Type
   }
 
   /**
@@ -351,20 +351,20 @@
         if ($isRememberMe) {
           $touchSessionActivity = $db1->prepare(
             query: 'UPDATE ' . $roleMap['device_table'] . '
-          SET ' . $userRole . '_last_activity_timestamp = :now
-          WHERE ' . $roleMap['usercode_column'] . ' = :usercode
-            AND ' . $roleMap['device_session_column'] . ' = :sessionID
-          LIMIT 1'
+                    SET ' . $userRole . '_last_activity_timestamp = :now
+                    WHERE ' . $roleMap['usercode_column'] . ' = :usercode
+                      AND ' . $roleMap['device_session_column'] . ' = :sessionID
+                    LIMIT 1'
           );
         }
         else {
           $touchSessionActivity = $db1->prepare(
             query: 'UPDATE ' . $roleMap['device_table'] . '
-          SET ' . $userRole . '_session_expire_timestamp = :expiry,
-              ' . $userRole . '_last_activity_timestamp = :now
-          WHERE ' . $roleMap['usercode_column'] . ' = :usercode
-            AND ' . $roleMap['device_session_column'] . ' = :sessionID
-          LIMIT 1'
+                    SET ' . $userRole . '_session_expire_timestamp = :expiry,
+                        ' . $userRole . '_last_activity_timestamp = :now
+                    WHERE ' . $roleMap['usercode_column'] . ' = :usercode
+                      AND ' . $roleMap['device_session_column'] . ' = :sessionID
+                    LIMIT 1'
           );
           $touchSessionActivity->bindValue(param: ':expiry', value: getTimestampAfterSeconds(seconds: IDLE_SESSION_LIFETIME_SECONDS));
         }
@@ -379,7 +379,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_W_003,
+            errorCode: ERR_FUNC_DB_W_009,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
@@ -391,7 +391,7 @@
       if ($currentAttemptForTouchingSessionActivity === $maxRetriesForTouchingSessionActivity) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_FUNC_DB_W_004,
+          errorCode: ERR_FUNC_DB_W_010,
           usercode: $_SESSION['usercode'] ?? null,
           userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
@@ -462,8 +462,8 @@
       try {
         $deleteDeviceDetails = $db1->prepare(
           query: 'DELETE FROM ' . $roleMap['device_table'] . '
-               WHERE ' . $roleMap['usercode_column'] . ' = :usercode
-                 AND ' . $roleMap['device_session_column'] . ' = :sessionID'
+                  WHERE ' . $roleMap['usercode_column'] . ' = :usercode
+                    AND ' . $roleMap['device_session_column'] . ' = :sessionID'
         );
         $deleteDeviceDetails->bindValue(param: ':usercode', value: $usercode);
         $deleteDeviceDetails->bindValue(param: ':sessionID', value: $sessionID);
@@ -476,7 +476,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_W_005,
+            errorCode: ERR_FUNC_DB_W_011,
             usercode: !empty($usercode) ? $usercode : null,
             userRole: !empty($role) ? $role : null,
             url: getCurrentURL(),
@@ -489,7 +489,7 @@
       if ($currentAttemptForDeletingRememberMeData === $maxRetriesForDeletingRememberMeData) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_FUNC_DB_W_006,
+          errorCode: ERR_FUNC_DB_W_012,
           usercode: !empty($usercode) ? $usercode : null,
           userRole: !empty($role) ? $role : null,
           url: getCurrentURL(),
@@ -497,7 +497,6 @@
         );
         return;
       }
-
       sleep(seconds: 2 ** $currentAttemptForDeletingRememberMeData);
     }
   }
@@ -525,9 +524,9 @@
       try {
         $query = $db1->prepare(
           query: 'DELETE FROM ' . $roleMap['device_table'] . '
-                WHERE ' . $roleMap['usercode_column'] . ' = :usercode
-                  AND ' . $roleMap['device_session_column'] . ' = :sessionID
-                LIMIT 1'
+                  WHERE ' . $roleMap['usercode_column'] . ' = :usercode
+                    AND ' . $roleMap['device_session_column'] . ' = :sessionID
+                  LIMIT 1'
         );
 
         $query->bindValue(param: ':usercode', value: $usercode);
@@ -549,13 +548,12 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_W_007,
+            errorCode: ERR_FUNC_DB_W_013,
             usercode: !empty($usercode) ? $usercode : null,
             userRole: !empty($role) ? $role : null,
             url: getCurrentURL(),
             detail: ucfirst(string: $role) . ' Remember-me device deletion failed: ' . $ex->getMessage()
           );
-          setToast(message: ERR_FUNC_DB_W_007['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_W_007['code']);
           return;
         }
       }
@@ -563,16 +561,14 @@
       if ($currentAttemptForRemovingRememberMeDevice === $maxRetriesForRemovingRememberMeDevice) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_FUNC_DB_W_008,
+          errorCode: ERR_FUNC_DB_W_014,
           usercode: !empty($usercode) ? $usercode : null,
           userRole: !empty($role) ? $role : null,
           url: getCurrentURL(),
           detail: ucfirst(string: $role) . ' Remember-me device deletion failed: Max retry attempts exhausted.'
         );
-        setToast(message: ERR_FUNC_DB_W_008['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_W_008['code']);
         return;
       }
-
       sleep(seconds: 2 ** $currentAttemptForRemovingRememberMeDevice);
     }
   }
@@ -712,9 +708,9 @@
         if (!is_null(value: $roleMap['timestamps_table']) && !is_null(value: $roleMap['last_login_column'])) {
           $updateTimestamp = $db1->prepare(
             query: 'UPDATE ' . $roleMap['timestamps_table'] . '
-       SET ' . $roleMap['last_login_column'] . ' = :last_login_timestamp
-       WHERE ' . $roleMap['usercode_column'] . ' = :usercode
-       LIMIT 1'
+                    SET ' . $roleMap['last_login_column'] . ' = :last_login_timestamp
+                    WHERE ' . $roleMap['usercode_column'] . ' = :usercode
+                    LIMIT 1'
           );
           $updateTimestamp->bindValue(param: ':last_login_timestamp', value: $currentTimestamp);
           $updateTimestamp->bindValue(param: ':usercode', value: $usercode);
@@ -732,7 +728,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_T_005,
+            errorCode: ERR_FUNC_DB_T_007,
             usercode: !empty($usercode) ? $usercode : null,
             userRole: !empty($userRole) ? $userRole : null,
             url: getCurrentURL(),
@@ -745,7 +741,7 @@
       if ($currentAttemptForUpdatingLoginDetails === $maxRetriesForUpdatingLoginDetails) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_FUNC_DB_T_006,
+          errorCode: ERR_FUNC_DB_T_008,
           usercode: !empty($usercode) ? $usercode : null,
           userRole: !empty($userRole) ? $userRole : null,
           url: getCurrentURL(),
@@ -753,11 +749,10 @@
         );
         return false;
       }
-
       sleep(seconds: 2 ** $currentAttemptForUpdatingLoginDetails);
     }
 
-    return false;
+    return false; // Defense for Return Type
   }
 
   // Controls Login using Cookies
@@ -807,7 +802,7 @@
       if (!is_string(value: $cookieValue) || $cookieValue === '') {
         logAppError(
           db2: $db2,
-          errorCode: ERR_FUNC_SC_001,
+          errorCode: ERR_FUNC_SV_002,
           usercode: $usercode,
           userRole: $role,
           url: getCurrentURL(),

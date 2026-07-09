@@ -21,27 +21,21 @@
       return;
     }
 
+    // No need of retry mechanism. Email Queuer has in-built error logging.
     try {
-      if (!queueDeactivationAttemptEmail(db2: $db2, usercode: $currentUsercode, email: $currentUserEmail)) {
-        logAppError(
-          db2: $db2,
-          errorCode: ERR_DEAC_ML_S_001,
-          usercode: $currentUsercode,
-          userRole: $role,
-          url: getCurrentURL(),
-          detail: 'Unable to queue new deactivation attempt email.'
-        );
-      }
+      queueDeactivationAttemptEmail(db2: $db2, usercode: $currentUsercode, email: $currentUserEmail);
+      return;
     }
     catch (Throwable $ex) {
       logAppError(
         db2: $db2,
-        errorCode: ERR_DEAC_ML_S_002,
+        errorCode: ERR_DEAC_ML_S_001,
         usercode: $currentUsercode,
         userRole: $role,
         url: getCurrentURL(),
-        detail: 'Error occurred while queueing new deactivation attempt email: ' . substr(string: $ex->getMessage(), offset: 0, length: 170)
+        detail: 'Queuing Deactivation Email fails: ' . $ex->getMessage(),
       );
+      return;
     }
   }
 
@@ -101,13 +95,13 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_DEAC_DB_W_001,
+            errorCode: ERR_DEAC_DB_T_001,
             usercode: $_SESSION['usercode'] ?? null,
           userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error occurred while Deactivating User: ' . $ex->getMessage()
           );
-          setToast(message: ERR_DEAC_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_DEAC_DB_W_001['code']);
+          setToast(message: ERR_DEAC_DB_T_001['public_msg'], type: 'danger', errorCode: ERR_DEAC_DB_T_001['code']);
           return;
         }
       }
@@ -115,13 +109,13 @@
       if ($currentAttemptForDeactivatingUser === $maxAttemptsForDeactivatingUser) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_DEAC_DB_W_002,
+          errorCode: ERR_DEAC_DB_T_002,
           usercode: $_SESSION['usercode'] ?? null,
           userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error occurred while Deactivating User: Max retry attempts exhausted.'
         );
-        setToast(message: ERR_DEAC_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_DEAC_DB_W_002['code']);
+        setToast(message: ERR_DEAC_DB_T_002['public_msg'], type: 'danger', errorCode: ERR_DEAC_DB_T_002['code']);
         return;
       }
 

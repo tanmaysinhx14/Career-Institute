@@ -34,21 +34,6 @@
   require_once $functionsRoot . '/mail/mailer.php';
 
 
-  function logQueuedEmailCronError(PDO $db2, string $description): void {
-    try {
-      logAppError(
-        db2: $db2,
-        errorCode: ERR_CRON_ML_S_001,
-        usercode: 'SYSTEM',
-        userRole: 'SYSTEM',
-        url: 'cron://sendQueuedEmails',
-        detail: substr(string: $description, offset: 0, length: 240)
-      );
-    }
-    catch (Throwable) {
-    }
-  }
-
   $db2 = connectDatabase(dbPrefix: 'DB2');
 
   if (is_null(value: $db2)) {
@@ -67,13 +52,27 @@
     try {
       if (!sendQueuedEmailRecord(db2: $db2, record: $record, usercode: $usercode)) {
         $failedCount++;
-        logQueuedEmailCronError(db2: $db2, description: 'Queued email send returned false.');
+        logAppError(
+          db2: $db2,
+          errorCode: ERR_CRON_ML_S_003,
+          usercode: 'SYSTEM',
+          userRole: 'SYSTEM',
+          url: 'cron://sendQueuedEmails',
+          detail: 'Queued email send failed.'
+        );
         continue;
       }
 
       if (!deleteQueuedEmailRecord(db2: $db2, record: $record)) {
         $failedCount++;
-        logQueuedEmailCronError(db2: $db2, description: 'Queued email was sent but could not be removed from email_records.');
+        logAppError(
+          db2: $db2,
+          errorCode: ERR_CRON_ML_S_004,
+          usercode: 'SYSTEM',
+          userRole: 'SYSTEM',
+          url: 'cron://sendQueuedEmails',
+          detail: 'Queued email was sent but could not be removed from email records.'
+        );
         continue;
       }
 
@@ -81,10 +80,23 @@
     }
     catch (Throwable $ex) {
       $failedCount++;
-      logQueuedEmailCronError(db2: $db2, description: 'Queued email send failed: ' . $ex->getMessage());
+      logAppError(
+        db2: $db2,
+        errorCode: ERR_CRON_ML_S_005,
+        usercode: 'SYSTEM',
+        userRole: 'SYSTEM',
+        url: 'cron://sendQueuedEmails',
+        detail: 'Queued email send failed: ' . $ex->getMessage()
+      );
     }
   }
 
-  updateCronRunLog(db2: $db2, cronName: 'sendQueuedEmails', status: $failedCount > 0 ? 'PARTIAL' : 'OK', summary: "Sent: $sentCount, Failed: $failedCount");
+  updateCronRunLog(
+    db2: $db2,
+    cronName: 'sendQueuedEmails',
+    status: $failedCount > 0 ? 'PARTIAL' : 'OK',
+    summary: "Sent: $sentCount, 
+    Failed: $failedCount"
+  );
 
   echo 'Queued email cron completed. Sent: ' . $sentCount . '. Failed: ' . $failedCount . ".\n";

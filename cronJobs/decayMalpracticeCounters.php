@@ -27,31 +27,52 @@
   $decayedCount = 0;
 
   if ($db1 instanceof PDO) {
-    try {
-      $fetchCandidates = $db1->query(
-        query: 'SELECT sc.student_usercode,
+    $maxRetriesForFetchingMalpracticeStudents = 3;
+    for ($currentAttemptForFetchingMalpracticeStudents = 1;
+         $currentAttemptForFetchingMalpracticeStudents <= $maxRetriesForFetchingMalpracticeStudents;
+         $currentAttemptForFetchingMalpracticeStudents++) {
+      try {
+        $fetchCandidates = $db1->query(
+          query: 'SELECT sc.student_usercode,
                        sc.student_malpractice_counter,
                        st.student_malpractice_last_incremented_timestamp
                 FROM student_configurations sc
                 INNER JOIN student_timestamps st
                   ON sc.student_usercode COLLATE utf8mb4_unicode_ci = st.student_usercode COLLATE utf8mb4_unicode_ci
                 WHERE sc.student_malpractice_counter > 0'
-      );
-      $candidates = $fetchCandidates->fetchAll(mode: PDO::FETCH_ASSOC);
-    }
-    catch (Throwable $ex) {
-      $candidates = [];
-      if ($db2 instanceof PDO) {
+        );
+        $candidates = $fetchCandidates->fetchAll(mode: PDO::FETCH_ASSOC);
+        break;
+      }
+      catch (PDOException $ex) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(
+            db2: $db2,
+            errorCode: ERR_CRON_DB_W_006,
+            usercode: 'SYSTEM',
+            userRole: 'SYSTEM',
+            url: 'cron://decayMalpracticeCounters',
+            detail: 'Failed to fetch decay candidates: ' . $ex->getMessage()
+          );
+          $candidates = [];
+          break;
+        }
+      }
+      if ($currentAttemptForFetchingMalpracticeStudents === $maxRetriesForFetchingMalpracticeStudents) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_CRON_DB_W_005,
+          errorCode: ERR_CRON_DB_W_007,
           usercode: 'SYSTEM',
           userRole: 'SYSTEM',
           url: 'cron://decayMalpracticeCounters',
-          detail: 'Failed to fetch decay candidates: ' . $ex->getMessage()
+          detail: 'Failed to fetch decay candidates: Max retry attempts exhausted.'
         );
+        $candidates = [];
+        break;
       }
+      sleep(seconds: 2 ** $currentAttemptForFetchingMalpracticeStudents);
     }
+
 
     foreach ($candidates ?? [] as $candidate) {
       $usercode = $candidate['student_usercode'];
@@ -61,59 +82,78 @@
         continue;
       }
 
-      try {
-        $db1->beginTransaction();
+      $maxRetriesForDecayingMalpracticeEvent = 3;
+      for ($currentAttemptForDecayingMalpracticeEvent = 1;
+           $currentAttemptForDecayingMalpracticeEvent <= $maxRetriesForDecayingMalpracticeEvent;
+           $currentAttemptForDecayingMalpracticeEvent++) {
+        try {
+          $db1->beginTransaction();
 
-        $decrementCounter = $db1->prepare(
-          query: 'UPDATE student_configurations
-                  SET student_malpractice_counter = GREATEST(0, student_malpractice_counter - 1)
-                  WHERE student_usercode = :usercode
-                  LIMIT 1'
-        );
-        $decrementCounter->bindValue(param: ':usercode', value: $usercode);
-        $decrementCounter->execute();
-
-        // Reset the anchor so remaining counter (if any) continues decaying on the same cadence.
-        $resetAnchor = $db1->prepare(
-          query: 'UPDATE student_timestamps
-                  SET student_malpractice_last_incremented_timestamp = :ts
-                  WHERE student_usercode = :usercode
-                  LIMIT 1'
-        );
-        $resetAnchor->bindValue(param: ':ts', value: getCurrentTimestamp());
-        $resetAnchor->bindValue(param: ':usercode', value: $usercode);
-        $resetAnchor->execute();
-
-        $db1->commit();
-
-        $newCounterValue = max(0, (int) $candidate['student_malpractice_counter'] - 1);
-
-        if ($db2 instanceof PDO) {
-          logMalpracticeEvent(
-            db2: $db2,
-            usercode: $usercode,
-            eventType: 'DECAY',
-            counterValueAfter: $newCounterValue
+          $decrementCounter = $db1->prepare(
+            query: 'UPDATE student_configurations
+                    SET student_malpractice_counter = GREATEST(0, student_malpractice_counter - 1)
+                    WHERE student_usercode = :usercode
+                    LIMIT 1'
           );
-        }
+          $decrementCounter->bindValue(param: ':usercode', value: $usercode);
+          $decrementCounter->execute();
 
-        $decayedCount++;
-        echo "[DECAYED] $usercode -> $newCounterValue" . PHP_EOL;
-      }
-      catch (Throwable $ex) {
-        if ($db1->inTransaction()) {
-          $db1->rollBack();
+          // Reset the anchor so remaining counter (if any) continues decaying on the same cadence.
+          $resetAnchor = $db1->prepare(
+            query: 'UPDATE student_timestamps
+                    SET student_malpractice_last_incremented_timestamp = :ts
+                    WHERE student_usercode = :usercode
+                    LIMIT 1'
+          );
+          $resetAnchor->bindValue(param: ':ts', value: getCurrentTimestamp());
+          $resetAnchor->bindValue(param: ':usercode', value: $usercode);
+          $resetAnchor->execute();
+
+          $db1->commit();
+
+          $newCounterValue = max(value:0, values: (int) $candidate['student_malpractice_counter'] - 1);
+
+          if ($db2 instanceof PDO) {
+            logMalpracticeEvent(
+              db2: $db2,
+              usercode: $usercode,
+              eventType: 'DECAY',
+              counterValueAfter: $newCounterValue
+            );
+          }
+
+          $decayedCount++;
+          echo "[DECAYED] $usercode -> $newCounterValue" . PHP_EOL;
+          break;
         }
-        if ($db2 instanceof PDO) {
+        catch (PDOException $ex) {
+          if ($db1->inTransaction()) {
+            $db1->rollBack();
+          }
+          if (!isRetryablePdoException(ex: $ex)) {
+            logAppError(
+              db2: $db2,
+              errorCode: ERR_CRON_DB_W_008,
+              usercode: 'SYSTEM',
+              userRole: 'SYSTEM',
+              url: 'cron://decayMalpracticeCounters',
+              detail: "Decay failed for $usercode: " . $ex->getMessage()
+            );
+            break;
+          }
+        }
+        if ($currentAttemptForDecayingMalpracticeEvent === $maxRetriesForDecayingMalpracticeEvent) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_CRON_DB_W_005,
+            errorCode: ERR_CRON_DB_W_009,
             usercode: 'SYSTEM',
             userRole: 'SYSTEM',
             url: 'cron://decayMalpracticeCounters',
-            detail: "Decay failed for $usercode: " . $ex->getMessage()
+            detail: "Decay failed for $usercode: Max retry attempts exhausted."
           );
+          break;
         }
+        sleep(seconds: 2 ** $currentAttemptForDecayingMalpracticeEvent);
       }
     }
   }

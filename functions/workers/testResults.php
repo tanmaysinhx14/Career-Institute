@@ -3,13 +3,21 @@
     return [$academicYearStart . '-04-01', ($academicYearStart + 1) . '-03-31'];
   }
 
+  /**
+   * @param PDO $db2
+   * @param string $batchCode
+   * @return void
+   */
   function invalidateBatchRankCache(PDO $db2, string $batchCode): void {
     $maxRetriesForInvalidatingBatchRankCache = 3;
     for ($currentAttemptForInvalidatingBatchRankCache = 1;
          $currentAttemptForInvalidatingBatchRankCache <= $maxRetriesForInvalidatingBatchRankCache;
          $currentAttemptForInvalidatingBatchRankCache++) {
       try {
-        $invalidateBatchRankCache = $db2->prepare(query: 'DELETE FROM class_rank_cache WHERE batch_code = :b');
+        $invalidateBatchRankCache = $db2->prepare(
+          query: 'DELETE FROM class_rank_cache 
+                  WHERE batch_code = :b'
+        );
         $invalidateBatchRankCache->bindValue(param: ':b', value: $batchCode);
         $invalidateBatchRankCache->execute();
       }
@@ -43,6 +51,13 @@
     }
   }
 
+  /**
+   * @param PDO $db2
+   * @param string $batchCode
+   * @param int $academicYearStart
+   * @param float $minAttendanceRatio
+   * @return array
+   */
   function computeBatchRankTable(PDO $db2, string $batchCode, int $academicYearStart, float $minAttendanceRatio = 0.5): array {
     [$start, $end] = trAcademicYearBounds(academicYearStart: $academicYearStart);
 
@@ -61,7 +76,8 @@
                  WHERE td.batch_code = :batch
                    AND td.test_date BETWEEN :start AND :end
                  GROUP BY ts.student_usercode
-                 ORDER BY avg_pct DESC");
+                 ORDER BY avg_pct DESC"
+        );
         $computeBatchRankTable->bindValue(param: ':batch', value: $batchCode);
         $computeBatchRankTable->bindValue(param: ':start', value: $start);
         $computeBatchRankTable->bindValue(param: ':end', value: $end);
@@ -137,35 +153,51 @@
     return []; // Defense for Return Type
   }
 
-  function insertTestDefinition(PDO $db2, string $adminUsercode, string $batchCode, string $subject, string $chapter, int $fullMarks, string $testDate, array $scores, array $allRosterUsercodes): void {
-    $maxAttempts = 3;
-    for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
+  /**
+   * @param PDO $db2
+   * @param string $adminUsercode
+   * @param string $batchCode
+   * @param string $subject
+   * @param string $chapter
+   * @param int $fullMarks
+   * @param string $testDate
+   * @param array $scores
+   * @param array $allRosterUsercodes
+   * @return void
+   */
+  function insertTestRecord(PDO $db2, string $adminUsercode, string $batchCode, string $subject, string $chapter, int $fullMarks, string $testDate, array $scores, array $allRosterUsercodes): void {
+    $maxRetriesForInsertingTestRecord = 3;
+    for ($currentAttemptForInsertingTestRecord = 1;
+         $currentAttemptForInsertingTestRecord <= $maxRetriesForInsertingTestRecord;
+         $currentAttemptForInsertingTestRecord++) {
       try {
         $db2->beginTransaction();
 
-        $insertTest = $db2->prepare(
+        $insertTestDefinition = $db2->prepare(
           query: 'INSERT INTO test_definitions (admin_usercode, batch_code, subject, chapter, full_marks, test_date)
                   VALUES (:uc, :batch, :subj, :chap, :full, :date)');
-        $insertTest->bindValue(param: ':uc', value: $adminUsercode);
-        $insertTest->bindValue(param: ':batch', value: $batchCode);
-        $insertTest->bindValue(param: ':subj', value: $subject);
-        $insertTest->bindValue(param: ':chap', value: $chapter);
-        $insertTest->bindValue(param: ':full', value: $fullMarks, type: PDO::PARAM_INT);
-        $insertTest->bindValue(param: ':date', value: $testDate);
-        $insertTest->execute();
+        $insertTestDefinition->bindValue(param: ':uc', value: $adminUsercode);
+        $insertTestDefinition->bindValue(param: ':batch', value: $batchCode);
+        $insertTestDefinition->bindValue(param: ':subj', value: $subject);
+        $insertTestDefinition->bindValue(param: ':chap', value: $chapter);
+        $insertTestDefinition->bindValue(param: ':full', value: $fullMarks, type: PDO::PARAM_INT);
+        $insertTestDefinition->bindValue(param: ':date', value: $testDate);
+        $insertTestDefinition->execute();
 
         $testId = (int)$db2->lastInsertId();
 
-        $insertScore = $db2->prepare(
-          query: 'INSERT INTO test_scores (test_id, student_usercode, marks_obtained, status) VALUES (:tid, :uc, :marks, :status)');
+        $insertTestScore = $db2->prepare(
+          query: 'INSERT INTO test_scores (test_id, student_usercode, marks_obtained, status) 
+                                   VALUES (:tid, :uc, :marks, :status)'
+        );
 
         foreach ($allRosterUsercodes as $studentUsercode) {
           $hasMark = array_key_exists(key: $studentUsercode, array: $scores);
-          $insertScore->bindValue(param: ':tid', value: $testId, type: PDO::PARAM_INT);
-          $insertScore->bindValue(param: ':uc', value: $studentUsercode);
-          $insertScore->bindValue(param: ':marks', value: $hasMark ? min((float)$scores[$studentUsercode], (float)$fullMarks) : null, type: $hasMark ? PDO::PARAM_STR : PDO::PARAM_NULL);
-          $insertScore->bindValue(param: ':status', value: $hasMark ? 'present' : 'absent');
-          $insertScore->execute();
+          $insertTestScore->bindValue(param: ':tid', value: $testId, type: PDO::PARAM_INT);
+          $insertTestScore->bindValue(param: ':uc', value: $studentUsercode);
+          $insertTestScore->bindValue(param: ':marks', value: $hasMark ? min((float)$scores[$studentUsercode], (float)$fullMarks) : null, type: $hasMark ? PDO::PARAM_STR : PDO::PARAM_NULL);
+          $insertTestScore->bindValue(param: ':status', value: $hasMark ? 'present' : 'absent');
+          $insertTestScore->execute();
         }
 
         $db2->commit();
@@ -178,49 +210,82 @@
           $db2->rollBack();
 
         if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(db2: $db2, errorCode: ERR_TSTR_DB_T_001, usercode: $adminUsercode, userRole: 'admin', url: getCurrentURL(), detail: 'Error creating test: ' . $ex->getMessage());
+          logAppError(
+            db2: $db2,
+            errorCode: ERR_TSTR_DB_T_001,
+            usercode: $adminUsercode,
+            userRole: 'admin',
+            url: getCurrentURL(),
+            detail: 'Error creating test record: ' . $ex->getMessage()
+          );
           setToast(message: ERR_TSTR_DB_T_001['public_msg'], type: 'danger', errorCode: ERR_TSTR_DB_T_001['code']);
           return;
         }
       }
-      if ($attempt === $maxAttempts) {
-        logAppError(db2: $db2, errorCode: ERR_TSTR_DB_T_002, usercode: $adminUsercode, userRole: 'admin', url: getCurrentURL(), detail: 'Error creating test: Max retry attempts exhausted.');
+      if ($currentAttemptForInsertingTestRecord === $maxRetriesForInsertingTestRecord) {
+        logAppError(
+          db2: $db2,
+          errorCode: ERR_TSTR_DB_T_002,
+          usercode: $adminUsercode,
+          userRole: 'admin',
+          url: getCurrentURL(),
+          detail: 'Error creating test record: Max retry attempts exhausted.'
+        );
         setToast(message: ERR_TSTR_DB_T_002['public_msg'], type: 'danger', errorCode: ERR_TSTR_DB_T_002['code']);
         return;
       }
-      sleep(seconds: 2 ** $attempt);
+      sleep(seconds: 2 ** $currentAttemptForInsertingTestRecord);
     }
   }
 
+  /**
+   * @param PDO $db2
+   * @param int $testId
+   * @param string $batchCode
+   * @param string $chapter
+   * @param int $fullMarks
+   * @param string $testDate
+   * @param array $scores
+   * @param array $allRosterUsercodes
+   * @return void
+   */
   function updateTestRecord(PDO $db2, int $testId, string $batchCode, string $chapter, int $fullMarks, string $testDate, array $scores, array $allRosterUsercodes): void {
-    $maxAttempts = 3;
-    for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
+    $maxRetriesForUpdatingTestRecord = 3;
+    for ($currentAttemptForUpdatingTestRecord = 1;
+         $currentAttemptForUpdatingTestRecord <= $maxRetriesForUpdatingTestRecord;
+         $currentAttemptForUpdatingTestRecord++) {
       try {
         $db2->beginTransaction();
 
-        $updateTestDefinitions = $db2->prepare(
+        $updateTestDefinition = $db2->prepare(
           query: 'UPDATE test_definitions 
                   SET chapter = :chap, full_marks = :full, test_date = :date 
                   WHERE test_id = :id 
                     AND batch_code = :b
-                  LIMIT 1');
-        $updateTestDefinitions->bindValue(param: ':chap', value: $chapter);
-        $updateTestDefinitions->bindValue(param: ':full', value: $fullMarks, type: PDO::PARAM_INT);
-        $updateTestDefinitions->bindValue(param: ':date', value: $testDate);
-        $updateTestDefinitions->bindValue(param: ':id', value: $testId, type: PDO::PARAM_INT);
-        $updateTestDefinitions->bindValue(param: ':b', value: $batchCode);
-        $updateTestDefinitions->execute();
+                  LIMIT 1'
+        );
+        $updateTestDefinition->bindValue(param: ':chap', value: $chapter);
+        $updateTestDefinition->bindValue(param: ':full', value: $fullMarks, type: PDO::PARAM_INT);
+        $updateTestDefinition->bindValue(param: ':date', value: $testDate);
+        $updateTestDefinition->bindValue(param: ':id', value: $testId, type: PDO::PARAM_INT);
+        $updateTestDefinition->bindValue(param: ':b', value: $batchCode);
+        $updateTestDefinition->execute();
 
-        $updateTestScores = $db2->prepare(
-          query: 'UPDATE test_scores SET marks_obtained = :marks, status = :status WHERE test_id = :tid AND student_usercode = :uc LIMIT 1');
+        $updateTestScore = $db2->prepare(
+          query: 'UPDATE test_scores 
+                  SET marks_obtained = :marks, status = :status 
+                  WHERE test_id = :tid 
+                    AND student_usercode = :uc 
+                  LIMIT 1'
+        );
 
         foreach ($allRosterUsercodes as $studentUsercode) {
           $hasMark = array_key_exists(key: $studentUsercode, array: $scores);
-          $updateTestScores->bindValue(param: ':marks', value: $hasMark ? min((float)$scores[$studentUsercode], (float)$fullMarks) : null, type: $hasMark ? PDO::PARAM_STR : PDO::PARAM_NULL);
-          $updateTestScores->bindValue(param: ':status', value: $hasMark ? 'present' : 'absent');
-          $updateTestScores->bindValue(param: ':tid', value: $testId, type: PDO::PARAM_INT);
-          $updateTestScores->bindValue(param: ':uc', value: $studentUsercode);
-          $updateTestScores->execute();
+          $updateTestScore->bindValue(param: ':marks', value: $hasMark ? min((float)$scores[$studentUsercode], (float)$fullMarks) : null, type: $hasMark ? PDO::PARAM_STR : PDO::PARAM_NULL);
+          $updateTestScore->bindValue(param: ':status', value: $hasMark ? 'present' : 'absent');
+          $updateTestScore->bindValue(param: ':tid', value: $testId, type: PDO::PARAM_INT);
+          $updateTestScore->bindValue(param: ':uc', value: $studentUsercode);
+          $updateTestScore->execute();
         }
 
         $db2->commit();
@@ -233,20 +298,40 @@
           $db2->rollBack();
 
         if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(db2: $db2, errorCode: ERR_TSTR_DB_T_003, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, userRole: 'admin', url: getCurrentURL(), detail: 'Error updating test: ' . $ex->getMessage());
+          logAppError(
+            db2: $db2,
+            errorCode: ERR_TSTR_DB_T_003,
+            usercode: $_SESSION['usercode'],
+            userRole: 'admin',
+            url: getCurrentURL(),
+            detail: 'Error updating test: ' . $ex->getMessage()
+          );
           setToast(message: ERR_TSTR_DB_T_003['public_msg'], type: 'danger', errorCode: ERR_TSTR_DB_T_003['code']);
           return;
         }
       }
-      if ($attempt === $maxAttempts) {
-        logAppError(db2: $db2, errorCode: ERR_TSTR_DB_T_004, usercode: !empty($_SESSION['usercode']) ? $_SESSION['usercode'] : null, userRole: 'admin', url: getCurrentURL(), detail: 'Error updating test: Max retry attempts exhausted.');
+      if ($currentAttemptForUpdatingTestRecord === $maxRetriesForUpdatingTestRecord) {
+        logAppError(
+          db2: $db2,
+          errorCode: ERR_TSTR_DB_T_004,
+          usercode: $_SESSION['usercode'],
+          userRole: 'admin',
+          url: getCurrentURL(),
+          detail: 'Error updating test: Max retry attempts exhausted.'
+        );
         setToast(message: ERR_TSTR_DB_T_004['public_msg'], type: 'danger', errorCode: ERR_TSTR_DB_T_004['code']);
         return;
       }
-      sleep(seconds: 2 ** $attempt);
+      sleep(seconds: 2 ** $currentAttemptForUpdatingTestRecord);
     }
   }
 
+  /**
+   * @param PDO $db2
+   * @param int $testId
+   * @param string $batchCode
+   * @return void
+   */
   function deleteTestDefinition(PDO $db2, int $testId, string $batchCode): void {
     $maxRetriesForDeletingTestDefinition = 3;
     for ($currentAttemptForDeletingTestDefinition = 1;
@@ -260,13 +345,14 @@
                     AND batch_code = :b
                   LIMIT 1');
         $deleteTestDefinitions->bindValue(param: ':id', value: $testId, type: PDO::PARAM_INT);
-        $deleteTestDefinitions->bindValue(param: ':b', value: $batchCode, type: PDO::PARAM_STR);
+        $deleteTestDefinitions->bindValue(param: ':b', value: $batchCode);
         $deleteTestDefinitions->execute();
 
         if ($deleteTestDefinitions->rowCount() > 0) {
           invalidateBatchRankCache(db2: $db2, batchCode: $batchCode);
           setToast(message: 'Test record deleted successfully.', type: 'success');
-        } else {
+        }
+        else {
           setToast(message: 'Record not found.', type: 'danger');
         }
         return;
@@ -301,6 +387,12 @@
     }
   }
 
+  /**
+   * @param PDO $db2
+   * @param string $batchCode
+   * @param string $subject
+   * @return array
+   */
   function fetchTestsForBatch(PDO $db2, string $batchCode, string $subject = ''): array {
     $maxRetriesForFetchingTestsForBatch = 3;
     for ($currentAttemptForFetchingTestsForBatch = 1;
@@ -308,8 +400,8 @@
       $currentAttemptForFetchingTestsForBatch++) {
       try {
         $STMT_fetchTestsForBatch = 'SELECT td.test_id, td.admin_usercode, td.batch_code, td.subject, td.chapter, td.full_marks, td.test_date, td.created_timestamp
-              FROM test_definitions td
-              WHERE td.batch_code = :batch';
+                                    FROM test_definitions td
+                                    WHERE td.batch_code = :batch';
         if ($subject !== '') {
           $STMT_fetchTestsForBatch .= ' AND td.subject = :subject';
         }
@@ -354,6 +446,11 @@
     return []; // Defense for Return Type
   }
 
+  /**
+   * @param PDO $db2
+   * @param array $testIds
+   * @return array
+   */
   function fetchScoresForTests(PDO $db2, array $testIds): array {
     if (empty($testIds)) return [];
 
@@ -363,7 +460,12 @@
       $currentAttemptForFetchingScoresForTests++) {
       try {
         $placeholders = implode(separator: ',', array: array_fill(start_index: 0, count: count(value: $testIds), value: '?'));
-        $fetchScoresForTests = $db2->prepare(query: "SELECT test_id, student_usercode, marks_obtained FROM test_scores WHERE test_id IN ($placeholders)");
+        $fetchScoresForTests = $db2->prepare(
+          query: "SELECT test_id, student_usercode, marks_obtained 
+                  FROM test_scores 
+                  WHERE test_id 
+                    IN ($placeholders)"
+        );
         $fetchScoresForTests->execute(params: array_values(array: $testIds));
 
         $out = [];
@@ -403,6 +505,13 @@
     return []; // Defense for Return Type
   }
 
+  /**
+   * @param PDO $db1
+   * @param string $currentUsercode
+   * @param array $activeBatches
+   * @param PDO $db2
+   * @return array
+   */
   function getFacultyTaughtBatches(PDO $db1, string $currentUsercode, array $activeBatches, PDO $db2): array {
     $maxRetriesForFetchingFacultyTaughtBatches = 3;
     for ($currentAttemptForFetchingFacultyTaughtBatches = 1;
@@ -411,9 +520,10 @@
       try {
         $fetchFacultyTaughtBatches = $db1->prepare(
           query: 'SELECT faculty_batch_subject_map 
-                FROM faculty_configurations 
-                WHERE faculty_usercode = :uc 
-                LIMIT 1');
+                  FROM faculty_configurations 
+                  WHERE faculty_usercode = :uc 
+                  LIMIT 1'
+        );
         $fetchFacultyTaughtBatches->bindValue(param: ':uc', value: $currentUsercode);
         $fetchFacultyTaughtBatches->execute();
         $row = $fetchFacultyTaughtBatches->fetch(mode: PDO::FETCH_ASSOC);
@@ -474,7 +584,8 @@
         $skeleton[$cursor->format(format: 'Y-m')] = ['pct' => null];
         $cursor->modify(modifier: '+1 month');
       }
-    } catch (Exception $ex) {
+    }
+    catch (Exception $ex) {
       logAppError(
         db2: $db2,
         errorCode: ERR_TSTR_SV_001,
@@ -615,9 +726,9 @@
         // Class average per subject (average of per-test percentages across all students in batch)
         $classStmt = $db2->prepare(
           query: "SELECT td.subject, AVG(COALESCE(ts.marks_obtained,0) / td.full_marks * 100) AS avg_pct
-                 FROM test_scores ts JOIN test_definitions td ON td.test_id = ts.test_id
-                 WHERE td.batch_code = :batch AND td.test_date BETWEEN :start AND :end
-                 GROUP BY td.subject");
+                  FROM test_scores ts JOIN test_definitions td ON td.test_id = ts.test_id
+                  WHERE td.batch_code = :batch AND td.test_date BETWEEN :start AND :end
+                  GROUP BY td.subject");
         $classStmt->bindValue(param: ':batch', value: $batchCode);
         $classStmt->bindValue(param: ':start', value: $start);
         $classStmt->bindValue(param: ':end', value: $end);
@@ -653,26 +764,26 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_TSTR_DB_R_005,
+            errorCode: ERR_TSTR_DB_R_013,
             usercode: $studentUsercode,
             userRole: 'student',
             url: getCurrentURL(),
             detail: 'Error fetching subject-wise class comparison: ' . $ex->getMessage()
           );
-          setToast(message: ERR_TSTR_DB_R_005['public_msg'], type: 'danger', errorCode: ERR_TSTR_DB_R_005['code']);
+          setToast(message: ERR_TSTR_DB_R_013['public_msg'], type: 'danger', errorCode: ERR_TSTR_DB_R_013['code']);
           return [];
         }
       }
       if ($currentAttemptForFetchingSubjectWiseClassComparison === $maxRetriesForFetchingSubjectWiseClassComparison) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_TSTR_DB_R_006,
+          errorCode: ERR_TSTR_DB_R_014,
           usercode: $studentUsercode,
           userRole: 'student',
           url: getCurrentURL(),
           detail: 'Error fetching subject-wise class comparison: Max retry attempts exhausted.'
         );
-        setToast(message: ERR_TSTR_DB_R_006['public_msg'], type: 'danger', errorCode: ERR_TSTR_DB_R_006['code']);
+        setToast(message: ERR_TSTR_DB_R_014['public_msg'], type: 'danger', errorCode: ERR_TSTR_DB_R_014['code']);
         return [];
       }
       sleep(seconds: 2 ** $currentAttemptForFetchingSubjectWiseClassComparison);
@@ -686,57 +797,92 @@
       $currentAttemptForFetchingCachedBatchRankTable <= $maxRetriesForFetchingCachedBatchRankTable;
       $currentAttemptForFetchingCachedBatchRankTable++) {
       try {
-        $fetchCachedBatchRankTable = $db2->prepare(query: 'SELECT rank_data FROM class_rank_cache WHERE batch_code = :b AND academic_year_start = :y LIMIT 1');
+        $fetchCachedBatchRankTable = $db2->prepare(
+          query: 'SELECT rank_data 
+                  FROM class_rank_cache 
+                  WHERE batch_code = :b 
+                    AND academic_year_start = :y 
+                  LIMIT 1'
+        );
         $fetchCachedBatchRankTable->bindValue(param: ':b', value: $batchCode);
         $fetchCachedBatchRankTable->bindValue(param: ':y', value: $academicYearStart, type: PDO::PARAM_INT);
         $fetchCachedBatchRankTable->execute();
         $row = $fetchCachedBatchRankTable->fetch(mode: PDO::FETCH_ASSOC);
         if ($row) return json_decode(json: $row['rank_data'], associative: true) ?: [];
 
-        // Break the loop if the query succeeded but no cache was found, so it proceeds to compute.
-        break;
+        break; // Break the loop if the query succeeded but no cache was found, so it proceeds to compute.
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_TSTR_DB_R_013,
+            errorCode: ERR_TSTR_DB_R_015,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error fetching cached batch rank table: ' . $ex->getMessage()
           );
-          // Break instead of return to allow fallback to computeBatchRankTable
-          break;
+          setToast(message: ERR_TSTR_DB_R_015['public_msg'], type: 'danger', errorCode: ERR_TSTR_DB_R_015['code']);
+          break; // Break instead of return to allow fallback to computeBatchRankTable
         }
       }
       if ($currentAttemptForFetchingCachedBatchRankTable === $maxRetriesForFetchingCachedBatchRankTable) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_TSTR_DB_R_014,
+          errorCode: ERR_TSTR_DB_R_016,
           usercode: $_SESSION['usercode'] ?? null,
           userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error fetching cached batch rank table: Max retry attempts exhausted.'
         );
-        break;
+        setToast(message: ERR_TSTR_DB_R_016['public_msg'], type: 'danger', errorCode: ERR_TSTR_DB_R_016['code']);
+        break; // Break instead of return to allow fallback to computeBatchRankTable
       }
       sleep(seconds: 2 ** $currentAttemptForFetchingCachedBatchRankTable);
     }
 
     $computed = computeBatchRankTable(db2: $db2, batchCode: $batchCode, academicYearStart: $academicYearStart);
 
-    try {
-      $insertCachedBatchRankTable = $db2->prepare(
-        query: 'INSERT INTO class_rank_cache (batch_code, academic_year_start, rank_data)
-            VALUES (:b, :y, :data)
-            ON DUPLICATE KEY UPDATE rank_data = VALUES(rank_data), computed_at = CURRENT_TIMESTAMP');
-      $insertCachedBatchRankTable->bindValue(param: ':b', value: $batchCode);
-      $insertCachedBatchRankTable->bindValue(param: ':y', value: $academicYearStart, type: PDO::PARAM_INT);
-      $insertCachedBatchRankTable->bindValue(param: ':data', value: json_encode(value: $computed));
-      $insertCachedBatchRankTable->execute();
-    } catch (PDOException) {}
-
+    $maxRetriesForInsertingCachedBatchRankTable = 3;
+    for ($currentAttemptForInsertingCachedBatchRankTable = 1;
+         $currentAttemptForInsertingCachedBatchRankTable <= $maxRetriesForInsertingCachedBatchRankTable;
+         $currentAttemptForInsertingCachedBatchRankTable++) {
+      try {
+        $insertCachedBatchRankTable = $db2->prepare(
+          query: 'INSERT INTO class_rank_cache (batch_code, academic_year_start, rank_data)
+                                        VALUES (:b, :y, :data)
+                  ON DUPLICATE KEY UPDATE rank_data = VALUES(rank_data), computed_at = CURRENT_TIMESTAMP'
+        );
+        $insertCachedBatchRankTable->bindValue(param: ':b', value: $batchCode);
+        $insertCachedBatchRankTable->bindValue(param: ':y', value: $academicYearStart, type: PDO::PARAM_INT);
+        $insertCachedBatchRankTable->bindValue(param: ':data', value: json_encode(value: $computed));
+        $insertCachedBatchRankTable->execute();
+      }
+      catch (PDOException) {
+        if (!isRetryablePdoException(ex: $ex)) {
+          logAppError(
+            db2: $db2,
+            errorCode: ERR_TSTR_DB_R_017,
+            usercode: $_SESSION['usercode'] ?? null,
+            userRole: $_SESSION['role'] ?? null,
+            url: getCurrentURL(),
+            detail: 'Error inserting cached batch rank table: ' . $ex->getMessage()
+          );
+          break;
+        }
+      }
+      if ($currentAttemptForInsertingCachedBatchRankTable === $maxRetriesForInsertingCachedBatchRankTable) {
+        logAppError(
+          db2: $db2,
+          errorCode: ERR_TSTR_DB_R_018,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
+          url: getCurrentURL(),
+          detail: 'Error inserting cached batch rank table: Max retry attempts exhausted.'
+        );
+        break;
+      }
+    }
     return $computed;
   }
 
@@ -750,9 +896,10 @@
       try {
         $fetchBatchTestsWithinYear = $db2->prepare(
           query: 'SELECT test_id, subject, chapter, full_marks, test_date
-              FROM test_definitions
-              WHERE batch_code = :batch AND test_date BETWEEN :start AND :end
-              ORDER BY test_date');
+                  FROM test_definitions
+                  WHERE batch_code = :batch AND test_date BETWEEN :start AND :end
+                  ORDER BY test_date'
+        );
         $fetchBatchTestsWithinYear->bindValue(param: ':batch', value: $batchCode);
         $fetchBatchTestsWithinYear->bindValue(param: ':start', value: $start);
         $fetchBatchTestsWithinYear->bindValue(param: ':end', value: $end);
@@ -763,26 +910,26 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_TSTR_DB_R_015,
+            errorCode: ERR_TSTR_DB_R_019,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error fetching yearly batch test records: ' . $ex->getMessage()
           );
-          setToast(message: ERR_TSTR_DB_R_015['public_msg'], type: 'danger', errorCode: ERR_TSTR_DB_R_015['code']);
+          setToast(message: ERR_TSTR_DB_R_019['public_msg'], type: 'danger', errorCode: ERR_TSTR_DB_R_019['code']);
           return [];
         }
       }
       if ($currentAttemptForFetchingBatchTestsWithinYear === $maxRetriesForFetchingBatchTestsWithinYear) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_TSTR_DB_R_016,
+          errorCode: ERR_TSTR_DB_R_020,
           usercode: $_SESSION['usercode'] ?? null,
           userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error fetching yearly batch test records: Max retry attempts exhausted.'
         );
-        setToast(message: ERR_TSTR_DB_R_016['public_msg'], type: 'danger', errorCode: ERR_TSTR_DB_R_016['code']);
+        setToast(message: ERR_TSTR_DB_R_020['public_msg'], type: 'danger', errorCode: ERR_TSTR_DB_R_020['code']);
         return [];
       }
       sleep(seconds: 2 ** $currentAttemptForFetchingBatchTestsWithinYear);

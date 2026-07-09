@@ -114,7 +114,6 @@
     }
 
     $maxRetriesForUpdatingOTPRequestTimestamp = 3;
-
     for ($currentAttemptForUpdatingOTPRequestTimestamp = 1;
       $currentAttemptForUpdatingOTPRequestTimestamp <= $maxRetriesForUpdatingOTPRequestTimestamp;
       $currentAttemptForUpdatingOTPRequestTimestamp++) {
@@ -134,7 +133,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_W_001,
+            errorCode: ERR_FUNC_DB_W_007,
             usercode: !empty($usercode) ? $usercode : null,
             userRole: !empty($userRole) ? $userRole : null,
             url: getCurrentURL(),
@@ -142,22 +141,20 @@
           );
           return false;
         }
-
-        if ($currentAttemptForUpdatingOTPRequestTimestamp === $maxRetriesForUpdatingOTPRequestTimestamp) {
-          logAppError(
-            db2: $db2,
-            errorCode: ERR_FUNC_DB_W_002,
-            usercode: !empty($usercode) ? $usercode : null,
-            userRole: !empty($userRole) ? $userRole : null,
-            url: getCurrentURL(),
-            detail: 'Error updating OTP request timestamp: Max retry attempts exhausted.'
-          );
-          break;
-        }
-
-        sleep(seconds: 2 ** $currentAttemptForUpdatingOTPRequestTimestamp);
       }
-    }
+      if ($currentAttemptForUpdatingOTPRequestTimestamp === $maxRetriesForUpdatingOTPRequestTimestamp) {
+        logAppError(
+          db2: $db2,
+          errorCode: ERR_FUNC_DB_W_008,
+          usercode: !empty($usercode) ? $usercode : null,
+          userRole: !empty($userRole) ? $userRole : null,
+          url: getCurrentURL(),
+          detail: 'Error updating OTP request timestamp: Max retry attempts exhausted.'
+        );
+        return false;
+      }
 
-    return false;
+      sleep(seconds: 2 ** $currentAttemptForUpdatingOTPRequestTimestamp);
+    }
+    return false; // Defense for Return Type
   }

@@ -1,7 +1,11 @@
 <?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts(options: ['guest_only' => true]);
+  $bootstrapData = bootstrapAccounts(
+    options: [
+      'guest_only' => true
+    ]
+  );
 
   extract(array: $bootstrapData);
 

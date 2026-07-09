@@ -19,7 +19,13 @@
       unsetCsrfToken(token: $csrfTokenValue);
 
       // Deactivates the current student account and clears active sessions.
-      deactivateStudentAccount(db1: $db1, db2: $db2, currentUserRole: $_SESSION['role'], currentUsercode: $_SESSION['usercode'], userRecord: $userRecord);
+      deactivateStudentAccount(
+        db1: $db1,
+        db2: $db2,
+        currentUserRole: $_SESSION['role'],
+        currentUsercode: $_SESSION['usercode'],
+        userRecord: $userRecord
+      );
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }

@@ -54,7 +54,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_R_001,
+            errorCode: ERR_FUNC_DB_R_007,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
@@ -66,7 +66,7 @@
       if ($currentAttemptForCheckingUserRecord === $maxRetriesForCheckingUserRecord) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_FUNC_DB_R_002,
+          errorCode: ERR_FUNC_DB_R_008,
           usercode: $_SESSION['usercode'] ?? null,
           userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
@@ -106,7 +106,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_R_003,
+            errorCode: ERR_FUNC_DB_R_009,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
@@ -118,7 +118,7 @@
       if ($currentAttemptForFetchingUserRecord === $maxRetriesForFetchingUserRecord){
         logAppError(
           db2: $db2,
-          errorCode: ERR_FUNC_DB_R_004,
+          errorCode: ERR_FUNC_DB_R_010,
           usercode: $_SESSION['usercode'] ?? null,
           userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
@@ -192,7 +192,7 @@
           if (!isRetryablePdoException(ex: $ex)) {
             logAppError(
               db2: $db2,
-              errorCode: ERR_FUNC_DB_R_005,
+              errorCode: ERR_FUNC_DB_R_011,
               usercode: $_SESSION['usercode'] ?? null,
               userRole: $_SESSION['role'] ?? null,
               url: getCurrentURL(),
@@ -204,7 +204,7 @@
         if ($currentAttemptForFetchingUserRecords === $maxRetriesForFetchingUserRecords) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_R_006,
+            errorCode: ERR_FUNC_DB_R_012,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
@@ -251,13 +251,14 @@
    */
   function retrieveActiveBatchlist(PDO $db2): ?array {
     $maxRetriesForRetrieveActiveBatchlist = 3;
-
-    for ($currentAttemptForRetrieveActiveBatchlist = 1; $currentAttemptForRetrieveActiveBatchlist <= $maxRetriesForRetrieveActiveBatchlist; $currentAttemptForRetrieveActiveBatchlist++) {
+    for ($currentAttemptForRetrieveActiveBatchlist = 1;
+         $currentAttemptForRetrieveActiveBatchlist <= $maxRetriesForRetrieveActiveBatchlist;
+         $currentAttemptForRetrieveActiveBatchlist++) {
       try {
         $retrieveActiveBatchlist = $db2->prepare(
           query: "SELECT * FROM app_configurations 
-            WHERE parameter = :parameter 
-            LIMIT 1");
+                  WHERE parameter = :parameter 
+                  LIMIT 1");
         $retrieveActiveBatchlist->bindValue(param: ':parameter', value: 'active_batchlist');
         $retrieveActiveBatchlist->execute();
 
@@ -268,34 +269,32 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_R_007,
+            errorCode: ERR_FUNC_DB_R_013,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Failed to retrieve active batchlist: ' . $ex->getMessage()
           );
-          setToast(message: ERR_FUNC_DB_R_007['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_R_007['code']);
+          setToast(message: ERR_FUNC_DB_R_013['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_R_013['code']);
           return null;
         }
-
-        if ($currentAttemptForRetrieveActiveBatchlist === $maxRetriesForRetrieveActiveBatchlist) {
-          logAppError(
-            db2: $db2,
-            errorCode: ERR_FUNC_DB_R_008,
-            usercode: $_SESSION['usercode'] ?? null,
-            userRole: $_SESSION['role'] ?? null,
-            url: getCurrentURL(),
-            detail: 'Failed to retrieve active batchlist: ' . $ex->getMessage()
-          );
-          setToast(message: ERR_FUNC_DB_R_008['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_R_008['code']);
-          break;
-        }
-
-        sleep(seconds: 2 ** $currentAttemptForRetrieveActiveBatchlist);
       }
-    }
+      if ($currentAttemptForRetrieveActiveBatchlist === $maxRetriesForRetrieveActiveBatchlist) {
+        logAppError(
+          db2: $db2,
+          errorCode: ERR_FUNC_DB_R_014,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
+          url: getCurrentURL(),
+          detail: 'Failed to retrieve active batchlist: ' . $ex->getMessage()
+        );
+        setToast(message: ERR_FUNC_DB_R_014['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_R_014['code']);
+        break;
+      }
 
-    return null;
+      sleep(seconds: 2 ** $currentAttemptForRetrieveActiveBatchlist);
+    }
+    return null; // Defense for Return Type
   }
 
   /**
@@ -304,15 +303,15 @@
    */
   function retrieveActiveSubjectlist(PDO $db2): ?array {
     $maxRetriesForRetrieveActiveSubjectlist = 3;
-
     for ($currentAttemptForRetrieveActiveSubjectlist = 1;
-      $currentAttemptForRetrieveActiveSubjectlist <= $maxRetriesForRetrieveActiveSubjectlist;
-      $currentAttemptForRetrieveActiveSubjectlist++) {
+         $currentAttemptForRetrieveActiveSubjectlist <= $maxRetriesForRetrieveActiveSubjectlist;
+         $currentAttemptForRetrieveActiveSubjectlist++) {
       try {
         $retrieveActiveSubjectlist = $db2->prepare(
           query: "SELECT * FROM app_configurations 
-            WHERE parameter = :parameter 
-            LIMIT 1");
+                  WHERE parameter = :parameter 
+                  LIMIT 1"
+        );
         $retrieveActiveSubjectlist->bindValue(param: ':parameter', value: 'active_subjectlist');
         $retrieveActiveSubjectlist->execute();
 
@@ -323,31 +322,30 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_R_009,
+            errorCode: ERR_FUNC_DB_R_015,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Failed to retrieve active subjectlist: ' . $ex->getMessage()
           );
-          setToast(message: ERR_FUNC_DB_R_009['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_R_009['code']);
+          setToast(message: ERR_FUNC_DB_R_015['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_R_015['code']);
           return null;
         }
-
-        if ($currentAttemptForRetrieveActiveSubjectlist === $maxRetriesForRetrieveActiveSubjectlist) {
-          logAppError(
-            db2: $db2,
-            errorCode: ERR_FUNC_DB_R_010,
-            usercode: $_SESSION['usercode'] ?? null,
-            userRole: $_SESSION['role'] ?? null,
-            url: getCurrentURL(),
-            detail: 'Failed to retrieve active subjectlist: Max retry attempts exhausted.'
-          );
-          setToast(message: ERR_FUNC_DB_R_010['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_R_010['code']);
-          break;
-        }
-
-        sleep(seconds: 2 ** $currentAttemptForRetrieveActiveSubjectlist);
       }
+      if ($currentAttemptForRetrieveActiveSubjectlist === $maxRetriesForRetrieveActiveSubjectlist) {
+        logAppError(
+          db2: $db2,
+          errorCode: ERR_FUNC_DB_R_016,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
+          url: getCurrentURL(),
+          detail: 'Failed to retrieve active subjectlist: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_FUNC_DB_R_016['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_R_016['code']);
+        break;
+      }
+
+      sleep(seconds: 2 ** $currentAttemptForRetrieveActiveSubjectlist);
     }
 
     return null;
@@ -380,7 +378,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_R_029,
+            errorCode: ERR_FUNC_DB_R_017,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
@@ -392,7 +390,7 @@
         if ($currentAttemptForRetrievingMalpracticeThreshold === $maxRetriesForRetrievingMalpracticeThreshold) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_R_030,
+            errorCode: ERR_FUNC_DB_R_018,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
@@ -408,15 +406,15 @@
     return $default;
   }
 
-  # Checks the status of the application by querying the app_configurations table.
-  /**
+  /** Checks the status of the application by querying the app_configurations table.
    * @param PDO $db2
    * @return array|null
    */
   function retrieveAppStatus(PDO $db2): ?array {
     $maxRetriesForCheckingAppStatus = 3;
-
-    for ($currentAttemptForCheckingAppStatus = 1; $currentAttemptForCheckingAppStatus <= $maxRetriesForCheckingAppStatus; $currentAttemptForCheckingAppStatus++) {
+    for ($currentAttemptForCheckingAppStatus = 1;
+         $currentAttemptForCheckingAppStatus <= $maxRetriesForCheckingAppStatus;
+         $currentAttemptForCheckingAppStatus++) {
       try {
         $checkAppStatus = $db2->prepare(
           query: "SELECT * FROM app_configurations 
@@ -431,26 +429,26 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_R_011,
+            errorCode: ERR_FUNC_DB_R_019,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'App status check failed: ' . $ex->getMessage()
           );
-          setToast(message: ERR_FUNC_DB_R_011['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_R_011['code']);
+          setToast(message: ERR_FUNC_DB_R_019['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_R_019['code']);
           return null;
         }
       }
       if ($currentAttemptForCheckingAppStatus === $maxRetriesForCheckingAppStatus) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_FUNC_DB_R_012,
+          errorCode: ERR_FUNC_DB_R_020,
           usercode: $_SESSION['usercode'] ?? null,
           userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'App status check failed: Max retry attempts exhausted.'
         );
-        setToast(message: ERR_FUNC_DB_R_012['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_R_012['code']);
+        setToast(message: ERR_FUNC_DB_R_020['public_msg'], type: 'danger', errorCode: ERR_FUNC_DB_R_020['code']);
         break;
       }
 
@@ -487,7 +485,7 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_R_013,
+            errorCode: ERR_FUNC_DB_R_021,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
@@ -499,7 +497,7 @@
         if ($currentAttemptForFetchingStudentsList === $maxAttemptsForFetchingStudentsList) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_FUNC_DB_R_014,
+            errorCode: ERR_FUNC_DB_R_022,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
@@ -507,10 +505,8 @@
           );
           break;
         }
-
         sleep(seconds: 2 ** $currentAttemptForFetchingStudentsList);
       }
     }
-
-    return [];
+    return []; // Defense for Return Type
   }

@@ -1,18 +1,284 @@
 <?php
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts(options: ['require_login' => true, 'required_roles' => ['student', 'faculty', 'admin']]);
+  $bootstrapData = bootstrapAccounts(
+    options: [
+      'require_login' => true,
+      'required_roles' => ['student', 'faculty', 'admin']
+    ]
+  );
 
   extract(array: $bootstrapData);
+
+  require __DIR__ . '/../functions/workers/profile.php';
 ?>
 
-<?php
-  require __DIR__ . '/../functions/workers/profile.php';
+<?php // Backend for Profile
+  $activeBatchesRaw = retrieveActiveBatchlist(db2: $db2);
+  $activeBatches = json_decode(json: $activeBatchesRaw['value'] ?? '[]', associative: true) ?: [];
 
-  // Runs profile backend actions and fetches render data.
-  extract(array: runProfileBackend(db1: $db1, db2: $db2, userRecord: $userRecord, currentUserRole: $currentUserRole));
+  if ($currentUserRole === 'student') { // For Students
+    $isProfileEditable = getSecondsPassed(inputTimestamp: $userRecord['student_profile_updating_timestamp']) >= 86400;
+    $isBatchEditable = isEligibleForBatchChange(lastUpdatedAt: $userRecord['student_batch_updating_timestamp']);
+    $profileComplete = checkForEquality(value1: $userRecord['student_has_updated_username'], value2: 1, equalityType: 'strict');
+
+    if (isset($_POST['saveAdditionalDetails'])) {
+      $updatedUsername = normalizeInput(value: $_POST['updatedUsername'] ?? null);
+      $updatedFatherName = normalizeInput(value: $_POST['fatherName'] ?? null);
+      $updatedGuardianName = normalizeInput(value: $_POST['guardianName'] ?? null);
+      $batchDetails = normalizeInput(value: $_POST['batchDetails'] ?? null);
+      $updatedSchoolName = normalizeInput(value: $_POST['schoolName'] ?? null);
+      $updatedStudentBio = normalizeInput(value: $_POST['studentBio'] ?? null);
+      $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
+
+      if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+        unsetCsrfToken(token: $csrfTokenValue);
+
+        if (canSubmitStudentProfileForm(db1: $db1, db2: $db2, usercode: $_SESSION['usercode'])) { // Profile Rate Limiting
+
+          if (!$profileComplete && !validateUsername(username: $updatedUsername)) {
+            setToast(message: 'Enter Username according to the Instructions provided.', type: 'danger');
+          }
+
+          // student_batch_details is intentionally omitted from validation and the UPDATE query here.
+          // By design, first-time users cannot modify their pre-assigned batch. Batch edits unlock only after the 24-hour cooldown.
+          elseif (!$profileComplete) {
+            $usernameCheckStatus = checkUserRecord(db1: $db1, tname: 'student_details', conditions: ['student_username' => $updatedUsername], db2: $db2);
+
+            if (checkForEquality(value1: $usernameCheckStatus, value2: true, equalityType: 'strict')) {
+              setToast(message: 'This Username has already been taken. Please try another one.', type: 'danger');
+            }
+            elseif (!validateRequiredFormFields(fields: [$updatedFatherName, $updatedGuardianName, $updatedSchoolName])) {
+              setToast(message: 'One or more required fields are empty!', type: 'danger');
+            }
+            else {
+              $currentTimestamp = getCurrentTimestamp();
+
+              // First-Time Student Updating Profile Details (Batch Details will not be available for changing)
+              createStudentProfile(
+                db1: $db1,
+                db2: $db2,
+                updatedUsername: $updatedUsername,
+                updatedFatherName: $updatedFatherName,
+                updatedGuardianName: $updatedGuardianName,
+                updatedSchoolName: $updatedSchoolName,
+                updatedStudentBio: $updatedStudentBio,
+                currentTimestamp: $currentTimestamp
+              );
+            }
+          }
+
+          elseif ($isProfileEditable) {
+            $currentTimestamp = getCurrentTimestamp();
+
+            // Strict backend validation using in_array() ensures the POSTed batch exactly matches an active batch.
+            // This prevents arbitrary string injection if a user bypasses the frontend dropdown.
+            if ($isBatchEditable) {
+              $isProfileFormFieldsValidated = (validateRequiredFormFields(fields: [$updatedFatherName, $updatedGuardianName, $batchDetails, $updatedSchoolName]) && (in_array(needle: $batchDetails, haystack: $activeBatches, strict: true)));
+            }
+            else {
+              $isProfileFormFieldsValidated = validateRequiredFormFields(fields: [$updatedFatherName, $updatedGuardianName, $updatedSchoolName]);
+            }
+            if ($isProfileFormFieldsValidated) {
+              updateStudentProfile(
+                db1: $db1,
+                db2: $db2,
+                isBatchEditable: $isBatchEditable, // Based on this variable, batch details will be updated.
+                updatedFatherName: $updatedFatherName,
+                updatedGuardianName: $updatedGuardianName,
+                batchDetails: $batchDetails,
+                updatedSchoolName: $updatedSchoolName,
+                updatedStudentBio: $updatedStudentBio,
+                currentTimestamp: $currentTimestamp
+              );
+            }
+            else {
+              setToast(message: 'One or more required fields cannot be validated!', type: 'danger');
+            }
+          }
+          else {
+            setToast(message: 'Profile Details can be changed again after 1 day!', type: 'danger');
+          }
+        }
+      }
+      else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    }
+
+    elseif (isset($_POST['saveConfigurations'])) {
+      $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
+      $hasOptedEmailCommunication = isset($_POST['emailConfiguration']) ? 1 : 0;
+
+      if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+        unsetCsrfToken(token: $csrfTokenValue);
+
+        if (canSubmitStudentProfileForm(db1: $db1, db2: $db2, usercode: $_SESSION['usercode'])) {
+          updateStudentEmailPreference(
+            db1: $db1,
+            db2: $db2,
+            hasOptedEmail: $hasOptedEmailCommunication
+          );
+        }
+      }
+      else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    }
+  }
+
+  if ($currentUserRole === 'faculty') { // For Faculties
+    $isProfileEditable = getSecondsPassed(inputTimestamp: $userRecord['faculty_profile_updating_timestamp']) >= 86400;
+
+    $isUsernameEditable = checkForEquality(value1: $userRecord['faculty_has_updated_username'], value2: 0, equalityType: 'strict');
+    $profileComplete = checkForEquality(value1: $userRecord['faculty_has_updated_username'], value2: 1, equalityType: 'strict');
+
+    if (isset($_POST['saveFacultyProfileBtn'])) {
+      $updatedName = normalizeInput(value: $_POST['facultyName'] ?? null);
+      $updatedBio = normalizeInput(value: $_POST['facultyBio'] ?? null);
+      $updatedUsername = normalizeInput(value: $_POST['facultyUsername'] ?? null);
+      $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
+
+      if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+        unsetCsrfToken(token: $csrfTokenValue);
+
+        if (canSubmitFacultyProfileForm(db1: $db1, db2: $db2, usercode: $_SESSION['usercode'])) {
+          if (!$profileComplete && !validateUsername(username: $updatedUsername)) {
+            setToast(message: 'Enter a valid Username (3–16 alphanumeric characters, must contain at least one letter and one number).', type: 'danger');
+          }
+          elseif (!$profileComplete) {
+            $usernameExists = checkUserRecord(db1: $db1, tname: 'faculty_details', conditions: ['faculty_username' => $updatedUsername], db2: $db2);
+
+            if (checkForEquality(value1: $usernameExists, value2: true, equalityType: 'strict')) {
+              setToast(message: 'This Username has already been taken. Please try another one.', type: 'danger');
+            }
+            elseif (!validateRequiredFormFields(fields: [$updatedName])) {
+              setToast(message: 'Name is required.', type: 'danger');
+            }
+            else { // Faculty First-Time Profile Creation (Username was set)
+              createFacultyProfile(
+                db1: $db1,
+                db2: $db2,
+                updatedUsername: $updatedUsername,
+                updatedName: $updatedName,
+                updatedBio: $updatedBio,
+              );
+            }
+          }
+          else {
+            if (!$isProfileEditable) {
+              setToast(message: 'Profile Details can only be changed once per day.', type: 'danger');
+            }
+            elseif (!validateRequiredFormFields(fields: [$updatedName])) {
+              setToast(message: 'Name is required.', type: 'danger');
+            }
+            else { // Regular Profile Updating
+              updateFacultyProfile(
+                db1: $db1,
+                db2: $db2,
+                updatedName: $updatedName,
+                updatedBio: $updatedBio,
+              );
+            }
+          }
+        }
+      }
+      else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    }
+
+    elseif (isset($_POST['saveConfigurations'])) {
+      $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
+
+      if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+        unsetCsrfToken(token: $csrfTokenValue);
+
+        if (canSubmitFacultyProfileForm(db1: $db1, db2: $db2, usercode: $_SESSION['usercode'])) {
+          $hasOptedEmailCommunication = isset($_POST['emailConfiguration']) ? 1 : 0;
+
+          updateFacultyEmailPreference(
+            db1: $db1,
+            db2: $db2,
+            hasOptedEmail: $hasOptedEmailCommunication,
+          );
+        }
+      }
+      else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    }
+  }
+
+  if ($currentUserRole === 'admin') { // For Admins
+    if (isset($_POST['saveConfigurations'])) {
+      $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
+
+      if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+        unsetCsrfToken(token: $csrfTokenValue);
+
+        if (canSubmitAdminPreferencesForm(db1: $db1, db2: $db2, usercode: $_SESSION['usercode'])) {
+          $hasOptedEmailCommunication = isset($_POST['emailConfiguration']) ? 1 : 0;
+
+          updateAdminEmailPreference(
+            db1: $db1,
+            db2: $db2,
+            hasOptedEmail: $hasOptedEmailCommunication,
+          );
+        }
+      }
+      else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    }
+  }
+
+  if (isset($_POST['revokeSession'])) {
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
+    $targetSessionID = normalizeInput(value: $_POST['target_session_id'] ?? null);
+
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken(token: $csrfTokenValue);
+
+      if ($targetSessionID === ($_SESSION['sessionID'] ?? null)) {
+        setToast(message: 'Use the Logout page to end your current session.', type: 'danger');
+      }
+      else {
+        removeRememberMeDevice(db1: $db1, db2: $db2, role: $currentUserRole, usercode: $_SESSION['usercode'], sessionID: $targetSessionID);
+        setToast(message: 'Session revoked successfully.', type: 'success');
+      }
+      redirectTo(url: './');
+    }
+    else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+  }
+
+  if (isset($_POST['revokeAllOtherSessions'])) {
+    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
+    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+      unsetCsrfToken(token: $csrfTokenValue);
+      foreach (fetchActiveSessions(db: $db1, db2: $db2, role: $currentUserRole, usercode: $_SESSION['usercode']) as $session) {
+        if (!checkForEquality(value1: $session['session_id'], value2: $_SESSION['sessionID'] ?? null, equalityType: 'strict')) {
+          removeRememberMeDevice(db1: $db1, db2: $db2, role: $currentUserRole, usercode: $_SESSION['usercode'], sessionID: $session['session_id']);
+        }
+      }
+      setToast(message: 'Signed out of all other sessions.', type: 'success');
+    }
+    else {
+      setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    }
+    redirectTo(url: './');
+  }
 
   $csrfTokenValue = generateCsrfToken();
+?>
+
+<?php // Backend for Active Sessions Displaying
+  $activeSessions = fetchActiveSessions(db: $db1, db2: $db2, role: $currentUserRole, usercode: $_SESSION['usercode']);
+  $currentSessionId = $_SESSION['sessionID'] ?? null;
+
+  usort(array: $activeSessions, callback: function ($a, $b) use ($currentSessionId) {
+    $aIsCurrent = checkForEquality(value1: $a['session_id'], value2: $currentSessionId, equalityType: 'strict');
+    $bIsCurrent = checkForEquality(value1: $b['session_id'], value2: $currentSessionId, equalityType: 'strict');
+    if ($aIsCurrent !== $bIsCurrent) {
+      return $bIsCurrent <=> $aIsCurrent;
+    }
+    return strtotime(datetime: $b['created_at']) <=> strtotime(datetime: $a['created_at']);
+  });
+
+  $currentSessionId = $_SESSION['sessionID'] ?? null;
+  $otherSessionsExist = count(
+      value: array_filter(
+        array: $activeSessions, callback: fn($s) => !checkForEquality(value1: $s['session_id'], value2: $currentSessionId, equalityType: 'strict'))) > 0;
 ?>
 
 <?php // Headers 

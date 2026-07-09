@@ -122,7 +122,7 @@
               usercode: $_SESSION['usercode'] ?? null,
               userRole: $_SESSION['role'] ?? null,
               url: getCurrentURL(),
-              detail: 'Approval success mail sent fails.'
+              detail: 'Approval success mail sent fail: Max retry attempts exhausted.'
             );
             setToast(message: ERR_APPR_ML_S_001['public_msg'], type: 'danger', errorCode: ERR_APPR_ML_S_001['code']);
             return;
@@ -142,13 +142,13 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_APPR_DB_W_001,
+            errorCode: ERR_APPR_DB_T_001,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error approving student: ' . $ex->getMessage()
           );
-          setToast(message: ERR_APPR_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_APPR_DB_W_001['code']);
+          setToast(message: ERR_APPR_DB_T_001['public_msg'], type: 'danger', errorCode: ERR_APPR_DB_T_001['code']);
           return;
         }
       }
@@ -156,13 +156,13 @@
       if ($currentAttemptForApprovingUser === $maxAttemptsForApprovingUser) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_APPR_DB_W_002,
+          errorCode: ERR_APPR_DB_T_002,
           usercode: $_SESSION['usercode'] ?? null,
           userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error approving student: Max retry attempts exhausted.'
         );
-        setToast(message: ERR_APPR_DB_W_002['public_msg'], type: 'danger', errorCode: ERR_APPR_DB_W_002['code']);
+        setToast(message: ERR_APPR_DB_T_002['public_msg'], type: 'danger', errorCode: ERR_APPR_DB_T_002['code']);
         return;
       }
 
@@ -200,13 +200,13 @@
         if (!isRetryablePdoException(ex: $ex)) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_APPR_DB_W_003,
+            errorCode: ERR_APPR_DB_W_001,
             usercode: $_SESSION['usercode'] ?? null,
             userRole: $_SESSION['role'] ?? null,
             url: getCurrentURL(),
             detail: 'Error deleting approval record: ' . $ex->getMessage()
           );
-          setToast(message: ERR_APPR_DB_W_003['public_msg'], type: 'danger', errorCode: ERR_APPR_DB_W_003['code']);
+          setToast(message: ERR_APPR_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_APPR_DB_W_001['code']);
           return;
         }
       }
@@ -214,13 +214,13 @@
       if ($currentAttemptForDeletingApprovalUser === $maxAttemptsForDeletingApprovalUser) {
         logAppError(
           db2: $db2,
-          errorCode: ERR_APPR_DB_W_004,
+          errorCode: ERR_APPR_DB_W_002,
           usercode: $_SESSION['usercode'] ?? null,
           userRole: $_SESSION['role'] ?? null,
           url: getCurrentURL(),
           detail: 'Error deleting approval record: Max retry attempts exhausted.'
         );
-        setToast(message: ERR_APPR_DB_W_004['public_msg'], type: 'success', errorCode: ERR_APPR_DB_W_004['code']);
+        setToast(message: ERR_APPR_DB_W_002['public_msg'], type: 'success', errorCode: ERR_APPR_DB_W_002['code']);
         return;
       }
 

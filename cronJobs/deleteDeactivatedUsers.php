@@ -39,35 +39,32 @@
         continue;
       }
 
-      try {
-        $success = purgeUserEverywhere(db1: $db1, db2: $db2, role: 'student', usercode: $usercode);
+      $maxRetriesForClearingDeactivatedUserRecord = 3;
+      for ($currentAttemptForClearingDeactivatedUserRecord = 1;
+        $currentAttemptForClearingDeactivatedUserRecord <= $maxRetriesForClearingDeactivatedUserRecord;
+        $currentAttemptForClearingDeactivatedUserRecord++) {
 
-        if($success) {
+        $purgeSuccess = purgeUserEverywhere(db1: $db1, db2: $db2, role: 'student', usercode: $usercode);
+
+        if ($purgeSuccess) {
           $deletedCount++;
           echo "[DELETED] " . $usercode . PHP_EOL;
+          break;
         }
-        else {
+
+        if ($currentAttemptForClearingDeactivatedUserRecord === $maxRetriesForClearingDeactivatedUserRecord) {
           logAppError(
             db2: $db2,
-            errorCode: ERR_CRON_DB_W_003,
+            errorCode: ERR_CRON_DB_W_010,
             usercode: 'SYSTEM',
             userRole: 'SYSTEM',
             url: 'cron://deleteDeactivatedUsers',
-            detail: 'Student deletion failed for usercode: ' . $usercode . PHP_EOL
+            detail: 'Student deletion fails: Max retry attempts exhausted.'
           );
+          break;
         }
-      }
-      catch (Throwable $ex) {
-        if ($db2 instanceof PDO) {
-          logAppError(
-            db2: $db2,
-            errorCode: ERR_CRON_DB_W_004,
-            usercode: 'SYSTEM',
-            userRole: 'SYSTEM',
-            url: 'cron://deleteDeactivatedUsers',
-            detail: 'Student deletion threw exception: ' . $ex->getMessage()
-          );
-        }
+
+        sleep(seconds: 2 ** $currentAttemptForClearingDeactivatedUserRecord);
       }
     }
   }
