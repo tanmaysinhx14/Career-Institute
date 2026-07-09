@@ -49,10 +49,13 @@
   }
 
   /**
-   * @param string $username
+   * @param string|null $username
    * @return bool
    */
-  function validateUsername(string $username): bool {
+  function validateUsername(?string $username): bool {
+    if ($username === null) {
+      return false;
+    }
     if (strlen(string: $username) < 3 || strlen(string: $username) > 16) {
       return false;
     }

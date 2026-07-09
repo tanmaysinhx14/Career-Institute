@@ -107,7 +107,7 @@
    * @param int $duration
    * @return void
    */
-  function redirectTo(string $url, int $duration = 7): void {
+  function redirectTo(string $url, int $duration = 0): void {
     $safeUrl = preg_replace(pattern: '/[\r\n]+/', replacement: '', subject: $url);
 
     if ($duration <= 0 && !headers_sent()) {

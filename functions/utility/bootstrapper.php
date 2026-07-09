@@ -24,7 +24,7 @@
       catch (Exception) {}
     }
 
-    $cspPolicy = sprintf(format:"base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self' 'nonce-%s';", values: CSP_NONCE);
+    $cspPolicy = sprintf("base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self' 'nonce-%s';", CSP_NONCE);
 
     header(header: 'X-Content-Type-Options: nosniff');
     header(header: 'Referrer-Policy: strict-origin-when-cross-origin');

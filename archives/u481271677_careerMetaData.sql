@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Jul 08, 2026 at 03:17 PM
+-- Generation Time: Jul 09, 2026 at 07:25 PM
 -- Server version: 11.8.8-MariaDB-log
 -- PHP Version: 7.2.34
 
@@ -39,7 +39,8 @@ CREATE TABLE `app_configurations` (
 INSERT INTO `app_configurations` (`parameter`, `value`) VALUES
 ('active_batchlist', '[\"5-CBSE-NULL\",\"6-CBSE-NULL\",\"7-CBSE-NULL\",\"8-CBSE-NULL\",\"9-CBSE-NULL\",\"10-CBSE-NULL\",\"11-CBSE-Science\",\"11-CBSE-Arts\",\"12-CBSE-Science\",\"12-CBSE-Arts\",\"7-BSEB-NULL\",\"8-BSEB-NULL\",\"9-BSEB-NULL\",\"10-BSEB-NULL\",\"11-BSEB-Science\",\"11-BSEB-Arts\",\"12-BSEB-Science\",\"12-BSEB-Arts\"]'),
 ('active_subjectlist', '[\"Science\",\"Physics\",\"Chemistry\",\"Biology\",\"Social Science\",\"History\",\"Civics\",\"Geography\",\"Economics\",\"English\",\"Mathematics\",\"Hindi\",\"Sanskrit\",\"Political Science\",\"Psychology\",\"Sociology\",\"Home Sciences\"]'),
-('app_status', 'DEPLOYED_MODE');
+('app_status', 'DEPLOYED_MODE'),
+('malpractice_threshold', '3');
 
 -- --------------------------------------------------------
 
@@ -122,14 +123,6 @@ CREATE TABLE `attendance_records` (
   `attendance_value` mediumtext NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `attendance_records`
---
-
-INSERT INTO `attendance_records` (`attendance_id`, `attendance_batch_code`, `attendance_timestamp`, `attendance_value`) VALUES
-(2, '12-CBSE-Science', '2026-06-07 00:00:00', '[\"CI-ST20260001\"]'),
-(7, '12-CBSE-Science', '2026-06-08 03:30:00', '[\"CI-ST20260001\"]');
-
 -- --------------------------------------------------------
 
 --
@@ -205,10 +198,13 @@ CREATE TABLE `cron_run_log` (
 --
 
 INSERT INTO `cron_run_log` (`cron_name`, `last_run_timestamp`, `last_status`, `last_summary`) VALUES
-('clearDeviceDetails', '2026-07-08 19:21:06', 'OK', 'Sessions deleted: 0'),
-('clearExpiredNotifications', '2026-07-08 19:21:06', 'OK', 'Notifications deleted: 0'),
-('deleteDeactivatedUsers', '2026-07-08 14:40:07', 'OK', 'Students deleted: 0'),
-('sendQueuedEmails', '2026-07-08 20:47:06', 'OK', 'Sent: 0, Failed: 0');
+('clearDeviceDetails', '2026-07-09 19:22:06', 'OK', 'Sessions deleted: 0'),
+('clearExpiredNotifications', '2026-07-09 19:22:06', 'OK', 'Notifications deleted: 0'),
+('clearExpiredRateLimits', '2026-07-09 03:15:04', 'OK', 'Rate limit rows deleted: 0'),
+('decayMalpracticeCounters', '2026-07-09 03:15:03', 'OK', 'Counters decayed: 0'),
+('deleteDeactivatedUsers', '2026-07-09 14:40:07', 'OK', 'Students deleted: 0'),
+('reportMalpracticeActivity', '2026-07-09 03:15:04', 'OK', 'Report emails queued: 0'),
+('sendQueuedEmails', '2026-07-10 00:55:06', 'OK', 'Sent: 0, \n    Failed: 0');
 
 -- --------------------------------------------------------
 
@@ -443,7 +439,7 @@ ALTER TABLE `app_rate_limits`
 -- AUTO_INCREMENT for table `attendance_records`
 --
 ALTER TABLE `attendance_records`
-  MODIFY `attendance_id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `attendance_id` int(10) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `class_records`
@@ -461,7 +457,7 @@ ALTER TABLE `class_record_payments`
 -- AUTO_INCREMENT for table `email_records`
 --
 ALTER TABLE `email_records`
-  MODIFY `email_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `email_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `notification_records`

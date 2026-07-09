@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Jul 08, 2026 at 03:18 PM
+-- Generation Time: Jul 09, 2026 at 07:24 PM
 -- Server version: 11.8.8-MariaDB-log
 -- PHP Version: 7.2.34
 
@@ -57,16 +57,15 @@ CREATE TABLE `admin_details` (
   `admin_username` varchar(255) DEFAULT NULL,
   `admin_name` varchar(255) DEFAULT NULL,
   `admin_password` varchar(255) DEFAULT NULL,
-  `admin_bio` varchar(255) DEFAULT NULL,
-  `admin_current_active_session` varchar(255) DEFAULT NULL
+  `admin_bio` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `admin_details`
 --
 
-INSERT INTO `admin_details` (`admin_id`, `admin_usercode`, `admin_email`, `admin_username`, `admin_name`, `admin_password`, `admin_bio`, `admin_current_active_session`) VALUES
-(1, 'CI-AD20250001', 'careerinstitutepatna@gmail.com', 'navinkumarsinha', 'Navin Kumar Sinha', '$2y$10$2OD3/ahGNUTtOU1RAxPJWO/3QnDnL1ymkMw29V5vOgBgje6czWMxy', 'Hey, I\'m using Career Institute\'s App.', '95rP3JKL9XHK028FVAwJO4bV6jqFJD6j');
+INSERT INTO `admin_details` (`admin_id`, `admin_usercode`, `admin_email`, `admin_username`, `admin_name`, `admin_password`, `admin_bio`) VALUES
+(1, 'CI-AD20250001', 'careerinstitutepatna@gmail.com', 'navinkumarsinha', 'Navin Kumar Sinha', '$2y$10$2OD3/ahGNUTtOU1RAxPJWO/3QnDnL1ymkMw29V5vOgBgje6czWMxy', 'Hey, I\'m using Career Institute\'s App.');
 
 -- --------------------------------------------------------
 
@@ -93,6 +92,13 @@ CREATE TABLE `admin_devicedetails` (
   `admin_session_token_hash` char(64) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `admin_devicedetails`
+--
+
+INSERT INTO `admin_devicedetails` (`entry_id`, `admin_id`, `admin_usercode`, `admin_email`, `admin_IP_address`, `admin_browser`, `admin_browser_version`, `admin_platform`, `admin_device_type`, `admin_user_agent`, `admin_session_ID`, `admin_session_creation_timestamp`, `admin_session_expire_timestamp`, `admin_opted_for_remember_me`, `admin_last_activity_timestamp`, `admin_session_token_hash`) VALUES
+(2, 1, 'CI-AD20250001', 'careerinstitutepatna@gmail.com', '::1', 'Google Chrome', '150.0.0.0', 'Windows', 'Desktop', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36', '4VqJ8NzrwFA822uphWCo5vXTS4nlsbk6', '2026-07-09 23:12:53', '2026-07-16 23:12:53', 1, '2026-07-10 00:54:46', NULL);
+
 -- --------------------------------------------------------
 
 --
@@ -114,7 +120,7 @@ CREATE TABLE `admin_timestamps` (
 --
 
 INSERT INTO `admin_timestamps` (`admin_id`, `admin_usercode`, `admin_email`, `admin_last_login_timestamp`, `admin_last_OTP_request_timestamp`, `admin_last_email_request_timestamp`, `admin_password_change_rate_limit_timestamp`) VALUES
-(1, 'CI-AD20250001', 'careerinstitutepatna@gmail.com', '2026-07-07 14:56:14', '2026-06-15 13:36:41', '01/01/2000 00:00:00', NULL);
+(1, 'CI-AD20250001', 'careerinstitutepatna@gmail.com', '2026-07-09 23:12:53', '2026-06-15 13:36:41', '01/01/2000 00:00:00', NULL);
 
 -- --------------------------------------------------------
 
@@ -187,7 +193,6 @@ CREATE TABLE `faculty_configurations` (
   `faculty_id` int(10) NOT NULL,
   `faculty_usercode` varchar(255) NOT NULL,
   `faculty_email` varchar(255) NOT NULL,
-  `faculty_current_active_session` varchar(255) DEFAULT NULL,
   `faculty_account_activation_status` tinyint(1) NOT NULL DEFAULT 0,
   `faculty_batch_subject_map` text DEFAULT NULL,
   `faculty_has_updated_username` tinyint(1) NOT NULL DEFAULT 0,
@@ -195,13 +200,6 @@ CREATE TABLE `faculty_configurations` (
   `faculty_has_updated_password` tinyint(1) NOT NULL DEFAULT 0,
   `faculty_has_opted_email_communication` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `faculty_configurations`
---
-
-INSERT INTO `faculty_configurations` (`faculty_id`, `faculty_usercode`, `faculty_email`, `faculty_current_active_session`, `faculty_account_activation_status`, `faculty_batch_subject_map`, `faculty_has_updated_username`, `faculty_has_updated_account_profile`, `faculty_has_updated_password`, `faculty_has_opted_email_communication`) VALUES
-(5, 'CI-FC20260005', 'mail.tanmaysinha@gmail.com', NULL, 1, '[{\"batch\":\"12-CBSE-Science\",\"subject\":\"Physics\"},{\"batch\":\"12-CBSE-Science\",\"subject\":\"Chemistry\"},{\"batch\":\"12-CBSE-Science\",\"subject\":\"Biology\"}]', 0, 0, 1, 1);
 
 -- --------------------------------------------------------
 
@@ -219,13 +217,6 @@ CREATE TABLE `faculty_details` (
   `faculty_reference_code` varchar(8) DEFAULT NULL,
   `faculty_bio` varchar(255) DEFAULT 'Hey, I''m using Career Institute''s App.'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `faculty_details`
---
-
-INSERT INTO `faculty_details` (`faculty_id`, `faculty_usercode`, `faculty_email`, `faculty_username`, `faculty_name`, `faculty_password`, `faculty_reference_code`, `faculty_bio`) VALUES
-(5, 'CI-FC20260005', 'mail.tanmaysinha@gmail.com', NULL, 'Tanmay Sinha', '$2y$10$OKFtRLCZWZc2mQPlnLM8VOejZbRjq2MoPqJ5OJLA8zxth/tVgztIC', 'GFCIA0KN', 'Hey, I\'m using Career Institute\'s App.');
 
 -- --------------------------------------------------------
 
@@ -272,13 +263,6 @@ CREATE TABLE `faculty_timestamps` (
   `faculty_password_change_rate_limit_timestamp` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `faculty_timestamps`
---
-
-INSERT INTO `faculty_timestamps` (`faculty_id`, `faculty_usercode`, `faculty_email`, `faculty_account_activation_timestamp`, `faculty_account_creation_timestamp`, `faculty_last_login_timestamp`, `faculty_profile_updating_timestamp`, `faculty_last_OTP_request_timestamp`, `faculty_last_email_request_timestamp`, `faculty_profile_rate_limit_timestamp`, `faculty_password_change_rate_limit_timestamp`) VALUES
-(5, 'CI-FC20260005', 'mail.tanmaysinha@gmail.com', '2000-01-01 00:00:00', '2026-07-07 15:03:20', '2026-07-07 15:19:24', '2000-01-01 00:00:00', '2026-07-07 15:20:34', '2000-01-01 00:00:00', NULL, NULL);
-
 -- --------------------------------------------------------
 
 --
@@ -289,7 +273,6 @@ CREATE TABLE `student_configurations` (
   `student_id` int(10) NOT NULL,
   `student_usercode` varchar(255) NOT NULL,
   `student_email` varchar(255) NOT NULL,
-  `student_current_active_session` varchar(255) DEFAULT NULL,
   `student_account_activation_status` tinyint(1) NOT NULL DEFAULT 0,
   `student_has_updated_username` tinyint(1) NOT NULL DEFAULT 0,
   `student_has_updated_account_profile` tinyint(1) NOT NULL DEFAULT 0,
@@ -302,8 +285,8 @@ CREATE TABLE `student_configurations` (
 -- Dumping data for table `student_configurations`
 --
 
-INSERT INTO `student_configurations` (`student_id`, `student_usercode`, `student_email`, `student_current_active_session`, `student_account_activation_status`, `student_has_updated_username`, `student_has_updated_account_profile`, `student_has_updated_password`, `student_has_opted_email_communication`, `student_malpractice_counter`) VALUES
-(1, 'CI-ST20260001', 'mail.tanmaysinha@gmail.com', 'JKZeRSoaA0MxXin9TW2NkVpET4ygmszP', 1, 1, 1, 1, 1, 0);
+INSERT INTO `student_configurations` (`student_id`, `student_usercode`, `student_email`, `student_account_activation_status`, `student_has_updated_username`, `student_has_updated_account_profile`, `student_has_updated_password`, `student_has_opted_email_communication`, `student_malpractice_counter`) VALUES
+(1, 'CI-ST20260001', 'mail.tanmaysinha@gmail.com', 1, 1, 1, 1, 1, 0);
 
 -- --------------------------------------------------------
 
@@ -360,6 +343,21 @@ CREATE TABLE `student_devicedetails` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `student_malpractice_events`
+--
+
+CREATE TABLE `student_malpractice_events` (
+  `event_id` bigint(20) UNSIGNED NOT NULL,
+  `student_usercode` varchar(255) NOT NULL,
+  `event_type` enum('INCREMENT','DECAY','ADMIN_RESET') NOT NULL,
+  `counter_value_after` tinyint(4) NOT NULL,
+  `triggered_url` varchar(255) DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `student_timestamps`
 --
 
@@ -374,6 +372,7 @@ CREATE TABLE `student_timestamps` (
   `student_batch_updating_timestamp` varchar(255) NOT NULL DEFAULT '2000-01-01 00:00:00',
   `student_profile_updating_timestamp` varchar(255) NOT NULL DEFAULT '2000-01-01 00:00:00',
   `student_account_deactivation_timestamp` varchar(255) NOT NULL DEFAULT '2000-01-01 00:00:00',
+  `student_malpractice_last_incremented_timestamp` varchar(255) NOT NULL DEFAULT '2000-01-01 00:00:00	',
   `student_profile_rate_limit_timestamp` datetime DEFAULT NULL,
   `student_deactivation_rate_limit_timestamp` datetime DEFAULT NULL,
   `student_reactivation_rate_limit_timestamp` datetime DEFAULT NULL,
@@ -384,8 +383,8 @@ CREATE TABLE `student_timestamps` (
 -- Dumping data for table `student_timestamps`
 --
 
-INSERT INTO `student_timestamps` (`student_id`, `student_usercode`, `student_email`, `student_account_creation_timestamp`, `student_last_login_timestamp`, `student_last_OTP_request_timestamp`, `student_last_email_request_timestamp`, `student_batch_updating_timestamp`, `student_profile_updating_timestamp`, `student_account_deactivation_timestamp`, `student_profile_rate_limit_timestamp`, `student_deactivation_rate_limit_timestamp`, `student_reactivation_rate_limit_timestamp`, `student_password_change_rate_limit_timestamp`) VALUES
-(1, 'CI-ST20260001', 'mail.tanmaysinha@gmail.com', '2026-06-12 21:11:21', '2026-07-06 13:52:21', '2026-07-02 15:46:30', '01/01/2000 00:00:00', '2026-06-12 21:11:21', '2026-07-02 16:45:31', '2000-01-01 00:00:00', NULL, NULL, NULL, NULL);
+INSERT INTO `student_timestamps` (`student_id`, `student_usercode`, `student_email`, `student_account_creation_timestamp`, `student_last_login_timestamp`, `student_last_OTP_request_timestamp`, `student_last_email_request_timestamp`, `student_batch_updating_timestamp`, `student_profile_updating_timestamp`, `student_account_deactivation_timestamp`, `student_malpractice_last_incremented_timestamp`, `student_profile_rate_limit_timestamp`, `student_deactivation_rate_limit_timestamp`, `student_reactivation_rate_limit_timestamp`, `student_password_change_rate_limit_timestamp`) VALUES
+(1, 'CI-ST20260001', 'mail.tanmaysinha@gmail.com', '2026-06-12 21:11:21', '2026-07-06 13:52:21', '2026-07-02 15:46:30', '01/01/2000 00:00:00', '2026-06-12 21:11:21', '2026-07-10 00:29:12', '2000-01-01 00:00:00', '2000-01-01 00:00:00	', NULL, NULL, NULL, NULL);
 
 --
 -- Indexes for dumped tables
@@ -509,6 +508,13 @@ ALTER TABLE `student_devicedetails`
   ADD KEY `idx_student_device_usercode` (`student_usercode`);
 
 --
+-- Indexes for table `student_malpractice_events`
+--
+ALTER TABLE `student_malpractice_events`
+  ADD PRIMARY KEY (`event_id`),
+  ADD KEY `idx_usercode_created` (`student_usercode`,`created_at`);
+
+--
 -- Indexes for table `student_timestamps`
 --
 ALTER TABLE `student_timestamps`
@@ -531,7 +537,7 @@ ALTER TABLE `admin_details`
 -- AUTO_INCREMENT for table `admin_devicedetails`
 --
 ALTER TABLE `admin_devicedetails`
-  MODIFY `entry_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `entry_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `approval_users`
@@ -549,13 +555,13 @@ ALTER TABLE `enquiry_details`
 -- AUTO_INCREMENT for table `faculty_details`
 --
 ALTER TABLE `faculty_details`
-  MODIFY `faculty_id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `faculty_id` int(10) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `faculty_devicedetails`
 --
 ALTER TABLE `faculty_devicedetails`
-  MODIFY `entry_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `entry_id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `student_details`
@@ -568,6 +574,12 @@ ALTER TABLE `student_details`
 --
 ALTER TABLE `student_devicedetails`
   MODIFY `entry_id` int(11) NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `student_malpractice_events`
+--
+ALTER TABLE `student_malpractice_events`
+  MODIFY `event_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

@@ -1,14 +1,5 @@
 <?php
   /**
-   * @param mixed $value
-   * @return string|null
-   */
-  function ciNullableString(mixed $value): ?string {
-    $value = trim(string: (string)($value ?? ''));
-    return $value === '' ? null : $value;
-  }
-
-  /**
    * @param PDOStatement $stmt
    * @param string $parameter
    * @param string|null $value
@@ -40,7 +31,6 @@
                     sd.student_batch_details,
                     sd.student_school_name,
                     sd.student_bio,
-                    sc.student_current_active_session,
                     sc.student_account_activation_status,
                     sc.student_has_updated_username,
                     sc.student_has_updated_account_profile,
@@ -111,7 +101,6 @@
                     fd.faculty_username,
                     fd.faculty_name,
                     fd.faculty_bio,
-                    fc.faculty_current_active_session,
                     fc.faculty_account_activation_status,
                     fc.faculty_batch_subject_map,
                     fc.faculty_has_updated_username,
@@ -174,15 +163,9 @@
          $currentAttemptForFetchingAdminRecords++) {
       try {
         $fetchAdminRecords = $db->query(
-          query: 'SELECT admin_id,
-                    admin_usercode,
-                    admin_email,
-                    admin_username,
-                    admin_name,
-                    admin_bio,
-                    admin_current_active_session
-            FROM admin_details
-            ORDER BY admin_id DESC');
+          query: 'SELECT admin_id, admin_usercode, admin_email, admin_username, admin_name, admin_bio
+                  FROM admin_details
+                  ORDER BY admin_id DESC');
 
         return $fetchAdminRecords->fetchAll(mode: PDO::FETCH_ASSOC) ?: [];
       }
@@ -276,16 +259,20 @@
 
   /** Check whether another student record uses a username.
    * @param PDO $db1
-   * @param string $username
+   * @param string|null $username
    * @param int $studentId
    * @param PDO $db2
    * @return bool
    */
-  function studentUsernameExists(PDO $db1, string $username, int $studentId, PDO $db2): bool {
+  function studentUsernameExists(PDO $db1, ?string $username, int $studentId, PDO $db2): bool {
+    if (empty($username)) {
+      return false;
+    }
+
     $maxRetriesForCheckingStudentUsernameRecord = 3;
     for ($currentAttemptForCheckingStudentUsernameRecord = 1;
-         $currentAttemptForCheckingStudentUsernameRecord <= $maxRetriesForCheckingStudentUsernameRecord;
-         $currentAttemptForCheckingStudentUsernameRecord++) {
+      $currentAttemptForCheckingStudentUsernameRecord <= $maxRetriesForCheckingStudentUsernameRecord;
+      $currentAttemptForCheckingStudentUsernameRecord++) {
       try {
         $checkForStudentUsernameExistence = $db1->prepare(
           query: 'SELECT student_id 
@@ -328,7 +315,7 @@
       }
       sleep(seconds: 2 ** $currentAttemptForCheckingStudentUsernameRecord);
     }
-    return false; // Defense for Return Type
+    return false;
   }
 
   /** Check whether another faculty record uses an email.
@@ -390,12 +377,16 @@
 
   /** Check whether another faculty record uses a username.
    * @param PDO $db1
-   * @param string $username
+   * @param string|null $username
    * @param int $facultyId
    * @param PDO $db2
    * @return bool
    */
-  function facultyUsernameExists(PDO $db1, string $username, int $facultyId, PDO $db2): bool {
+  function facultyUsernameExists(PDO $db1, ?string $username, int $facultyId, PDO $db2): bool {
+    if (empty($username)) {
+      return false;
+    }
+
     $maxRetriesForCheckingFacultyUsernameRecord = 3;
     for ($currentAttemptForCheckingFacultyUsernameRecord = 1;
       $currentAttemptForCheckingFacultyUsernameRecord <= $maxRetriesForCheckingFacultyUsernameRecord;
@@ -442,7 +433,7 @@
       }
       sleep(seconds: 2 ** $currentAttemptForCheckingFacultyUsernameRecord);
     }
-    return false; // Defense for Return Type
+    return false;
   }
 
   /** Fetch a usercode for a selected record.
@@ -587,7 +578,7 @@
 
         $db1->commit();
         setToast(message: 'Student record updated successfully.', type: 'success');
-        redirectTo(url: './?view=students');
+        redirectTo(url: './?view=student');
         // Redirect To Function is equivalent of using return; statement
       }
       catch (PDOException $ex) {

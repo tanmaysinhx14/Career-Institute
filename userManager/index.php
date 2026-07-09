@@ -55,16 +55,16 @@
       unsetCsrfToken(token: $csrfTokenValue);
 
       $studentId = (int)($_POST['edit_student_id'] ?? 0);
-      $studentName         = normalizeInput(value: $_POST['edit_student_name'] ?? null);
-      $studentEmail        = normalizeInput(value: $_POST['edit_student_email'] ?? null);
-      $studentUsername     = ciNullableString(value: $_POST['edit_student_username'] ?? null);
-      $studentFatherName   = ciNullableString(value: $_POST['edit_student_father_name'] ?? null);
-      $studentGuardianName = ciNullableString(value: $_POST['edit_student_guardian_name'] ?? null);
-      $studentBatchDetails = ciNullableString(value: $_POST['edit_student_batch_details'] ?? null);
-      $studentSchoolName   = ciNullableString(value: $_POST['edit_student_school_name'] ?? null);
-      $studentBio          = ciNullableString(value: $_POST['edit_student_bio'] ?? null);
-      $activationStatus    = isset($_POST['edit_student_account_activation_status']) ? 1 : 0;
-      $emailPreference     = isset($_POST['edit_student_has_opted_email_communication']) ? 1 : 0;
+      $studentName         = normalizeInput(value: $_POST['edit_student_name']            ?? null);
+      $studentEmail        = normalizeInput(value: $_POST['edit_student_email']           ?? null);
+      $studentUsername     = normalizeInput(value: $_POST['edit_student_username']        ?? null);
+      $studentFatherName   = normalizeInput(value: $_POST['edit_student_father_name']     ?? null);
+      $studentGuardianName = normalizeInput(value: $_POST['edit_student_guardian_name']   ?? null);
+      $studentBatchDetails = normalizeInput(value: $_POST['edit_student_batch_details']   ?? null);
+      $studentSchoolName   = normalizeInput(value: $_POST['edit_student_school_name']     ?? null);
+      $studentBio          = normalizeInput(value: $_POST['edit_student_bio']             ?? null);
+      $activationStatus    = isset($_POST['edit_student_account_activation_status'])      ? 1 : 0;
+      $emailPreference     = isset($_POST['edit_student_has_opted_email_communication'])  ? 1 : 0;
       $malpracticeCounter  = max(0, min(9, (int)($_POST['edit_student_malpractice_counter'] ?? 0)));
 
       $isValid = true;
@@ -79,24 +79,24 @@
         $isValid = false;
       }
 
-      if (!is_null(value: $isValid && $studentUsername) && !validateUsername(username: $studentUsername)) {
+      if ($isValid && !is_null(value: $studentUsername) && $studentUsername !== '' && !validateUsername(username: $studentUsername)) {
         setToast(message: 'Student username must be 3-16 alphanumeric characters and include both letters and numbers.', type: 'danger');
         $isValid = false;
       }
-      if ($isValid && !is_null($studentBatchDetails) && !in_array(needle: $studentBatchDetails, haystack: $activeBatchList, strict: true)) {
+
+      if ($isValid && !in_array(needle: $studentBatchDetails, haystack: $activeBatchList, strict: true)) {
         setToast(message: 'The selected batch does not exist in the active roster.', type: 'danger');
         $isValid = false;
       }
 
-      if ($isValid) {
-        if (studentEmailExists(db1: $db1, email: $studentEmail, studentId: $studentId, db2: $db2)) {
-          setToast(message: 'This email address is already used by another student.', type: 'danger');
-          $isValid = false;
-        }
-        elseif (!is_null(value: $studentUsername) && studentUsernameExists(db1: $db1, username: $studentUsername, studentId: $studentId, db2: $db2)) {
-          setToast(message: 'This username is already used by another student.', type: 'danger');
-          $isValid = false;
-        }
+      if ($isValid && studentEmailExists(db1: $db1, email: $studentEmail, studentId: $studentId, db2: $db2)) {
+        setToast(message: 'This email address is already used by another student.', type: 'danger');
+        $isValid = false;
+      }
+
+      if ($isValid && studentUsernameExists(db1: $db1, username: $studentUsername, studentId: $studentId, db2: $db2)) {
+        setToast(message: 'This username is already used by another student.', type: 'danger');
+        $isValid = false;
       }
 
       if ($isValid) {
@@ -127,13 +127,13 @@
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
 
-      $facultyId = (int)($_POST['edit_faculty_id'] ?? 0);
-      $facultyName = normalizeInput(value: $_POST['edit_faculty_name'] ?? null);
-      $facultyEmail = normalizeInput(value: $_POST['edit_faculty_email'] ?? null);
-      $facultyUsername = ciNullableString(value: $_POST['edit_faculty_username'] ?? null);
-      $facultyBio = ciNullableString(value: $_POST['edit_faculty_bio'] ?? null);
-      $activationStatus = isset($_POST['edit_faculty_account_activation_status']) ? 1 : 0;
-      $emailPreference = isset($_POST['edit_faculty_has_opted_email_communication']) ? 1 : 0;
+      $facultyId        = (int)($_POST['edit_faculty_id']                             ?? 0);
+      $facultyName      = normalizeInput(value: $_POST['edit_faculty_name']           ?? null);
+      $facultyEmail     = normalizeInput(value: $_POST['edit_faculty_email']          ?? null);
+      $facultyUsername  = normalizeInput(value: $_POST['edit_faculty_username']       ?? null);
+      $facultyBio       = normalizeInput(value: $_POST['edit_faculty_bio']            ?? null);
+      $activationStatus = isset($_POST['edit_faculty_account_activation_status'])     ? 1 : 0;
+      $emailPreference  = isset($_POST['edit_faculty_has_opted_email_communication']) ? 1 : 0;
 
       $rawEditPairs = json_decode(json: $_POST['edit_faculty_batch_subject_map'] ?? '[]', associative: true) ?: [];
       $activeSubjectsRaw = retrieveActiveSubjectlist(db2: $db2);
@@ -164,24 +164,24 @@
         $isValid = false;
       }
 
-      if (!is_null(value: $isValid && $facultyUsername) && !validateUsername(username: $facultyUsername)) {
+      if ($isValid && !is_null(value: $facultyUsername) && $facultyUsername !== '' && !validateUsername(username: $facultyUsername)) {
         setToast(message: 'Faculty username must be 3-16 alphanumeric characters and include both letters and numbers.', type: 'danger');
         $isValid = false;
       }
+
       if ($isValid && empty($editPairs)) {
         setToast(message: 'Please select at least one batch for this faculty member.', type: 'danger');
         $isValid = false;
       }
 
-      if ($isValid) {
-        if (facultyEmailExists(db1: $db1, email: $facultyEmail, facultyId: $facultyId, db2: $db2)) {
-          setToast(message: 'This email address is already used by another faculty member.', type: 'danger');
-          $isValid = false;
-        }
-        elseif (!is_null(value: $facultyUsername) && facultyUsernameExists(db1: $db1, username: $facultyUsername, facultyId: $facultyId, db2: $db2)) {
-          setToast(message: 'This username is already used by another faculty member.', type: 'danger');
-          $isValid = false;
-        }
+      if ($isValid && facultyEmailExists(db1: $db1, email: $facultyEmail, facultyId: $facultyId, db2: $db2)) {
+        setToast(message: 'This email address is already used by another faculty member.', type: 'danger');
+        $isValid = false;
+      }
+
+      if ($isValid && !is_null(value: $facultyUsername) && facultyUsernameExists(db1: $db1, username: $facultyUsername, facultyId: $facultyId, db2: $db2)) {
+        setToast(message: 'This username is already used by another faculty member.', type: 'danger');
+        $isValid = false;
       }
 
       if ($isValid) {
@@ -217,7 +217,7 @@
       else {
         if (purgeUserEverywhere(db1: $db1, db2: $db2, role: 'student', usercode: $studentUsercode)) {
           setToast(message: 'Student record deleted successfully.', type: 'success');
-          redirectTo(url: './?view=students');
+          redirectTo(url: './?view=student');
         }
         else { // User Cleanup Function automatically logs failure message. No need to log another message here.
           setToast(message: ERR_USRM_DB_W_001['public_msg'], type: 'danger', errorCode: ERR_USRM_DB_W_001['code']);
@@ -311,21 +311,20 @@
           <form
             method="POST"
             action="./"
-            class="mb-8 px-lg-10 <?php echo ($viewParameter) ? 'd-none' : 'd-block'; ?>">
+            class="mb-8 <?php echo ($viewParameter) ? 'd-none' : 'd-block'; ?>">
             <div class="d-flex row justify-content-center align-items-center mb-10">
               <div class="col form-group mb-7">
-                <label class="form-label fw-semibold">Select User Role</label>
-                <label>
-                  <select
-                    class="form-select form-select-lg"
-                    name="user_role"
-                    required>
-                    <option value="" selected disabled>Choose User Role</option>
-                    <option value="student">Students</option>
-                    <option value="faculty">Faculty</option>
-                    <option value="admin">Admin</option>
-                  </select>
-                </label>
+                <label class="form-label fw-semibold" for="userRoleSelector">Select User Role</label>
+                <select
+                  class="form-select form-select-lg"
+                  name="user_role"
+                  id="userRoleSelector"
+                  required>
+                  <option value="" selected disabled>Choose User Role</option>
+                  <option value="student">Students</option>
+                  <option value="faculty">Faculty</option>
+                  <option value="admin">Admin</option>
+                </select>
               </div>
               <div class="col">
                 <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
@@ -395,12 +394,12 @@
                   <tbody id="recordTableBody">
                     <?php foreach ($fetchedRecords as $record): ?>
                       <?php
-                      $displayName = $activeRecordRole === 'student' ? ($record['student_name'] ?? '') : ($activeRecordRole === 'faculty' ? ($record['faculty_name'] ?? '') : ($record['admin_name'] ?? ''));
-                      $displayEmail = $activeRecordRole === 'student' ? ($record['student_email'] ?? '') : ($activeRecordRole === 'faculty' ? ($record['faculty_email'] ?? '') : ($record['admin_email'] ?? ''));
-                      $displayUsercode = $activeRecordRole === 'student' ? ($record['student_usercode'] ?? '') : ($activeRecordRole === 'faculty' ? ($record['faculty_usercode'] ?? '') : ($record['admin_usercode'] ?? ''));
-                      $searchName = strtolower(string: (string)$displayName);
-                      $searchEmail = strtolower(string: (string)$displayEmail);
-                      $searchUsercode = strtolower(string: (string)$displayUsercode);
+                        $displayName = $activeRecordRole === 'student' ? ($record['student_name'] ?? '') : ($activeRecordRole === 'faculty' ? ($record['faculty_name'] ?? '') : ($record['admin_name'] ?? ''));
+                        $displayEmail = $activeRecordRole === 'student' ? ($record['student_email'] ?? '') : ($activeRecordRole === 'faculty' ? ($record['faculty_email'] ?? '') : ($record['admin_email'] ?? ''));
+                        $displayUsercode = $activeRecordRole === 'student' ? ($record['student_usercode'] ?? '') : ($activeRecordRole === 'faculty' ? ($record['faculty_usercode'] ?? '') : ($record['admin_usercode'] ?? ''));
+                        $searchName = strtolower(string: (string)$displayName);
+                        $searchEmail = strtolower(string: (string)$displayEmail);
+                        $searchUsercode = strtolower(string: (string)$displayUsercode);
                       ?>
                       <tr
                         data-search-name="<?php echo escapeOutput(value: $searchName); ?>"
@@ -440,16 +439,48 @@
                               <button
                                 type="button"
                                 class="btn btn-outline-primary btn-sm rounded-pill px-3 py-1"
-                                data-record="<?php echo escapeOutput(value: json_encode(value: $record)); ?>"
                                 data-role="student"
-                                data-action="open-view-record-dialog">
+                                data-action="open-view-record-dialog"
+                                data-id="<?php echo escapeOutput(value: $record['student_id'] ?? ''); ?>"
+                                data-usercode="<?php echo escapeOutput(value: $record['student_usercode'] ?? ''); ?>"
+                                data-email="<?php echo escapeOutput(value: $record['student_email'] ?? ''); ?>"
+                                data-username="<?php echo escapeOutput(value: $record['student_username'] ?? ''); ?>"
+                                data-name="<?php echo escapeOutput(value: $record['student_name'] ?? ''); ?>"
+                                data-father-name="<?php echo escapeOutput(value: $record['student_father_name'] ?? ''); ?>"
+                                data-guardian-name="<?php echo escapeOutput(value: $record['student_guardian_name'] ?? ''); ?>"
+                                data-batch-details="<?php echo escapeOutput(value: $record['student_batch_details'] ?? ''); ?>"
+                                data-school-name="<?php echo escapeOutput(value: $record['student_school_name'] ?? ''); ?>"
+                                data-bio="<?php echo escapeOutput(value: $record['student_bio'] ?? ''); ?>"
+                                data-activation-status="<?php echo escapeOutput(value: $record['student_account_activation_status'] ?? ''); ?>"
+                                data-updated-username="<?php echo escapeOutput(value: $record['student_has_updated_username'] ?? ''); ?>"
+                                data-updated-profile="<?php echo escapeOutput(value: $record['student_has_updated_account_profile'] ?? ''); ?>"
+                                data-opted-email="<?php echo escapeOutput(value: $record['student_has_opted_email_communication'] ?? ''); ?>"
+                                data-malpractice-counter="<?php echo escapeOutput(value: $record['student_malpractice_counter'] ?? ''); ?>"
+                                data-ts-creation="<?php echo escapeOutput(value: $record['student_account_creation_timestamp'] ?? ''); ?>"
+                                data-ts-login="<?php echo escapeOutput(value: $record['student_last_login_timestamp'] ?? ''); ?>"
+                                data-ts-otp="<?php echo escapeOutput(value: $record['student_last_OTP_request_timestamp'] ?? ''); ?>"
+                                data-ts-email="<?php echo escapeOutput(value: $record['student_last_email_request_timestamp'] ?? ''); ?>"
+                                data-ts-batch="<?php echo escapeOutput(value: $record['student_batch_updating_timestamp'] ?? ''); ?>"
+                                data-ts-profile="<?php echo escapeOutput(value: $record['student_profile_updating_timestamp'] ?? ''); ?>"
+                                data-ts-deactivation="<?php echo escapeOutput(value: $record['student_account_deactivation_timestamp'] ?? ''); ?>">
                                 View
                               </button>
                               <button
                                 type="button"
                                 class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-1"
-                                data-record="<?php echo escapeOutput(value: json_encode(value: $record)); ?>"
-                                data-action="open-edit-student-dialog">
+                                data-action="open-edit-student-dialog"
+                                data-id="<?php echo escapeOutput(value: $record['student_id'] ?? ''); ?>"
+                                data-name="<?php echo escapeOutput(value: $record['student_name'] ?? ''); ?>"
+                                data-email="<?php echo escapeOutput(value: $record['student_email'] ?? ''); ?>"
+                                data-username="<?php echo escapeOutput(value: $record['student_username'] ?? ''); ?>"
+                                data-father-name="<?php echo escapeOutput(value: $record['student_father_name'] ?? ''); ?>"
+                                data-guardian-name="<?php echo escapeOutput(value: $record['student_guardian_name'] ?? ''); ?>"
+                                data-batch-details="<?php echo escapeOutput(value: $record['student_batch_details'] ?? ''); ?>"
+                                data-school-name="<?php echo escapeOutput(value: $record['student_school_name'] ?? ''); ?>"
+                                data-bio="<?php echo escapeOutput(value: $record['student_bio'] ?? ''); ?>"
+                                data-malpractice-counter="<?php echo escapeOutput(value: $record['student_malpractice_counter'] ?? ''); ?>"
+                                data-activation-status="<?php echo escapeOutput(value: $record['student_account_activation_status'] ?? ''); ?>"
+                                data-opted-email="<?php echo escapeOutput(value: $record['student_has_opted_email_communication'] ?? ''); ?>">
                                 Edit
                               </button>
                               <button
@@ -462,6 +493,7 @@
                               </button>
                             </div>
                           </td>
+
                         <?php elseif ($activeRecordRole === 'faculty'): ?>
                           <td class="text-start">
                             <div class="fw-semibold"><?php echo escapeOutput(value: $displayName ?: 'Unnamed Faculty'); ?></div>
@@ -489,16 +521,38 @@
                               <button
                                 type="button"
                                 class="btn btn-outline-primary btn-sm rounded-pill px-3 py-1"
-                                data-record="<?php echo escapeOutput(value: json_encode(value: $record)); ?>"
                                 data-role="faculty"
-                                data-action="open-view-record-dialog">
+                                data-action="open-view-record-dialog"
+                                data-id="<?php echo escapeOutput(value: $record['faculty_id'] ?? ''); ?>"
+                                data-usercode="<?php echo escapeOutput(value: $record['faculty_usercode'] ?? ''); ?>"
+                                data-email="<?php echo escapeOutput(value: $record['faculty_email'] ?? ''); ?>"
+                                data-username="<?php echo escapeOutput(value: $record['faculty_username'] ?? ''); ?>"
+                                data-name="<?php echo escapeOutput(value: $record['faculty_name'] ?? ''); ?>"
+                                data-bio="<?php echo escapeOutput(value: $record['faculty_bio'] ?? ''); ?>"
+                                data-activation-status="<?php echo escapeOutput(value: $record['faculty_account_activation_status'] ?? ''); ?>"
+                                data-batches="<?php echo escapeOutput(value: $record['faculty_batch_subject_map'] ?? ''); ?>"
+                                data-updated-username="<?php echo escapeOutput(value: $record['faculty_has_updated_username'] ?? ''); ?>"
+                                data-updated-profile="<?php echo escapeOutput(value: $record['faculty_has_updated_account_profile'] ?? ''); ?>"
+                                data-opted-email="<?php echo escapeOutput(value: $record['faculty_has_opted_email_communication'] ?? ''); ?>"
+                                data-ts-activation="<?php echo escapeOutput(value: $record['faculty_account_activation_timestamp'] ?? ''); ?>"
+                                data-ts-creation="<?php echo escapeOutput(value: $record['faculty_account_creation_timestamp'] ?? ''); ?>"
+                                data-ts-login="<?php echo escapeOutput(value: $record['faculty_last_login_timestamp'] ?? ''); ?>"
+                                data-ts-otp="<?php echo escapeOutput(value: $record['faculty_last_OTP_request_timestamp'] ?? ''); ?>"
+                                data-ts-email="<?php echo escapeOutput(value: $record['faculty_last_email_request_timestamp'] ?? ''); ?>">
                                 View
                               </button>
                               <button
                                 type="button"
                                 class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-1"
-                                data-record="<?php echo escapeOutput(value: json_encode(value: $record)); ?>"
-                                data-action="open-edit-faculty-dialog">
+                                data-action="open-edit-faculty-dialog"
+                                data-id="<?php echo escapeOutput(value: $record['faculty_id'] ?? ''); ?>"
+                                data-name="<?php echo escapeOutput(value: $record['faculty_name'] ?? ''); ?>"
+                                data-email="<?php echo escapeOutput(value: $record['faculty_email'] ?? ''); ?>"
+                                data-username="<?php echo escapeOutput(value: $record['faculty_username'] ?? ''); ?>"
+                                data-bio="<?php echo escapeOutput(value: $record['faculty_bio'] ?? ''); ?>"
+                                data-activation-status="<?php echo escapeOutput(value: $record['faculty_account_activation_status'] ?? ''); ?>"
+                                data-opted-email="<?php echo escapeOutput(value: $record['faculty_has_opted_email_communication'] ?? ''); ?>"
+                                data-batches="<?php echo escapeOutput(value: $record['faculty_batch_subject_map'] ?? '[]'); ?>">
                                 Edit
                               </button>
                               <button
@@ -520,15 +574,17 @@
                             <code class="fs-sm"><?php echo escapeOutput(value: $displayUsercode); ?></code>
                           </td>
                           <td>
-                            <?php echo !empty($record['admin_current_active_session']) ? '<span class="badge bg-success-subtle text-success rounded-pill px-3">Signed in</span>' : '<span class="badge bg-secondary-subtle text-secondary rounded-pill px-3">No session</span>'; ?>
-                          </td>
-                          <td>
                             <button
                               type="button"
                               class="btn btn-outline-primary btn-sm rounded-pill px-3 py-1"
-                              data-record="<?php echo escapeOutput(value: json_encode(value: $record)); ?>"
                               data-role="admin"
-                              data-action="open-view-record-dialog">
+                              data-action="open-view-record-dialog"
+                              data-id="<?php echo escapeOutput(value: $record['admin_id'] ?? ''); ?>"
+                              data-usercode="<?php echo escapeOutput(value: $record['admin_usercode'] ?? ''); ?>"
+                              data-email="<?php echo escapeOutput(value: $record['admin_email'] ?? ''); ?>"
+                              data-username="<?php echo escapeOutput(value: $record['admin_username'] ?? ''); ?>"
+                              data-name="<?php echo escapeOutput(value: $record['admin_name'] ?? ''); ?>"
+                              data-bio="<?php echo escapeOutput(value: $record['admin_bio'] ?? ''); ?>">
                               View
                             </button>
                           </td>
@@ -580,7 +636,7 @@
   </dialog>
 
   <dialog class="ci-dialog" id="editStudentDialog" aria-labelledby="editStudentDialogTitle">
-    <form method="POST" action="./?view=students">
+    <form method="POST" action="./?view=student">
       <div class="ci-dialog__header">
         <div>
           <h5 class="fw-semibold mb-0" id="editStudentDialogTitle">Edit Student Record</h5>
@@ -598,19 +654,31 @@
 
         <div class="row g-3">
           <div class="col-12 col-md-6">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_name">Full Name</label>
-            <input class="form-control" id="edit_student_name" name="edit_student_name" type="text" required>
+            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_name">
+              Full Name
+              <span class="text-danger">*</span>
+            </label>
+            <input class="form-control" id="edit_student_name" name="edit_student_name" type="text" maxlength="255" required>
           </div>
           <div class="col-12 col-md-6">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_email">Email</label>
-            <input class="form-control" id="edit_student_email" name="edit_student_email" type="email" required>
+            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_email">
+              Email
+              <span class="text-danger">*</span>
+            </label>
+            <input class="form-control" id="edit_student_email" name="edit_student_email" type="email" maxlength="255" required>
           </div>
           <div class="col-12 col-md-6">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_username">Username</label>
-            <input class="form-control" id="edit_student_username" name="edit_student_username" type="text">
+            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_username">
+              Username
+              <span class="badge badge-sm px-2 py-1 ms-1 bg-primary-desat rounded-pill fs-xs">Optional</span>
+            </label>
+            <input class="form-control" id="edit_student_username" name="edit_student_username" type="text" maxlength="255" placeholder="Enter a username...">
           </div>
           <div class="col-12 col-md-6">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_batch_details">Batch</label>
+            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_batch_details">
+              Batch
+              <span class="text-danger">*</span>
+            </label>
             <select class="form-select" id="edit_student_batch_details" name="edit_student_batch_details">
               <option value="" disabled selected>No Batch Selected</option>
               <?php foreach ($activeBatchList as $batch): ?>
@@ -619,24 +687,39 @@
             </select>
           </div>
           <div class="col-12 col-md-6">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_father_name">Father Name</label>
-            <input class="form-control" id="edit_student_father_name" name="edit_student_father_name" type="text">
+            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_father_name">
+              Father Name
+              <span class="text-danger">*</span>
+            </label>
+            <input class="form-control" id="edit_student_father_name" name="edit_student_father_name" type="text" maxlength="255" required>
           </div>
           <div class="col-12 col-md-6">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_guardian_name">Guardian Name</label>
-            <input class="form-control" id="edit_student_guardian_name" name="edit_student_guardian_name" type="text">
+            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_guardian_name">
+              Guardian Name
+              <span class="text-danger">*</span>
+            </label>
+            <input class="form-control" id="edit_student_guardian_name" name="edit_student_guardian_name" type="text" maxlength="255" required>
           </div>
           <div class="col-12">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_school_name">School Name</label>
-            <input class="form-control" id="edit_student_school_name" name="edit_student_school_name" type="text">
+            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_school_name">
+              School Name
+              <span class="text-danger">*</span>
+            </label>
+            <input class="form-control" id="edit_student_school_name" name="edit_student_school_name" type="text" maxlength="255" required>
           </div>
           <div class="col-12">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_bio">Bio</label>
+            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_bio">
+              Bio
+              <span class="badge badge-sm px-2 py-1 ms-1 bg-primary-desat rounded-pill fs-xs">Optional</span>
+            </label>
             <textarea class="form-control" id="edit_student_bio" name="edit_student_bio" rows="2" maxlength="255"></textarea>
           </div>
           <div class="col-12 col-md-6">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_malpractice_counter">Malpractice Counter</label>
-            <input class="form-control" id="edit_student_malpractice_counter" name="edit_student_malpractice_counter" type="number" min="0" max="9" step="1">
+            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_malpractice_counter">
+              Malpractice Counter
+              <span class="text-danger">*</span>
+            </label>
+            <input class="form-control" id="edit_student_malpractice_counter" name="edit_student_malpractice_counter" type="number" min="0" max="3" step="1" required>
           </div>
         </div>
 
@@ -696,19 +779,31 @@
 
         <div class="row g-3">
           <div class="col-12 col-md-6">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_faculty_name">Full Name</label>
-            <input class="form-control" id="edit_faculty_name" name="edit_faculty_name" type="text" required>
+            <label class="form-label fw-semibold fs-sm mb-1" for="edit_faculty_name">
+              Full Name
+              <span class="text-danger">*</span>
+            </label>
+            <input class="form-control" id="edit_faculty_name" name="edit_faculty_name" type="text" maxlength="255" required>
           </div>
           <div class="col-12 col-md-6">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_faculty_email">Email</label>
-            <input class="form-control" id="edit_faculty_email" name="edit_faculty_email" type="email" required>
+            <label class="form-label fw-semibold fs-sm mb-1" for="edit_faculty_email">
+              Email
+              <span class="text-danger">*</span>
+            </label>
+            <input class="form-control" id="edit_faculty_email" name="edit_faculty_email" type="email" maxlength="255" required>
           </div>
           <div class="col-12 col-md-6">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_faculty_username">Username</label>
-            <input class="form-control" id="edit_faculty_username" name="edit_faculty_username" type="text">
+            <label class="form-label fw-semibold fs-sm mb-1" for="edit_faculty_username">
+              Username
+              <span class="badge badge-sm px-2 py-1 ms-1 bg-primary-desat rounded-pill fs-xs">Optional</span>
+            </label>
+            <input class="form-control" id="edit_faculty_username" name="edit_faculty_username" type="text" maxlength="255" placeholder="Enter a username...">
           </div>
           <div class="col-12">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_faculty_bio">Bio</label>
+            <label class="form-label fw-semibold fs-sm mb-1" for="edit_faculty_bio">
+              Bio
+              <span class="badge badge-sm px-2 py-1 ms-1 bg-primary-desat rounded-pill fs-xs">Optional</span>
+            </label>
             <textarea class="form-control" id="edit_faculty_bio" name="edit_faculty_bio" rows="2" maxlength="255"></textarea>
           </div>
         </div>
@@ -731,14 +826,17 @@
           <?php endforeach; ?>
 
           <div class="col-12">
-            <label class="form-label fw-semibold fs-sm mb-2">Assigned Batches & Subjects</label>
+            <label class="form-label fw-semibold fs-sm mb-2">
+              Assigned Batches & Subjects
+              <span class="text-danger">*</span>
+            </label>
             <?php
               $activeSubjectsRaw = retrieveActiveSubjectlist(db2: $db2);
               $activeSubjectsList = json_decode(json: $activeSubjectsRaw['value'] ?? '[]', associative: true) ?: [];
             ?>
             <?php if (!empty($activeBatchList) && !empty($activeSubjectsList)): ?>
               <div class="d-flex gap-2 mb-3">
-                <label for="umPickerBatch">
+                <label for="umPickerBatch" class="col">
                   <select class="form-select form-select-sm" id="umPickerBatch">
                     <option value="">Select batch...</option>
                     <?php foreach ($activeBatchList as $batchCode): ?>
@@ -748,7 +846,7 @@
                     <?php endforeach; ?>
                   </select>
                 </label>
-                <label for="umPickerSubject">
+                <label for="umPickerSubject" class="col">
                   <select class="form-select form-select-sm" id="umPickerSubject">
                     <option value="">Select subject...</option>
                     <?php foreach ($activeSubjectsList as $subj): ?>
@@ -794,7 +892,7 @@
   </dialog>
 
   <dialog class="ci-dialog ci-dialog--sm" id="deleteStudentDialog" aria-labelledby="deleteStudentDialogTitle">
-    <form method="POST" action="./?view=students">
+    <form method="POST" action="./?view=student">
       <div class="ci-dialog__header">
         <h5 class="fw-semibold mb-0" id="deleteStudentDialogTitle">Delete Student Record</h5>
         <button
@@ -919,7 +1017,6 @@
       admin_username: 'Admin Username',
       admin_name: 'Admin Name',
       admin_bio: 'Bio',
-      admin_current_active_session: 'Current Active Session'
     };
 
     const booleanRecordKeys = new Set([
@@ -933,11 +1030,13 @@
       'faculty_has_opted_email_communication'
     ]);
 
-    const pairState = {create: [], edit: []};
+    const nullableRecordKeys = new Set([
+      'student_username', 'student_bio',
+      'faculty_username', 'faculty_bio',
+      'admin_username', 'admin_bio',
+    ]);
 
-    function parseRecord(btn) {
-      return JSON.parse(btn.dataset.record || '{}');
-    }
+    const pairState = {create: [], edit: []};
 
     function setValue(id, value) {
       const element = document.getElementById(id);
@@ -984,7 +1083,9 @@
     }
 
     function formatRecordValue(key, value) {
-      if (value === null || value === undefined || value === '') return '-';
+      if (value === null || value === undefined || value === '') {
+        return nullableRecordKeys.has(key) ? null : '-';
+      }
 
       if (booleanRecordKeys.has(key) && String(value) === '1') return 'Yes';
       if (booleanRecordKeys.has(key) && String(value) === '0') return 'No';
@@ -1004,6 +1105,10 @@
         } catch {
           return value;
         }
+      }
+
+      if (key === 'student_batch_details') {
+        return prettyPrintClassCode(value);
       }
 
       return String(value);
@@ -1030,8 +1135,65 @@
       const action = actionBtn.getAttribute('data-action');
 
       if (action === 'open-view-record-dialog') {
-        const record = parseRecord(actionBtn);
         const role = actionBtn.dataset.role || 'user';
+        const ds = actionBtn.dataset;
+        let record = {};
+
+        if (role === 'student') {
+          record = {
+            student_id: ds.id,
+            student_usercode: ds.usercode,
+            student_email: ds.email,
+            student_username: ds.username,
+            student_name: ds.name,
+            student_father_name: ds.fatherName,
+            student_guardian_name: ds.guardianName,
+            student_batch_details: ds.batchDetails,
+            student_school_name: ds.schoolName,
+            student_bio: ds.bio,
+            student_account_activation_status: ds.activationStatus,
+            student_has_updated_username: ds.updatedUsername,
+            student_has_updated_account_profile: ds.updatedProfile,
+            student_has_opted_email_communication: ds.optedEmail,
+            student_malpractice_counter: ds.malpracticeCounter,
+            student_account_creation_timestamp: ds.tsCreation,
+            student_last_login_timestamp: ds.tsLogin,
+            student_last_OTP_request_timestamp: ds.tsOtp,
+            student_last_email_request_timestamp: ds.tsEmail,
+            student_batch_updating_timestamp: ds.tsBatch,
+            student_profile_updating_timestamp: ds.tsProfile,
+            student_account_deactivation_timestamp: ds.tsDeactivation
+          };
+        } else if (role === 'faculty') {
+          record = {
+            faculty_id: ds.id,
+            faculty_usercode: ds.usercode,
+            faculty_email: ds.email,
+            faculty_username: ds.username,
+            faculty_name: ds.name,
+            faculty_bio: ds.bio,
+            faculty_account_activation_status: ds.activationStatus,
+            faculty_batch_subject_map: ds.batches,
+            faculty_has_updated_username: ds.updatedUsername,
+            faculty_has_updated_account_profile: ds.updatedProfile,
+            faculty_has_opted_email_communication: ds.optedEmail,
+            faculty_account_activation_timestamp: ds.tsActivation,
+            faculty_account_creation_timestamp: ds.tsCreation,
+            faculty_last_login_timestamp: ds.tsLogin,
+            faculty_last_OTP_request_timestamp: ds.tsOtp,
+            faculty_last_email_request_timestamp: ds.tsEmail
+          };
+        } else if (role === 'admin') {
+          record = {
+            admin_id: ds.id,
+            admin_usercode: ds.usercode,
+            admin_email: ds.email,
+            admin_username: ds.username,
+            admin_name: ds.name,
+            admin_bio: ds.bio
+          };
+        }
+
         const grid = document.getElementById('viewRecordGrid');
         const title = document.getElementById('viewRecordDialogTitle');
         const subtitle = document.getElementById('viewRecordDialogSubtitle');
@@ -1052,7 +1214,14 @@
 
           const value = document.createElement('div');
           value.className = 'ci-record-field__value';
-          value.textContent = formatRecordValue(key, record[key]);
+
+          const displayValue = formatRecordValue(key, record[key]);
+
+          if (displayValue === null) {
+            value.innerHTML = '<span class="text-body-secondary fst-italic">Not Set</span>';
+          } else {
+            value.textContent = displayValue;
+          }
 
           field.append(label, value);
           grid.appendChild(field);
@@ -1063,35 +1232,38 @@
       }
 
       if (action === 'open-edit-student-dialog') {
-        const record = parseRecord(actionBtn);
-        setValue('edit_student_id', record.student_id);
-        setValue('edit_student_name', record.student_name);
-        setValue('edit_student_email', record.student_email);
-        setValue('edit_student_username', record.student_username);
-        setValue('edit_student_father_name', record.student_father_name);
-        setValue('edit_student_guardian_name', record.student_guardian_name);
-        ensureSelectOption('edit_student_batch_details', record.student_batch_details);
-        setValue('edit_student_batch_details', record.student_batch_details);
-        setValue('edit_student_school_name', record.student_school_name);
-        setValue('edit_student_bio', record.student_bio);
-        setChecked('edit_student_account_activation_status', record.student_account_activation_status);
-        setChecked('edit_student_has_opted_email_communication', record.student_has_opted_email_communication);
+        const { id, name, email, username, fatherName, guardianName, batchDetails, schoolName, bio, malpracticeCounter, activationStatus, optedEmail } = actionBtn.dataset;
+
+        setValue('edit_student_id', id);
+        setValue('edit_student_name', name);
+        setValue('edit_student_email', email);
+        setValue('edit_student_username', username);
+        setValue('edit_student_father_name', fatherName);
+        setValue('edit_student_guardian_name', guardianName);
+        ensureSelectOption('edit_student_batch_details', batchDetails);
+        setValue('edit_student_batch_details', batchDetails);
+        setValue('edit_student_school_name', schoolName);
+        setValue('edit_student_bio', bio);
+        setValue('edit_student_malpractice_counter', malpracticeCounter);
+        setChecked('edit_student_account_activation_status', activationStatus);
+        setChecked('edit_student_has_opted_email_communication', optedEmail);
 
         if (typeof openDialog === 'function') openDialog('editStudentDialog');
         return;
       }
 
       if (action === 'open-edit-faculty-dialog') {
-        const record = parseRecord(actionBtn);
-        setValue('edit_faculty_id', record.faculty_id);
-        setValue('edit_faculty_name', record.faculty_name);
-        setValue('edit_faculty_email', record.faculty_email);
-        setValue('edit_faculty_username', record.faculty_username || '-');
-        setValue('edit_faculty_bio', record.faculty_bio);
-        setChecked('edit_faculty_account_activation_status', record.faculty_account_activation_status);
-        setChecked('edit_faculty_has_opted_email_communication', record.faculty_has_opted_email_communication);
+        const { id, name, email, username, bio, activationStatus, optedEmail, batches } = actionBtn.dataset;
 
-        pairState.edit = JSON.parse(record.faculty_batch_subject_map || '[]');
+        setValue('edit_faculty_id', id);
+        setValue('edit_faculty_name', name);
+        setValue('edit_faculty_email', email);
+        setValue('edit_faculty_username', username);
+        setValue('edit_faculty_bio', bio);
+        setChecked('edit_faculty_account_activation_status', activationStatus);
+        setChecked('edit_faculty_has_opted_email_communication', optedEmail);
+
+        pairState.edit = JSON.parse(batches || '[]');
         renderUmChips('edit');
 
         if (typeof openDialog === 'function') openDialog('editFacultyDialog');
@@ -1140,15 +1312,6 @@
         } else {
           const dialog = document.getElementById(target);
           if (dialog instanceof HTMLDialogElement) dialog.close();
-        }
-      }
-    });
-
-    document.addEventListener('submit', function (e) {
-      if (e.target.closest('#editFacultyDialog')) {
-        const usernameInput = document.getElementById('edit_faculty_username');
-        if (usernameInput && usernameInput.value.trim() === '-') {
-          usernameInput.value = '';
         }
       }
     });
