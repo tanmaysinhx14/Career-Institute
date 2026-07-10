@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Jul 09, 2026 at 07:25 PM
+-- Generation Time: Jul 10, 2026 at 02:45 PM
 -- Server version: 11.8.8-MariaDB-log
 -- PHP Version: 7.2.34
 
@@ -198,13 +198,13 @@ CREATE TABLE `cron_run_log` (
 --
 
 INSERT INTO `cron_run_log` (`cron_name`, `last_run_timestamp`, `last_status`, `last_summary`) VALUES
-('clearDeviceDetails', '2026-07-09 19:22:06', 'OK', 'Sessions deleted: 0'),
-('clearExpiredNotifications', '2026-07-09 19:22:06', 'OK', 'Notifications deleted: 0'),
-('clearExpiredRateLimits', '2026-07-09 03:15:04', 'OK', 'Rate limit rows deleted: 0'),
-('decayMalpracticeCounters', '2026-07-09 03:15:03', 'OK', 'Counters decayed: 0'),
-('deleteDeactivatedUsers', '2026-07-09 14:40:07', 'OK', 'Students deleted: 0'),
+('clearDeviceDetails', '2026-07-10 19:22:06', 'OK', 'Sessions deleted: 0'),
+('clearExpiredNotifications', '2026-07-10 19:22:06', 'OK', 'Notifications deleted: 0'),
+('clearExpiredRateLimits', '2026-07-10 03:15:06', 'OK', 'Rate limit rows deleted: 0'),
+('decayMalpracticeCounters', '2026-07-10 03:15:05', 'OK', 'Counters decayed: 0'),
+('deleteDeactivatedUsers', '2026-07-10 14:41:04', 'OK', 'Students deleted: 0'),
 ('reportMalpracticeActivity', '2026-07-09 03:15:04', 'OK', 'Report emails queued: 0'),
-('sendQueuedEmails', '2026-07-10 00:55:06', 'OK', 'Sent: 0, \n    Failed: 0');
+('sendQueuedEmails', '2026-07-10 20:15:05', 'OK', 'Sent: 0, \n    Failed: 0');
 
 -- --------------------------------------------------------
 
@@ -457,7 +457,7 @@ ALTER TABLE `class_record_payments`
 -- AUTO_INCREMENT for table `email_records`
 --
 ALTER TABLE `email_records`
-  MODIFY `email_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `email_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `notification_records`

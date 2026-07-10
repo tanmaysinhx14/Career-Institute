@@ -16,15 +16,16 @@
   $registrationSuccessData = null;
 
   if (isset($_POST['registerStudentBtn'])) {
-    $enteredEmail             = normalizeInput(value: $_POST['email'] ?? null);
-    $enteredNewPassword       = readPasswordInput(value: $_POST['new_password'] ?? null);
-    $enteredName              = normalizeInput(value: $_POST['student_name'] ?? null);
-    $enteredFatherName        = normalizeInput(value: $_POST['father_name'] ?? null);
-    $enteredBatch             = normalizeInput(value: $_POST['batchSelect'] ?? null);
-    $enteredConfirmPassword   = readPasswordInput(value: $_POST['confirm_password'] ?? null);
-    $optForEmailCommunication = isset($_POST['optForEmailCommunication']) ? 1 : 0;
-    $agreeTermsAndConditions  = normalizeInput(value: $_POST['agreeTermsAndConditions'] ?? null);
-    $csrfTokenValue           = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
+    // Note: Normalize Input by default truncates first 255 characters of inputs if maxlength parameter is unset
+    $enteredEmail               = normalizeInput(value: $_POST['email']                   ?? null);
+    $enteredNewPassword         = readPasswordInput(value: $_POST['new_password']         ?? null);
+    $enteredName                = normalizeInput(value: $_POST['student_name']            ?? null);
+    $enteredFatherName          = normalizeInput(value: $_POST['father_name']             ?? null);
+    $enteredBatch               = normalizeInput(value: $_POST['batchSelect']             ?? null);
+    $enteredConfirmPassword     = readPasswordInput(value: $_POST['confirm_password']     ?? null);
+    $optedForEmailCommunication = normalizeInput(value: $_POST['optedForEmailCommunication'] ?? null) === "on";
+    $agreeTermsAndConditions    = normalizeInput(value: $_POST['agreeTermsAndConditions'] ?? null) === "on";
+    $csrfTokenValue             = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     $registrationIpAddress = (string)(getUserLoginEnvironment()['ip_address'] ?? 'Unknown');
     $registrationRateLimitKey = 'accounts_student_registration';
@@ -33,102 +34,121 @@
     if (validateCSRFToken(token: $csrfTokenValue)) {
       unsetCsrfToken(token: $csrfTokenValue);
 
-      if (checkForEquality(value1: $agreeTermsAndConditions, value2: 'on', equalityType: 'strict')) {
-        $registrationRateLimitStatus = getDatabaseRateLimitStatus(db2: $db2, actionKey: $registrationRateLimitKey, identityHash: $registrationRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
+      $registrationRateLimitStatus = getDatabaseRateLimitStatus(db2: $db2, actionKey: $registrationRateLimitKey, identityHash: $registrationRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
 
-        if (($registrationRateLimitStatus['limited'] ?? false) === true) {
-          $retryAfter = max(1, (int)($registrationRateLimitStatus['retry_after'] ?? 0));
-          $retryAfterMinutes = max(1, (int)ceil(num: $retryAfter / 60));
+      if (($registrationRateLimitStatus['limited'] ?? false) === true) {
+        $retryAfter = max(1, (int)($registrationRateLimitStatus['retry_after'] ?? 0));
+        $retryAfterMinutes = max(1, (int)ceil(num: $retryAfter / 60));
 
-          setToast(message: 'Too many registration requests were submitted from this device or network. Please wait about ' . $retryAfterMinutes . ' minutes before trying again.', type: 'danger');
+        setToast(
+          message: 'Too many registration requests were submitted from this device or network. Please wait about ' . $retryAfterMinutes . ' minutes before trying again.',
+          type: 'danger'
+        );
 
-          $emailValidationStatus = 'is-invalid';
-          $emailHelpText = buildFieldError(message: 'Too many recent registration requests from this device or network.');
-        }
-        else {
-          if (checkRegistrationFormFieldsValidation(enteredEmail: $enteredEmail,
-            enteredNewPassword: $enteredNewPassword,
-            enteredConfirmPassword: $enteredConfirmPassword,
-            db2: $db2,
-            enteredBatch: $enteredBatch,
-            enteredName: $enteredName,
-            enteredFatherName: $enteredFatherName)) {
-            if (checkForDuplicateAccounts(db1: $db1, enteredEmail: $enteredEmail, db2: $db2)) {
-              $hashedPassword = password_hash(password: $enteredNewPassword, algo: PASSWORD_DEFAULT);
-              $approvalTimestamp = getCurrentTimestamp();
-              $generatedCode = generateReferenceCode();
-
-              if (!logApprovalUser(db1: $db1,
-                db2: $db2,
-                enteredEmail: $enteredEmail,
-                hashedPassword: $hashedPassword,
-                generatedCode: $generatedCode,
-                enteredName: $enteredName,
-                enteredFatherName: $enteredFatherName,
-                enteredBatch: $enteredBatch,
-                registrationIpAddress: $registrationIpAddress,
-                approvalTimestamp: $approvalTimestamp)) {
-                redirectTo(url: './');
-              }
-
-              $registrationSuccessData = ['email' => $enteredEmail, 'name' => $enteredName, 'batch' => $enteredBatch, 'generated_code' => $generatedCode, 'created_at' => $approvalTimestamp,
-                'email_sent' => true];
-
-              clearDatabaseRateLimit(db2: $db2, actionKey: $registrationRateLimitKey, identityHash: $registrationRateLimitIdentity);
-              setToast(message: 'Account Details Submitted Successfully. Waiting for Admin Approval.', type: 'success', duration: 15000);
-            }
-            else {
-              registerDatabaseRateLimitFailure(db2: $db2, actionKey: $registrationRateLimitKey, identityHash: $registrationRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
-
-              // Unified generic response for both approval_users and student_details matches
-              setToast(message: 'Registration unavailable for this email. It may already be in use or pending approval.', type: 'danger');
-              $emailValidationStatus = 'is-invalid';
-              $emailHelpText = buildFieldError(message: 'Registration unavailable for this email.');
-            }
-          }
-          else {
-            setToast(message: 'One or more Input Fields were wrongly filled.', type: 'danger');
-
-            if (!validateEmailForRegistration(email: $enteredEmail)) {
-              $emailValidationStatus = 'is-invalid';
-              $emailHelpText = buildFieldError(message: 'E-Mail entered is not valid.');
-            }
-
-            if (!checkForEquality(value1: $enteredNewPassword, value2: $enteredConfirmPassword, equalityType: 'strict')) {
-              $newPasswordValidationStatus = 'is-invalid';
-              $confirmPasswordValidationStatus = 'is-invalid';
-              $newPasswordHelpText = buildFieldError(message: 'Entered Passwords do not match. Please enter the details carefully!');
-              $confirmPasswordHelpText = $newPasswordHelpText;
-            }
-            else {
-              if (!validatePassword(password: $enteredNewPassword) && !validatePassword(password: $enteredConfirmPassword)) {
-                $newPasswordValidationStatus = 'is-invalid';
-                $confirmPasswordValidationStatus = 'is-invalid';
-                $newPasswordHelpText = buildFieldError(message: 'Password must be at least 8 characters with 1 symbol and 1 numeral.');
-                $confirmPasswordHelpText = $newPasswordHelpText;
-              }
-              else {
-                if (!validatePassword(password: $enteredNewPassword)) {
-                  $newPasswordValidationStatus = 'is-invalid';
-                  $newPasswordHelpText = buildFieldError(message: 'Password must be at least 8 characters with 1 symbol and 1 numeral.');
-                }
-                elseif (!validatePassword(password: $enteredConfirmPassword)) {
-                  $confirmPasswordValidationStatus = 'is-invalid';
-                  $confirmPasswordHelpText = buildFieldError(message: 'Password must be at least 8 characters with 1 symbol and 1 numeral.');
-                }
-              }
-            }
-
-          }
-        }
+        $emailValidationStatus = 'is-invalid';
+        $emailHelpText = buildFieldError(message: 'Too many recent registration requests from this device or network.');
       }
       else {
-        setToast(message: 'Agree to Terms and Conditions before proceeding ahead.', type: 'danger');
+        $isValidRegistration = true;
 
-        $agreeTermsAndConditionsValidationStatus = 'is-invalid';
-        $agreeTermsAndConditionsHelpText = buildFieldError(message: 'Accept to Terms and Conditions before proceeding.');
+        if (!$agreeTermsAndConditions) { // Validate Terms and Conditions checkbox
+          $isValidRegistration = false;
+
+          $agreeTermsAndConditionsValidationStatus = 'is-invalid';
+          $agreeTermsAndConditionsHelpText = buildFieldError(message: 'Accept Terms and Conditions before continuing for registration.');
+          setToast(message: 'Accept Terms and Conditions before continuing for registration.', type: 'danger');
+        }
+
+        if (!validateEmailForRegistration(email: $enteredEmail)) { // Validate Email Address
+          $isValidRegistration = false;
+
+          $emailValidationStatus = 'is-invalid';
+          $emailHelpText = buildFieldError(message: 'Please enter a valid email address.');
+          setToast(message: 'Invalid Email Address provided.', type: 'danger');
+        }
+
+        if ($isValidRegistration && !validatePassword(password: $enteredNewPassword)) { // Validate Password Entered
+          $isValidRegistration = false;
+
+          $newPasswordValidationStatus = 'is-invalid';
+          $newPasswordHelpText = buildFieldError(message: 'Please enter a valid password.');
+          setToast(message: 'Invalid Password provided.', type: 'danger');
+        }
+
+        // No need to verify confirm password field if new password is already validated and checked for equality against confirm password.
+
+        if ($isValidRegistration && !checkForEquality(value1: $enteredNewPassword, value2: $enteredConfirmPassword, equalityType: 'strict')) { // Check for strict equality between new password and confirm password
+          $isValidRegistration = false;
+
+          $newPasswordValidationStatus = 'is-invalid';
+          $confirmPasswordValidationStatus = 'is-invalid';
+          $newPasswordHelpText = buildFieldError(message: 'Passwords entered do not match.');
+          $confirmPasswordHelpText = $newPasswordHelpText;
+          setToast(message: 'Entered Passwords do not match.', type: 'danger');
+        }
+
+        if ($isValidRegistration && !validateBatch(db2: $db2, batchToCheck: $enteredBatch)) { // Validate Batch Code
+          $isValidRegistration = false;
+
+          $studentBatchValidationStatus = 'is-invalid';
+          $studentBatchHelpText = buildFieldError(message: 'Please select a valid batch code.');
+          setToast(message: 'Batch Details cannot be verified.', type: 'danger');
+        }
+
+        if ($isValidRegistration && !validateName(name: $enteredName)) { // Validate Student Name Length
+          $isValidRegistration = false;
+
+          $studentNameValidationStatus = 'is-invalid';
+          $studentNameHelpText = buildFieldError(message: 'Name entered cannot be validated. Minimum 3 characters and alphabets only.');
+          setToast(message: 'Enter a valid name.', type: 'danger');
+        }
+
+        if ($isValidRegistration && !validateName(name: $enteredFatherName)) { // Validate Student's Father Name Length
+          $isValidRegistration = false;
+
+          $fatherNameValidationStatus = 'is-invalid';
+          $fatherNameHelpText = buildFieldError(message: 'Name entered cannot be validated. Minimum 3 characters and alphabets only.');
+          setToast(message: 'Enter a valid name.', type: 'danger');
+        }
+
+        // Valid form entries. All validations passed.
+        if ($isValidRegistration) {
+          if (checkForDuplicateAccounts(db1: $db1, enteredEmail: $enteredEmail, db2: $db2)) {
+            $hashedPassword = password_hash(password: $enteredNewPassword, algo: PASSWORD_DEFAULT);
+            $approvalTimestamp = getCurrentTimestamp();
+            $generatedCode = generateReferenceCode();
+
+            if (!logApprovalUser(db1: $db1,
+              db2: $db2,
+              enteredEmail: $enteredEmail,
+              hashedPassword: $hashedPassword,
+              generatedCode: $generatedCode,
+              enteredName: $enteredName,
+              enteredFatherName: $enteredFatherName,
+              enteredBatch: $enteredBatch,
+              optedForEmailCommunication: $optedForEmailCommunication,
+              registrationIpAddress: $registrationIpAddress,
+              approvalTimestamp: $approvalTimestamp)) {
+              redirectTo(url: './');
+            }
+
+            $registrationSuccessData = ['email' => $enteredEmail, 'name' => $enteredName, 'batch' => $enteredBatch, 'generated_code' => $generatedCode, 'created_at' => $approvalTimestamp,
+              'email_sent' => true];
+
+            clearDatabaseRateLimit(db2: $db2, actionKey: $registrationRateLimitKey, identityHash: $registrationRateLimitIdentity);
+            setToast(message: 'Account Details Submitted Successfully. Waiting for Admin Approval.', type: 'success', duration: 15000);
+          }
+          else {
+            registerDatabaseRateLimitFailure(db2: $db2, actionKey: $registrationRateLimitKey, identityHash: $registrationRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
+
+            // Unified generic response for both approval_users and student_details matches
+            setToast(message: 'Registration unavailable for this email. It may already be in use or pending approval.', type: 'danger');
+            $emailValidationStatus = 'is-invalid';
+            $emailHelpText = buildFieldError(message: 'Registration unavailable for this email.');
+          }
+        }
       }
-    }
+          }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
 
@@ -227,10 +247,9 @@
               </div>
 
               <div class="card-body p-7">
-
-                <div class="row g-3 mb-3">
-
-                  <div class="col-12 col-md-6">
+                <!-- Name Fields -->
+                <div class="row g-3 mb-3 mb-md-6">
+                  <div class="col-12 col-md-6 mb-3 mb-md-0">
                     <div class="form-floating">
                       <input
                         class="form-control <?php echo escapeOutput(value: $studentNameValidationStatus ?? null); ?>"
@@ -238,15 +257,22 @@
                         type="text"
                         name="student_name"
                         placeholder=" "
+                        minlength="3"
+                        maxlength="255"
+                        pattern="^[a-zA-Z ]+$"
+                        title="Only letters and spaces are allowed."
                         required>
-                      <label for="student_name">Student Name
+                      <label for="student_name">
+                        Student Name
                         <span class="text-danger">*</span>
                       </label>
                     </div>
-                    <div class="form-text"><?php echo escapeOutput(value: $studentNameHelpText ?? ''); ?></div>
+                    <div class="form-text fs-xs">
+                      <?php echo escapeOutput(value: $studentNameHelpText ?? 'Only letters and spaces are allowed.'); ?>
+                    </div>
                   </div>
 
-                  <div class="col-12 col-md-6">
+                  <div class="col-12 col-md-6 mb-3 mb-md-0">
                     <div class="form-floating">
                       <input
                         class="form-control <?php echo escapeOutput(value: $fatherNameValidationStatus ?? null); ?>"
@@ -254,21 +280,25 @@
                         type="text"
                         name="father_name"
                         placeholder=" "
+                        minlength="3"
+                        maxlength="255"
+                        pattern="^[a-zA-Z ]+$"
+                        title="Only letters and spaces are allowed."
                         required>
                       <label for="father_name">Father Name
                         <span class="text-danger">*</span>
                       </label>
                     </div>
-                    <div class="form-text"><?php echo escapeOutput(value: $fatherNameHelpText ?? ''); ?></div>
+                    <div class="form-text fs-xs">
+                      <?php echo escapeOutput(value: $fatherNameHelpText ?? 'Only letters and spaces are allowed.'); ?>
+                    </div>
                   </div>
-
                 </div>
 
-                <div class="row g-3">
-
-                  <div class="col-12 col-md-6">
-
-                    <div class="form-floating mb-3">
+                <!-- Batch Details Field -->
+                <div class="row g-3 mb-3 mb-md-6">
+                  <div class="col-12 col-md-6 mb-3">
+                    <div class="form-floating">
                       <select class="form-select" id="boardSelect" name="boardSelect" required>
                         <option value="" disabled selected></option>
                         <option value="CBSE">CBSE</option>
@@ -279,7 +309,9 @@
                         <span class="text-danger">*</span>
                       </label>
                     </div>
+                  </div>
 
+                  <div class="col-12 col-md-6">
                     <div class="form-floating">
                       <select
                         class="form-select <?php echo escapeOutput(value: $studentBatchValidationStatus ?? null); ?>"
@@ -308,11 +340,12 @@
                         <span class="text-danger">*</span>
                       </label>
                     </div>
-
-                    <div class="form-text"><?php echo escapeOutput(value: $studentBatchHelpText ?? ''); ?></div>
-
+                    <div class="form-text fs-xs"><?php echo escapeOutput(value: $studentBatchHelpText ?? ''); ?></div>
                   </div>
+                </div>
 
+                <!-- Email Field -->
+                <div class="row g-3 mb-3 mb-md-6">
                   <div class="col-12 col-md-6">
                     <div class="form-floating">
                       <input
@@ -321,16 +354,15 @@
                         type="email"
                         name="email"
                         placeholder=" "
+                        maxlength="255"
                         required>
                       <label for="email">Email Address
                         <span class="text-danger">*</span>
                       </label>
                     </div>
-                    <div class="form-text"><?php echo escapeOutput(value: $emailHelpText ?? ''); ?></div>
+                    <div class="form-text fs-xs"><?php echo escapeOutput(value: $emailHelpText ?? 'This email address will be used as your registered credential.'); ?></div>
                   </div>
-
                 </div>
-
               </div>
             </div>
 
@@ -341,7 +373,7 @@
               </div>
 
               <div class="card-body p-7">
-                <div class="row g-3 mb-3">
+                <div class="row g-3 mb-7">
                   <div class="col-12 mb-3">
                     <div class="position-relative">
                       <div class="form-floating">
@@ -351,6 +383,8 @@
                           type="password"
                           name="new_password"
                           placeholder=" "
+                          minlength="8"
+                          maxlength="255"
                           required>
 
                         <label for="new_password">Password
@@ -376,7 +410,7 @@
                       </button>
                     </div>
 
-                    <div class="form-text">
+                    <div class="form-text fs-xs">
                       <?php echo escapeOutput(value: $newPasswordHelpText ?? 'Min. 8 characters with 1 symbol and 1 numeral.'); ?>
                     </div>
                   </div>
@@ -390,6 +424,8 @@
                           type="password"
                           name="confirm_password"
                           placeholder=" "
+                          minlength="8"
+                          maxlength="255"
                           required>
                         <label for="confirm_password">Confirm Password
                           <span class="text-danger">*</span>
@@ -414,30 +450,41 @@
                       </button>
                     </div>
 
-                    <div class="form-text">
-                      <?php echo escapeOutput(value: $confirmPasswordHelpText ?? 'Re-enter your password for verification.'); ?>
+                    <div class="form-text fs-xs">
+                      <?php echo escapeOutput(value: $confirmPasswordHelpText ?? 'Re-enter your password for confirmation.'); ?>
                     </div>
                   </div>
-
                 </div>
 
                 <div class="row g-3">
                   <div class="col-12">
-                    <div class="d-flex align-items-start gap-2">
-                      <input
-                        class="form-check-input mt-1 <?php echo escapeOutput(value: $agreeTermsAndConditionsValidationStatus ?? null); ?>"
-                        type="checkbox"
-                        name="agreeTermsAndConditions"
-                        id="agreeTermsAndConditions"
-                        checked
-                        required>
-                      <label class="form-check-label" for="agreeTermsAndConditions">
-                        Agree to
-                        <a href="https://careerinstitute.co.in/terms&Service/" class="text-decoration-none">Terms and Conditions</a>
-                        .
-                      </label>
+                    <div class="d-flex flex-column align-items-start gap-2">
+                      <div class="">
+                        <input
+                          class="form-check-input mt-1 <?php echo escapeOutput(value: $agreeTermsAndConditionsValidationStatus ?? null); ?>"
+                          type="checkbox"
+                          name="agreeTermsAndConditions"
+                          id="agreeTermsAndConditions"
+                          checked
+                          required>
+                        <label class="form-check-label fs-sm" for="agreeTermsAndConditions">
+                          Agree to <a href="https://careerinstitute.co.in/terms&Service/" class="text-decoration-none">Terms and Conditions</a>.
+                        </label>
+                      </div>
+                      <div class="">
+                        <input
+                          class="form-check-input mt-1"
+                          type="checkbox"
+                          name="optedForEmailCommunication"
+                          id="optedForEmailCommunication"
+                          checked
+                          required>
+                        <label class="form-check-label fs-sm" for="optedForEmailCommunication">
+                          Opt for Email Communication
+                        </label>
+                      </div>
                     </div>
-                    <div class="form-text"><?php echo escapeOutput(value: $agreeTermsAndConditionsHelpText ?? null); ?></div>
+                    <div class="form-text fs-xs"><?php echo escapeOutput(value: $agreeTermsAndConditionsHelpText ?? null); ?></div>
                   </div>
                 </div>
 
@@ -452,10 +499,8 @@
 
           </form>
 
-          <p class="text-center text-body-secondary mb-2">
-            Already have an account?
-            <a href="../login/" class="text-decoration-none">Login</a>
-            .
+          <p class="text-center text-body-secondary mb-2 fs-sm">
+            Already have an account?<a href="../login/" class="text-decoration-none"> Login</a>.
           </p>
 
         <?php endif; ?>

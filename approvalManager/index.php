@@ -37,13 +37,23 @@
         setToast(message: 'User not found.', type: 'danger');
       }
       else {
-        $approvedName = $fetchedUserRecord['approval_name'];
-        $approvedPassword = $fetchedUserRecord['approval_password'];
-        $approvedFatherName = $fetchedUserRecord['approval_father_name'];
-        $approvedBatchDetails = $fetchedUserRecord['approval_batch_details'];
+        $approvedName                         = $fetchedUserRecord['approval_name'];
+        $approvedPassword                     = $fetchedUserRecord['approval_password'];
+        $approvedFatherName                   = $fetchedUserRecord['approval_father_name'];
+        $approvedBatchDetails                 = $fetchedUserRecord['approval_batch_details'];
+        $approvedEmailCommunicationPreference = $fetchedUserRecord['approval_opted_email_communication'];
 
         // Inserts Approval User Record into Students Table
-        approveStudentRecord(db1: $db1, approvedEmail: $approvedEmail, approvedName: $approvedName, approvedPassword: $approvedPassword, approvedFatherName: $approvedFatherName, approvedBatchDetails: $approvedBatchDetails, db2: $db2);
+        approveStudentRecord(
+          db1: $db1,
+          approvedEmail: $approvedEmail,
+          approvedName: $approvedName,
+          approvedPassword: $approvedPassword,
+          approvedFatherName: $approvedFatherName,
+          approvedBatchDetails: $approvedBatchDetails,
+          hasOptedEmailCommunication: $approvedEmailCommunicationPreference,
+          db2: $db2
+        );
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');

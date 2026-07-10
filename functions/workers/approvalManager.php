@@ -53,18 +53,21 @@
    * @param mixed $approvedPassword
    * @param mixed $approvedFatherName
    * @param mixed $approvedBatchDetails
+   * @param bool $hasOptedEmailCommunication
    * @param PDO $db2
    * @return void
    */
-  function approveStudentRecord(PDO $db1, mixed $approvedEmail, mixed $approvedName, mixed $approvedPassword, mixed $approvedFatherName, mixed $approvedBatchDetails, PDO $db2): void {
+  function approveStudentRecord(PDO $db1, mixed $approvedEmail, mixed $approvedName, mixed $approvedPassword, mixed $approvedFatherName, mixed $approvedBatchDetails, bool $hasOptedEmailCommunication, PDO $db2): void {
     $maxAttemptsForApprovingUser = 3;
 
-    for ($currentAttemptForApprovingUser = 1; $currentAttemptForApprovingUser <= $maxAttemptsForApprovingUser; $currentAttemptForApprovingUser++) {
+    for ($currentAttemptForApprovingUser = 1;
+         $currentAttemptForApprovingUser <= $maxAttemptsForApprovingUser;
+         $currentAttemptForApprovingUser++) {
       try {
         $db1->beginTransaction();
 
         $STMT_insertStudentDetails = 'INSERT INTO student_details (student_email, student_name, student_password, student_father_name, student_batch_details)
-                                    VALUES (:student_email, :student_name, :student_password, :student_father_name, :student_batch_details)';
+                                                           VALUES (:student_email, :student_name, :student_password, :student_father_name, :student_batch_details)';
         $insertStudentDetails = $db1->prepare(query: $STMT_insertStudentDetails);
         $insertStudentDetails->bindValue(param: ':student_email', value: $approvedEmail);
         $insertStudentDetails->bindValue(param: ':student_name', value: $approvedName);
@@ -77,20 +80,21 @@
         $generatedUserCode = generateUserCode(userRole: 'student', id: $studentID);
 
         $STMT_updateStudentDetails = 'UPDATE student_details
-                                    SET student_usercode = :student_usercode
-                                    WHERE student_id = :student_id
-                                    LIMIT 1';
+                                      SET student_usercode = :student_usercode
+                                      WHERE student_id = :student_id
+                                      LIMIT 1';
         $updateStudentDetails = $db1->prepare(query: $STMT_updateStudentDetails);
         $updateStudentDetails->bindValue(param: ':student_usercode', value: $generatedUserCode);
         $updateStudentDetails->bindValue(param: ':student_id', value: $studentID, type: PDO::PARAM_INT);
         $updateStudentDetails->execute();
 
         $STMT_insertStudentConfigurations = 'INSERT INTO student_configurations (student_id, student_usercode, student_email, student_account_activation_status, student_has_updated_username, student_has_updated_account_profile, student_has_updated_password, student_has_opted_email_communication, student_malpractice_counter)
-                                           VALUES (:student_id, :student_usercode, :student_email, 1, 0, 0, 1, 1, 0)';
+                                                                         VALUES (:student_id, :student_usercode, :student_email, 1, 0, 0, 1, :student_has_opted_email_communication, 0)';
         $insertStudentConfigurations = $db1->prepare(query: $STMT_insertStudentConfigurations);
         $insertStudentConfigurations->bindValue(param: ':student_id', value: $studentID, type: PDO::PARAM_INT);
         $insertStudentConfigurations->bindValue(param: ':student_usercode', value: $generatedUserCode);
         $insertStudentConfigurations->bindValue(param: ':student_email', value: $approvedEmail);
+        $insertStudentConfigurations->bindValue(param: ':student_has_opted_email_communication', value: ($hasOptedEmailCommunication) ? 1 : 0, type: PDO::PARAM_INT);
         $insertStudentConfigurations->execute();
 
         $generatedCurrentTimestamp = getCurrentTimestamp();
@@ -106,8 +110,8 @@
         $insertStudentTimestamps->execute();
 
         $STMT_deleteApprovalRecord = 'DELETE FROM approval_users
-                                   WHERE approval_email = :approval_email
-                                   LIMIT 1';
+                                      WHERE approval_email = :approval_email
+                                      LIMIT 1';
         $deleteApprovalRecord = $db1->prepare(query: $STMT_deleteApprovalRecord);
         $deleteApprovalRecord->bindValue(param: ':approval_email', value: $approvedEmail);
         $deleteApprovalRecord->execute();

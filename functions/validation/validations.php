@@ -15,6 +15,9 @@
    */
   function validateEmailForRegistration(string $email): bool{
     $email = trim(string: $email);
+
+    if (strlen(string: $email) > 255) return false;
+
     if (!filter_var(value: $email, filter: FILTER_VALIDATE_EMAIL)) {
       return false;
     }
@@ -30,6 +33,8 @@
    * @return bool
    */
   function validateEmail(string $email): bool{
+    if (strlen(string: $email) > 255) return false;
+
     $email = trim(string: $email);
     if (!filter_var(value: $email, filter: FILTER_VALIDATE_EMAIL)) {
       return false;
@@ -43,9 +48,16 @@
    * @return bool
    */
   function validatePassword(string $password): bool {
-    return strlen(string: $password) >= 8
-      && preg_match(pattern: '/\d/', subject: $password)
-      && preg_match(pattern: '/[\W_]/', subject: $password);
+    if (strlen(string: $password) < 8) {
+      return false;
+    }
+    if (strlen(string: $password) > 255) {
+      return false;
+    }
+    if (!preg_match(pattern: '/\d/', subject: $password) || !preg_match(pattern: '/[\W_]/', subject: $password)) {
+      return false;
+    }
+    return true;
   }
 
   /**
@@ -68,6 +80,28 @@
     elseif (!preg_match(pattern: '/[0-9]/', subject: $username)) {
       return false;
     }
+    return true;
+  }
+
+  /**
+   * @param string|null $name
+   * @return bool
+   */
+  function validateName(?string $name): bool {
+    if ($name === null) {
+      return false;
+    }
+
+    $name = trim(string: $name);
+
+    if ((strlen(string: $name) < 3) || (strlen(string: $name) > 255)) {
+      return false;
+    }
+
+    if (!preg_match(pattern: '/^[a-zA-Z ]+$/', subject: $name)) {
+      return false;
+    }
+
     return true;
   }
 

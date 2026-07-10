@@ -11973,6 +11973,10 @@ fieldset:disabled .btn {
   font-size: .75rem !important
 }
 
+.fs-xs {
+  font-size: .8125rem !important;
+}
+
 .fs-sm {
   font-size: .9375rem !important
 }

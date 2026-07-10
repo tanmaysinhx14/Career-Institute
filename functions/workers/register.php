@@ -1,29 +1,5 @@
 <?php
   /**
-   * @param string $enteredEmail
-   * @param string $enteredNewPassword
-   * @param string $enteredConfirmPassword
-   * @param PDO $db2
-   * @param string $enteredBatch
-   * @param string $enteredName
-   * @param string $enteredFatherName
-   * @return bool
-   */
-  function checkRegistrationFormFieldsValidation(string $enteredEmail, string $enteredNewPassword, string $enteredConfirmPassword, PDO $db2, string $enteredBatch, string $enteredName, string $enteredFatherName): bool {
-    return validateEmailForRegistration(email: $enteredEmail)
-              &&
-           validatePassword(password: $enteredNewPassword)
-              &&
-           validatePassword(password: $enteredConfirmPassword)
-              &&
-           checkForEquality(value1: $enteredNewPassword, value2: $enteredConfirmPassword, equalityType: 'strict')
-              &&
-           validateBatch(db2: $db2, batchToCheck: $enteredBatch)
-              &&
-           validateRequiredFormFields(fields: [$enteredName, $enteredFatherName]);
-  }
-
-  /**
    * @param PDO $db1
    * @param string $enteredEmail
    * @param PDO $db2
@@ -35,9 +11,7 @@
            !checkUserRecord(db1: $db1, tname: 'student_details', conditions: ['student_email' => $enteredEmail], db2: $db2);
   }
 
-  /**
-   * Insert a student registration approval request.
-   *
+  /** Insert a student registration approval request.
    * @param PDO $db1
    * @param PDO $db2
    * @param string $enteredEmail
@@ -46,28 +20,57 @@
    * @param string $enteredName
    * @param string $enteredFatherName
    * @param string $enteredBatch
+   * @param bool $optedForEmailCommunication
    * @param string $registrationIpAddress
    * @param string $approvalTimestamp
    * @return bool
    */
-  function logApprovalUser(PDO $db1, PDO $db2, string $enteredEmail, string $hashedPassword, string $generatedCode, string $enteredName, string $enteredFatherName, string $enteredBatch, string $registrationIpAddress, string $approvalTimestamp): bool {
+  function logApprovalUser(PDO $db1,
+                           PDO $db2,
+                           string $enteredEmail,
+                           string $hashedPassword,
+                           string $generatedCode,
+                           string $enteredName,
+                           string $enteredFatherName,
+                           string $enteredBatch,
+                           bool $optedForEmailCommunication,
+                           string $registrationIpAddress,
+                           string $approvalTimestamp): bool {
     $maxAttemptsForLoggingApprovalUser = 3;
 
-    for ($currentAttemptForLoggingApprovalUser = 1; $currentAttemptForLoggingApprovalUser <= $maxAttemptsForLoggingApprovalUser; $currentAttemptForLoggingApprovalUser++) {
+    for ($currentAttemptForLoggingApprovalUser = 1;
+         $currentAttemptForLoggingApprovalUser <= $maxAttemptsForLoggingApprovalUser;
+         $currentAttemptForLoggingApprovalUser++) {
       try {
-        $db1->beginTransaction();
+        $db1->beginTransaction(); // Transaction for controlled database-mail interaction.
 
-        $STMT_logApprovalUser = 'INSERT INTO approval_users
-                                  (approval_email, approval_password, approval_code, approval_name, approval_father_name, approval_batch_details, approval_IP_address, approval_timestamp)
-                                VALUES
-                                  (:approval_email, :approval_password, :approval_code, :approval_name, :approval_father_name, :approval_batch_details, :approval_IP_address, :approval_timestamp)';
-        $logApprovalUser = $db1->prepare(query: $STMT_logApprovalUser);
+        $logApprovalUser = $db1->prepare(
+          query: 'INSERT INTO approval_users (approval_email, 
+                                              approval_password, 
+                                              approval_code, 
+                                              approval_name, 
+                                              approval_father_name, 
+                                              approval_batch_details, 
+                                              approval_opted_email_communication, 
+                                              approval_IP_address, 
+                                              approval_timestamp)
+                                      VALUES (:approval_email, 
+                                              :approval_password, 
+                                              :approval_code, 
+                                              :approval_name, 
+                                              :approval_father_name, 
+                                              :approval_batch_details, 
+                                              :approval_opted_email_communication, 
+                                              :approval_IP_address, 
+                                              :approval_timestamp)'
+        );
         $logApprovalUser->bindValue(param: ':approval_email', value: $enteredEmail);
         $logApprovalUser->bindValue(param: ':approval_password', value: $hashedPassword);
         $logApprovalUser->bindValue(param: ':approval_code', value: $generatedCode);
         $logApprovalUser->bindValue(param: ':approval_name', value: $enteredName);
         $logApprovalUser->bindValue(param: ':approval_father_name', value: $enteredFatherName);
         $logApprovalUser->bindValue(param: ':approval_batch_details', value: $enteredBatch);
+        $logApprovalUser->bindValue(param: ':approval_opted_email_communication', value: ($optedForEmailCommunication) ? 1 : 0, type: PDO::PARAM_INT);
         $logApprovalUser->bindValue(param: ':approval_IP_address', value: $registrationIpAddress);
         $logApprovalUser->bindValue(param: ':approval_timestamp', value: $approvalTimestamp);
         $logApprovalUser->execute();

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Jul 09, 2026 at 07:24 PM
+-- Generation Time: Jul 10, 2026 at 02:45 PM
 -- Server version: 11.8.8-MariaDB-log
 -- PHP Version: 7.2.34
 
@@ -92,13 +92,6 @@ CREATE TABLE `admin_devicedetails` (
   `admin_session_token_hash` char(64) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Dumping data for table `admin_devicedetails`
---
-
-INSERT INTO `admin_devicedetails` (`entry_id`, `admin_id`, `admin_usercode`, `admin_email`, `admin_IP_address`, `admin_browser`, `admin_browser_version`, `admin_platform`, `admin_device_type`, `admin_user_agent`, `admin_session_ID`, `admin_session_creation_timestamp`, `admin_session_expire_timestamp`, `admin_opted_for_remember_me`, `admin_last_activity_timestamp`, `admin_session_token_hash`) VALUES
-(2, 1, 'CI-AD20250001', 'careerinstitutepatna@gmail.com', '::1', 'Google Chrome', '150.0.0.0', 'Windows', 'Desktop', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36', '4VqJ8NzrwFA822uphWCo5vXTS4nlsbk6', '2026-07-09 23:12:53', '2026-07-16 23:12:53', 1, '2026-07-10 00:54:46', NULL);
-
 -- --------------------------------------------------------
 
 --
@@ -136,6 +129,7 @@ CREATE TABLE `approval_users` (
   `approval_name` varchar(255) NOT NULL,
   `approval_father_name` varchar(255) NOT NULL,
   `approval_batch_details` varchar(255) NOT NULL,
+  `approval_opted_email_communication` tinyint(1) DEFAULT 1,
   `approval_IP_address` varchar(45) NOT NULL,
   `approval_timestamp` varchar(255) NOT NULL DEFAULT '	01/01/2000 00:00:00	',
   `approval_rate_limiting_timestamp` datetime NOT NULL DEFAULT current_timestamp()
@@ -145,28 +139,28 @@ CREATE TABLE `approval_users` (
 -- Dumping data for table `approval_users`
 --
 
-INSERT INTO `approval_users` (`approval_id`, `approval_email`, `approval_password`, `approval_code`, `approval_name`, `approval_father_name`, `approval_batch_details`, `approval_IP_address`, `approval_timestamp`, `approval_rate_limiting_timestamp`) VALUES
-(2, 'aranyabarnawal@gmail.com', '$2y$10$y/8ldwN2YZeAc4CwwpFuf.wNHJ5NQH1jxyJ9nJm/5VhpBuGf4godu', '9MNOCC8U', 'Raunit kumar', 'Mukesh kumar', '9-CBSE-NULL', '152.58.189.237', '05/06/2026 18:49:21', '2026-06-05 13:19:21'),
-(3, 'Mayankbachhan345@gmail.com', '$2y$10$uZRVCn6QeiFDNJO7AlJcueXvEMytdvfQ3JKaLyODFWwVc8pIcYpYq', 'LCFEODXR', 'Mayank Bachhan ', 'Sudhir Kumar ', '10-CBSE-NULL', '157.35.42.35', '05/06/2026 18:56:06', '2026-06-05 13:26:06'),
-(4, 'ashishnoob2204@gmail.com', '$2y$10$qoL4.K9Om0xJawVAUTPsL.CNHEbda3GMab5FOD6LL2prKd1pR56LW', 'Y15IBG74', 'Ashish Raushan ', 'Rajnish Raushan ', '10-CBSE-NULL', '152.58.188.77', '05/06/2026 19:34:30', '2026-06-05 14:04:30'),
-(5, 'samarthsingh971@gmail.com', '$2y$10$LNvkO.5kxRcJpQp/g1Md6eDpmg.IgEsmiQcjnL7Wd8eYXskXMqTYG', '35MAC9TK', 'Samarth', 'Ajoy Kumar', '8-CBSE-NULL', '49.47.131.185', '05/06/2026 19:43:54', '2026-06-05 14:13:54'),
-(6, 'tulsi95466@gmail.com', '$2y$10$jdEUUXXmdJyXYnQvhm5ynu6BdX2TW41wAy3XPw.i795D9WM2G17Tu', '5ZGJLS7S', 'Supriya Kumari ', 'Tulsi thakur ', '11-BSEB-Science', '152.59.145.152', '05/06/2026 19:53:54', '2026-06-05 14:23:54'),
-(7, 'ankit241131@gmail.com', '$2y$10$xJQH5VGP7G2Xl1i/GPljYOi4KyQ/hkEhmZsNT6oXc3CIbGbpwqEn6', 'MHTUDWAU', 'Ankit kumar', 'Ajit kumar', '12-CBSE-Science', '152.56.135.120', '05/06/2026 20:18:46', '2026-06-05 14:48:46'),
-(8, 'solarnexus2711@gmail.com', '$2y$10$rGrutvJXwxKFWc41SQbbhe0/K8fYJE46giACsuhbVqD..4dQB4CtW', 'MZQ10NXS', 'Ankit kumar', 'Ajit kumar', '12-CBSE-Science', '152.56.135.0', '05/06/2026 20:24:31', '2026-06-05 14:54:31'),
-(9, 'kavyarai1707@gmail.com', '$2y$10$4pCKJRabarcANOOrC5imde1Gr86/kcKgq6jQumBoKwwO0MWFSnw5W', '1CO38C5S', 'Kavya Kumari ', 'Vinay Kumar ', '10-CBSE-NULL', '152.58.132.168', '05/06/2026 21:20:35', '2026-06-05 15:50:35'),
-(10, 'agsabhishek5u@gmail.com', '$2y$10$obocYlPWpnLv/.KMcWarj.D4LdjrID3tZQKz4B3gPReiL8h2XM3Ou', 'O4N6AWK8', 'Abhishek Kumar ', 'Arun Kumar ', '10-CBSE-NULL', '152.59.170.183', '06/06/2026 10:46:46', '2026-06-06 05:16:46'),
-(11, 'rajm790790@gmail.com', '$2y$10$xQzpiyyBQTTWFBjJvVLD0OcQ1EBsQetQY6qVvxohCTT4iKJyfCPj2', 'KRG0SX9O', 'Mohit kumar ', 'Pankaj Kumar ', '9-CBSE-NULL', '157.35.61.14', '08/06/2026 21:27:34', '2026-06-08 15:57:34'),
-(12, 'rajm79076@gmail.com', '$2y$10$CKMGcI8/EO2JT6ZY/Zr9V.mxKsjM9HfKqawMxpCcluiGMgQIOdqoq', 'RL7KG5UP', 'Mohit Kumar ', 'Pankaj Kumar ', '9-CBSE-NULL', '157.35.61.14', '08/06/2026 21:28:54', '2026-06-08 15:58:54'),
-(14, 'amitanand75008@gmail.com', '$2y$10$GQIiHzUGgU1i3NY5VCE4geD3k1wBhBbl56nkYojaeZDDIq6prFIWa', 'ZS6MKFKC', 'Amit Anand', 'Manoj Kumar', '11-BSEB-Science', '157.42.224.0', '2026-06-18 21:59:46', '2026-06-18 16:29:46'),
-(15, 'ka0467593@gmail.com', '$2y$10$kH/DXXyRJz0kaWlpEQMO7eU3hAmyaomynGAKjju5aM37UHYUl20IC', 'X1IRY6FR', 'Shahin parveen', 'Khurshid alam', '9-CBSE-NULL', '223.235.97.41', '2026-06-18 22:02:04', '2026-06-18 16:32:04'),
-(16, 'rajeetsharmq@gmail.com', '$2y$10$NONMawvFo7gbGJIUNW4LeO2bWtIa7gx1vd4Qi/QetLgVI7f0Tda.m', '786JYZJX', 'Aabha sharma', 'Arvind sharma', '10-CBSE-NULL', '152.58.135.101', '2026-06-18 22:02:17', '2026-06-18 16:32:17'),
-(17, 'adityakumar0op9@gmail.com', '$2y$10$VE3ZRVIYOq/oHrWJyob6mOITHAf0ErU78DxuGpLPuk28kI58A5tiy', 'PX2IW8JE', 'Aditya Singh', 'Ajay Kumar', '10-CBSE-NULL', '223.181.28.70', '2026-06-18 22:05:50', '2026-06-18 16:35:50'),
-(18, 'blacksagexgamer777@gmail.com', '$2y$10$Pa.mDxgDr4a3u8rsnMCxwOatm.hN.HnESkwYJ/vDvtK8XfTq0gNPC', 'QWB6SPX8', 'Aaryan kumar', 'Amit ranjan patel', '10-CBSE-NULL', '152.59.146.26', '2026-06-19 13:00:38', '2026-06-19 07:30:38'),
-(19, 'amiy93805@gmail.com', '$2y$10$9z074M2YJkQN1Wgdgjp49eeWTuLYJ.4zCsTw.WBW4sayIN3HDO9KK', 'X2A4J3VC', 'Amit', 'Manoj Kumar', '11-BSEB-Science', '157.42.207.235', '2026-06-19 13:46:19', '2026-06-19 08:16:19'),
-(20, 'n3936160@gmail.com', '$2y$10$0RJn1hLZgic22k9Tw2hm9unmyQPzk7C3ivhYGMZEX6FH3pCYEWTna', 'PQ2BQQBO', 'Mayank Bachhan', 'Sudhir Kumar', '10-CBSE-NULL', '157.35.60.125', '2026-06-19 14:26:28', '2026-06-19 08:56:28'),
-(21, 'chiragraj355@gmail.com', '$2y$10$77wIoFPOlTd8T0rB6FqosOZpAVC6VQbhfllvD6bTwlBGNJyJiUJP6', 'XEPMF8AZ', 'Chirag raj', 'Rakesh Kumar', '12-BSEB-Science', '2401:4900:b550:f147:a3dd:4013:3a1f:86c4', '2026-06-19 21:58:10', '2026-06-19 16:28:10'),
-(22, 'ramesh070220@gmail.com', '$2y$10$2W2/gD9J2pbhMiICBy58Ee1tew17dH/vUMcJVqgtfBaoRCpnccxme', '1NH2B0FW', 'RAMESH', 'MOOL CHANDRA', '', '42.107.217.148', '2026-07-04 14:50:34', '2026-07-04 09:20:34'),
-(23, 'rameshtyagi070220@gmail.com', '$2y$10$jtEHz0QjnHXYvRUTLfAG9eXyruwE.zyvAYQnatkfwjij3yeI3Lr.i', 'G6HOMI51', 'RAMESH', 'MOOL CHANDRA', '', '42.107.217.148', '2026-07-04 14:56:31', '2026-07-04 09:26:31');
+INSERT INTO `approval_users` (`approval_id`, `approval_email`, `approval_password`, `approval_code`, `approval_name`, `approval_father_name`, `approval_batch_details`, `approval_opted_email_communication`, `approval_IP_address`, `approval_timestamp`, `approval_rate_limiting_timestamp`) VALUES
+(2, 'aranyabarnawal@gmail.com', '$2y$10$y/8ldwN2YZeAc4CwwpFuf.wNHJ5NQH1jxyJ9nJm/5VhpBuGf4godu', '9MNOCC8U', 'Raunit kumar', 'Mukesh kumar', '9-CBSE-NULL', 1, '152.58.189.237', '05/06/2026 18:49:21', '2026-06-05 13:19:21'),
+(3, 'Mayankbachhan345@gmail.com', '$2y$10$uZRVCn6QeiFDNJO7AlJcueXvEMytdvfQ3JKaLyODFWwVc8pIcYpYq', 'LCFEODXR', 'Mayank Bachhan ', 'Sudhir Kumar ', '10-CBSE-NULL', 1, '157.35.42.35', '05/06/2026 18:56:06', '2026-06-05 13:26:06'),
+(4, 'ashishnoob2204@gmail.com', '$2y$10$qoL4.K9Om0xJawVAUTPsL.CNHEbda3GMab5FOD6LL2prKd1pR56LW', 'Y15IBG74', 'Ashish Raushan ', 'Rajnish Raushan ', '10-CBSE-NULL', 1, '152.58.188.77', '05/06/2026 19:34:30', '2026-06-05 14:04:30'),
+(5, 'samarthsingh971@gmail.com', '$2y$10$LNvkO.5kxRcJpQp/g1Md6eDpmg.IgEsmiQcjnL7Wd8eYXskXMqTYG', '35MAC9TK', 'Samarth', 'Ajoy Kumar', '8-CBSE-NULL', 1, '49.47.131.185', '05/06/2026 19:43:54', '2026-06-05 14:13:54'),
+(6, 'tulsi95466@gmail.com', '$2y$10$jdEUUXXmdJyXYnQvhm5ynu6BdX2TW41wAy3XPw.i795D9WM2G17Tu', '5ZGJLS7S', 'Supriya Kumari ', 'Tulsi thakur ', '11-BSEB-Science', 1, '152.59.145.152', '05/06/2026 19:53:54', '2026-06-05 14:23:54'),
+(7, 'ankit241131@gmail.com', '$2y$10$xJQH5VGP7G2Xl1i/GPljYOi4KyQ/hkEhmZsNT6oXc3CIbGbpwqEn6', 'MHTUDWAU', 'Ankit kumar', 'Ajit kumar', '12-CBSE-Science', 1, '152.56.135.120', '05/06/2026 20:18:46', '2026-06-05 14:48:46'),
+(8, 'solarnexus2711@gmail.com', '$2y$10$rGrutvJXwxKFWc41SQbbhe0/K8fYJE46giACsuhbVqD..4dQB4CtW', 'MZQ10NXS', 'Ankit kumar', 'Ajit kumar', '12-CBSE-Science', 1, '152.56.135.0', '05/06/2026 20:24:31', '2026-06-05 14:54:31'),
+(9, 'kavyarai1707@gmail.com', '$2y$10$4pCKJRabarcANOOrC5imde1Gr86/kcKgq6jQumBoKwwO0MWFSnw5W', '1CO38C5S', 'Kavya Kumari ', 'Vinay Kumar ', '10-CBSE-NULL', 1, '152.58.132.168', '05/06/2026 21:20:35', '2026-06-05 15:50:35'),
+(10, 'agsabhishek5u@gmail.com', '$2y$10$obocYlPWpnLv/.KMcWarj.D4LdjrID3tZQKz4B3gPReiL8h2XM3Ou', 'O4N6AWK8', 'Abhishek Kumar ', 'Arun Kumar ', '10-CBSE-NULL', 1, '152.59.170.183', '06/06/2026 10:46:46', '2026-06-06 05:16:46'),
+(11, 'rajm790790@gmail.com', '$2y$10$xQzpiyyBQTTWFBjJvVLD0OcQ1EBsQetQY6qVvxohCTT4iKJyfCPj2', 'KRG0SX9O', 'Mohit kumar ', 'Pankaj Kumar ', '9-CBSE-NULL', 1, '157.35.61.14', '08/06/2026 21:27:34', '2026-06-08 15:57:34'),
+(12, 'rajm79076@gmail.com', '$2y$10$CKMGcI8/EO2JT6ZY/Zr9V.mxKsjM9HfKqawMxpCcluiGMgQIOdqoq', 'RL7KG5UP', 'Mohit Kumar ', 'Pankaj Kumar ', '9-CBSE-NULL', 1, '157.35.61.14', '08/06/2026 21:28:54', '2026-06-08 15:58:54'),
+(14, 'amitanand75008@gmail.com', '$2y$10$GQIiHzUGgU1i3NY5VCE4geD3k1wBhBbl56nkYojaeZDDIq6prFIWa', 'ZS6MKFKC', 'Amit Anand', 'Manoj Kumar', '11-BSEB-Science', 1, '157.42.224.0', '2026-06-18 21:59:46', '2026-06-18 16:29:46'),
+(15, 'ka0467593@gmail.com', '$2y$10$kH/DXXyRJz0kaWlpEQMO7eU3hAmyaomynGAKjju5aM37UHYUl20IC', 'X1IRY6FR', 'Shahin parveen', 'Khurshid alam', '9-CBSE-NULL', 1, '223.235.97.41', '2026-06-18 22:02:04', '2026-06-18 16:32:04'),
+(16, 'rajeetsharmq@gmail.com', '$2y$10$NONMawvFo7gbGJIUNW4LeO2bWtIa7gx1vd4Qi/QetLgVI7f0Tda.m', '786JYZJX', 'Aabha sharma', 'Arvind sharma', '10-CBSE-NULL', 1, '152.58.135.101', '2026-06-18 22:02:17', '2026-06-18 16:32:17'),
+(17, 'adityakumar0op9@gmail.com', '$2y$10$VE3ZRVIYOq/oHrWJyob6mOITHAf0ErU78DxuGpLPuk28kI58A5tiy', 'PX2IW8JE', 'Aditya Singh', 'Ajay Kumar', '10-CBSE-NULL', 1, '223.181.28.70', '2026-06-18 22:05:50', '2026-06-18 16:35:50'),
+(18, 'blacksagexgamer777@gmail.com', '$2y$10$Pa.mDxgDr4a3u8rsnMCxwOatm.hN.HnESkwYJ/vDvtK8XfTq0gNPC', 'QWB6SPX8', 'Aaryan kumar', 'Amit ranjan patel', '10-CBSE-NULL', 1, '152.59.146.26', '2026-06-19 13:00:38', '2026-06-19 07:30:38'),
+(19, 'amiy93805@gmail.com', '$2y$10$9z074M2YJkQN1Wgdgjp49eeWTuLYJ.4zCsTw.WBW4sayIN3HDO9KK', 'X2A4J3VC', 'Amit', 'Manoj Kumar', '11-BSEB-Science', 1, '157.42.207.235', '2026-06-19 13:46:19', '2026-06-19 08:16:19'),
+(20, 'n3936160@gmail.com', '$2y$10$0RJn1hLZgic22k9Tw2hm9unmyQPzk7C3ivhYGMZEX6FH3pCYEWTna', 'PQ2BQQBO', 'Mayank Bachhan', 'Sudhir Kumar', '10-CBSE-NULL', 1, '157.35.60.125', '2026-06-19 14:26:28', '2026-06-19 08:56:28'),
+(21, 'chiragraj355@gmail.com', '$2y$10$77wIoFPOlTd8T0rB6FqosOZpAVC6VQbhfllvD6bTwlBGNJyJiUJP6', 'XEPMF8AZ', 'Chirag raj', 'Rakesh Kumar', '12-BSEB-Science', 1, '2401:4900:b550:f147:a3dd:4013:3a1f:86c4', '2026-06-19 21:58:10', '2026-06-19 16:28:10'),
+(22, 'ramesh070220@gmail.com', '$2y$10$2W2/gD9J2pbhMiICBy58Ee1tew17dH/vUMcJVqgtfBaoRCpnccxme', '1NH2B0FW', 'RAMESH', 'MOOL CHANDRA', '', 1, '42.107.217.148', '2026-07-04 14:50:34', '2026-07-04 09:20:34'),
+(23, 'rameshtyagi070220@gmail.com', '$2y$10$jtEHz0QjnHXYvRUTLfAG9eXyruwE.zyvAYQnatkfwjij3yeI3Lr.i', 'G6HOMI51', 'RAMESH', 'MOOL CHANDRA', '', 1, '42.107.217.148', '2026-07-04 14:56:31', '2026-07-04 09:26:31');
 
 -- --------------------------------------------------------
 
@@ -201,6 +195,13 @@ CREATE TABLE `faculty_configurations` (
   `faculty_has_opted_email_communication` tinyint(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `faculty_configurations`
+--
+
+INSERT INTO `faculty_configurations` (`faculty_id`, `faculty_usercode`, `faculty_email`, `faculty_account_activation_status`, `faculty_batch_subject_map`, `faculty_has_updated_username`, `faculty_has_updated_account_profile`, `faculty_has_updated_password`, `faculty_has_opted_email_communication`) VALUES
+(1, 'CI-FC20260001', 'mail.tanmaysinha@gmail.com', 1, '[{\"batch\":\"12-CBSE-Science\",\"subject\":\"Physics\"},{\"batch\":\"12-CBSE-Science\",\"subject\":\"Chemistry\"},{\"batch\":\"12-CBSE-Science\",\"subject\":\"Mathematics\"}]', 0, 0, 0, 1);
+
 -- --------------------------------------------------------
 
 --
@@ -217,6 +218,13 @@ CREATE TABLE `faculty_details` (
   `faculty_reference_code` varchar(8) DEFAULT NULL,
   `faculty_bio` varchar(255) DEFAULT 'Hey, I''m using Career Institute''s App.'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `faculty_details`
+--
+
+INSERT INTO `faculty_details` (`faculty_id`, `faculty_usercode`, `faculty_email`, `faculty_username`, `faculty_name`, `faculty_password`, `faculty_reference_code`, `faculty_bio`) VALUES
+(1, 'CI-FC20260001', 'mail.tanmaysinha@gmail.com', NULL, 'Tanmay Sinha', '$2y$10$tprqA9Skjts0JalpoEAifeH5U480F2e7ZZ06SkgJmoQt5/V9mmvma', 'MAIFS869', 'Hey, I\'m using Career Institute\'s App.');
 
 -- --------------------------------------------------------
 
@@ -263,6 +271,13 @@ CREATE TABLE `faculty_timestamps` (
   `faculty_password_change_rate_limit_timestamp` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `faculty_timestamps`
+--
+
+INSERT INTO `faculty_timestamps` (`faculty_id`, `faculty_usercode`, `faculty_email`, `faculty_account_activation_timestamp`, `faculty_account_creation_timestamp`, `faculty_last_login_timestamp`, `faculty_profile_updating_timestamp`, `faculty_last_OTP_request_timestamp`, `faculty_last_email_request_timestamp`, `faculty_profile_rate_limit_timestamp`, `faculty_password_change_rate_limit_timestamp`) VALUES
+(1, 'CI-FC20260001', 'mail.tanmaysinha@gmail.com', '2000-01-01 00:00:00', '2026-07-10 00:57:07', '2000-01-01 00:00:00', '2000-01-01 00:00:00', '2000-01-01 00:00:00', '2000-01-01 00:00:00', NULL, NULL);
+
 -- --------------------------------------------------------
 
 --
@@ -305,7 +320,7 @@ CREATE TABLE `student_details` (
   `student_guardian_name` varchar(255) DEFAULT NULL,
   `student_batch_details` varchar(255) DEFAULT NULL,
   `student_school_name` varchar(255) DEFAULT NULL,
-  `student_bio` varchar(255) NOT NULL DEFAULT 'Hey! I''m a student of Career Institute.'
+  `student_bio` varchar(255) DEFAULT 'Hey! I''m a student of Career Institute.'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -555,7 +570,7 @@ ALTER TABLE `enquiry_details`
 -- AUTO_INCREMENT for table `faculty_details`
 --
 ALTER TABLE `faculty_details`
-  MODIFY `faculty_id` int(10) NOT NULL AUTO_INCREMENT;
+  MODIFY `faculty_id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `faculty_devicedetails`
