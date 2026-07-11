@@ -10,7 +10,7 @@
 ?>
 
 <?php
-  switch ($currentUserRole) {
+  switch ($_SESSION['role']) {
     case 'faculty':
       $isFaculty = true;
       $isAdmin = false;
@@ -33,7 +33,7 @@
   $assignedPairs = [];
 
   if ($isFaculty) {
-    $assignedPairs = getAssignedPairs(db1: $db1, currentUsercode: $currentUsercode, activeBatches: $activeBatches, activeSubjects: $activeSubjects, db2: $db2);
+    $assignedPairs = getAssignedPairs(db1: $db1, currentUsercode: $_SESSION['usercode'], activeBatches: $activeBatches, activeSubjects: $activeSubjects, db2: $db2);
   }
 ?>
 
@@ -44,12 +44,14 @@
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
 
-      $submittedBatch = normalizeInput(value: $_POST['batch_code'] ?? '');
-      $submittedSubject = normalizeInput(value: $_POST['subject'] ?? '');
-      $chapter = normalizeInput(value: $_POST['chapter'] ?? '');
-      $topic = normalizeInput(value: $_POST['topic'] ?? '');
-      $description = normalizeInput(value: $_POST['description'] ?? '');
+      // normalizeInput() actively trims and truncates either first 'n' characters of input if maxlength attribute is explicitly mentioned or 255 characters if not mentioned.
+      $submittedBatch   = normalizeInput(value: $_POST['batch_code']  ?? '');
+      $submittedSubject = normalizeInput(value: $_POST['subject']     ?? '');
+      $chapter          = normalizeInput(value: $_POST['chapter']     ?? '');
+      $topic            = normalizeInput(value: $_POST['topic']       ?? '');
+      $description      = normalizeInput(value: $_POST['description'] ?? '', maxLength: 1000);
 
+      $isValidDCREntry = true;
       $pairValid = false;
       foreach ($assignedPairs as $pair) {
         if ($pair['batch'] === $submittedBatch && $pair['subject'] === $submittedSubject) {
@@ -60,19 +62,32 @@
 
       if (!$pairValid) {
         setToast(message: 'Invalid batch-subject pair. Submit only for your assigned batches.', type: 'danger');
+        $isValidDCREntry = false;
       }
-      elseif (strlen(string: trim(string: $chapter)) < 2) {
+
+      if ($isValidDCREntry && !validateDCRFields(string: $chapter)) {
         setToast(message: 'Chapter name must be at least 2 characters.', type: 'danger');
+        $isValidDCREntry = false;
       }
-      elseif (strlen(string: trim(string: $topic)) < 2) {
+
+      if ($isValidDCREntry && !validateDCRFields(string: $topic)) {
         setToast(message: 'Topic name must be at least 2 characters.', type: 'danger');
+        $isValidDCREntry = false;
       }
-      else {
+
+      // Description is optional field
+      if ($isValidDCREntry && !empty($description) && !validateDCRDescriptionFields(string: $description)) {
+        setToast(message: 'Description contains invalid characters or exceeds 1000 characters.', type: 'danger');
+        $isValidDCREntry = false;
+      }
+
+      if ($isValidDCREntry) {
         $wordCount = $description ? str_word_count(string: trim(string: $description)) : 0;
+
         $descValue = trim(string: $description) ?: null;
 
         // Inserts Daily Class Records
-        insertDailyClassRecord(db2: $db2, currentUsercode: $currentUsercode, submittedBatch: $submittedBatch, submittedSubject: $submittedSubject, chapter: $chapter, topic: $topic, descValue: $descValue, wordCount: $wordCount);
+        insertDailyClassRecord(db2: $db2, currentUsercode: $_SESSION['usercode'], submittedBatch: $submittedBatch, submittedSubject: $submittedSubject, chapter: $chapter, topic: $topic, descValue: $descValue, wordCount: $wordCount);
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
@@ -93,7 +108,7 @@
       }
       else {
         // Deletes Class Records based on Admin and Faculty permissions.
-        deleteDailyClassRecord(db2: $db2, isAdmin: $isAdmin, isFaculty: $isFaculty, deleteId: $deleteId, currentUsercode: $currentUsercode);
+        deleteDailyClassRecord(db2: $db2, isAdmin: $isAdmin, isFaculty: $isFaculty, deleteId: $deleteId, currentUsercode: $_SESSION['usercode']);
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
@@ -118,7 +133,7 @@
         setToast(message: 'Invalid faculty or date range.', type: 'danger');
       }
       else {
-        markClassRecordsAsPaid(db2: $db2, payFacUc: $payFacUc, payFrom: $payFrom, payTo: $payTo, payNotes: $payNotes, currentUsercode: $currentUsercode);
+        markClassRecordsAsPaid(db2: $db2, payFacUc: $payFacUc, payFrom: $payFrom, payTo: $payTo, payNotes: $payNotes, currentUsercode: $_SESSION['usercode']);
       }
 
       header(header: 'Location: ./?pay_uc=' . urlencode(string: $payFacUc) . '&pay_from=' . urlencode(string: $payFrom) . '&pay_to=' . urlencode(string: $payTo) . '#paymentSection');
@@ -133,9 +148,9 @@
   $facultyDCRStats = ['total_classes' => 0, 'active_batches' => 0, 'total_chapters' => 0, 'teaching_days' => 0];
 
   if ($isFaculty) {
-    $facultyDailyClassRecords = fetchFacultyClassRecords(db2: $db2, currentUsercode: $currentUsercode);
+    $facultyDailyClassRecords = fetchFacultyClassRecords(db2: $db2, currentUsercode: $_SESSION['usercode']);
 
-    $facultyDCRStats = fetchFacultyDCRStats(db2: $db2, currentUsercode: $currentUsercode, facultyDCRStats: $facultyDCRStats);
+    $facultyDCRStats = fetchFacultyDCRStats(db2: $db2, currentUsercode: $_SESSION['usercode'], facultyDCRStats: $facultyDCRStats);
 
     // Daily Class Records: Faculty Chart Data
     $fChartSubject = [];
@@ -553,70 +568,109 @@
                     <?php else: ?>
                       <div class="d-flex flex-column flex-sm-row flex-lg-column justify-content-start align-items-start gap-3">
                         <!-- Batch + Subject Pair -->
-                        <div class="form-group col-12 col-sm-6 col-lg-12 mb-0">
-                          <label class="form-label fw-semibold fs-sm mb-1" for="pair_select">Batch & Subject</label>
-                          <select class="form-select" id="pair_select" required>
-                            <option value="">Select batch and subject…</option>
-                            <?php foreach ($assignedPairs as $pair): ?>
-                              <option value="<?php echo escapeOutput(value: $pair['batch']); ?>||<?php echo escapeOutput(value: $pair['subject']); ?>">
-                                <?php echo escapeOutput(value: dcrFormatBatchLabel(code: $pair['batch'])); ?>
-                                — <?php echo escapeOutput(value: $pair['subject']); ?>
-                              </option>
-                            <?php endforeach; ?>
-                          </select>
+                        <div class="col-12 col-sm-6 col-lg-12 mb-3">
+                          <div class="form-floating">
+                            <select class="form-select <?php echo $chapterBatchValidationStatus ?? ''; ?>"
+                                    id="pair_select"
+                                    required>
+                              <option value="" selected disabled></option>
+                              <?php foreach ($assignedPairs as $pair): ?>
+                                <option value="<?php echo escapeOutput(value: $pair['batch']); ?>||<?php echo escapeOutput(value: $pair['subject']); ?>">
+                                  <?php echo escapeOutput(value: dcrFormatBatchLabel(code: $pair['batch'])); ?>
+                                  — <?php echo escapeOutput(value: $pair['subject']); ?>
+                                </option>
+                              <?php endforeach; ?>
+                            </select>
+                            <label for="pair_select">
+                              Batch & Subject
+                              <span class="text-danger">*</span>
+                            </label class="form-label fw-semibold fs-sm mb-1">
+                          </div>
+                          <div class="form-text fs-xs">
+                            <?= $chapterBatchHelpText ?? 'Select your batch and subject details.'; ?>
+                          </div>
+
                           <!-- Hidden fields populated by JS on pair change -->
                           <input type="hidden" name="batch_code" id="batch_code_input">
                           <input type="hidden" name="subject" id="subject_input">
                         </div>
 
                         <!-- Chapter (datalist — allows new entries) -->
-                        <div class="form-group col-12 col-sm-6 col-lg-12 mb-0">
-                          <label class="form-label fw-semibold fs-sm mb-1" for="chapter_input">Chapter</label>
-                          <input
-                            class="form-control"
-                            type="text"
-                            id="chapter_input"
-                            name="chapter"
-                            list="chapter_datalist"
-                            placeholder="Enter or select chapter…"
-                            autocomplete="off"
-                            required/>
-                          <datalist id="chapter_datalist"></datalist>
-                          <div class="form-text">Start typing — recent chapters will appear.</div>
+                        <div class="col-12 col-sm-6 col-lg-12 mb-3">
+                          <div class="form-floating">
+                            <input
+                              class="form-control <?php echo $chapterInputValidationStatus ?? ''; ?>"
+                              type="text"
+                              id="chapter_input"
+                              name="chapter"
+                              list="chapter_datalist"
+                              placeholder="Enter or select chapter…"
+                              autocomplete="off"
+                              minlength="2"
+                              maxlength="255"
+                              pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{2,255}$"
+                              title="Must be 2-255 characters long. Only alphanumeric and basic punctuation allowed."
+                              required/>
+                            <datalist id="chapter_datalist"></datalist>
+                            <label for="chapter_input">
+                              Chapter
+                              <span class="text-danger">*</span>
+                            </label>
+                          </div>
+
+                          <div class="form-text fs-xs">
+                            <?= $chapterInputHelpText ?? 'Start typing — recent chapters will appear.' ?>
+                          </div>
                         </div>
                       </div>
 
                       <!-- Topic (datalist — depends on chapter) -->
-                      <div class="form-group">
-                        <label class="form-label fw-semibold fs-sm mb-1" for="topic_input">Topic</label>
-                        <input
-                          class="form-control"
-                          type="text"
-                          id="topic_input"
-                          name="topic"
-                          list="topic_datalist"
-                          placeholder="Enter or select topic…"
-                          autocomplete="off"
-                          required/>
-                        <datalist id="topic_datalist"></datalist>
-                        <div class="form-text">Topics from the same chapter will appear after you fill in Chapter.</div>
+                      <div class="form-group mb-3">
+                        <div class="form-floating">
+                          <input
+                            class="form-control <?php echo $chapterTopicValidationStatus ?? ''; ?>"
+                            type="text"
+                            id="topic_input"
+                            name="topic"
+                            list="topic_datalist"
+                            placeholder="Enter or select topic…"
+                            autocomplete="off"
+                            minlength="2"
+                            maxlength="255"
+                            pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{2,255}$"
+                            title="Must be 2-255 characters long. Only alphanumeric and basic punctuation allowed."
+                            required/>
+                          <datalist id="topic_datalist"></datalist>
+                          <label for="topic_input">
+                            Topic
+                            <span class="text-danger">*</span>
+                          </label>
+                        </div>
+
+                        <div class="form-text fs-xs">
+                          <?= $chapterTopicHelpText ?? 'Topics from the same chapter will appear after you fill in Chapter.'; ?></div>
                       </div>
 
                       <!-- Description -->
                       <div class="form-group">
-                        <label class="form-label fw-semibold fs-sm mb-1" for="description_input">
-                          Class Description
-                          <span class="text-body-tertiary fw-normal">(optional)</span>
-                        </label>
-                        <textarea
-                          class="form-control"
-                          id="description_input"
-                          name="description"
-                          rows="4"
-                          maxlength="3000"
-                          placeholder="Briefly describe what was covered, key points discussed, homework assigned…"></textarea>
+                        <div class="form-floating">
+                          <textarea
+                            class="form-control <?php echo $chapterDescriptionValidationStatus ?? ''; ?>"
+                            id="description_input"
+                            name="description"
+                            style="height: 120px;"
+                            maxlength="1000"
+                            placeholder="Briefly describe what was covered, key points discussed, homework assigned…"></textarea>
+                          <label for="description_input">
+                            Class Description
+                            <span class="badge badge-sm px-2 py-1 ms-1 bg-primary-desat rounded-pill fs-xs">Optional</span>
+                          </label>
+                        </div>
+
                         <div class="d-flex justify-content-between mt-1">
-                          <div class="form-text">Detailed descriptions improve your quality score.</div>
+                          <div class="form-text fs-xs">
+                            <?= $chapterDescriptionHelpText ?? 'Detailed descriptions improve your quality score.'; ?>
+                          </div>
                           <div class="text-body-tertiary" id="wordCounter">0 words</div>
                         </div>
                       </div>

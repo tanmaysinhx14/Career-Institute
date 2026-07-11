@@ -111,7 +111,7 @@
 
           $db1->commit();
 
-          $newCounterValue = max(value:0, values: (int) $candidate['student_malpractice_counter'] - 1);
+          $newCounterValue = max(0, (int) $candidate['student_malpractice_counter'] - 1);
 
           if ($db2 instanceof PDO) {
             logMalpracticeEvent(

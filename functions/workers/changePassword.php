@@ -66,7 +66,7 @@
       'email' => $email,
       'known_identity' => $knownIdentity,
       'otp_hash' => password_hash(password: (string)$otp, algo: PASSWORD_DEFAULT),
-      'otp_expires_at' => time() + max(value: 120, values: $ttlSeconds),
+      'otp_expires_at' => time() + max(120, $ttlSeconds),
       'attempts' => 0,
       'max_attempts' => 5,
       'verified' => false,
@@ -127,8 +127,9 @@
    */
   function proceedToVerifyOTPStage(PDO $db2, array $resetIdentity, int $generatedOTP, PDO $db1, mixed $userRole, ?string $currentTimestamp, string $passwordResetRequestRateLimitKey, string $passwordResetRequestRateLimitIdentity): void {
     $maxAttemptsForSendingPasswordChangeEmail = 3;
-
-    for ($currentAttemptForSendingPasswordChangeEmail = 1; $currentAttemptForSendingPasswordChangeEmail <= $maxAttemptsForSendingPasswordChangeEmail; $currentAttemptForSendingPasswordChangeEmail++) {
+    for ($currentAttemptForSendingPasswordChangeEmail = 1;
+         $currentAttemptForSendingPasswordChangeEmail <= $maxAttemptsForSendingPasswordChangeEmail;
+         $currentAttemptForSendingPasswordChangeEmail++) {
       try {
         $isPasswordResetOTPEmailQueued = queuePasswordResetOTPEmail(db2: $db2, usercode: $resetIdentity['usercode'], email: $resetIdentity['email'], otp: $generatedOTP);
 
@@ -188,24 +189,25 @@
    */
   function updateUserPassword(PDO $db1, PDO $db2, array $roleMap, array $resetIdentity, string $hashedPassword, array $passwordResetChallenge, string $passwordResetVerifyRateLimitKey): void {
     $maxAttemptsForUpdatingUserPassword = 3;
-
-    for ($currentAttemptForUpdatingUserPassword = 1; $currentAttemptForUpdatingUserPassword <= $maxAttemptsForUpdatingUserPassword; $currentAttemptForUpdatingUserPassword++) {
+    for ($currentAttemptForUpdatingUserPassword = 1;
+         $currentAttemptForUpdatingUserPassword <= $maxAttemptsForUpdatingUserPassword;
+         $currentAttemptForUpdatingUserPassword++) {
       try {
         $db1->beginTransaction();
 
         $STMT_updateUserPassword = "UPDATE {$roleMap['details_table']}
-                                  SET {$roleMap['password_column']} = :updatedPassword
-                                  WHERE {$roleMap['usercode_column']} = :usercode
-                                  LIMIT 1";
+                                    SET {$roleMap['password_column']} = :updatedPassword
+                                    WHERE {$roleMap['usercode_column']} = :usercode
+                                    LIMIT 1";
         $updateUserPassword = $db1->prepare(query: $STMT_updateUserPassword);
         $updateUserPassword->bindValue(param: ':updatedPassword', value: $hashedPassword);
         $updateUserPassword->bindValue(param: ':usercode', value: $resetIdentity['usercode']);
         $updateUserPassword->execute();
 
         $STMT_updatePasswordFlag = "UPDATE {$roleMap['config_table']}
-                                  SET {$roleMap['password_updated_column']} = 1
-                                  WHERE {$roleMap['usercode_column']} = :usercode
-                                  LIMIT 1";
+                                    SET {$roleMap['password_updated_column']} = 1
+                                    WHERE {$roleMap['usercode_column']} = :usercode
+                                    LIMIT 1";
         $updatePasswordFlag = $db1->prepare(query: $STMT_updatePasswordFlag);
         $updatePasswordFlag->bindValue(param: ':usercode', value: $resetIdentity['usercode']);
         $updatePasswordFlag->execute();

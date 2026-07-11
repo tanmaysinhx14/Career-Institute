@@ -1,4 +1,4 @@
-<?php // Bootstrapper + Page Worker Integration
+<?php /** @noinspection PhpLoopNeverIteratesInspection */ // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
   $bootstrapData = bootstrapAccounts(
@@ -312,7 +312,7 @@
             <div class="form-group mb-5">
               <label class="visually-hidden" for="email">Email Address</label>
               <input
-                class="form-control <?= $emailValidationStatus ?? null ?>"
+                class="form-control <?= $emailValidationStatus ?? '' ?>"
                 id="email"
                 type="email"
                 name="email"
@@ -329,7 +329,7 @@
               <label class="visually-hidden" for="password">Password</label>
               <div class="position-relative">
                 <input
-                  class="form-control <?= $passwordValidationStatus ?? null ?>"
+                  class="form-control <?= $passwordValidationStatus ?? '' ?>"
                   id="password"
                   type="password"
                   name="password"

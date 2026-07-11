@@ -48,12 +48,17 @@
    * @return bool
    */
   function validatePassword(string $password): bool {
-    if (strlen(string: $password) < 8) {
+    if (strlen(string: $password) < 8 || strlen(string: $password) > 255) {
       return false;
     }
-    if (strlen(string: $password) > 255) {
+
+    # Reject Whitespaces
+    # User modified the client-side to enter whitespace into the password field
+    if (preg_match(pattern: '/\s/', subject: $password)) {
       return false;
     }
+
+    // At least one number and one symbol
     if (!preg_match(pattern: '/\d/', subject: $password) || !preg_match(pattern: '/[\W_]/', subject: $password)) {
       return false;
     }
@@ -148,5 +153,29 @@
         return false;
       }
     }
+    return true;
+  }
+
+  function validateDCRFields(string $string): bool { // DCR Chapter and Topic Field Validator
+    if (strlen(string: $string) < 2 || strlen(string: $string) > 255) {
+      return false;
+    }
+
+    if (!preg_match(pattern: '/^[a-zA-Z0-9 \-:,.&()\'!#\/?+]+$/', subject: $string)) {
+      return false;
+    }
+
+    return true;
+  }
+
+  function validateDCRDescriptionFields(string $string): bool { // DCR Description Field Validator
+    if (strlen(string: $string) > 1000) {
+      return false;
+    }
+
+    if (!preg_match(pattern: '/^[a-zA-Z0-9 \-:,.&()\'"!#\/?+\r\n]+$/', subject: $string)) {
+      return false;
+    }
+
     return true;
   }

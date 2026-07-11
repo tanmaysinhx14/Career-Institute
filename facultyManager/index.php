@@ -311,7 +311,7 @@
                   <div class="mb-3">
                     <label class="visually-hidden" for="faculty_name">Full Name</label>
                     <input
-                      class="form-control <?php echo $facultyNameValidationStatus ?? null; ?>"
+                      class="form-control <?php echo $facultyNameValidationStatus ?? ''; ?>"
                       id="faculty_name"
                       type="text"
                       name="faculty_name"
@@ -319,14 +319,14 @@
                       value="<?php echo escapeOutput(value: $_POST['faculty_name'] ?? ''); ?>"
                       required/>
                     <div class="form-text">
-                      <?php echo $facultyNameHelpText ?? 'Enter the faculty member\'s full name.'; ?>
+                      <?= $facultyNameHelpText ?? 'Enter the faculty member\'s full name.'; ?>
                     </div>
                   </div>
 
                   <div class="mb-0">
                     <label class="visually-hidden" for="faculty_email">Email Address</label>
                     <input
-                      class="form-control <?php echo $facultyEmailValidationStatus ?? null; ?>"
+                      class="form-control <?php echo $facultyEmailValidationStatus ?? ''; ?>"
                       id="faculty_email"
                       type="email"
                       name="faculty_email"
@@ -334,7 +334,7 @@
                       value="<?php echo escapeOutput(value: $_POST['faculty_email'] ?? ''); ?>"
                       required/>
                     <div class="form-text">
-                      <?php echo $facultyEmailHelpText ?? 'This will be used for login and communication.'; ?>
+                      <?= $facultyEmailHelpText ?? 'This will be used for login and communication.'; ?>
                     </div>
                   </div>
 

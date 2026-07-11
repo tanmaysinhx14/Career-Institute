@@ -87,6 +87,12 @@
         if (!checkLoginStatus(db1: $db1, db2: $db2)) {
           $enteredEmail = isset($_POST['email']) ? normalizeInput(value: $_POST['email']) : null;
           $requestedRole = isset($_POST['chosen_userRole']) ? normalizeInput(value: $_POST['chosen_userRole']) : null;
+
+          $allowedRoles = ['student', 'faculty', 'admin'];
+          if (!in_array(needle: $requestedRole, haystack: $allowedRoles, strict: true)) {
+            $requestedRole = null;
+          }
+
           $roleMap = getRoleDatabaseMap(userRole: (string)$requestedRole);
 
           $challengeRole = is_string(value: $requestedRole) ? $requestedRole : '';
@@ -222,7 +228,7 @@
         setToast(message: 'Too many incorrect OTP attempts. Please request a new OTP.', type: 'danger');
         redirectTo(url: './?stage=requestOTP');
       }
-      elseif (!is_numeric(value: $enteredOTP) || !password_verify(password: (string)$enteredOTP, hash: (string)($passwordResetChallenge['otp_hash'] ?? ''))) {
+      elseif (!preg_match(pattern: '/^\d{6}$/', subject: (string)$enteredOTP) || !password_verify(password: (string)$enteredOTP, hash: (string)($passwordResetChallenge['otp_hash'] ?? ''))) {
         $passwordResetChallenge['attempts'] = (int)($passwordResetChallenge['attempts'] ?? 0) + 1;
         storePasswordResetChallenge(challenge: $passwordResetChallenge);
         $retryAfter = registerDatabaseRateLimitFailure(
@@ -294,7 +300,8 @@
       // Ensure you use your actual database column key for the password hash here
       $currentPasswordHash = $resetIdentity['record'][$resetIdentity['role'].'_password'] ?? '';
 
-      if (!validatePassword(password: $updatedNewPassword) || !validatePassword(password: $updatedConfirmPassword)) {
+      // No need to validate both passwords. Validate first one and check equality against the second one.
+      if (!validatePassword(password: $updatedNewPassword)) {
         setToast(message: 'Password does not meet the required criteria. Please try again.', type: 'danger');
         $newPasswordValidationStatus = 'is-invalid';
         $newPasswordHelpText = buildFieldError(message: 'Incorrect Password Entered!');
@@ -304,6 +311,7 @@
         $confirmPasswordValidationStatus = 'is-invalid';
         $confirmPasswordHelpText = buildFieldError(message: 'Passwords do not match. Please re-enter the same password.');
       }
+      // Old Password and New Password are same.
       elseif (password_verify(password: $updatedNewPassword, hash: $currentPasswordHash)) {
         setToast(message: 'New password cannot be the same as the current password.', type: 'danger');
         $newPasswordValidationStatus = 'is-invalid';
@@ -421,16 +429,23 @@
               </div>
 
               <div class="my-7">
-                <label class="visually-hidden" for="email">Email</label>
-                <input
-                  class="form-control <?php echo escapeOutput(value: $emailValidationStatus ?? ''); ?>"
-                  id="email"
-                  type="email"
-                  name="email"
-                  aria-describedby="email"
-                  placeholder="Enter your email for requesting OTP.">
+                <div class="form-floating">
+                  <input
+                    class="form-control <?php echo escapeOutput(value: $emailValidationStatus ?? ''); ?>"
+                    id="email"
+                    type="email"
+                    name="email"
+                    aria-describedby="email"
+                    placeholder=" "
+                    maxlength="255"
+                    pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$"
+                    required>
+                  <label for="email">Email Address
+                    <span class="text-danger">*</span>
+                  </label>
+                </div>
                 <div id="email" class="form-text">
-                  <?php echo escapeOutput(value: $emailHelpText ?? 'Enter your registered email address.'); ?>
+                  <?= $emailHelpText ?? 'Enter your registered email address.'; ?>
                 </div>
               </div>
 
@@ -488,7 +503,7 @@
               <input type="hidden" name="OTP" id="OTP_hidden">
 
               <div class="form-text text-center mt-2">
-                <?php echo escapeOutput(value: $OTPHelpText ?? 'Enter the OTP sent to your registered email address.'); ?>
+                <?= $OTPHelpText ?? 'Enter the OTP sent to your registered email address.'; ?>
               </div>
             </div>
 
@@ -532,6 +547,10 @@
                   type="password"
                   name="new_password"
                   placeholder="Enter your new account password..."
+                  minlength="8"
+                  maxlength="255"
+                  pattern="(?=.*\d)(?=.*[\W_])\S{8,255}"
+                  title="Must be at least 8 characters long, contain at least one number, one symbol, and no spaces."
                   required>
                 <button type="button"
                         class="btn me-2 p-0 border-0 bg-transparent"
@@ -550,7 +569,7 @@
                 </button>
               </div>
               <div class="form-text">
-                <?php echo escapeOutput(value: $newPasswordHelpText ?? 'Please enter your new account password.'); ?>
+                <?= $newPasswordHelpText ?? 'Please enter your new account password.'; ?>
               </div>
             </div>
 
@@ -563,6 +582,10 @@
                   type="password"
                   name="confirm_password"
                   placeholder="Re-enter your password..."
+                  minlength="8"
+                  maxlength="255"
+                  pattern="(?=.*\d)(?=.*[\W_])\S{8,255}"
+                  title="Must be at least 8 characters long, contain at least one number, one symbol, and no spaces."
                   required>
                 <button type="button"
                         class="btn me-2 p-0 border-0 bg-transparent"
@@ -581,7 +604,7 @@
                 </button>
               </div>
               <div class="form-text">
-                <?php echo escapeOutput(value: $confirmPasswordHelpText ?? 'Please re-enter your password for confirmation.'); ?>
+                <?= $confirmPasswordHelpText ?? 'Please re-enter your password for confirmation.'; ?>
               </div>
             </div>
 
@@ -601,7 +624,7 @@
             <a href="<?php echo escapeOutput(value: $passwordResetBackUrl); ?>"><?php echo escapeOutput(value: $passwordResetBackLabel); ?></a>
             .
           </p><div class="form-text">
-            <?php echo escapeOutput(value: $confirmPasswordHelpText ?? 'Please re-enter your password for confirmation.'); ?>
+            <?= $confirmPasswordHelpText ?? 'Please re-enter your password for confirmation.'; ?>
           </div>
         </div>
       </div>

@@ -617,7 +617,7 @@
                   </div>
 
                   <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
-                  <?= $profileAdditionalInfoFormStatus ?? null ?>
+                  <?= $profileAdditionalInfoFormStatus ?? '' ?>
 
                   <?php if (!$profileComplete): ?>
                     <button
@@ -677,7 +677,7 @@
                         </div>
                       </div>
                       <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
-                      <?= $profileConfigurationFormStatus ?? null ?>
+                      <?= $profileConfigurationFormStatus ?? '' ?>
                       <button class="btn btn-sm btn-warning rounded-pill text-dark mt-5" type="submit" name="saveConfigurations">Save Configurations</button>
                     </div>
                   </form>

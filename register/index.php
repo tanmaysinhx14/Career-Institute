@@ -241,8 +241,8 @@
         <?php else: ?>
           <form class="my-4 d-flex flex-column gap-4" method="POST" action="./">
             <div class="card border shadow-lg">
-              <div class="card-header pt-3">
-                <h4 class="mb-0 fw-semibold">Basic Details</h4>
+              <div class="card-header py-3">
+                <h5 class="mb-0 fw-semibold">Basic Details</h5>
                 <small class="text-body-secondary">Your personal and academic information</small>
               </div>
 
@@ -252,14 +252,14 @@
                   <div class="col-12 col-md-6 mb-3 mb-md-0">
                     <div class="form-floating">
                       <input
-                        class="form-control <?php echo escapeOutput(value: $studentNameValidationStatus ?? null); ?>"
+                        class="form-control <?php echo escapeOutput(value: $studentNameValidationStatus ?? ''); ?>"
                         id="student_name"
                         type="text"
                         name="student_name"
                         placeholder=" "
                         minlength="3"
                         maxlength="255"
-                        pattern="^[a-zA-Z ]+$"
+                        pattern="^[a-zA-Z ]{3,255}$"
                         title="Only letters and spaces are allowed."
                         required>
                       <label for="student_name">
@@ -268,21 +268,21 @@
                       </label>
                     </div>
                     <div class="form-text fs-xs">
-                      <?php echo escapeOutput(value: $studentNameHelpText ?? 'Only letters and spaces are allowed.'); ?>
+                      <?= $studentNameHelpText ?? 'Only letters and spaces are allowed.'; ?>
                     </div>
                   </div>
 
                   <div class="col-12 col-md-6 mb-3 mb-md-0">
                     <div class="form-floating">
                       <input
-                        class="form-control <?php echo escapeOutput(value: $fatherNameValidationStatus ?? null); ?>"
+                        class="form-control <?php echo escapeOutput(value: $fatherNameValidationStatus ?? ''); ?>"
                         id="father_name"
                         type="text"
                         name="father_name"
                         placeholder=" "
                         minlength="3"
                         maxlength="255"
-                        pattern="^[a-zA-Z ]+$"
+                        pattern="^[a-zA-Z ]{3,255}$"
                         title="Only letters and spaces are allowed."
                         required>
                       <label for="father_name">Father Name
@@ -290,7 +290,7 @@
                       </label>
                     </div>
                     <div class="form-text fs-xs">
-                      <?php echo escapeOutput(value: $fatherNameHelpText ?? 'Only letters and spaces are allowed.'); ?>
+                      <?= $fatherNameHelpText ?? 'Only letters and spaces are allowed.'; ?>
                     </div>
                   </div>
                 </div>
@@ -314,7 +314,7 @@
                   <div class="col-12 col-md-6">
                     <div class="form-floating">
                       <select
-                        class="form-select <?php echo escapeOutput(value: $studentBatchValidationStatus ?? null); ?>"
+                        class="form-select <?php echo escapeOutput(value: $studentBatchValidationStatus ?? ''); ?>"
                         id="batchSelect"
                         name="batchSelect"
                         required
@@ -340,7 +340,9 @@
                         <span class="text-danger">*</span>
                       </label>
                     </div>
-                    <div class="form-text fs-xs"><?php echo escapeOutput(value: $studentBatchHelpText ?? ''); ?></div>
+                    <div class="form-text fs-xs">
+                      <?= $studentBatchHelpText ?? ''; ?>
+                    </div>
                   </div>
                 </div>
 
@@ -349,18 +351,21 @@
                   <div class="col-12 col-md-6">
                     <div class="form-floating">
                       <input
-                        class="form-control <?php echo escapeOutput(value: $emailValidationStatus ?? null); ?>"
+                        class="form-control <?php echo escapeOutput(value: $emailValidationStatus ?? ''); ?>"
                         id="email"
                         type="email"
                         name="email"
                         placeholder=" "
                         maxlength="255"
+                        pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$"
                         required>
                       <label for="email">Email Address
                         <span class="text-danger">*</span>
                       </label>
                     </div>
-                    <div class="form-text fs-xs"><?php echo escapeOutput(value: $emailHelpText ?? 'This email address will be used as your registered credential.'); ?></div>
+                    <div class="form-text fs-xs">
+                      <?= $emailHelpText ?? 'This email address will be used as your registered credential.'; ?>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -368,7 +373,7 @@
 
             <div class="card border shadow-lg mb-3">
               <div class="card-header py-3">
-                <h3 class="mb-0 fw-semibold">Account Credentials</h3>
+                <h5 class="mb-0 fw-semibold">Account Credentials</h5>
                 <small class="text-body-secondary">Set a secure password for your account</small>
               </div>
 
@@ -378,13 +383,15 @@
                     <div class="position-relative">
                       <div class="form-floating">
                         <input
-                          class="form-control pe-5 <?php echo escapeOutput(value: $newPasswordValidationStatus ?? null); ?>"
+                          class="form-control pe-5 <?php echo escapeOutput(value: $newPasswordValidationStatus ?? ''); ?>"
                           id="new_password"
                           type="password"
                           name="new_password"
                           placeholder=" "
                           minlength="8"
                           maxlength="255"
+                          pattern="(?=.*\d)(?=.*[\W_])\S{8,255}"
+                          title="Must be at least 8 characters long, contain at least one number, one symbol, and no spaces."
                           required>
 
                         <label for="new_password">Password
@@ -411,7 +418,7 @@
                     </div>
 
                     <div class="form-text fs-xs">
-                      <?php echo escapeOutput(value: $newPasswordHelpText ?? 'Min. 8 characters with 1 symbol and 1 numeral.'); ?>
+                      <?= $newPasswordHelpText ?? 'Min. 8 characters with 1 symbol and 1 numeral.'; ?>
                     </div>
                   </div>
 
@@ -419,13 +426,15 @@
                     <div class="position-relative">
                       <div class="form-floating">
                         <input
-                          class="form-control pe-5 <?php echo escapeOutput(value: $confirmPasswordValidationStatus ?? null); ?>"
+                          class="form-control pe-5 <?php echo escapeOutput(value: $confirmPasswordValidationStatus ?? ''); ?>"
                           id="confirm_password"
                           type="password"
                           name="confirm_password"
                           placeholder=" "
                           minlength="8"
                           maxlength="255"
+                          pattern="(?=.*\d)(?=.*[\W_])\S{8,255}"
+                          title="Must be at least 8 characters long, contain at least one number, one symbol, and no spaces."
                           required>
                         <label for="confirm_password">Confirm Password
                           <span class="text-danger">*</span>
@@ -451,7 +460,7 @@
                     </div>
 
                     <div class="form-text fs-xs">
-                      <?php echo escapeOutput(value: $confirmPasswordHelpText ?? 'Re-enter your password for confirmation.'); ?>
+                      <?= $confirmPasswordHelpText ?? 'Re-enter your password for confirmation.'; ?>
                     </div>
                   </div>
                 </div>
@@ -459,9 +468,9 @@
                 <div class="row g-3">
                   <div class="col-12">
                     <div class="d-flex flex-column align-items-start gap-2">
-                      <div class="">
+                      <div class="col">
                         <input
-                          class="form-check-input mt-1 <?php echo escapeOutput(value: $agreeTermsAndConditionsValidationStatus ?? null); ?>"
+                          class="form-check-input mt-1 <?php echo escapeOutput(value: $agreeTermsAndConditionsValidationStatus ?? ''); ?>"
                           type="checkbox"
                           name="agreeTermsAndConditions"
                           id="agreeTermsAndConditions"
@@ -471,7 +480,7 @@
                           Agree to <a href="https://careerinstitute.co.in/terms&Service/" class="text-decoration-none">Terms and Conditions</a>.
                         </label>
                       </div>
-                      <div class="">
+                      <div class="col">
                         <input
                           class="form-check-input mt-1"
                           type="checkbox"
@@ -484,7 +493,9 @@
                         </label>
                       </div>
                     </div>
-                    <div class="form-text fs-xs"><?php echo escapeOutput(value: $agreeTermsAndConditionsHelpText ?? null); ?></div>
+                    <div class="form-text fs-xs">
+                      <?= $agreeTermsAndConditionsHelpText ?? null; ?>
+                    </div>
                   </div>
                 </div>
 

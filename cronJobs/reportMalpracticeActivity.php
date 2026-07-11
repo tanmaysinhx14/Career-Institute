@@ -29,7 +29,7 @@
 
   $emailsQueued = 0;
   $lockThreshold = retrieveMalpracticeThreshold(db2: $db2);
-  $reportThreshold = max(value: 1, values: $lockThreshold - 1);
+  $reportThreshold = max(1, $lockThreshold - 1);
 
   if ($db1 instanceof PDO && $db2 instanceof PDO) {
     $fetchSuccess = false;

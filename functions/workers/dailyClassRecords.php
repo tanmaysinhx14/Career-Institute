@@ -39,7 +39,9 @@
   function getAssignedPairs(PDO $db1, mixed $currentUsercode, mixed $activeBatches, mixed $activeSubjects, PDO $db2): array {
     $maxAttemptsForFetchingAssignedPairs = 3;
 
-    for ($currentAttemptForFetchingAssignedPairs = 1; $currentAttemptForFetchingAssignedPairs <= $maxAttemptsForFetchingAssignedPairs; $currentAttemptForFetchingAssignedPairs++) {
+    for ($currentAttemptForFetchingAssignedPairs = 1;
+         $currentAttemptForFetchingAssignedPairs <= $maxAttemptsForFetchingAssignedPairs;
+         $currentAttemptForFetchingAssignedPairs++) {
       try {
         $fetchAssignedPairs = $db1->prepare(
           query: 'SELECT faculty_batch_subject_map
@@ -101,14 +103,10 @@
    * @return void
    */
   function insertDailyClassRecord(PDO $db2, mixed $currentUsercode, mixed $submittedBatch, mixed $submittedSubject, string $chapter, string $topic, ?string $descValue, array|int $wordCount): void {
-    // @AI-Note: Strict server-side length validation to prevent unbounded storage exhaustion.
-    if (!is_null(value: $descValue) && mb_strlen(string: $descValue, encoding: 'UTF-8') > 3000) {
-      setToast(message: 'Description exceeds the maximum allowed length of 3000 characters.', type: 'danger');
-      return;
-    }
-
     $maxAttemptsForInsertingClassRecord = 3;
-    for ($currentAttemptForInsertingClassRecord = 1; $currentAttemptForInsertingClassRecord <= $maxAttemptsForInsertingClassRecord; $currentAttemptForInsertingClassRecord++) {
+    for ($currentAttemptForInsertingClassRecord = 1;
+         $currentAttemptForInsertingClassRecord <= $maxAttemptsForInsertingClassRecord;
+         $currentAttemptForInsertingClassRecord++) {
       try {
         $STMT_insertClassRecord = 'INSERT INTO class_records (faculty_usercode, batch_code, subject, chapter, topic, description, word_count)
                                                       VALUES (:uc, :batch, :subj, :chap, :topic, :desc, :wc)';
