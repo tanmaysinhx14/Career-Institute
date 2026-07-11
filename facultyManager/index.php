@@ -39,6 +39,10 @@
       if (empty($validPairs)) {
         setToast(message: 'Please select at least one batch for this faculty member.', type: 'danger');
       }
+      elseif (!validateName(name: $enteredName)) {
+        $facultyNameValidationStatus = 'is-invalid';
+        $facultyNameHelpText = buildFieldError(message: 'Please enter a valid full name (alphabets only, min. 3 characters).');
+      }
       elseif (!validateEmailForRegistration(email: $enteredEmail)) {
         $facultyEmailValidationStatus = 'is-invalid';
         $facultyEmailHelpText = buildFieldError(message: 'Please enter a valid email address.');

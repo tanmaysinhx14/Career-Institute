@@ -30,18 +30,24 @@
       unsetCsrfToken(token: $csrfTokenValue);
       $schemaKey = $type . '_' . $category;
       $allowedKeys = $enquirySchemas[$schemaKey] ?? [];
-      $data = [];
 
-      foreach ($allowedKeys as $key) {
-        $data[$key] = normalizeInput(value: $_POST[$key] ?? '');
+      if (empty($allowedKeys)) {
+        setToast(message: 'Invalid enquiry type/category.', type: 'danger');
       }
+      else {
+        $data = [];
+        foreach ($allowedKeys as $key) {
+          $data[$key] = normalizeInput(value: $_POST[$key] ?? '');
+        }
 
-      $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
-      if (mb_strlen(string: $meta) > 5000) {
-        setToast(message: 'Enquiry data exceeds the maximum allowed size.', type: 'danger');
-      } else {
-        submitEnquiryRecord(db1: $db1, db2: $db2, type: $type, category: $category, meta: $meta);
+        if (mb_strlen(string: $meta) > 5000) {
+          setToast(message: 'Enquiry data exceeds the maximum allowed size.', type: 'danger');
+        }
+        else {
+          submitEnquiryRecord(db1: $db1, db2: $db2, type: $type, category: $category, meta: $meta);
+        }
       }
     }
     else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');
@@ -57,18 +63,24 @@
       unsetCsrfToken(token: $csrfTokenValue);
       $schemaKey = $editType . '_' . $editCat;
       $allowedKeys = $enquirySchemas[$schemaKey] ?? [];
-      $data = [];
 
-      foreach ($allowedKeys as $key) {
-        $data[$key] = normalizeInput(value: $_POST[$key] ?? '');
+      if (empty($allowedKeys)) {
+        setToast(message: 'Invalid enquiry type/category.', type: 'danger');
       }
+      else {
+        $data = [];
+        foreach ($allowedKeys as $key) {
+          $data[$key] = normalizeInput(value: $_POST[$key] ?? '');
+        }
 
-      $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
-      if (mb_strlen(string: $meta) > 5000) {
-        setToast(message: 'Enquiry data exceeds the maximum allowed size.', type: 'danger');
-      } else {
-        updateEnquiryRecord(db1: $db1, db2: $db2, editId: $editId, editType: $editType, editCat: $editCat, meta: $meta);
+        if (mb_strlen(string: $meta) > 5000) {
+          setToast(message: 'Enquiry data exceeds the maximum allowed size.', type: 'danger');
+        }
+        else {
+          updateEnquiryRecord(db1: $db1, db2: $db2, editId: $editId, editType: $editType, editCat: $editCat, meta: $meta);
+        }
       }
     }
     else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');

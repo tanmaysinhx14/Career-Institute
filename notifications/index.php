@@ -35,16 +35,16 @@
 
       $isValidNotification = true;
 
-      if (empty($notificationHeading) || strlen(string: $notificationHeading) < 3) {
-        setToast(message: 'Heading must be at least 3 characters.', type: 'danger');
+      if (empty($notificationHeading) || strlen(string: $notificationHeading) < 3 || strlen(string: $notificationHeading) > 255) {
+        setToast(message: 'Heading must be between 3 and 255 characters.', type: 'danger');
         $isValidNotification = false;
       }
       if ($isValidNotification && empty($notificationSubheading)) {
         setToast(message: 'Subheading cannot be empty.', type: 'danger');
         $isValidNotification = false;
       }
-      if ($isValidNotification && empty($notificationExpiry)) {
-        setToast(message: 'Please select an expiry date and time.', type: 'danger');
+      if ($isValidNotification && (empty($notificationExpiry) || !preg_match(pattern: '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', subject: $notificationExpiry))) {
+        setToast(message: 'Please select a valid expiry date and time.', type: 'danger');
         $isValidNotification = false;
       }
       if ($isValidNotification && !in_array(needle: $notificationRole, haystack: ['faculty', 'student'], strict: true)) {
@@ -85,20 +85,20 @@
 
       $isValidNotification = true;
 
-      if ($notificationEditID <= 0) { 
+      if ($notificationEditID <= 0) {
         setToast(message: 'Invalid notification record.', type: 'danger');
-        $isValidNotification = false; 
+        $isValidNotification = false;
       }
-      if ($isValidNotification && (empty($notificationHeading) || strlen(string: $notificationHeading) < 3)) {
-        setToast(message: 'Heading must be at least 3 characters.', type: 'danger');
+      if ($isValidNotification && (empty($notificationHeading) || strlen(string: $notificationHeading) < 3 || strlen(string: $notificationHeading) > 255)) {
+        setToast(message: 'Heading must be between 3 and 255 characters.', type: 'danger');
         $isValidNotification = false;
       }
       if ($isValidNotification && empty($notificationSubheading)) {
         setToast(message: 'Subheading cannot be empty.', type: 'danger');
         $isValidNotification = false;
       }
-      if ($isValidNotification && empty($notificationExpiry)) {
-        setToast(message: 'Please select an expiry date and time.', type: 'danger');
+      if ($isValidNotification && (empty($notificationExpiry) || !preg_match(pattern: '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', subject: $notificationExpiry))) {
+        setToast(message: 'Please select a valid expiry date and time.', type: 'danger');
         $isValidNotification = false;
       }
       if ($isValidNotification && !in_array(needle: $notificationRole, haystack: ['faculty', 'student'], strict: true)) {
@@ -318,6 +318,7 @@
                            id="notification_heading"
                            type="text"
                            name="notification_heading"
+                           maxlength="255"
                            placeholder="Enter notification heading..."
                            value="<?php echo escapeOutput(value: $_POST['notification_heading'] ?? ''); ?>"
                            required />
@@ -442,17 +443,33 @@
 
       <div>
         <label class="form-label fw-semibold fs-sm mb-1" for="edit_notification_heading">Heading</label>
-        <input class="form-control" id="edit_notification_heading" type="text" name="edit_notification_heading" required />
+        <input
+          class="form-control"
+          id="edit_notification_heading"
+          type="text"
+          name="edit_notification_heading"
+          maxlength="255"
+          required />
       </div>
 
       <div>
         <label class="form-label fw-semibold fs-sm mb-1" for="edit_notification_subheading">Subheading</label>
-        <textarea class="form-control" id="edit_notification_subheading" name="edit_notification_subheading" rows="2" maxlength="255"></textarea>
+        <textarea
+          class="form-control"
+          id="edit_notification_subheading"
+          name="edit_notification_subheading"
+          rows="2"
+          maxlength="255"></textarea>
       </div>
 
       <div>
         <label class="form-label fw-semibold fs-sm mb-1" for="edit_notification_expire_timestamp">Expiry Date &amp; Time</label>
-        <input class="form-control" id="edit_notification_expire_timestamp" type="datetime-local" name="edit_notification_expire_timestamp" required />
+        <input
+          class="form-control"
+          id="edit_notification_expire_timestamp"
+          type="datetime-local"
+          name="edit_notification_expire_timestamp"
+          required />
       </div>
 
       <div>

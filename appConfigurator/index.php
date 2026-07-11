@@ -21,30 +21,35 @@
   if (isset($_POST['submitActiveBatchlist'])) {
     $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
-    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+    if (validateCSRFToken(token: $csrfTokenValue)) {
       unsetCsrfToken(token: $csrfTokenValue);
 
       $activeBatchlist = [];
+      $invalidBatchDetected = false;
+      $batchRegex = '/^\d{1,2}-(CBSE|BSEB|ICSE)(-[A-Za-z]+)?$/'; // Expand if more options are to be generated in future
 
-      if (isset($_POST['CBSEOptions'])) {
-        foreach ($_POST['CBSEOptions'] as $cbseOption) {
-          $activeBatchlist[] = normalizeInput($cbseOption);
+      $boardOptions = ['CBSEOptions', 'BSEBOptions', 'ICSEOptions'];
+
+      foreach ($boardOptions as $board) {
+        if (isset($_POST[$board]) && is_array(value: $_POST[$board])) {
+          foreach ($_POST[$board] as $option) {
+            $normalizedOption = normalizeInput($option);
+
+            if (preg_match(pattern: $batchRegex, subject: $normalizedOption)) {
+              $activeBatchlist[] = $normalizedOption;
+            }
+            else {
+              $invalidBatchDetected = true;
+            }
+          }
         }
       }
 
-      if (isset($_POST['BSEBOptions'])) {
-        foreach ($_POST['BSEBOptions'] as $bsebOption) {
-          $activeBatchlist[] = normalizeInput($bsebOption);
-        }
-      }
-
-      if (isset($_POST['ICSEOptions'])) {
-        foreach ($_POST['ICSEOptions'] as $icseOption) {
-          $activeBatchlist[] = normalizeInput($icseOption);
-        }
-      }
-      // Updates Active Batchlist
       updateActiveBatchlist(db2: $db2, activeBatchlist: $activeBatchlist);
+
+      if ($invalidBatchDetected) {
+        setToast(message: 'One or more invalid batch codes were rejected.', type: 'warning');
+      }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }

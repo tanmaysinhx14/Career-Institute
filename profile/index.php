@@ -19,7 +19,7 @@
 
   if ($currentUserRole === 'student') { // For Students
     $isProfileEditable = getSecondsPassed(inputTimestamp: $userRecord['student_profile_updating_timestamp']) >= 86400;
-    $isBatchEditable = isEligibleForBatchChange(lastUpdatedAt: $userRecord['student_batch_updating_timestamp']);
+    $isBatchEditable = isEligibleForBatchChange(lastUpdatedAt: $userRecord['student_batch_updating_timestamp'], db2: $db2);
     $profileComplete = checkForEquality(value1: $userRecord['student_has_updated_username'], value2: 1, equalityType: 'strict');
 
     if (isset($_POST['saveAdditionalDetails'])) {
@@ -51,6 +51,9 @@
             elseif (!validateRequiredFormFields(fields: [$updatedFatherName, $updatedGuardianName, $updatedSchoolName])) {
               setToast(message: 'One or more required fields are empty!', type: 'danger');
             }
+            elseif ($updatedStudentBio !== null && strlen(string: $updatedStudentBio) > 255) {
+              setToast(message: 'Bio must be 255 characters or fewer.', type: 'danger');
+            }
             else {
               $currentTimestamp = getCurrentTimestamp();
 
@@ -79,7 +82,13 @@
             else {
               $isProfileFormFieldsValidated = validateRequiredFormFields(fields: [$updatedFatherName, $updatedGuardianName, $updatedSchoolName]);
             }
-            if ($isProfileFormFieldsValidated) {
+            if (!$isProfileFormFieldsValidated) {
+              setToast(message: 'One or more required fields cannot be validated!', type: 'danger');
+            }
+            elseif ($updatedStudentBio !== null && strlen(string: $updatedStudentBio) > 255) {
+              setToast(message: 'Bio must be 255 characters or fewer.', type: 'danger');
+            }
+            else {
               updateStudentProfile(
                 db1: $db1,
                 db2: $db2,
@@ -91,9 +100,6 @@
                 updatedStudentBio: $updatedStudentBio,
                 currentTimestamp: $currentTimestamp
               );
-            }
-            else {
-              setToast(message: 'One or more required fields cannot be validated!', type: 'danger');
             }
           }
           else {
@@ -151,6 +157,9 @@
             elseif (!validateRequiredFormFields(fields: [$updatedName])) {
               setToast(message: 'Name is required.', type: 'danger');
             }
+            elseif ($updatedBio !== null && strlen(string: $updatedBio) > 255) {
+              setToast(message: 'Bio must be 255 characters or fewer.', type: 'danger');
+            }
             else { // Faculty First-Time Profile Creation (Username was set)
               createFacultyProfile(
                 db1: $db1,
@@ -167,6 +176,9 @@
             }
             elseif (!validateRequiredFormFields(fields: [$updatedName])) {
               setToast(message: 'Name is required.', type: 'danger');
+            }
+            elseif ($updatedBio !== null && strlen(string: $updatedBio) > 255) {
+              setToast(message: 'Bio must be 255 characters or fewer.', type: 'danger');
             }
             else { // Regular Profile Updating
               updateFacultyProfile(
@@ -609,6 +621,7 @@
                           id="studentBio"
                           type="text"
                           name="studentBio"
+                          maxlength="255"
                           value="<?= escapeOutput(value: $userRecord['student_bio'] ?? '') ?>"
                           placeholder="Enter something about you ..."
                           <?= ($profileComplete && !$isProfileEditable) ? 'disabled' : '' ?> />
@@ -986,6 +999,7 @@
                           id="facultyBio"
                           type="text"
                           name="facultyBio"
+                          maxlength="255"
                           value="<?= escapeOutput(value: $userRecord['faculty_bio'] ?? '') ?>"
                           placeholder="Tell students something about yourself…"
                           <?= ($profileComplete && !$isProfileEditable) ? 'disabled' : '' ?> />

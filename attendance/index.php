@@ -46,12 +46,12 @@
         }
         else {
           $postDate = normalizeInput(value: $_POST['attendance_date'] ?? '');
-          $timestamp = strtotime(datetime: $postDate . ' 00:00:00');
 
-          if (!$timestamp || !$postBatch) {
+          if (!$postBatch || !preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $postDate)) {
             setToast(message: 'Invalid batch or date.', type: 'danger');
           }
           else {
+            $timestamp = strtotime(datetime: $postDate . ' 00:00:00');
             $isAttendanceRecordPresent = getAttendanceRecordPresent(db2: $db2, postBatch: $postBatch, timestamp: $timestamp);
 
             if ($isAttendanceRecordPresent !== false) {
@@ -68,11 +68,7 @@
               $attendanceValue = json_encode(value: $presentCodes);
 
               createAttendanceRecord(
-                db2: $db2,
-                postBatch: $postBatch,
-                formattedTimestamp: $formattedTimestamp,
-                attendanceValue: $attendanceValue
-              );
+                db2: $db2, postBatch: $postBatch, formattedTimestamp: $formattedTimestamp, attendanceValue: $attendanceValue);
             }
           }
         }
@@ -88,7 +84,11 @@
 
         $postId = isset($_POST['attendance_id']) ? (int)$_POST['attendance_id'] : 0;
         $postBatch = normalizeInput(value: $_POST['attendance_batch'] ?? '');
-        if (!in_array(needle: $postBatch, haystack: $activeBatchList, strict: true)) {
+
+        if ($postId <= 0) {
+          setToast(message: 'Invalid attendance record.', type: 'danger');
+        }
+        elseif (!in_array(needle: $postBatch, haystack: $activeBatchList, strict: true)) {
           setToast(message: 'Action denied: The selected batch is inactive or invalid.', type: 'danger');
         }
         else {
@@ -114,7 +114,11 @@
 
         $postBatch = normalizeInput(value: $_POST['attendance_batch'] ?? '');
         $postId = (int)($_POST['attendance_id'] ?? 0);
-        if (!in_array(needle: $postBatch, haystack: $activeBatchList, strict: true)) {
+        
+        if ($postId <= 0) {
+          setToast(message: 'Invalid attendance record.', type: 'danger');
+        }
+        elseif (!in_array(needle: $postBatch, haystack: $activeBatchList, strict: true)) {
           setToast(message: 'Action denied: The selected batch is inactive or invalid.', type: 'danger');
         }
         else {

@@ -41,7 +41,7 @@
         if (!in_array(needle: $postBatch, haystack: $activeBatches, strict: true) || !in_array(needle: $postSubject, haystack: $activeSubjects, strict: true)) {
           setToast(message: 'Invalid batch or subject.', type: 'danger');
         }
-        elseif ($postFullMarks <= 0 || strlen(string: trim(string: $postChapter)) < 2 || !preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $postDate)) {
+        elseif ($postFullMarks <= 0 || $postFullMarks > 65535 || strlen(string: trim(string: $postChapter)) < 2 || !preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $postDate)) {
           setToast(message: 'Please fill all fields correctly.', type: 'danger');
         }
         elseif (empty($scores)) {
@@ -85,7 +85,7 @@
           $scores[(string)$usercode] = max(0, (float)$marks);
         }
 
-        if ($testId > 0 && $postFullMarks > 0 && strlen(string: trim(string: $postChapter)) >= 2 && $batchCode !== '' && preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $postDate)) {
+        if ($testId > 0 && $postFullMarks > 0 && $postFullMarks <= 65535 && strlen(string: trim(string: $postChapter)) >= 2 && $batchCode !== '' && preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $postDate)) {
           $rosterForUpdate = getStudentsUsingBatchcode(db1: $db1, selectedBatch: $batchCode, db2: $db2);
           $rosterUsercodesForUpdate = array_column(array: $rosterForUpdate, column_key: 'student_usercode');
 
@@ -529,6 +529,7 @@
                      class="form-control form-control-sm"
                      name="test_chapter"
                      id="test_chapter"
+                     maxlength="255"
                      placeholder="e.g. Kinematics" required>
             </div>
             <div class="col-12 col-md-4">
@@ -647,15 +648,32 @@
           <div class="row g-3 mb-4">
             <div class="col-12 col-md-6">
               <label class="form-label fw-semibold fs-sm mb-1" for="editTestDateInput">Test Date</label>
-              <input type="date" class="form-control form-control-sm" name="edit_test_date" id="editTestDateInput" required>
+              <input
+                type="date"
+                class="form-control form-control-sm"
+                name="edit_test_date"
+                id="editTestDateInput"
+                required>
             </div>
             <div class="col-12 col-md-6">
               <label class="form-label fw-semibold fs-sm mb-1" for="editTestFullMarksInput">Full Marks</label>
-              <input type="number" class="form-control form-control-sm" name="edit_test_full_marks" id="editTestFullMarksInput" min="1" required>
+              <input
+                type="number"
+                class="form-control form-control-sm"
+                name="edit_test_full_marks"
+                id="editTestFullMarksInput"
+                min="1"
+                required>
             </div>
             <div class="col-12">
               <label class="form-label fw-semibold fs-sm mb-1" for="editTestChapterInput">Chapter / Topic</label>
-              <input type="text" class="form-control form-control-sm" name="edit_test_chapter" id="editTestChapterInput" required>
+              <input
+                type="text"
+                class="form-control form-control-sm"
+                name="edit_test_chapter"
+                id="editTestChapterInput"
+                maxlength="255"
+                required>
             </div>
           </div>
 
