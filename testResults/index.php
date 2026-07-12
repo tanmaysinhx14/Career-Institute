@@ -24,12 +24,12 @@
       $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
       if (validateCSRFToken(token: $csrfTokenValue)) {
         unsetCsrfToken(token: $csrfTokenValue);
-        $postBatch     = normalizeInput(value: $_POST['test_batch'] ?? '');
-        $postSubject   = normalizeInput(value: $_POST['test_subject'] ?? '');
-        $postChapter   = normalizeInput(value: $_POST['test_chapter'] ?? '');
-        $postFullMarks = (int)($_POST['test_full_marks'] ?? 0);
-        $postDate      = normalizeInput(value: $_POST['test_date'] ?? '');
-        $rawScores     = (array)($_POST['student_marks'] ?? []);
+        $postBatch     = normalizeInput(value: $_POST['test_batch']      ?? '');
+        $postSubject   = normalizeInput(value: $_POST['test_subject']    ?? '');
+        $postChapter   = normalizeInput(value: $_POST['test_chapter']    ?? '');
+        $rawFullMarks  = normalizeInput(value: $_POST['test_full_marks'] ?? '');
+        $postDate      = normalizeInput(value: $_POST['test_date']       ?? '');
+        $rawScores     = (array)($_POST['student_marks']                 ?? []);
 
         $scores = [];
         foreach ($rawScores as $usercode => $marks) {
@@ -41,13 +41,15 @@
         if (!in_array(needle: $postBatch, haystack: $activeBatches, strict: true) || !in_array(needle: $postSubject, haystack: $activeSubjects, strict: true)) {
           setToast(message: 'Invalid batch or subject.', type: 'danger');
         }
-        elseif ($postFullMarks <= 0 || $postFullMarks > 65535 || strlen(string: trim(string: $postChapter)) < 2 || !preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $postDate)) {
+        elseif (!validateFullMarksValue(value: $rawFullMarks) || strlen(string: trim(string: $postChapter)) < 2 || !validateDateFormat(date: $postDate)) {
           setToast(message: 'Please fill all fields correctly.', type: 'danger');
         }
         elseif (empty($scores)) {
           setToast(message: 'Enter at least one student\'s marks.', type: 'danger');
         }
         else {
+          $postFullMarks = (int)$rawFullMarks;
+
           $studentsInBatch = getStudentsUsingBatchcode(db1: $db1, selectedBatch: $postBatch, db2: $db2);
           $rosterUsercodes = array_column(array: $studentsInBatch, column_key: 'student_usercode');
 
@@ -72,11 +74,11 @@
       if (validateCSRFToken(token: $csrfTokenValue)) {
         unsetCsrfToken(token: $csrfTokenValue);
         $testId        = (int)($_POST['edit_test_id'] ?? 0);
-        $postChapter   = normalizeInput(value: $_POST['edit_test_chapter'] ?? '');
-        $postFullMarks = (int)($_POST['edit_test_full_marks'] ?? 0);
-        $postDate      = normalizeInput(value: $_POST['edit_test_date'] ?? '');
-        $batchCode     = normalizeInput(value: $_GET['batch'] ?? '');
-        $rawScores     = (array)($_POST['edit_student_marks'] ?? []);
+        $postChapter   = normalizeInput(value: $_POST['edit_test_chapter']    ?? '');
+        $rawFullMarks  = normalizeInput(value: $_POST['edit_test_full_marks'] ?? '');
+        $postDate      = normalizeInput(value: $_POST['edit_test_date']       ?? '');
+        $batchCode     = normalizeInput(value: $_GET['batch']                 ?? '');
+        $rawScores     = (array)($_POST['edit_student_marks']                 ?? []);
 
         $scores = [];
         foreach ($rawScores as $usercode => $marks) {
@@ -85,7 +87,9 @@
           $scores[(string)$usercode] = max(0, (float)$marks);
         }
 
-        if ($testId > 0 && $postFullMarks > 0 && $postFullMarks <= 65535 && strlen(string: trim(string: $postChapter)) >= 2 && $batchCode !== '' && preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $postDate)) {
+        if (validateNonNegativeInteger(value: $testId) && validateFullMarksValue(value: $rawFullMarks) && strlen(string: trim(string: $postChapter)) >= 2 && $batchCode !== '' && validateDateFormat(date: $postDate)) {
+          $postFullMarks = (int)$rawFullMarks;
+
           $rosterForUpdate = getStudentsUsingBatchcode(db1: $db1, selectedBatch: $batchCode, db2: $db2);
           $rosterUsercodesForUpdate = array_column(array: $rosterForUpdate, column_key: 'student_usercode');
 
@@ -109,15 +113,17 @@
       $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
       if (validateCSRFToken(token: $csrfTokenValue)) {
         unsetCsrfToken(token: $csrfTokenValue);
+
         $deleteId = (int)($_POST['delete_test_id'] ?? 0);
         $batchCode = normalizeInput(value: $_GET['batch'] ?? '');
 
-        if ($deleteId > 0 && $batchCode !== '')
+        if (validateNonNegativeInteger(value: $deleteId) && validateBatchCodeFormat(code: $batchCode)) {
           deleteTestDefinition(
             db2: $db2,
             testId: $deleteId,
             batchCode: $batchCode
           );
+        }
       }
       else setToast(message: 'Page Reload Activity detected.', type: 'danger');
     }
@@ -529,8 +535,12 @@
                      class="form-control form-control-sm"
                      name="test_chapter"
                      id="test_chapter"
+                     minlength="1"
                      maxlength="255"
-                     placeholder="e.g. Kinematics" required>
+                     pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
+                     title="Upto 255 characters long. Only alphanumeric and basic punctuation allowed."
+                     placeholder="e.g. Kinematics"
+                     required>
             </div>
             <div class="col-12 col-md-4">
               <label class="form-label fw-semibold fs-sm mb-1"
@@ -672,7 +682,10 @@
                 class="form-control form-control-sm"
                 name="edit_test_chapter"
                 id="editTestChapterInput"
+                mminlength="1"
                 maxlength="255"
+                pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
+                title="Upto 255 characters long. Only alphanumeric and basic punctuation allowed."
                 required>
             </div>
           </div>

@@ -26,7 +26,6 @@
 
       $activeBatchlist = [];
       $invalidBatchDetected = false;
-      $batchRegex = '/^\d{1,2}-(CBSE|BSEB|ICSE)(-[A-Za-z]+)?$/'; // Expand if more options are to be generated in future
 
       $boardOptions = ['CBSEOptions', 'BSEBOptions', 'ICSEOptions'];
 
@@ -35,7 +34,7 @@
           foreach ($_POST[$board] as $option) {
             $normalizedOption = normalizeInput($option);
 
-            if (preg_match(pattern: $batchRegex, subject: $normalizedOption)) {
+            if (validateBatchCodeFormat(code: $normalizedOption)) {
               $activeBatchlist[] = $normalizedOption;
             }
             else {

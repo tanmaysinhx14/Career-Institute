@@ -318,6 +318,8 @@
                 name="email"
                 aria-describedby="email"
                 placeholder="Enter your Email Address..."
+                maxlength="255"
+                pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$"
                 value="<?= escapeOutput(value: $_POST['email'] ?? ''); ?>"
                 required />
               <div id="email" class="form-text">
@@ -334,6 +336,9 @@
                   type="password"
                   name="password"
                   aria-describedby="password"
+                  minlength="8"
+                  maxlength="255"
+                  pattern="(?=.*\d)(?=.*[\W_])\S{8,255}"
                   placeholder="Enter your Password..."
                   required/>
                 <button

@@ -40,13 +40,29 @@
           $data[$key] = normalizeInput(value: $_POST[$key] ?? '');
         }
 
-        $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $isValidEnquiry = true;
 
-        if (mb_strlen(string: $meta) > 5000) {
-          setToast(message: 'Enquiry data exceeds the maximum allowed size.', type: 'danger');
+        if (isset($data['student_mobile_number']) && !validateMobileNumber(number: $data['student_mobile_number'])) {
+          setToast(message: 'Enter a valid 10-digit Indian mobile number.', type: 'danger');
+          $isValidEnquiry = false;
         }
-        else {
-          submitEnquiryRecord(db1: $db1, db2: $db2, type: $type, category: $category, meta: $meta);
+        if (isset($data['faculty_experience']) && !validateNonNegativeInteger(value: $data['faculty_experience'])) {
+          setToast(message: 'Experience must be 1 or greater than 1 year.', type: 'danger');
+          $isValidEnquiry = false;
+        }
+        if (isset($data['minimum_tuition_fee']) && !validateNonNegativeInteger(value: $data['minimum_tuition_fee'])) {
+          setToast(message: 'Minimum fee cannot be zero.', type: 'danger');
+          $isValidEnquiry = false;
+        }
+
+        if ($isValidEnquiry) {
+          $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+          if (mb_strlen(string: $meta) > 5000) {
+            setToast(message: 'Enquiry data exceeds the maximum allowed size.', type: 'danger');
+          }
+          else {
+            submitEnquiryRecord(db1: $db1, db2: $db2, type: $type, category: $category, meta: $meta);
+          }
         }
       }
     }
@@ -190,13 +206,25 @@
                   <div id="student-institute" class="d-none">
                     <div class="mb-3">
                       <label>
-                        <input type="text" class="form-control" name="student_name" placeholder="Student Full Name" autocomplete="name" required>
+                        <input
+                          type="text"
+                          class="form-control"
+                          name="student_name"
+                          placeholder="Student Full Name"
+                          autocomplete="name"
+                          required>
                       </label>
                       <div class="form-text">Enter the student's full name.</div>
                     </div>
                     <div class="mb-3">
                       <label>
-                        <input type="text" class="form-control" name="guardian_name" placeholder="Guardian Full Name" autocomplete="name" required>
+                        <input
+                          type="text"
+                          class="form-control"
+                          name="guardian_name"
+                          placeholder="Guardian Full Name"
+                          autocomplete="name"
+                          required>
                       </label>
                       <div class="form-text">Enter the guardian's full name.</div>
                     </div>

@@ -48,10 +48,13 @@
             if (checkForEquality(value1: $usernameCheckStatus, value2: true, equalityType: 'strict')) {
               setToast(message: 'This Username has already been taken. Please try another one.', type: 'danger');
             }
-            elseif (!validateRequiredFormFields(fields: [$updatedFatherName, $updatedGuardianName, $updatedSchoolName])) {
-              setToast(message: 'One or more required fields are empty!', type: 'danger');
+            elseif (!validateName(name: $updatedFatherName) || !validateName(name: $updatedGuardianName)) {
+              setToast(message: 'Father and guardian names must contain letters only (3–255 characters).', type: 'danger');
             }
-            elseif ($updatedStudentBio !== null && strlen(string: $updatedStudentBio) > 255) {
+            elseif (!validateInstitutionName(name: $updatedSchoolName)) {
+              setToast(message: 'Enter a valid school name.', type: 'danger');
+            }
+            elseif (!validateBioField(bio: $updatedStudentBio)) {
               setToast(message: 'Bio must be 255 characters or fewer.', type: 'danger');
             }
             else {
@@ -154,10 +157,10 @@
             if (checkForEquality(value1: $usernameExists, value2: true, equalityType: 'strict')) {
               setToast(message: 'This Username has already been taken. Please try another one.', type: 'danger');
             }
-            elseif (!validateRequiredFormFields(fields: [$updatedName])) {
-              setToast(message: 'Name is required.', type: 'danger');
+            elseif (!validateName(name: $updatedName)) {
+              setToast(message: 'Enter a valid full name (letters only, 3–255 characters).', type: 'danger');
             }
-            elseif ($updatedBio !== null && strlen(string: $updatedBio) > 255) {
+            elseif (!validateBioField(bio: $updatedBio)) {
               setToast(message: 'Bio must be 255 characters or fewer.', type: 'danger');
             }
             else { // Faculty First-Time Profile Creation (Username was set)

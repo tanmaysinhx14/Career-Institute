@@ -103,12 +103,18 @@
 
       $deleteId = (int)($_POST['record_id'] ?? 0);
 
-      if ($deleteId <= 0) {
+      if (validateNonNegativeInteger(value: $deleteId)) {
         setToast(message: 'Invalid record ID.', type: 'danger');
       }
       else {
         // Deletes Class Records based on Admin and Faculty permissions.
-        deleteDailyClassRecord(db2: $db2, isAdmin: $isAdmin, isFaculty: $isFaculty, deleteId: $deleteId, currentUsercode: $_SESSION['usercode']);
+        deleteDailyClassRecord(
+          db2: $db2,
+          isAdmin: $isAdmin,
+          isFaculty: $isFaculty,
+          deleteId: $deleteId,
+          currentUsercode: $_SESSION['usercode']
+        );
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
@@ -123,20 +129,29 @@
       unsetCsrfToken(token: $csrfTokenValue);
 
       $payFacUc = normalizeInput(value: $_POST['pay_faculty_uc'] ?? '');
-      $payFrom = normalizeInput(value: $_POST['pay_from'] ?? '');
-      $payTo = normalizeInput(value: $_POST['pay_to'] ?? '');
-      $payNotes = trim(string: normalizeInput(value: $_POST['pay_notes'] ?? ''));
+      $payFrom  = normalizeInput(value: $_POST['pay_from']       ?? '');
+      $payTo    = normalizeInput(value: $_POST['pay_to']         ?? '');
+      $payNotes = normalizeInput(value: $_POST['pay_notes']      ?? '');
 
-      $dateValid = preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $payFrom) && preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $payTo) && $payFrom <= $payTo;
+      $dateValid = validateDateFormat(date: $payFrom) && validateDateFormat(date: $payTo) && $payFrom <= $payTo;
 
       if (empty($payFacUc) || !$dateValid) {
         setToast(message: 'Invalid faculty or date range.', type: 'danger');
       }
       else {
-        markClassRecordsAsPaid(db2: $db2, payFacUc: $payFacUc, payFrom: $payFrom, payTo: $payTo, payNotes: $payNotes, currentUsercode: $_SESSION['usercode']);
+        markClassRecordsAsPaid(
+          db2: $db2,
+          payFacUc: $payFacUc,
+          payFrom: $payFrom,
+          payTo: $payTo,
+          payNotes: $payNotes,
+          currentUsercode: $_SESSION['usercode']
+        );
       }
 
-      header(header: 'Location: ./?pay_uc=' . urlencode(string: $payFacUc) . '&pay_from=' . urlencode(string: $payFrom) . '&pay_to=' . urlencode(string: $payTo) . '#paymentSection');
+      header(
+        header: 'Location: ./?pay_uc=' . urlencode(string: $payFacUc) . '&pay_from=' . urlencode(string: $payFrom) . '&pay_to=' . urlencode(string: $payTo) . '#paymentSection'
+      );
       exit;
     }
     else setToast(message: 'Page Reload Activity detected.', type: 'danger');
@@ -264,7 +279,7 @@
       $paymentPreviewTo = normalizeInput(value: $_GET['pay_to']);
       $paymentPreviewFacultyName = $facultyNameMap[$paymentPreviewFaculty] ?? $paymentPreviewFaculty;
 
-      if ($paymentPreviewFaculty && preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $paymentPreviewFrom) && preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $paymentPreviewTo) && $paymentPreviewFrom <= $paymentPreviewTo) {
+      if ($paymentPreviewFaculty && validateDateFormat(date: $paymentPreviewFrom) && validateDateFormat(date: $paymentPreviewTo) && $paymentPreviewFrom <= $paymentPreviewTo) {
         // Fetches payment preview records for the selected faculty and date range.
         $paymentPreview = fetchPaymentPreviewRecords(db2: $db2, paymentPreviewFaculty: $paymentPreviewFaculty, paymentPreviewFrom: $paymentPreviewFrom, paymentPreviewTo: $paymentPreviewTo);
 
@@ -606,10 +621,10 @@
                               list="chapter_datalist"
                               placeholder="Enter or select chapter…"
                               autocomplete="off"
-                              minlength="2"
+                              minlength="1"
                               maxlength="255"
-                              pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{2,255}$"
-                              title="Must be 2-255 characters long. Only alphanumeric and basic punctuation allowed."
+                              pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
+                              title="Upto 255 characters long. Only alphanumeric and basic punctuation allowed."
                               required/>
                             <datalist id="chapter_datalist"></datalist>
                             <label for="chapter_input">
@@ -635,10 +650,10 @@
                             list="topic_datalist"
                             placeholder="Enter or select topic…"
                             autocomplete="off"
-                            minlength="2"
+                            minlength="1"
                             maxlength="255"
-                            pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{2,255}$"
-                            title="Must be 2-255 characters long. Only alphanumeric and basic punctuation allowed."
+                            pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
+                            title="Upto 255 characters long. Only alphanumeric and basic punctuation allowed."
                             required/>
                           <datalist id="topic_datalist"></datalist>
                           <label for="topic_input">
@@ -1018,14 +1033,22 @@
                     <div class="col-auto">
                       <label class="form-label fw-semibold fs-sm mb-1" for="payFromDate">From</label>
                       <input
-                        type="date" class="form-control" id="payFromDate" name="pay_from"
-                        value="<?php echo escapeOutput(value: $paymentPreviewFrom); ?>" required>
+                        type="date"
+                        class="form-control"
+                        id="payFromDate"
+                        name="pay_from"
+                        value="<?php echo escapeOutput(value: $paymentPreviewFrom); ?>"
+                        required>
                     </div>
                     <div class="col-auto">
                       <label class="form-label fw-semibold fs-sm mb-1" for="payToDate">To</label>
                       <input
-                        type="date" class="form-control" id="payToDate" name="pay_to"
-                        value="<?php echo escapeOutput(value: $paymentPreviewTo); ?>" required>
+                        type="date"
+                        class="form-control"
+                        id="payToDate"
+                        name="pay_to"
+                        value="<?php echo escapeOutput(value: $paymentPreviewTo); ?>"
+                        required>
                     </div>
                     <div class="col-auto">
                       <button type="submit" class="btn btn-primary w-100">Fetch Class Records</button>
@@ -1097,10 +1120,18 @@
                         <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                         <div class="row g-3 align-items-end">
                           <div class="col-12 col-md-8">
-                            <label class="form-label fw-semibold fs-sm mb-1" for="payNotesInput">Payment Notes (optional)</label>
+                            <label class="form-label fw-semibold fs-sm mb-1" for="payNotesInput">
+                              Payment Notes (optional)
+                            </label>
                             <input
-                              type="text" class="form-control" id="payNotesInput" name="pay_notes"
-                              maxlength="255" placeholder="e.g. June 2026 salary, advance…">
+                              type="text"
+                              class="form-control"
+                              id="payNotesInput"
+                              name="pay_notes"
+                              maxlength="255"
+                              pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
+                              title="Upto 255 characters long. Only alphanumeric and basic punctuation allowed."
+                              placeholder="e.g. June 2026 salary, advance…">
                           </div>
                           <div class="col-12 col-md-4">
                             <button type="submit" name="markRecordsPaid" class="btn btn-success w-100">

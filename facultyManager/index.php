@@ -78,7 +78,7 @@
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
 
-      if ($editId <= 0) {
+      if (validateNonNegativeInteger(value: $editId)) {
         setToast(message: 'Invalid faculty record. Please try again.', type: 'danger');
       }
       elseif ((empty($editName) || strlen(string: $editName) < 2)) {
@@ -319,6 +319,10 @@
                       id="faculty_name"
                       type="text"
                       name="faculty_name"
+                      minlength="3"
+                      maxlength="255"
+                      pattern="^[a-zA-Z ]{3,255}$"
+                      title="Only letters and spaces are allowed."
                       placeholder="Enter Full Name..."
                       value="<?php echo escapeOutput(value: $_POST['faculty_name'] ?? ''); ?>"
                       required/>
@@ -334,6 +338,8 @@
                       id="faculty_email"
                       type="email"
                       name="faculty_email"
+                      maxlength="255"
+                      pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$"
                       placeholder="Enter Email Address..."
                       value="<?php echo escapeOutput(value: $_POST['faculty_email'] ?? ''); ?>"
                       required/>
@@ -443,6 +449,10 @@
           id="edit_faculty_name"
           type="text"
           name="edit_faculty_name"
+          minlength="3"
+          maxlength="255"
+          pattern="^[a-zA-Z ]{3,255}$"
+          title="Only letters and spaces are allowed."
           placeholder="Enter Full Name..."
           required/>
       </div>
@@ -454,6 +464,8 @@
           id="edit_faculty_email"
           type="email"
           name="edit_faculty_email"
+          maxlength="255"
+          pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$"
           placeholder="Enter Email Address..."
           required/>
       </div>

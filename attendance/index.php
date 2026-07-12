@@ -47,7 +47,7 @@
         else {
           $postDate = normalizeInput(value: $_POST['attendance_date'] ?? '');
 
-          if (!$postBatch || !preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $postDate)) {
+          if (!$postBatch || !validateDateFormat(date: $postDate)) {
             setToast(message: 'Invalid batch or date.', type: 'danger');
           }
           else {
@@ -68,7 +68,11 @@
               $attendanceValue = json_encode(value: $presentCodes);
 
               createAttendanceRecord(
-                db2: $db2, postBatch: $postBatch, formattedTimestamp: $formattedTimestamp, attendanceValue: $attendanceValue);
+                db2: $db2,
+                postBatch: $postBatch,
+                formattedTimestamp: $formattedTimestamp,
+                attendanceValue: $attendanceValue
+              );
             }
           }
         }
@@ -85,7 +89,7 @@
         $postId = isset($_POST['attendance_id']) ? (int)$_POST['attendance_id'] : 0;
         $postBatch = normalizeInput(value: $_POST['attendance_batch'] ?? '');
 
-        if ($postId <= 0) {
+        if (validateNonNegativeInteger(value: $postId)) {
           setToast(message: 'Invalid attendance record.', type: 'danger');
         }
         elseif (!in_array(needle: $postBatch, haystack: $activeBatchList, strict: true)) {
@@ -100,7 +104,11 @@
           $attendanceValue = json_encode(value: $presentCodes);
 
           updateAttendanceRecord(
-            db2: $db2, attendanceValue: $attendanceValue, postId: $postId, postBatch: $postBatch);
+            db2: $db2,
+            attendanceValue: $attendanceValue,
+            postId: $postId,
+            postBatch: $postBatch
+          );
         }
       }
       else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
@@ -114,15 +122,19 @@
 
         $postBatch = normalizeInput(value: $_POST['attendance_batch'] ?? '');
         $postId = (int)($_POST['attendance_id'] ?? 0);
-        
-        if ($postId <= 0) {
+
+        if (validateNonNegativeInteger(value: $postId)) {
           setToast(message: 'Invalid attendance record.', type: 'danger');
         }
         elseif (!in_array(needle: $postBatch, haystack: $activeBatchList, strict: true)) {
           setToast(message: 'Action denied: The selected batch is inactive or invalid.', type: 'danger');
         }
         else {
-          deleteAttendanceRecord(db2: $db2, postId: $postId, postBatch: $postBatch);
+          deleteAttendanceRecord(
+            db2: $db2,
+            postId: $postId,
+            postBatch: $postBatch
+          );
         }
       }
       else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');

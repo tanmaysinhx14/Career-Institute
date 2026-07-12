@@ -414,15 +414,31 @@
                 <div class="form-label">Choose User Type</div>
                 <div class="d-flex gap-4">
                   <div class="form-check">
-                    <input class="form-check-input" type="radio" name="chosen_userRole" id="reset_student" value="student" checked>
+                    <input
+                      class="form-check-input"
+                      type="radio"
+                      name="chosen_userRole"
+                      id="reset_student"
+                      value="student"
+                      checked>
                     <label class="form-check-label" for="reset_student">Student</label>
                   </div>
                   <div class="form-check">
-                    <input class="form-check-input" type="radio" name="chosen_userRole" id="reset_faculty" value="faculty">
+                    <input
+                      class="form-check-input"
+                      type="radio"
+                      name="chosen_userRole"
+                      id="reset_faculty"
+                      value="faculty">
                     <label class="form-check-label" for="reset_faculty">Faculty</label>
                   </div>
                   <div class="form-check">
-                    <input class="form-check-input" type="radio" name="chosen_userRole" id="reset_admin" value="admin">
+                    <input
+                      class="form-check-input"
+                      type="radio"
+                      name="chosen_userRole"
+                      id="reset_admin"
+                      value="admin">
                     <label class="form-check-label" for="reset_admin">Admin</label>
                   </div>
                 </div>

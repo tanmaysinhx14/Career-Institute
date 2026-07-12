@@ -35,15 +35,15 @@
 
       $isValidNotification = true;
 
-      if (empty($notificationHeading) || strlen(string: $notificationHeading) < 3 || strlen(string: $notificationHeading) > 255) {
+      if (!validateShortRequiredText(text: $notificationHeading, min: 3, max: 255)) {
         setToast(message: 'Heading must be between 3 and 255 characters.', type: 'danger');
         $isValidNotification = false;
       }
-      if ($isValidNotification && empty($notificationSubheading)) {
+      if ($isValidNotification && !validateShortRequiredText(text: $notificationSubheading, min: 1, max: 255)) {
         setToast(message: 'Subheading cannot be empty.', type: 'danger');
         $isValidNotification = false;
       }
-      if ($isValidNotification && (empty($notificationExpiry) || !preg_match(pattern: '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', subject: $notificationExpiry))) {
+      if ($isValidNotification && !validateDatetimeLocalFormat(datetime: $notificationExpiry)) {
         setToast(message: 'Please select a valid expiry date and time.', type: 'danger');
         $isValidNotification = false;
       }
@@ -58,7 +58,14 @@
 
       if ($isValidNotification) {
         // Creates a notification record for the selected audience.
-        createNotificationRecord(db2: $db2, notificationHeading: $notificationHeading, notificationSubheading: $notificationSubheading, notificationExpiry: $notificationExpiry, notificationRole: $notificationRole, batchValue: $batchValue);
+        createNotificationRecord(
+          db2: $db2,
+          notificationHeading: $notificationHeading,
+          notificationSubheading: $notificationSubheading,
+          notificationExpiry: $notificationExpiry,
+          notificationRole: $notificationRole,
+          batchValue: $batchValue
+        );
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
@@ -85,19 +92,19 @@
 
       $isValidNotification = true;
 
-      if ($notificationEditID <= 0) {
+      if (!validateNonNegativeInteger(value: $notificationEditID)) {
         setToast(message: 'Invalid notification record.', type: 'danger');
         $isValidNotification = false;
       }
-      if ($isValidNotification && (empty($notificationHeading) || strlen(string: $notificationHeading) < 3 || strlen(string: $notificationHeading) > 255)) {
+      if ($isValidNotification && !validateShortRequiredText(text: $notificationHeading, min: 3, max: 255)) {
         setToast(message: 'Heading must be between 3 and 255 characters.', type: 'danger');
         $isValidNotification = false;
       }
-      if ($isValidNotification && empty($notificationSubheading)) {
+      if ($isValidNotification && !validateShortRequiredText(text: $notificationSubheading, min: 1, max: 255)) {
         setToast(message: 'Subheading cannot be empty.', type: 'danger');
         $isValidNotification = false;
       }
-      if ($isValidNotification && (empty($notificationExpiry) || !preg_match(pattern: '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', subject: $notificationExpiry))) {
+      if ($isValidNotification && !validateDatetimeLocalFormat(datetime: $notificationExpiry)) {
         setToast(message: 'Please select a valid expiry date and time.', type: 'danger');
         $isValidNotification = false;
       }
@@ -112,7 +119,15 @@
 
       if ($isValidNotification) {
         // Updates the selected notification record.
-        updateNotificationRecord(db2: $db2, notificationEditID: $notificationEditID, notificationHeading: $notificationHeading, notificationSubheading: $notificationSubheading, notificationExpiry: $notificationExpiry, notificationRole: $notificationRole, batchValue: $batchValue);
+        updateNotificationRecord(
+          db2: $db2,
+          notificationEditID: $notificationEditID,
+          notificationHeading: $notificationHeading,
+          notificationSubheading: $notificationSubheading,
+          notificationExpiry: $notificationExpiry,
+          notificationRole: $notificationRole,
+          batchValue: $batchValue
+        );
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
@@ -126,9 +141,12 @@
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
 
-      if ($notificationDeleteID > 0) {
+      if (!validateNonNegativeInteger(value: $notificationDeleteID)) {
         // Deletes the selected notification record.
-        deleteNotificationRecord(db2: $db2, notificationDeleteID: $notificationDeleteID);
+        deleteNotificationRecord(
+          db2: $db2,
+          notificationDeleteID: $notificationDeleteID
+        );
       }
       else setToast(message: 'Invalid notification record.', type: 'danger');
     }
@@ -318,7 +336,10 @@
                            id="notification_heading"
                            type="text"
                            name="notification_heading"
+                           minlength="1"
                            maxlength="255"
+                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
+                           title="Upto 255 characters long. Only alphanumeric and basic punctuation allowed."
                            placeholder="Enter notification heading..."
                            value="<?php echo escapeOutput(value: $_POST['notification_heading'] ?? ''); ?>"
                            required />
@@ -330,9 +351,13 @@
                               id="notification_subheading"
                               name="notification_subheading"
                               rows="2"
+                              minlength="1"
                               maxlength="255"
+                              title="Upto 255 characters long. Only alphanumeric and basic punctuation allowed."
                               placeholder="Enter notification subheading..."
-                              required><?php echo escapeOutput(value: $_POST['notification_subheading'] ?? ''); ?></textarea>
+                              required>
+                      <?php echo escapeOutput(value: $_POST['notification_subheading'] ?? ''); ?>
+                    </textarea>
                   </div>
 
                   <div>
@@ -448,7 +473,10 @@
           id="edit_notification_heading"
           type="text"
           name="edit_notification_heading"
+          minlength="1"
           maxlength="255"
+          pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
+          title="Upto 255 characters long. Only alphanumeric and basic punctuation allowed."
           required />
       </div>
 
