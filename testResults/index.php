@@ -41,7 +41,9 @@
         if (!in_array(needle: $postBatch, haystack: $activeBatches, strict: true) || !in_array(needle: $postSubject, haystack: $activeSubjects, strict: true)) {
           setToast(message: 'Invalid batch or subject.', type: 'danger');
         }
-        elseif (!validateFullMarksValue(value: $rawFullMarks) || strlen(string: trim(string: $postChapter)) < 2 || !validateDateFormat(date: $postDate)) {
+        elseif (!validateFullMarksValue(value: $rawFullMarks) ||
+          !validateShortRequiredText(text: $postChapter, min: 2, max: 255) ||
+          !validateDateFormat(date: $postDate)) {
           setToast(message: 'Please fill all fields correctly.', type: 'danger');
         }
         elseif (empty($scores)) {
@@ -71,6 +73,7 @@
 
     if (isset($_POST['updateTest'])) {
       $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
+
       if (validateCSRFToken(token: $csrfTokenValue)) {
         unsetCsrfToken(token: $csrfTokenValue);
         $testId        = (int)($_POST['edit_test_id'] ?? 0);
@@ -87,22 +90,29 @@
           $scores[(string)$usercode] = max(0, (float)$marks);
         }
 
-        if (validateNonNegativeInteger(value: $testId) && validateFullMarksValue(value: $rawFullMarks) && strlen(string: trim(string: $postChapter)) >= 2 && $batchCode !== '' && validateDateFormat(date: $postDate)) {
+        if (validateNonNegativeInteger(value: $testId) &&
+          validateFullMarksValue(value: $rawFullMarks) &&
+          validateShortRequiredText(text: $postChapter, min: 2, max: 255) &&
+          validateBatchCodeFormat(code: $batchCode) &&
+          validateBatch(db2: $db2, batchToCheck: $batchCode) && // Use both validators for batch check
+          validateDateFormat(date: $postDate)) {
           $postFullMarks = (int)$rawFullMarks;
 
-          $rosterForUpdate = getStudentsUsingBatchcode(db1: $db1, selectedBatch: $batchCode, db2: $db2);
-          $rosterUsercodesForUpdate = array_column(array: $rosterForUpdate, column_key: 'student_usercode');
+          if (validateNonNegativeInteger(value: $postFullMarks)) {
+            $rosterForUpdate = getStudentsUsingBatchcode(db1: $db1, selectedBatch: $batchCode, db2: $db2);
+            $rosterUsercodesForUpdate = array_column(array: $rosterForUpdate, column_key: 'student_usercode');
 
-          updateTestRecord(
-            db2: $db2,
-            testId: $testId,
-            batchCode: $batchCode,
-            chapter: $postChapter,
-            fullMarks: $postFullMarks,
-            testDate: $postDate,
-            scores: $scores,
-            allRosterUsercodes: $rosterUsercodesForUpdate
-          );
+            updateTestRecord(
+              db2: $db2,
+              testId: $testId,
+              batchCode: $batchCode,
+              chapter: $postChapter,
+              fullMarks: $postFullMarks,
+              testDate: $postDate,
+              scores: $scores,
+              allRosterUsercodes: $rosterUsercodesForUpdate
+            );
+          }
         }
         else setToast(message: 'Invalid test data.', type: 'danger');
       }
@@ -682,7 +692,7 @@
                 class="form-control form-control-sm"
                 name="edit_test_chapter"
                 id="editTestChapterInput"
-                mminlength="1"
+                minlength="1"
                 maxlength="255"
                 pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                 title="Upto 255 characters long. Only alphanumeric and basic punctuation allowed."

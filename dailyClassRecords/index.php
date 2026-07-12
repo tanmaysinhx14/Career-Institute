@@ -135,7 +135,7 @@
 
       $dateValid = validateDateFormat(date: $payFrom) && validateDateFormat(date: $payTo) && $payFrom <= $payTo;
 
-      if (empty($payFacUc) || !$dateValid) {
+      if (validateUserCode(usercode: $payFacUc) || !$dateValid) {
         setToast(message: 'Invalid faculty or date range.', type: 'danger');
       }
       else {

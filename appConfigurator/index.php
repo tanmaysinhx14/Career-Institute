@@ -70,16 +70,27 @@
   if (isset($_POST['submitActiveSubjectlist'])) {
     $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
-    if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
+    if (validateCSRFToken(token: $csrfTokenValue)) {
       unsetCsrfToken(token: $csrfTokenValue);
 
       $activeSubjectlist = [];
-      if (isset($_POST['SubjectOptions'])) {
+      if (isset($_POST['SubjectOptions']) && is_array(value: $_POST['SubjectOptions'])) {
+        // Hardcoded subject array.
+        $allowedSubjects = [
+          "Science", "Physics", "Chemistry", "Biology", "Social Science",
+          "History", "Civics", "Geography", "Economics", "English",
+          "Mathematics", "Hindi", "Sanskrit", "Political Science",
+          "Psychology", "Sociology", "Home Sciences"
+        ]; // Populate with more options if required
+
         foreach ($_POST['SubjectOptions'] as $subjectOption) {
-          $activeSubjectlist[] = normalizeInput($subjectOption);
+          $normalizedOption = normalizeInput($subjectOption);
+          if (in_array(needle: $normalizedOption, haystack: $allowedSubjects, strict: true)) {
+            $activeSubjectlist[] = $normalizedOption;
+          }
         }
       }
-      // Updates Active Subject List
+
       updateActiveSubjectList(db2: $db2, activeSubjectlist: $activeSubjectlist);
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');

@@ -8,7 +8,9 @@
    */
   function fetchFacultyRecords(PDO $db, PDO $db2): array {
     $maxRetriesForFetchingFacultyRecords = 3;
-    for ($currentAttemptForFetchingFacultyRecords = 1; $currentAttemptForFetchingFacultyRecords <= $maxRetriesForFetchingFacultyRecords; $currentAttemptForFetchingFacultyRecords++) {
+    for ($currentAttemptForFetchingFacultyRecords = 1;
+         $currentAttemptForFetchingFacultyRecords <= $maxRetriesForFetchingFacultyRecords;
+         $currentAttemptForFetchingFacultyRecords++) {
       try {
         $STMT_fetchFaculty = 'SELECT fd.faculty_id,
                                       fd.faculty_usercode,
@@ -57,7 +59,7 @@
       }
       sleep(seconds: 2 ** $currentAttemptForFetchingFacultyRecords);
     }
-    return [];
+    return []; // Return for Defense Type
   }
 
   /**
@@ -183,12 +185,14 @@
   function insertFacultyRecords(PDO $db1, string $email, string $name, string $password, string $refCode, string $batchDetails, string $timestamp, PDO $db2): void {
     $maxRetriesForInsertingFacultyData = 3;
 
-    for ($currentAttemptForInsertingFacultyData = 1; $currentAttemptForInsertingFacultyData <= $maxRetriesForInsertingFacultyData; $currentAttemptForInsertingFacultyData++) {
+    for ($currentAttemptForInsertingFacultyData = 1;
+         $currentAttemptForInsertingFacultyData <= $maxRetriesForInsertingFacultyData;
+         $currentAttemptForInsertingFacultyData++) {
       try {
         $db1->beginTransaction();
 
         $STMT_insertFacultyDetails = 'INSERT INTO faculty_details (faculty_email, faculty_name, faculty_password, faculty_reference_code)
-                                    VALUES (:faculty_email, :faculty_name, :faculty_password, :faculty_reference_code)';
+                                                           VALUES (:faculty_email, :faculty_name, :faculty_password, :faculty_reference_code)';
         $insertFacultyDetails = $db1->prepare(query: $STMT_insertFacultyDetails);
         $insertFacultyDetails->bindValue(param: ':faculty_email', value: $email);
         $insertFacultyDetails->bindValue(param: ':faculty_name', value: $name);
@@ -200,16 +204,16 @@
         $facultyUsercode = generateUserCode(userRole: 'faculty', id: $facultyId);
 
         $STMT_updateFacultyUsercode = 'UPDATE faculty_details 
-                                     SET faculty_usercode = :faculty_usercode 
-                                     WHERE faculty_id = :faculty_id
-                                     LIMIT 1';
+                                       SET faculty_usercode = :faculty_usercode 
+                                       WHERE faculty_id = :faculty_id
+                                       LIMIT 1';
         $updateFacultyUsercode = $db1->prepare(query: $STMT_updateFacultyUsercode);
         $updateFacultyUsercode->bindValue(param: ':faculty_usercode', value: $facultyUsercode);
         $updateFacultyUsercode->bindValue(param: ':faculty_id', value: $facultyId, type: PDO::PARAM_INT);
         $updateFacultyUsercode->execute();
 
         $STMT_insertFacultyConfig = 'INSERT INTO faculty_configurations (faculty_id, faculty_usercode, faculty_email, faculty_account_activation_status, faculty_batch_subject_map, faculty_has_updated_username, faculty_has_updated_account_profile, faculty_has_updated_password, faculty_has_opted_email_communication)
-                                   VALUES (:faculty_id, :faculty_usercode, :faculty_email, 1, :faculty_batch_subject_map, 0, 0, 0, 1)';
+                                                                 VALUES (:faculty_id, :faculty_usercode, :faculty_email, 1, :faculty_batch_subject_map, 0, 0, 0, 1)';
         $insertFacultyConfig = $db1->prepare(query: $STMT_insertFacultyConfig);
         $insertFacultyConfig->bindValue(param: ':faculty_id', value: $facultyId, type: PDO::PARAM_INT);
         $insertFacultyConfig->bindValue(param: ':faculty_usercode', value: $facultyUsercode);
@@ -218,7 +222,7 @@
         $insertFacultyConfig->execute();
 
         $STMT_insertFacultyTimestamps = 'INSERT INTO faculty_timestamps (faculty_id, faculty_usercode, faculty_email, faculty_account_creation_timestamp)
-                                       VALUES (:faculty_id, :faculty_usercode, :faculty_email, :faculty_account_creation_timestamp)';
+                                                                 VALUES (:faculty_id, :faculty_usercode, :faculty_email, :faculty_account_creation_timestamp)';
         $insertFacultyTimestamps = $db1->prepare(query: $STMT_insertFacultyTimestamps);
         $insertFacultyTimestamps->bindValue(param: ':faculty_id', value: $facultyId, type: PDO::PARAM_INT);
         $insertFacultyTimestamps->bindValue(param: ':faculty_usercode', value: $facultyUsercode);
@@ -300,17 +304,19 @@
   function updateFacultyRecords(PDO $db1, int $editId, string $editName, string $editEmail, ?string $finalUsername, ?string $finalBio, int $editActivation, string $editBatchValue, PDO $db2): void {
     $maxRetriesForUpdatingFacultyRecord = 3;
 
-    for ($currentAttemptForUpdatingFacultyRecord = 1; $currentAttemptForUpdatingFacultyRecord <= $maxRetriesForUpdatingFacultyRecord; $currentAttemptForUpdatingFacultyRecord++) {
+    for ($currentAttemptForUpdatingFacultyRecord = 1;
+         $currentAttemptForUpdatingFacultyRecord <= $maxRetriesForUpdatingFacultyRecord;
+         $currentAttemptForUpdatingFacultyRecord++) {
       try {
         $db1->beginTransaction();
 
         $STMT_updateFacultyDetails = 'UPDATE faculty_details
-                                    SET faculty_name     = :name,
-                                        faculty_email    = :email,
-                                        faculty_username = :username,
-                                        faculty_bio      = :bio
-                                    WHERE faculty_id = :id
-                                    LIMIT 1';
+                                      SET faculty_name     = :name,
+                                          faculty_email    = :email,
+                                          faculty_username = :username,
+                                          faculty_bio      = :bio
+                                      WHERE faculty_id = :id
+                                      LIMIT 1';
         $updateFacultyDetails = $db1->prepare(query: $STMT_updateFacultyDetails);
         $updateFacultyDetails->bindValue(param: ':name', value: $editName);
         $updateFacultyDetails->bindValue(param: ':email', value: $editEmail);
@@ -320,11 +326,11 @@
         $updateFacultyDetails->execute();
 
         $STMT_updateFacultyConfig = 'UPDATE faculty_configurations
-                                   SET faculty_account_activation_status = :status,
-                                       faculty_email                     = :email,
-                                       faculty_batch_subject_map        = :batch_list
-                                   WHERE faculty_id = :id
-                                   LIMIT 1';
+                                     SET faculty_account_activation_status = :status,
+                                         faculty_email                     = :email,
+                                         faculty_batch_subject_map        = :batch_list
+                                     WHERE faculty_id = :id
+                                     LIMIT 1';
         $updateFacultyConfig = $db1->prepare(query: $STMT_updateFacultyConfig);
         $updateFacultyConfig->bindValue(param: ':status', value: $editActivation, type: PDO::PARAM_INT);
         $updateFacultyConfig->bindValue(param: ':email', value: $editEmail);
@@ -333,9 +339,9 @@
         $updateFacultyConfig->execute();
 
         $STMT_updateFacultyTimestamps = 'UPDATE faculty_timestamps
-                                       SET faculty_email = :email
-                                       WHERE faculty_id = :id
-                                       LIMIT 1';
+                                         SET faculty_email = :email
+                                         WHERE faculty_id = :id
+                                         LIMIT 1';
         $updateFacultyTimestamps = $db1->prepare(query: $STMT_updateFacultyTimestamps);
         $updateFacultyTimestamps->bindValue(param: ':email', value: $editEmail);
         $updateFacultyTimestamps->bindValue(param: ':id', value: $editId, type: PDO::PARAM_INT);
@@ -344,8 +350,8 @@
         $db1->commit();
         setToast(message: 'Faculty record updated successfully.', type: 'success');
         return;
-
-      } catch (PDOException $ex) {
+      }
+      catch (PDOException $ex) {
         if ($db1->inTransaction()) {
           $db1->rollBack();
         }
@@ -362,22 +368,21 @@
           setToast(message: ERR_FACM_DB_T_003['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_T_003['code']);
           return;
         }
-
-        if ($currentAttemptForUpdatingFacultyRecord === $maxRetriesForUpdatingFacultyRecord) {
-          logAppError(
-            db2: $db2,
-            errorCode: ERR_FACM_DB_T_004,
-            usercode: $_SESSION['usercode'] ?? null,
-            userRole: $_SESSION['role'] ?? null,
-            url: getCurrentURL(),
-            detail: 'Error updating faculty record: Max retry attempts exhausted.'
-          );
-          setToast(message: ERR_FACM_DB_T_004['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_T_004['code']);
-          return;
-        }
-
-        sleep(seconds: 2 ** $currentAttemptForUpdatingFacultyRecord);
       }
+      if ($currentAttemptForUpdatingFacultyRecord === $maxRetriesForUpdatingFacultyRecord) {
+        logAppError(
+          db2: $db2,
+          errorCode: ERR_FACM_DB_T_004,
+          usercode: $_SESSION['usercode'] ?? null,
+          userRole: $_SESSION['role'] ?? null,
+          url: getCurrentURL(),
+          detail: 'Error updating faculty record: Max retry attempts exhausted.'
+        );
+        setToast(message: ERR_FACM_DB_T_004['public_msg'], type: 'danger', errorCode: ERR_FACM_DB_T_004['code']);
+        return;
+      }
+
+      sleep(seconds: 2 ** $currentAttemptForUpdatingFacultyRecord);
     }
   }
 

@@ -65,6 +65,14 @@
   }
 
   /**
+   * @param string $userCode
+   * @return bool
+   */
+  function validateUserCode(string $userCode): bool {
+    return preg_match(pattern: '/^CI-(ST|FC|AD)\d{8}$/', subject: $userCode) === 1;
+  }
+
+  /**
    * @param string|null $username
    * @return bool
    */
@@ -208,6 +216,16 @@
   function validateShortRequiredText(string $text, int $min, int $max): bool {
     $len = strlen(string: trim(string: $text));
     return $len >= $min && $len <= $max;
+  }
+
+  /** Generic short text with upper bound only — notification heading/subheading etc.
+   * @param string $text
+   * @param int $max
+   * @return bool
+   */
+  function validateShortText(string $text, int $max): bool {
+    $len = strlen(string: trim(string: $text));
+    return $len <= $max;
   }
 
   /**

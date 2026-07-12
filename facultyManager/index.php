@@ -81,7 +81,7 @@
       if (validateNonNegativeInteger(value: $editId)) {
         setToast(message: 'Invalid faculty record. Please try again.', type: 'danger');
       }
-      elseif ((empty($editName) || strlen(string: $editName) < 2)) {
+      elseif (validateName($editNamee)) {
         setToast(message: 'Please enter a valid full name (min. 2 characters).', type: 'danger');
       }
       elseif (!validateEmailForRegistration(email: $editEmail)) {

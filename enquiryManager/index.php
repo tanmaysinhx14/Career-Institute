@@ -37,7 +37,7 @@
       else {
         $data = [];
         foreach ($allowedKeys as $key) {
-          $data[$key] = normalizeInput(value: $_POST[$key] ?? '');
+          $data[$key] = normalizeInput(value: $_POST[$key] ?? ''); // Explicitly truncating first 255 characters of each field.
         }
 
         $isValidEnquiry = true;
@@ -47,7 +47,7 @@
           $isValidEnquiry = false;
         }
         if (isset($data['faculty_experience']) && !validateNonNegativeInteger(value: $data['faculty_experience'])) {
-          setToast(message: 'Experience must be 1 or greater than 1 year.', type: 'danger');
+          setToast(message: 'Invalid Experience Duration.', type: 'danger');
           $isValidEnquiry = false;
         }
         if (isset($data['minimum_tuition_fee']) && !validateNonNegativeInteger(value: $data['minimum_tuition_fee'])) {
@@ -57,11 +57,17 @@
 
         if ($isValidEnquiry) {
           $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-          if (mb_strlen(string: $meta) > 5000) {
+          if (validateShortText(text: $meta, max: 5000)) {
             setToast(message: 'Enquiry data exceeds the maximum allowed size.', type: 'danger');
           }
           else {
-            submitEnquiryRecord(db1: $db1, db2: $db2, type: $type, category: $category, meta: $meta);
+            submitEnquiryRecord(
+              db1: $db1,
+              db2: $db2,
+              type: $type,
+              category: $category,
+              meta: $meta
+            );
           }
         }
       }
@@ -86,16 +92,23 @@
       else {
         $data = [];
         foreach ($allowedKeys as $key) {
-          $data[$key] = normalizeInput(value: $_POST[$key] ?? '');
+          $data[$key] = normalizeInput(value: $_POST[$key] ?? ''); // Explicitly truncating first 255 characters of each field.
         }
 
         $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
-        if (mb_strlen(string: $meta) > 5000) {
+        if (validateShortText(text: $meta, max: 5000)) {
           setToast(message: 'Enquiry data exceeds the maximum allowed size.', type: 'danger');
         }
         else {
-          updateEnquiryRecord(db1: $db1, db2: $db2, editId: $editId, editType: $editType, editCat: $editCat, meta: $meta);
+          updateEnquiryRecord(
+            db1: $db1,
+            db2: $db2,
+            editId: $editId,
+            editType: $editType,
+            editCat: $editCat,
+            meta: $meta
+          );
         }
       }
     }
@@ -248,7 +261,16 @@
                     </div>
                     <div class="mb-0">
                       <label>
-                        <input type="tel" class="form-control" name="student_mobile_number" placeholder="Mobile Number" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" required>
+                        <input
+                          type="tel"
+                          class="form-control"
+                          name="student_mobile_number"
+                          placeholder="Mobile Number"
+                          inputmode="numeric"
+                          pattern="[0-9]{10}"
+                          maxlength="10"
+                          autocomplete="tel"
+                          required>
                       </label>
                       <div class="form-text">10-digit contact number.</div>
                     </div>
@@ -288,7 +310,16 @@
                     </div>
                     <div class="mb-3">
                       <label>
-                        <input type="text" class="form-control" name="tuition_fee_range" placeholder="Fee Range (e.g.,₹3,000–₹10,000)" required>
+                        <input
+                          type="text"
+                          class="form-control"
+                          name="tuition_fee_range"
+                          minlength="1"
+                          maxlength="255"
+                          pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
+                          title="Upto 255 characters long. Only alphanumeric and basic punctuation allowed."
+                          placeholder="Fee Range (e.g.,₹3,000–₹10,000)"
+                          required>
                       </label>
                       <div class="form-text">Preferred tuition fee range.</div>
                     </div>
@@ -306,7 +337,16 @@
                     </div>
                     <div class="mb-0">
                       <label>
-                        <input type="tel" class="form-control" name="student_mobile_number" placeholder="Mobile Number" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" required>
+                        <input
+                          type="tel"
+                          class="form-control"
+                          name="student_mobile_number"
+                          placeholder="Mobile Number"
+                          inputmode="numeric"
+                          pattern="[0-9]{10}"
+                          maxlength="10"
+                          autocomplete="tel"
+                          required>
                       </label>
                       <div class="form-text">10-digit contact number.</div>
                     </div>
@@ -328,7 +368,13 @@
                     </div>
                     <div class="mb-3">
                       <label>
-                        <input type="number" class="form-control" name="faculty_experience" placeholder="Experience (Years)" min="0" required>
+                        <input
+                          type="number"
+                          class="form-control"
+                          name="faculty_experience"
+                          placeholder="Experience (Years)"
+                          min="0"
+                          required>
                       </label>
                       <div class="form-text">Teaching experience in years.</div>
                     </div>
@@ -352,7 +398,13 @@
                     </div>
                     <div class="mb-3">
                       <label>
-                        <input type="number" class="form-control" name="minimum_tuition_fee" placeholder="Minimum Fee (₹)" min="0" required>
+                        <input
+                          type="number"
+                          class="form-control"
+                          name="minimum_tuition_fee"
+                          placeholder="Minimum Fee (₹)"
+                          min="0"
+                          required>
                       </label>
                       <div class="form-text">Minimum tuition fee expected.</div>
                     </div>
@@ -380,7 +432,13 @@
                     </div>
                     <div class="mb-3">
                       <label>
-                        <input type="number" class="form-control" name="faculty_experience" placeholder="Experience (Years)" min="0" required>
+                        <input
+                          type="number"
+                          class="form-control"
+                          name="faculty_experience"
+                          placeholder="Experience (Years)"
+                          min="0"
+                          required>
                       </label>
                       <div class="form-text">Teaching experience in years.</div>
                     </div>
@@ -404,7 +462,13 @@
                     </div>
                     <div class="mb-3">
                       <label>
-                        <input type="number" class="form-control" name="minimum_tuition_fee" placeholder="Minimum Fee (₹)" min="0" required>
+                        <input
+                          type="number"
+                          class="form-control"
+                          name="minimum_tuition_fee"
+                          placeholder="Minimum Fee (₹)"
+                          min="0"
+                          required>
                       </label>
                       <div class="form-text">Minimum tuition fee expected.</div>
                     </div>

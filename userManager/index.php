@@ -25,6 +25,8 @@
   $batchListConfig = retrieveActiveBatchlist(db2: $db2);
   $activeBatchList = json_decode(json: (string)($batchListConfig['value'] ?? '[]'), associative: true);
 
+  $retrieveMalpracticeThreshold = retrieveMalpracticeThreshold(db2: $db2);
+
   if (!is_array(value: $activeBatchList)) {
     $activeBatchList = [];
   }
@@ -65,7 +67,7 @@
       $studentBio          = normalizeInput(value: $_POST['edit_student_bio']             ?? null);
       $activationStatus    = isset($_POST['edit_student_account_activation_status'])      ? 1 : 0;
       $emailPreference     = isset($_POST['edit_student_has_opted_email_communication'])  ? 1 : 0;
-      $malpracticeCounter  = max(0, min(9, (int)($_POST['edit_student_malpractice_counter'] ?? 0)));
+      $malpracticeCounter  = max(0, min($retrieveMalpracticeThreshold, (int)($_POST['edit_student_malpractice_counter'] ?? 0)));
 
       $isValid = true;
 
@@ -731,7 +733,13 @@
               School Name
               <span class="text-danger">*</span>
             </label>
-            <input class="form-control" id="edit_student_school_name" name="edit_student_school_name" type="text" maxlength="255" required>
+            <input
+              class="form-control"
+              id="edit_student_school_name"
+              name="edit_student_school_name"
+              type="text"
+              maxlength="255"
+              required>
           </div>
           <div class="col-12">
             <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_bio">
@@ -745,7 +753,15 @@
               Malpractice Counter
               <span class="text-danger">*</span>
             </label>
-            <input class="form-control" id="edit_student_malpractice_counter" name="edit_student_malpractice_counter" type="number" min="0" max="3" step="1" required>
+            <input
+              class="form-control"
+              id="edit_student_malpractice_counter"
+              name="edit_student_malpractice_counter"
+              type="number"
+              min="0"
+              max="<?= $retrieveMalpracticeThreshold ?? 3; ?>"
+              step="1"
+              required>
           </div>
         </div>
 

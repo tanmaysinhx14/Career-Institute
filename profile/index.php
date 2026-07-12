@@ -88,7 +88,7 @@
             if (!$isProfileFormFieldsValidated) {
               setToast(message: 'One or more required fields cannot be validated!', type: 'danger');
             }
-            elseif ($updatedStudentBio !== null && strlen(string: $updatedStudentBio) > 255) {
+            elseif (!validateBioField(bio: $updatedStudentBio)) {
               setToast(message: 'Bio must be 255 characters or fewer.', type: 'danger');
             }
             else {
@@ -152,9 +152,7 @@
             setToast(message: 'Enter a valid Username (3–16 alphanumeric characters, must contain at least one letter and one number).', type: 'danger');
           }
           elseif (!$profileComplete) {
-            $usernameExists = checkUserRecord(db1: $db1, tname: 'faculty_details', conditions: ['faculty_username' => $updatedUsername], db2: $db2);
-
-            if (checkForEquality(value1: $usernameExists, value2: true, equalityType: 'strict')) {
+            if (checkUserRecord(db1: $db1, tname: 'faculty_details', conditions: ['faculty_username' => $updatedUsername], db2: $db2)) {
               setToast(message: 'This Username has already been taken. Please try another one.', type: 'danger');
             }
             elseif (!validateName(name: $updatedName)) {
@@ -177,10 +175,10 @@
             if (!$isProfileEditable) {
               setToast(message: 'Profile Details can only be changed once per day.', type: 'danger');
             }
-            elseif (!validateRequiredFormFields(fields: [$updatedName])) {
-              setToast(message: 'Name is required.', type: 'danger');
+            elseif (!validateName(name: $updatedName)) {
+              setToast(message: 'Enter a valid full name (letters only, 3–255 characters).', type: 'danger');
             }
-            elseif ($updatedBio !== null && strlen(string: $updatedBio) > 255) {
+            elseif (!validateBioField(bio: $updatedBio)) {
               setToast(message: 'Bio must be 255 characters or fewer.', type: 'danger');
             }
             else { // Regular Profile Updating
