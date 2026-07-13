@@ -667,8 +667,8 @@
                               minlength="1"
                               maxlength="255"
                               pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
-                              title="Upto 255 characters long. Only alphanumeric and basic punctuation allowed."
-                              required/>
+                              title="Chapter Name must be between 1 and 255 characters"
+                              required>
                             <datalist id="chapter_datalist"></datalist>
                             <label for="chapter_input">
                               Chapter
@@ -696,8 +696,8 @@
                             minlength="1"
                             maxlength="255"
                             pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
-                            title="Upto 255 characters long. Only alphanumeric and basic punctuation allowed."
-                            required/>
+                            title="Chapter Topic must be between 1 and 255 characters"
+                            required>
                           <datalist id="topic_datalist"></datalist>
                           <label for="topic_input">
                             Topic
@@ -1080,6 +1080,8 @@
                         class="form-control"
                         id="payFromDate"
                         name="pay_from"
+                        pattern="^\d{4}-\d{2}-\d{2}$"
+                        title="Format required: YYYY-MM-DD"
                         value="<?php echo escapeOutput(value: $paymentPreviewFrom); ?>"
                         required>
                     </div>
@@ -1090,6 +1092,8 @@
                         class="form-control"
                         id="payToDate"
                         name="pay_to"
+                        pattern="^\d{4}-\d{2}-\d{2}$"
+                        title="Format required: YYYY-MM-DD"
                         value="<?php echo escapeOutput(value: $paymentPreviewTo); ?>"
                         required>
                     </div>
@@ -1171,10 +1175,10 @@
                               class="form-control"
                               id="payNotesInput"
                               name="pay_notes"
+                              placeholder="e.g. June 2026 salary, advance…"
                               maxlength="255"
-                              pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
-                              title="Upto 255 characters long. Only alphanumeric and basic punctuation allowed."
-                              placeholder="e.g. June 2026 salary, advance…">
+                              pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{0,255}$"
+                              title="Pay Notes must be up to 255 characters">
                           </div>
                           <div class="col-12 col-md-4">
                             <button type="submit" name="markRecordsPaid" class="btn btn-success w-100">

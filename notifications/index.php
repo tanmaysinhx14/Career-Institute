@@ -202,11 +202,12 @@
                     <span class="material-symbols-outlined position-absolute text-body-tertiary"
                           style="top:50%;right:1rem;transform:translateY(-50%);font-size:1.1rem;pointer-events:none;">search</span>
                     <label for="notifSearchInput">
-                      <input type="search"
-                             id="notifSearchInput"
-                             class="form-control ps-5"
-                             placeholder="Search by heading or subheading…"
-                             autocomplete="off" />
+                      <input
+                        type="search"
+                        id="notifSearchInput"
+                        class="form-control ps-5"
+                        placeholder="Search by heading or subheading…"
+                        autocomplete="off" />
                     </label>
 
                   </div>
@@ -331,17 +332,18 @@
 
                   <div>
                     <label class="form-label fw-semibold fs-sm mb-1" for="notification_heading">Heading</label>
-                    <input class="form-control"
-                           id="notification_heading"
-                           type="text"
-                           name="notification_heading"
-                           minlength="1"
-                           maxlength="255"
-                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
-                           title="Upto 255 characters long. Only alphanumeric and basic punctuation allowed."
-                           placeholder="Enter notification heading..."
-                           value="<?php echo escapeOutput(value: $_POST['notification_heading'] ?? ''); ?>"
-                           required />
+                    <input
+                      class="form-control"
+                      id="notification_heading"
+                      type="text"
+                      name="notification_heading"
+                      placeholder="Enter notification heading..."
+                      minlength="1"
+                      maxlength="255"
+                      pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
+                      title="Notification Heading must be between 1 and 255 characters"
+                      value="<?php echo escapeOutput(value: $_POST['notification_heading'] ?? ''); ?>"
+                      required />
                   </div>
 
                   <div>
@@ -361,12 +363,15 @@
 
                   <div>
                     <label class="form-label fw-semibold fs-sm mb-1" for="notification_expire_timestamp">Expiry Date &amp; Time</label>
-                    <input class="form-control"
-                           id="notification_expire_timestamp"
-                           type="datetime-local"
-                           name="notification_expire_timestamp"
-                           value="<?php echo escapeOutput(value: $_POST['notification_expire_timestamp'] ?? ''); ?>"
-                           required />
+                    <input
+                      class="form-control"
+                      id="notification_expire_timestamp"
+                      type="datetime-local"
+                      name="notification_expire_timestamp"
+                      pattern="^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$"
+                      title="Format required: YYYY-MM-DD HH:MM"
+                      value="<?php echo escapeOutput(value: $_POST['notification_expire_timestamp'] ?? ''); ?>"
+                      required />
                   </div>
 
                   <div>
@@ -390,12 +395,13 @@
                       <div class="border rounded-3 p-3 d-flex flex-column gap-2" style="max-height:200px;overflow-y:auto;">
                         <?php foreach ($activeBatchList as $batchCode): ?>
                           <div class="form-check">
-                            <input class="form-check-input"
-                                    type="checkbox"
-                                    name="notification_batches[]"
-                                    id="create_batch_<?php echo escapeOutput(value: $batchCode); ?>"
-                                    value="<?php echo escapeOutput(value: $batchCode); ?>"
-                                    <?php echo (isset($_POST['notification_batches']) && in_array(needle: $batchCode, haystack: $_POST['notification_batches'])) ? 'checked' : ''; ?> />
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              name="notification_batches[]"
+                              id="create_batch_<?php echo escapeOutput(value: $batchCode); ?>"
+                              value="<?php echo escapeOutput(value: $batchCode); ?>"
+                              <?php echo (isset($_POST['notification_batches']) && in_array(needle: $batchCode, haystack: $_POST['notification_batches'])) ? 'checked' : ''; ?> />
                             <label class="form-check-label fs-sm" for="create_batch_<?php echo escapeOutput(value: $batchCode); ?>">
                               <?php echo escapeOutput(value: formatBatchLabel(code: $batchCode)); ?>
                             </label>
@@ -475,7 +481,7 @@
           minlength="1"
           maxlength="255"
           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
-          title="Upto 255 characters long. Only alphanumeric and basic punctuation allowed."
+          title="Notification Heading must be between 1 and 255 characters"
           required />
       </div>
 
@@ -496,6 +502,8 @@
           id="edit_notification_expire_timestamp"
           type="datetime-local"
           name="edit_notification_expire_timestamp"
+          pattern="^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$"
+          title="Format required: YYYY-MM-DD HH:MM"
           required />
       </div>
 
@@ -519,11 +527,12 @@
           <div class="border rounded-3 p-3 d-flex flex-column gap-2" style="max-height:200px;overflow-y:auto;" id="edit_batch_list">
             <?php foreach ($activeBatchList as $batchCode): ?>
               <div class="form-check">
-                <input class="form-check-input edit-batch-check"
-                        type="checkbox"
-                        name="edit_notification_batches[]"
-                        id="create_batch_<?php echo escapeOutput(value: $batchCode); ?>"
-                        value="<?php echo escapeOutput(value: $batchCode); ?>">
+                <input
+                  class="form-check-input edit-batch-check"
+                  type="checkbox"
+                  name="edit_notification_batches[]"
+                  id="create_batch_<?php echo escapeOutput(value: $batchCode); ?>"
+                  value="<?php echo escapeOutput(value: $batchCode); ?>">
                 <label class="form-check-label fs-sm" for="create_batch_<?php echo escapeOutput(value: $batchCode); ?>">
                   <?php echo escapeOutput(value: formatBatchLabel(code: $batchCode)); ?>
                 </label>

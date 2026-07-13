@@ -259,8 +259,8 @@
                         placeholder=" "
                         minlength="3"
                         maxlength="255"
-                        pattern="^[a-zA-Z ]{3,255}$"
-                        title="Only letters and spaces are allowed."
+                        pattern="^[a-zA-Z ]+$"
+                        title="Student Name must be 3-255 characters, containing only letters and spaces"
                         required>
                       <label for="student_name">
                         Student Name
@@ -282,8 +282,8 @@
                         placeholder=" "
                         minlength="3"
                         maxlength="255"
-                        pattern="^[a-zA-Z ]{3,255}$"
-                        title="Only letters and spaces are allowed."
+                        pattern="^[a-zA-Z ]+$"
+                        title="Father Name must be 3-255 characters, containing only letters and spaces"
                         required>
                       <label for="father_name">Father Name
                         <span class="text-danger">*</span>
@@ -357,7 +357,8 @@
                         name="email"
                         placeholder=" "
                         maxlength="255"
-                        pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$"
+                        pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{0,255}$"
+                        title="Please enter a valid email address up to 255 characters"
                         required>
                       <label for="email">Email Address
                         <span class="text-danger">*</span>
@@ -390,8 +391,8 @@
                           placeholder=" "
                           minlength="8"
                           maxlength="255"
-                          pattern="(?=.*\d)(?=.*[\W_])\S{8,255}"
-                          title="Must be at least 8 characters long, contain at least one number, one symbol, and no spaces."
+                          pattern="^(?=.*\d)(?=.*[\W_])\S{8,255}$"
+                          title="Password must be 8-255 characters with at least one number and one special character"
                           required>
 
                         <label for="new_password">Password
@@ -433,8 +434,8 @@
                           placeholder=" "
                           minlength="8"
                           maxlength="255"
-                          pattern="(?=.*\d)(?=.*[\W_])\S{8,255}"
-                          title="Must be at least 8 characters long, contain at least one number, one symbol, and no spaces."
+                          pattern="^(?=.*\d)(?=.*[\W_])\S{8,255}$"
+                          title="Password must be 8-255 characters with at least one number and one special character"
                           required>
                         <label for="confirm_password">Confirm Password
                           <span class="text-danger">*</span>

@@ -467,9 +467,9 @@
                             placeholder="Choose your username carefully"
                             minlength="3"
                             maxlength="16"
-                            pattern="^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{3,16}$"
-                            title="3-16 alphanumeric characters, must include at least one letter and one number."
-                            required/>
+                            pattern="^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{3,16}$"
+                            title="Username must be 3-16 characters containing at least one letter and one number"
+                            required>
                           <div class="form-text text-muted mt-1">
                             <ul class="mb-0">
                               <li>3–16 characters long.</li>
@@ -508,8 +508,8 @@
                           placeholder="Enter your Father's Name"
                           minlength="3"
                           maxlength="255"
-                          pattern="^[a-zA-Z ]{3,255}$"
-                          title="Only letters and spaces are allowed."
+                          pattern="^[a-zA-Z ]+$"
+                          title="Father Name must be 3-255 characters, containing only letters and spaces"
                           <?= ($profileComplete && !$isProfileEditable) ? 'disabled' : 'required' ?> />
                       </div>
                     </div>
@@ -527,8 +527,8 @@
                           placeholder="Enter your Guardian's Name"
                           minlength="3"
                           maxlength="255"
-                          pattern="^[a-zA-Z ]{3,255}$"
-                          title="Only letters and spaces are allowed."
+                          pattern="^[a-zA-Z ]+$"
+                          title="Guardian Name must be 3-255 characters, containing only letters and spaces"
                           <?= ($profileComplete && !$isProfileEditable) ? 'disabled' : 'required' ?> />
                       </div>
                     </div>
@@ -639,10 +639,10 @@
                           name="studentSchoolName"
                           value="<?= escapeOutput(value: $userRecord['student_school_name'] ?? '') ?>"
                           placeholder="Enter your School Name"
-                          minlength="2"
+                          minlength="1"
                           maxlength="255"
-                          pattern="^[a-zA-Z0-9 .,'&\-()]{2,255}$"
-                          title="2-255 characters. Letters, numbers, and common punctuation only."
+                          pattern="^[a-zA-Z0-9 .,'&\-()]{1,255}$"
+                          title="Institution name must be 1-255 characters, alphanumeric with common punctuation"
                           <?= ($profileComplete && !$isProfileEditable) ? 'disabled' : 'required' ?> />
                       </div>
                     </div>
@@ -654,9 +654,11 @@
                           id="studentBio"
                           type="text"
                           name="studentBio"
-                          maxlength="255"
-                          value="<?= escapeOutput(value: $userRecord['student_bio'] ?? '') ?>"
                           placeholder="Enter something about you ..."
+                          maxlength="255"
+                          pattern="^[a-zA-Z0-9 \-:,.&()'#!/?+]{0,255}$"
+                          title="Student Bio must be up to 255 characters"
+                          value="<?= escapeOutput(value: $userRecord['student_bio'] ?? '') ?>"
                           <?= ($profileComplete && !$isProfileEditable) ? 'disabled' : '' ?> />
                       </div>
                     </div>
@@ -995,9 +997,9 @@
                             placeholder="Choose your username carefully"
                             minlength="3"
                             maxlength="16"
-                            pattern="^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{3,16}$"
-                            title="3-16 alphanumeric characters, must include at least one letter and one number."
-                            required/>
+                            pattern="^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{3,16}$"
+                            title="Username must be 3-16 characters containing at least one letter and one number"
+                            required>
                           <div class="form-text text-muted mt-1">
                             <ul class="mb-0">
                               <li>3–16 characters long.</li>
@@ -1023,8 +1025,12 @@
                           id="facultyName"
                           type="text"
                           name="facultyName"
-                          value="<?= escapeOutput(value: $userRecord['faculty_name'] ?? '') ?>"
                           placeholder="Enter your full name"
+                          value="<?= escapeOutput(value: $userRecord['faculty_name'] ?? '') ?>"
+                          minlength="3"
+                          maxlength="255"
+                          pattern="^[a-zA-Z ]+$"
+                          title="Name must be 3-255 characters, containing only letters and spaces"
                           <?= ($profileComplete && !$isProfileEditable) ? 'disabled' : 'required' ?> />
                       </div>
                     </div>
@@ -1036,9 +1042,11 @@
                           id="facultyBio"
                           type="text"
                           name="facultyBio"
-                          maxlength="255"
-                          value="<?= escapeOutput(value: $userRecord['faculty_bio'] ?? '') ?>"
                           placeholder="Tell students something about yourself…"
+                          maxlength="255"
+                          pattern="^[a-zA-Z0-9 \-:,.&()'#!/?+]{0,255}$"
+                          title="Bio must be up to 255 characters"
+                          value="<?= escapeOutput(value: $userRecord['faculty_bio'] ?? '') ?>"
                           <?= ($profileComplete && !$isProfileEditable) ? 'disabled' : '' ?> />
                       </div>
                     </div>

@@ -319,7 +319,8 @@
                 aria-describedby="email"
                 placeholder="Enter your Email Address..."
                 maxlength="255"
-                pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$"
+                pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{0,255}$"
+                title="Please enter a valid email address up to 255 characters"
                 value="<?= escapeOutput(value: $_POST['email'] ?? ''); ?>"
                 required />
               <div id="email" class="form-text">
@@ -336,11 +337,12 @@
                   type="password"
                   name="password"
                   aria-describedby="password"
+                  placeholder="Enter your Password..."
                   minlength="8"
                   maxlength="255"
-                  pattern="(?=.*\d)(?=.*[\W_])\S{8,255}"
-                  placeholder="Enter your Password..."
-                  required/>
+                  pattern="^(?=.*\d)(?=.*[\W_])\S{8,255}$"
+                  title="Password must be 8-255 characters with at least one number and one special character"
+                  required>
                 <button
                   type="button"
                   class="btn me-2 p-0 border-0 bg-transparent"

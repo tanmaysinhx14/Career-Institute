@@ -695,7 +695,16 @@
               Full Name
               <span class="text-danger">*</span>
             </label>
-            <input class="form-control" id="edit_student_name" name="edit_student_name" type="text" maxlength="255" required>
+            <input
+              class="form-control"
+              id="edit_student_name"
+              name="edit_student_name"
+              type="text"
+              minlength="3"
+              maxlength="255"
+              pattern="^[a-zA-Z ]+$"
+              title="Student Name must be 3-255 characters, containing only letters and spaces"
+              required>
           </div>
           <div class="col-12 col-md-6">
             <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_email">
@@ -708,7 +717,8 @@
               name="edit_student_email"
               type="email"
               maxlength="255"
-              pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$"
+              pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{0,255}$"
+              title="Please enter a valid email address up to 255 characters"
               required>
           </div>
           <div class="col-12 col-md-6">
@@ -716,7 +726,14 @@
               Username
               <span class="badge badge-sm px-2 py-1 ms-1 bg-primary-desat rounded-pill fs-xs">Optional</span>
             </label>
-            <input class="form-control" id="edit_student_username" name="edit_student_username" type="text" maxlength="255" placeholder="Enter a username...">
+            <input
+              class="form-control"
+              id="edit_student_username"
+              name="edit_student_username"
+              type="text"
+              placeholder="Enter a username..."
+              maxlength="16"
+              title="Username must be 3-16 characters containing at least one letter and one number">
           </div>
           <div class="col-12 col-md-6">
             <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_batch_details">
@@ -735,14 +752,32 @@
               Father Name
               <span class="text-danger">*</span>
             </label>
-            <input class="form-control" id="edit_student_father_name" name="edit_student_father_name" type="text" maxlength="255" required>
+            <input
+              class="form-control"
+              id="edit_student_father_name"
+              name="edit_student_father_name"
+              type="text"
+              minlength="3"
+              maxlength="255"
+              pattern="^[a-zA-Z ]+$"
+              title="Name must be 3-255 characters, containing only letters and spaces"
+              required>
           </div>
           <div class="col-12 col-md-6">
             <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_guardian_name">
               Guardian Name
               <span class="text-danger">*</span>
             </label>
-            <input class="form-control" id="edit_student_guardian_name" name="edit_student_guardian_name" type="text" maxlength="255" required>
+            <input
+              class="form-control"
+              id="edit_student_guardian_name"
+              name="edit_student_guardian_name"
+              type="text"
+              minlength="3"
+              maxlength="255"
+              pattern="^[a-zA-Z ]+$"
+              title="Name must be 3-255 characters, containing only letters and spaces"
+              required>
           </div>
           <div class="col-12">
             <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_school_name">
@@ -754,7 +789,10 @@
               id="edit_student_school_name"
               name="edit_student_school_name"
               type="text"
+              minlength="1"
               maxlength="255"
+              pattern="^[a-zA-Z0-9 .,'&\-()]{1,255}$"
+              title="Institution name must be 1-255 characters, alphanumeric with common punctuation"
               required>
           </div>
           <div class="col-12">
@@ -841,7 +879,16 @@
               Full Name
               <span class="text-danger">*</span>
             </label>
-            <input class="form-control" id="edit_faculty_name" name="edit_faculty_name" type="text" maxlength="255" required>
+            <input
+              class="form-control"
+              id="edit_faculty_name"
+              name="edit_faculty_name"
+              type="text"
+              minlength="3"
+              maxlength="255"
+              pattern="^[a-zA-Z ]+$"
+              title="Faculty Name must be 3-255 characters, containing only letters and spaces"
+              required>
           </div>
           <div class="col-12 col-md-6">
             <label class="form-label fw-semibold fs-sm mb-1" for="edit_faculty_email">
@@ -854,7 +901,8 @@
               name="edit_faculty_email"
               type="email"
               maxlength="255"
-              pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$"
+              pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{0,255}$"
+              title="Please enter a valid email address up to 255 characters"
               required>
           </div>
           <div class="col-12 col-md-6">
@@ -862,7 +910,14 @@
               Username
               <span class="badge badge-sm px-2 py-1 ms-1 bg-primary-desat rounded-pill fs-xs">Optional</span>
             </label>
-            <input class="form-control" id="edit_faculty_username" name="edit_faculty_username" type="text" maxlength="255" placeholder="Enter a username...">
+            <input
+              class="form-control"
+              id="edit_faculty_username"
+              name="edit_faculty_username"
+              type="text"
+              maxlength="16"
+              title="Username must be 3-16 characters containing at least one letter and one number"
+              placeholder="Enter a username...">
           </div>
           <div class="col-12">
             <label class="form-label fw-semibold fs-sm mb-1" for="edit_faculty_bio">

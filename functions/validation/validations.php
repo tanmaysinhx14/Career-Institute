@@ -11,7 +11,7 @@
   $patternForDateFormat         = '/^\d{4}-\d{2}-\d{2}$/';
   $patternForDateTimeFormat     = '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/';
   $patternForIndianMobileNumber = '/^[6-9]\d{9}$/';
-  $patternForInstitutionName    = '/^[a-zA-Z0-9 .,\'&\-()]{2,255}$/';
+  $patternForInstitutionName    = '/^[a-zA-Z0-9 .,\'&\-()]{1,255}$/';
   $patternForUserBio            = '/^[a-zA-Z0-9 \-:,.&()\'!#\/?+]{0,255}$/';
   $patternForOTP                = '/^\d{6}$/';
 

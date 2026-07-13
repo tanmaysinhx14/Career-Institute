@@ -493,7 +493,8 @@
                     aria-describedby="email"
                     placeholder=" "
                     maxlength="255"
-                    pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$"
+                    pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{0,255}$"
+                    title="Please enter a valid email address up to 255 characters"
                     required>
                   <label for="email">Email Address
                     <span class="text-danger">*</span>
@@ -604,8 +605,8 @@
                   placeholder="Enter your new account password..."
                   minlength="8"
                   maxlength="255"
-                  pattern="(?=.*\d)(?=.*[\W_])\S{8,255}"
-                  title="Must be at least 8 characters long, contain at least one number, one symbol, and no spaces."
+                  pattern="^(?=.*\d)(?=.*[\W_])\S{8,255}$"
+                  title="Password must be 8-255 characters with at least one number and one special character"
                   required>
                 <button type="button"
                         class="btn me-2 p-0 border-0 bg-transparent"
@@ -639,8 +640,8 @@
                   placeholder="Re-enter your password..."
                   minlength="8"
                   maxlength="255"
-                  pattern="(?=.*\d)(?=.*[\W_])\S{8,255}"
-                  title="Must be at least 8 characters long, contain at least one number, one symbol, and no spaces."
+                  pattern="^(?=.*\d)(?=.*[\W_])\S{8,255}$"
+                  title="Password must be 8-255 characters with at least one number and one special character"
                   required>
                 <button type="button"
                         class="btn me-2 p-0 border-0 bg-transparent"

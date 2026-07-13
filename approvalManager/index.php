@@ -257,7 +257,12 @@
           Cancel
         </button>
         <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
-        <button type="submit" name="deleteApprovalRecord" class="btn btn-danger rounded-pill px-4">Delete</button>
+        <button
+          type="submit"
+          name="deleteApprovalRecord"
+          class="btn btn-danger rounded-pill px-4">
+          Delete
+        </button>
       </div>
     </form>
   </dialog>

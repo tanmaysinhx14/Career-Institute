@@ -585,6 +585,8 @@
                      class="form-control form-control-sm"
                      name="test_date"
                      id="test_date"
+                     pattern="^\d{4}-\d{2}-\d{2}$"
+                     title="Format required: YYYY-MM-DD"
                      required>
             </div>
             <div class="col-12 col-md-8">
@@ -594,11 +596,11 @@
                      class="form-control form-control-sm"
                      name="test_chapter"
                      id="test_chapter"
+                     placeholder="e.g. Kinematics"
                      minlength="1"
                      maxlength="255"
                      pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
-                     title="Upto 255 characters long. Only alphanumeric and basic punctuation allowed."
-                     placeholder="e.g. Kinematics"
+                     title="Test Chapter Name must be between 1 and 255 characters"
                      required>
             </div>
             <div class="col-12 col-md-4">
@@ -609,6 +611,7 @@
                      name="test_full_marks"
                      min="1"
                      id="test_full_marks"
+                     title="Test Full Marks must be an integer greater than zero"
                      required>
             </div>
           </div>
@@ -722,6 +725,8 @@
                 class="form-control form-control-sm"
                 name="edit_test_date"
                 id="editTestDateInput"
+                pattern="^\d{4}-\d{2}-\d{2}$"
+                title="Format required: YYYY-MM-DD"
                 required>
             </div>
             <div class="col-12 col-md-6">
@@ -732,6 +737,7 @@
                 name="edit_test_full_marks"
                 id="editTestFullMarksInput"
                 min="1"
+                title="Test Full Marks must be an integer greater than zero"
                 required>
             </div>
             <div class="col-12">
@@ -744,7 +750,7 @@
                 minlength="1"
                 maxlength="255"
                 pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
-                title="Upto 255 characters long. Only alphanumeric and basic punctuation allowed."
+                title="Test Chapter Name must be between 1 and 255 characters"
                 required>
             </div>
           </div>

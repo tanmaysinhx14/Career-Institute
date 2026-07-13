@@ -349,13 +349,13 @@
                       id="faculty_name"
                       type="text"
                       name="faculty_name"
+                      placeholder="Enter Full Name..."
                       minlength="3"
                       maxlength="255"
-                      pattern="^[a-zA-Z ]{3,255}$"
-                      title="Only letters and spaces are allowed."
-                      placeholder="Enter Full Name..."
+                      pattern="^[a-zA-Z ]+$"
+                      title="Name must be 3-255 characters, containing only letters and spaces"
                       value="<?php echo escapeOutput(value: $_POST['faculty_name'] ?? ''); ?>"
-                      required/>
+                      required>
                     <div class="form-text">
                       <?= $facultyNameHelpText ?? 'Enter the faculty member\'s full name.'; ?>
                     </div>
@@ -368,11 +368,12 @@
                       id="faculty_email"
                       type="email"
                       name="faculty_email"
-                      maxlength="255"
-                      pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$"
                       placeholder="Enter Email Address..."
+                      maxlength="255"
+                      pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{0,255}$"
+                      title="Please enter a valid email address up to 255 characters"
                       value="<?php echo escapeOutput(value: $_POST['faculty_email'] ?? ''); ?>"
-                      required/>
+                      required>
                     <div class="form-text">
                       <?= $facultyEmailHelpText ?? 'This will be used for login and communication.'; ?>
                     </div>
@@ -479,12 +480,12 @@
           id="edit_faculty_name"
           type="text"
           name="edit_faculty_name"
+          placeholder="Enter Full Name..."
           minlength="3"
           maxlength="255"
-          pattern="^[a-zA-Z ]{3,255}$"
-          title="Only letters and spaces are allowed."
-          placeholder="Enter Full Name..."
-          required/>
+          pattern="^[a-zA-Z ]+$"
+          title="Name must be 3-255 characters, containing only letters and spaces"
+          required>
       </div>
 
       <div class="mb-3">
@@ -494,10 +495,11 @@
           id="edit_faculty_email"
           type="email"
           name="edit_faculty_email"
-          maxlength="255"
-          pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$"
           placeholder="Enter Email Address..."
-          required/>
+          maxlength="255"
+          pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{0,255}$"
+          title="Please enter a valid email address up to 255 characters"
+          required>
       </div>
 
       <div class="mb-3">
@@ -510,6 +512,7 @@
           id="edit_faculty_username"
           type="text"
           name="edit_faculty_username"
+          title="Username must be 3-16 characters containing at least one letter and one number"
           placeholder="Enter Username..."/>
         <div class="form-text">Leave blank to keep unset.</div>
       </div>
