@@ -1,4 +1,20 @@
 <?php
+  # Trim Function is globally implemented across all form inputs.
+
+  # Regex(s) used for the project
+  $patternForEmail              = '/^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{0,255}$/';
+  $patternForPassword           = '/^(?=.*\d)(?=.*[\W_])\S{8,255}$/';
+  $patternForUsercode           = '/^CI-(ST|FC|AD)\d{8}$/';
+  $patternForUsername           = '/^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{3,16}$/';
+  $patternForPersonName         = '/^[a-zA-Z ]+$/';
+  $patternForBatchCode          = '/^\d{1,2}-(CBSE|BSEB|ICSE)(-[A-Za-z]+)?$/';
+  $patternForDateFormat         = '/^\d{4}-\d{2}-\d{2}$/';
+  $patternForDateTimeFormat     = '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/';
+  $patternForIndianMobileNumber = '/^[6-9]\d{9}$/';
+  $patternForInstitutionName    = '/^[a-zA-Z0-9 .,\'&\-()]{2,255}$/';
+  $patternForUserBio            = '/^[a-zA-Z0-9 \-:,.&()\'!#\/?+]{0,255}$/';
+  $patternForOTP                = '/^\d{6}$/';
+
   /** Checks if a string is a valid SQL identifier (alphanumeric and underscore only).
    ** Identifiers are column names.
    * @param string $identifier
@@ -8,18 +24,24 @@
     return (bool)preg_match(pattern: '/^[A-Za-z0-9_]+$/', subject: $identifier);
   }
 
-  /**
-   * @param string $email
+
+  /** Required Field always
+   ** Minimum: No Lower Bound
+   ** Maximum: 255 Characters
+   ** Regex Pattern Required: ^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{0,255}$
+   * @param string|null $email
    * @return bool
    */
-  function validateEmailForRegistration(string $email): bool{
-    $email = trim(string: $email);
+  function validateEmailForRegistration(?string $email): bool {
+    global $patternForEmail;
+
+    if ($email === null || $email === '') return false;
 
     if (strlen(string: $email) > 255) return false;
 
-    if (!filter_var(value: $email, filter: FILTER_VALIDATE_EMAIL)) {
-      return false;
-    }
+    if (!preg_match(pattern: $patternForEmail, subject: $email)) return false;
+
+    if (!filter_var(value: $email, filter: FILTER_VALIDATE_EMAIL)) return false;
 
     $domain = substr(string: strrchr(haystack: $email, needle: '@'), offset: 1);
     return checkdnsrr(hostname: $domain) // MX
@@ -27,110 +49,122 @@
       || checkdnsrr(hostname: $domain, type: 'AAAA'); // AAAA
   }
 
-  /**
-   * @param string $email
+  /** Required Field always
+   ** Minimum: No Lower Bound
+   ** Maximum: 255 Characters
+   ** Regex Pattern Required: ^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{0,255}$
+   * @param string|null $email
    * @return bool
    */
-  function validateEmail(string $email): bool{
+  function validateEmail(?string $email): bool {
+    global $patternForEmail;
+
+    if ($email === null || $email === '') return false;
+
     if (strlen(string: $email) > 255) return false;
 
-    $email = trim(string: $email);
-    if (!filter_var(value: $email, filter: FILTER_VALIDATE_EMAIL)) {
-      return false;
-    }
+    if (!preg_match(pattern: $patternForEmail, subject: $email)) return false;
+
+    if (!filter_var(value: $email, filter: FILTER_VALIDATE_EMAIL)) return false;
 
     return true;
   }
 
-  /**
-   * @param string $password
+  /** Required Field always
+   ** Minimum: 8 Characters
+   ** Maximum: 255 Characters
+   ** Regex Pattern Required: (?=.*\d)(?=.*[\W_])\S{8,255}
+   * @param string|null $password
    * @return bool
    */
-  function validatePassword(string $password): bool {
-    if (strlen(string: $password) < 8 || strlen(string: $password) > 255) {
-      return false;
-    }
+  function validatePassword(?string $password): bool {
+    global $patternForPassword;
 
-    # Reject Whitespaces
-    # User modified the client-side to enter whitespace into the password field
-    if (preg_match(pattern: '/\s/', subject: $password)) {
-      return false;
-    }
+    if ($password === null || $password === '') return false;
 
-    // At least one number and one symbol
-    if (!preg_match(pattern: '/\d/', subject: $password) || !preg_match(pattern: '/[\W_]/', subject: $password)) {
-      return false;
-    }
+    if (strlen(string: $password) < 8 || strlen(string: $password) > 255) return false;
+
+    return (bool)preg_match(pattern: $patternForPassword, subject: $password);
+  }
+
+  /** Required Field always
+   ** No Length Validation. Only Format Validation.
+   ** Regex Pattern Required: ^CI-(ST|FC|AD)\d{8}$
+   * @param string|null $userCode
+   * @return bool
+   */
+  function validateUserCodeFormat(?string $userCode): bool {
+    global $patternForUsercode;
+
+    if ($userCode === null || $userCode === '') return false;
+
+    if (!preg_match(pattern: $patternForUsercode, subject: $userCode)) return false;
+
     return true;
   }
 
-  /**
-   * @param string $userCode
-   * @return bool
-   */
-  function validateUserCode(string $userCode): bool {
-    return preg_match(pattern: '/^CI-(ST|FC|AD)\d{8}$/', subject: $userCode) === 1;
-  }
-
-  /**
+  /** Required Field always
+   ** Minimum: 3 Characters
+   ** Maximum: 16 Characters
+   ** Regex Pattern Required: ^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]$
    * @param string|null $username
    * @return bool
    */
   function validateUsername(?string $username): bool {
-    if ($username === null) {
-      return false;
-    }
-    if (strlen(string: $username) < 3 || strlen(string: $username) > 16) {
-      return false;
-    }
-    elseif (!preg_match(pattern: '/^[A-Za-z0-9]+$/', subject: $username)) {
-      return false;
-    }
-    elseif (!preg_match(pattern: '/[A-Za-z]/', subject: $username)) {
-      return false;
-    }
-    elseif (!preg_match(pattern: '/[0-9]/', subject: $username)) {
-      return false;
-    }
+    global $patternForUsername;
+
+    if ($username === null || $username === '') return false;
+
+    if (strlen(string: $username) < 3 || strlen(string: $username) > 16) return false;
+
+    if (!preg_match(pattern: $patternForUsername, subject: $username)) return false;
+
     return true;
   }
 
-  /**
+  /** Required Field always
+   ** Minimum: 3 Characters
+   ** Maximum: 255 Characters
+   ** Regex Pattern Required: ^[a-zA-Z ]+$
+
    * @param string|null $name
    * @return bool
    */
   function validateName(?string $name): bool {
-    if ($name === null) {
-      return false;
-    }
+    global $patternForPersonName;
 
-    $name = trim(string: $name);
+    if ($name === null || $name === '') return false;
 
-    if ((strlen(string: $name) < 3) || (strlen(string: $name) > 255)) {
-      return false;
-    }
+    if ((strlen(string: $name) < 3) || (strlen(string: $name) > 255)) return false;
 
-    if (!preg_match(pattern: '/^[a-zA-Z ]+$/', subject: $name)) {
-      return false;
-    }
+    if (!preg_match(pattern: $patternForPersonName, subject: $name)) return false;
 
     return true;
   }
 
   /** Batch code format: {grade}-{board}[-{stream}] e.g. 12-CBSE-Science, 10-BSEB-NULL
-   * @param string $code
+   ** Required Field always
+   ** No Length Validation. Only Format Validation.
+   ** Regex Pattern Required: ^\d{1,2}-(CBSE|BSEB|ICSE)(-[A-Za-z]+)?$
+   * @param string|null $code
    * @return bool
    */
-  function validateBatchCodeFormat(string $code): bool {
-    return (bool)preg_match(pattern: '/^\d{1,2}-(CBSE|BSEB|ICSE)(-[A-Za-z]+)?$/', subject: $code);
+  function validateBatchCodeFormat(?string $code): bool {
+    global $patternForBatchCode;
+
+    if ($code === null || $code === '') return false;
+
+    return (bool)preg_match(pattern: $patternForBatchCode, subject: $code);
   }
 
-  /**
+  /** Validate Batch Code against Active Batch List configured by admins.
    * @param PDO $db2
-   * @param string $batchToCheck
+   * @param string|null $batchToCheck
    * @return bool
    */
-  function validateBatch(PDO $db2, string $batchToCheck): bool {
+  function validateBatch(PDO $db2, ?string $batchToCheck): bool {
+    if ($batchToCheck === null || $batchToCheck === '') return false;
+
     $currentActiveBatches  = retrieveActiveBatchlist(db2: $db2);
 
     foreach ($currentActiveBatches as $activeBatch) {
@@ -142,132 +176,182 @@
   }
 
   /** Plain date: YYYY-MM-DD (used by <input type="date">)
-   * @param string $date
+   ** Required Field always
+   ** No Length Validation. Only Format Validation.
+   ** Regex Pattern Required:
+   * @param string|null $date
    * @return bool
    */
-  function validateDateFormat(string $date): bool {
-    return (bool)preg_match(pattern: '/^\d{4}-\d{2}-\d{2}$/', subject: $date);
+  function validateDateFormat(?string $date): bool {
+    global $patternForDateFormat;
+
+    if ($date === null || $date === '') return false;
+
+    return (bool)preg_match(pattern: $patternForDateFormat, subject: $date);
   }
 
-  /** Datetime-local: YYYY-MM-DDTHH:MM (used by <input type="datetime-local">)
-   * @param string $datetime
+  /** Datetime-local: YYYY-MM-DDTHH:MM
+   ** Required Field always
+   ** No Length Validation. Only Format Validation.
+   ** Regex Pattern Required: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+   * @param string|null $datetime
    * @return bool
    */
-  function validateDatetimeLocalFormat(string $datetime): bool {
-    return (bool)preg_match(pattern: '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', subject: $datetime);
+  function validateDatetimeLocalFormat(?string $datetime): bool {
+    global $patternForDateTimeFormat;
+
+    if ($datetime === null || $datetime === '') return false;
+
+    if (!preg_match(pattern: $patternForDateTimeFormat, subject: $datetime)) return false;
+
+    return true;
   }
 
-  /** Positive integer, validated on the RAW string before any (int) cast is applied.
+  /** Non-Negative integer validation
+   ** Validated on the RAW string before any (int) cast is applied.
+   ** Per requirement: format validation only, no schema-derived ceiling.
+   * @param int|string|null $value
+   * @return bool
+   */
+  function validateNonNegativeInteger(int|string|null $value): bool {
+    if ($value === null || $value === '') return false;
+
+    if (is_int($value)) return $value >= 0;
+    
+    if (!is_string($value) || !ctype_digit($value)) return false;
+    return (int)$value >= 0;
+  }
+
+  /** Non-zero integer validation
+   ** Validated on the RAW string before any (int) cast is applied.
    ** Per requirement: format validation only, no schema-derived ceiling.
    * @param mixed $value
    * @return bool
    */
-  function validateFullMarksValue(mixed $value): bool {
-    if (is_int($value)) return $value > 0;
-    if (!is_string($value) || $value === '' || !ctype_digit($value)) return false;
-    return (int)$value > 0;
-  }
+  function validateNonZeroInteger(int|string|null $value): bool {
+    if ($value === null || $value === '') return false;
 
-  /** Non-negative integer (years of experience, minimum fee, etc.)
-   * @param mixed $value
-   * @return bool
-   */
-  function validateNonNegativeInteger(mixed $value): bool {
-    if (is_int($value)) return $value >= 0;
-    if (!is_string($value) || $value === '' || !ctype_digit($value)) return false;
+    if (is_int($value)) return $value > 0;
+
+    if (!is_string($value)  || !ctype_digit($value)) return false;
+
     return true;
   }
 
   /** India-only mobile: 10 digits, first digit 6-9.
-   * @param string $number
+   ** Required Field always
+   ** Minimum: 10 characters
+   ** Maximum: 10 characters
+   ** Regex Pattern Required:
+   * @param string|null $number
    * @return bool
    */
-  function validateMobileNumber(string $number): bool {
-    return (bool)preg_match(pattern: '/^[6-9]\d{9}$/', subject: $number);
+  function validateMobileNumber(?string $number): bool {
+    global $patternForIndianMobileNumber;
+
+    if ($number === null || $number === '') return false;
+    
+    if(!preg_match(pattern: $patternForIndianMobileNumber, subject: $number)) return false;
+
+    return true;
   }
 
   /** Institution/school names: alphanumeric + common punctuation, distinct from person names.
+   ** Required Field always
+   ** Minimum: 2 Characters
+   ** Maximum: 255 Characters
+   ** Regex Pattern: Letters, numbers, and common punctuation only.
    * @param string|null $name
    * @return bool
    */
   function validateInstitutionName(?string $name): bool {
-    if ($name === null) return false;
-    $name = trim(string: $name);
-    if (strlen(string: $name) < 2 || strlen(string: $name) > 255) return false;
-    return (bool)preg_match(pattern: "/^[a-zA-Z0-9 .,'&\-()]+$/", subject: $name);
+    global $patternForInstitutionName;
+    
+    if ($name === null || $name === '') return false;
+
+    if (!preg_match(pattern: $patternForInstitutionName, subject: $name)) return false;
+
+    return true;
   }
 
-  /** Optional free-text bio fields — student_bio, faculty_bio, admin_bio all varchar(255).
+  /** Optional Field always
+   ** Minimum: No Lower Bound
+   ** Maximum: 255 Characters
+   ** Regex Pattern Required: ^[a-zA-Z0-9 \-:,.&()'!#/?+]{0,255}$
    * @param string|null $bio
-   * @param int $maxLength
    * @return bool
    */
-  function validateBioField(?string $bio, int $maxLength = 255): bool {
-    if ($bio === null || $bio === '') return true;
-    return strlen(string: $bio) <= $maxLength;
+  function validateBioField(?string $bio): bool {
+    global $patternForUserBio;
+
+    if ($bio === null || $bio === '') return true; // Always return true for empty optional field
+
+    if (strlen(string: $bio) > 255) return false;
+
+    if (!preg_match(pattern: $patternForUserBio, subject: $bio)) return false;
+
+    return true;
   }
 
+  function validateOTPFormat(?string $otp): bool {
+    global $patternForOTP;
+
+    if ($otp === null || $otp === '') return false;
+
+    if (!preg_match(pattern: $patternForOTP, subject: $otp)) return false;
+
+    return true;
+  }
   /** Generic required short text with bounds — notification heading/subheading etc.
-   * @param string $text
+   ** Required Field always
+   ** Minimum: Variable|Parameterized Lower Bound
+   ** Maximum: Variable|Parameterized Upper Bound
+   ** Regex Pattern Required:
+   * @param string|null $text
    * @param int $min
    * @param int $max
    * @return bool
    */
-  function validateShortRequiredText(string $text, int $min, int $max): bool {
-    $len = strlen(string: trim(string: $text));
-    return $len >= $min && $len <= $max;
+  function validateDoublyCappedRequiredText(?string $text, int $min = 1, int $max = 255): bool {
+    if ($text === null || $text === '') return false;
+
+    $len = strlen(string: $text);
+    if ($len < $min || $len > $max) return false;
+
+    $patternForDoublyCappedRequiredText = "~^[a-zA-Z0-9 \-:,.&()'!#/?+]{" . $min . "," . $max . "}$~";
+
+    return (bool)preg_match(pattern: $patternForDoublyCappedRequiredText, subject: $text);
   }
 
   /** Generic short text with upper bound only — notification heading/subheading etc.
-   * @param string $text
+   ** Required Field always
+   ** Minimum: No Lower Bound
+   ** Maximum: Variable|Parameterized Upper Bound
+   ** Regex Pattern Required: ~^[a-zA-Z0-9 \-:,.&()\'!#/?+]{0,' . $max . '}$~
+   * @param string|null $text
    * @param int $max
    * @return bool
    */
-  function validateShortText(string $text, int $max): bool {
-    $len = strlen(string: trim(string: $text));
-    return $len <= $max;
+  function validateHigherCappedRequiredText(?string $text, int $max = 255): bool {
+    if ($text === null || $text === '') return false;
+
+    if (strlen(string: $text) > $max) return false;
+
+    $patternForHigherCappedRequiredText = "~^[a-zA-Z0-9 \-:,.&()'!#/?+]{0," . $max . "}$~";
+
+    return (bool)preg_match(pattern: $patternForHigherCappedRequiredText, subject: $text);
   }
 
   /**
-   * @param string $role
+   * @param string|null $role
    * @return bool
    */
-  function validateLoginUserRole(string $role): bool {
+  function validateLoginUserRole(?string $role): bool {
+    if ($role === null || $role === '') return false;
+
     return checkForEquality(value1: $role, value2: 'student', equalityType: 'strict') ||
            checkForEquality(value1: $role, value2: 'faculty', equalityType: 'strict') ||
            checkForEquality(value1: $role, value2: 'admin', equalityType: 'strict');
-  }
-
-  /**
-   * @param string $string
-   * @return bool
-   */
-  function validateDCRFields(string $string): bool { // DCR Chapter and Topic Field Validator
-    if (strlen(string: $string) < 1 || strlen(string: $string) > 255) {
-      return false;
-    }
-
-    if (!preg_match(pattern: '/^[a-zA-Z0-9 \-:,.&()\'!#\/?+]+$/', subject: $string)) {
-      return false;
-    }
-
-    return true;
-  }
-
-  /**
-   * @param string $string
-   * @return bool
-   */
-  function validateDCRDescriptionFields(string $string): bool { // DCR Description Field Validator
-    if (strlen(string: $string) > 1000) {
-      return false;
-    }
-
-    if (!preg_match(pattern: '/^[a-zA-Z0-9 \-:,.&()\'"!#\/?+\r\n]+$/', subject: $string)) {
-      return false;
-    }
-
-    return true;
   }
 
   /**
@@ -289,4 +373,3 @@
     }
     return true;
   }
-

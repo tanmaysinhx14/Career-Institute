@@ -33,7 +33,14 @@
   $assignedPairs = [];
 
   if ($isFaculty) {
-    $assignedPairs = getAssignedPairs(db1: $db1, currentUsercode: $_SESSION['usercode'], activeBatches: $activeBatches, activeSubjects: $activeSubjects, db2: $db2);
+    $assignedPairs =
+      getAssignedPairs(
+        db1: $db1,
+        currentUsercode: $_SESSION['usercode'],
+        activeBatches: $activeBatches,
+        activeSubjects: $activeSubjects,
+        db2: $db2
+      );
   }
 ?>
 
@@ -65,18 +72,28 @@
         $isValidDCREntry = false;
       }
 
-      if ($isValidDCREntry && !validateDCRFields(string: $chapter)) {
-        setToast(message: 'Chapter name must be at least 2 characters.', type: 'danger');
+      if (!in_array(needle: $submittedBatch, haystack: $activeBatches, strict: true)) {
+        setToast(message: 'The batch chosen is invalid or inactive.', type: 'danger');
         $isValidDCREntry = false;
       }
 
-      if ($isValidDCREntry && !validateDCRFields(string: $topic)) {
-        setToast(message: 'Topic name must be at least 2 characters.', type: 'danger');
+      if (!in_array(needle: $submittedSubject, haystack: $activeSubjects, strict: true)) {
+        setToast(message: 'The subject chosen is invalid or inactive.', type: 'danger');
+        $isValidDCREntry = false;
+      }
+
+      if ($isValidDCREntry && !validateDoublyCappedRequiredText(text: $chapter)) {
+        setToast(message: 'Chapter name must be at least 1 character.', type: 'danger');
+        $isValidDCREntry = false;
+      }
+
+      if ($isValidDCREntry && !validateDoublyCappedRequiredText(text: $topic)) {
+        setToast(message: 'Topic name must be at least 1 character.', type: 'danger');
         $isValidDCREntry = false;
       }
 
       // Description is optional field
-      if ($isValidDCREntry && !empty($description) && !validateDCRDescriptionFields(string: $description)) {
+      if ($isValidDCREntry && !empty($description) && !validateHigherCappedRequiredText(text: $description, max: 1000)) {
         setToast(message: 'Description contains invalid characters or exceeds 1000 characters.', type: 'danger');
         $isValidDCREntry = false;
       }
@@ -87,7 +104,16 @@
         $descValue = trim(string: $description) ?: null;
 
         // Inserts Daily Class Records
-        insertDailyClassRecord(db2: $db2, currentUsercode: $_SESSION['usercode'], submittedBatch: $submittedBatch, submittedSubject: $submittedSubject, chapter: $chapter, topic: $topic, descValue: $descValue, wordCount: $wordCount);
+        insertDailyClassRecord(
+          db2: $db2,
+          currentUsercode: $_SESSION['usercode'],
+          submittedBatch: $submittedBatch,
+          submittedSubject: $submittedSubject,
+          chapter: $chapter,
+          topic: $topic,
+          descValue: $descValue,
+          wordCount: $wordCount
+        );
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
@@ -103,7 +129,7 @@
 
       $deleteId = (int)($_POST['record_id'] ?? 0);
 
-      if (validateNonNegativeInteger(value: $deleteId)) {
+      if (validateNonZeroInteger(value: $deleteId)) {
         setToast(message: 'Invalid record ID.', type: 'danger');
       }
       else {
@@ -133,12 +159,29 @@
       $payTo    = normalizeInput(value: $_POST['pay_to']         ?? '');
       $payNotes = normalizeInput(value: $_POST['pay_notes']      ?? '');
 
-      $dateValid = validateDateFormat(date: $payFrom) && validateDateFormat(date: $payTo) && $payFrom <= $payTo;
+      $isValidPaymentMarking = true;
 
-      if (validateUserCode(usercode: $payFacUc) || !$dateValid) {
-        setToast(message: 'Invalid faculty or date range.', type: 'danger');
+      if (validateUserCodeFormat(usercode: $payFacUc)) {
+        setToast(message: 'Invalid faculty details.', type: 'danger');
+        $isValidPaymentMarking = false;
       }
-      else {
+
+      if (!validateDateFormat(date: $payFrom)) {
+        setToast(message: 'Invalid payment date chosen', type: 'danger');
+        $isValidPaymentMarking = false;
+      }
+
+      if (!validateDateFormat(date: $payTo)) {
+        setToast(message: 'Invalid payment date chosen', type: 'danger');
+        $isValidPaymentMarking = false;
+      }
+
+      if ($payFrom > $payTo) {
+        setToast(message: 'Invalid payment Duration', type: 'danger');
+        $isValidPaymentMarking = false;
+      }
+
+      if ($isValidPaymentMarking) {
         markClassRecordsAsPaid(
           db2: $db2,
           payFacUc: $payFacUc,
@@ -147,12 +190,12 @@
           payNotes: $payNotes,
           currentUsercode: $_SESSION['usercode']
         );
-      }
 
-      header(
-        header: 'Location: ./?pay_uc=' . urlencode(string: $payFacUc) . '&pay_from=' . urlencode(string: $payFrom) . '&pay_to=' . urlencode(string: $payTo) . '#paymentSection'
-      );
-      exit;
+        header(
+          header: 'Location: ./?pay_uc=' . urlencode(string: $payFacUc) . '&pay_from=' . urlencode(string: $payFrom) . '&pay_to=' . urlencode(string: $payTo) . '#paymentSection'
+        );
+        exit;
+      }
     }
     else setToast(message: 'Page Reload Activity detected.', type: 'danger');
   }

@@ -17,14 +17,14 @@
 
   if (isset($_POST['registerStudentBtn'])) {
     // Note: Normalize Input by default truncates first 255 characters of inputs if maxlength parameter is unset
-    $enteredEmail               = normalizeInput(value: $_POST['email']                   ?? null);
-    $enteredNewPassword         = readPasswordInput(value: $_POST['new_password']         ?? null);
-    $enteredName                = normalizeInput(value: $_POST['student_name']            ?? null);
-    $enteredFatherName          = normalizeInput(value: $_POST['father_name']             ?? null);
-    $enteredBatch               = normalizeInput(value: $_POST['batchSelect']             ?? null);
-    $enteredConfirmPassword     = readPasswordInput(value: $_POST['confirm_password']     ?? null);
+    $enteredEmail               = normalizeInput(value: $_POST['email']                      ?? null);
+    $enteredNewPassword         = readPasswordInput(value: $_POST['new_password']            ?? null);
+    $enteredName                = normalizeInput(value: $_POST['student_name']               ?? null);
+    $enteredFatherName          = normalizeInput(value: $_POST['father_name']                ?? null);
+    $enteredBatch               = normalizeInput(value: $_POST['batchSelect']                ?? null);
+    $enteredConfirmPassword     = readPasswordInput(value: $_POST['confirm_password']        ?? null);
     $optedForEmailCommunication = normalizeInput(value: $_POST['optedForEmailCommunication'] ?? null) === "on";
-    $agreeTermsAndConditions    = normalizeInput(value: $_POST['agreeTermsAndConditions'] ?? null) === "on";
+    $agreeTermsAndConditions    = normalizeInput(value: $_POST['agreeTermsAndConditions']    ?? null) === "on";
     $csrfTokenValue             = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     $registrationIpAddress = (string)(getUserLoginEnvironment()['ip_address'] ?? 'Unknown');
@@ -95,20 +95,20 @@
           setToast(message: 'Batch Details cannot be verified.', type: 'danger');
         }
 
-        if ($isValidRegistration && !validateName(name: $enteredName)) { // Validate Student Name Length
+        if ($isValidRegistration && !validateName(name: $enteredName)) { // Validate Name Length
           $isValidRegistration = false;
 
           $studentNameValidationStatus = 'is-invalid';
-          $studentNameHelpText = buildFieldError(message: 'Name entered cannot be validated. Minimum 3 characters and alphabets only.');
-          setToast(message: 'Enter a valid name.', type: 'danger');
+          $studentNameHelpText = buildFieldError(message: 'Student name entered cannot be validated. Minimum 3 characters and alphabets only.');
+          setToast(message: 'Enter a valid student name.', type: 'danger');
         }
 
-        if ($isValidRegistration && !validateName(name: $enteredFatherName)) { // Validate Student's Father Name Length
+        if ($isValidRegistration && !validateName(name: $enteredFatherName)) {
           $isValidRegistration = false;
 
           $fatherNameValidationStatus = 'is-invalid';
-          $fatherNameHelpText = buildFieldError(message: 'Name entered cannot be validated. Minimum 3 characters and alphabets only.');
-          setToast(message: 'Enter a valid name.', type: 'danger');
+          $fatherNameHelpText = buildFieldError(message: 'Student\'s Father name entered cannot be validated. Minimum 3 characters and alphabets only.');
+          setToast(message: 'Enter a valid student\'s father name.', type: 'danger');
         }
 
         // Valid form entries. All validations passed.

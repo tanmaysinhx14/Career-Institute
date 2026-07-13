@@ -41,14 +41,15 @@
 
         $postBatch = normalizeInput(value: $_POST['attendance_batch'] ?? '');
 
-        if (!in_array(needle: $postBatch, haystack: $activeBatchList, strict: true)) {
+        if (!validateBatchCodeFormat(code: $postBatch) ||
+            !in_array(needle: $postBatch, haystack: $activeBatchList, strict: true)) {
           setToast(message: 'Action denied: The selected batch is inactive or invalid.', type: 'danger');
         }
         else {
           $postDate = normalizeInput(value: $_POST['attendance_date'] ?? '');
 
-          if (!$postBatch || !validateDateFormat(date: $postDate)) {
-            setToast(message: 'Invalid batch or date.', type: 'danger');
+          if (!validateDateFormat(date: $postDate)) {
+            setToast(message: 'Invalid date.', type: 'danger');
           }
           else {
             $timestamp = strtotime(datetime: $postDate . ' 00:00:00');
@@ -89,10 +90,11 @@
         $postId = isset($_POST['attendance_id']) ? (int)$_POST['attendance_id'] : 0;
         $postBatch = normalizeInput(value: $_POST['attendance_batch'] ?? '');
 
-        if (validateNonNegativeInteger(value: $postId)) {
+        if (validateNonZeroInteger(value: $postId)) {
           setToast(message: 'Invalid attendance record.', type: 'danger');
         }
-        elseif (!in_array(needle: $postBatch, haystack: $activeBatchList, strict: true)) {
+        elseif (!validateBatchCodeFormat(code: $postBatch) ||
+                !in_array(needle: $postBatch, haystack: $activeBatchList, strict: true)) {
           setToast(message: 'Action denied: The selected batch is inactive or invalid.', type: 'danger');
         }
         else {
@@ -123,10 +125,11 @@
         $postBatch = normalizeInput(value: $_POST['attendance_batch'] ?? '');
         $postId = (int)($_POST['attendance_id'] ?? 0);
 
-        if (validateNonNegativeInteger(value: $postId)) {
+        if (validateNonZeroInteger(value: $postId)) {
           setToast(message: 'Invalid attendance record.', type: 'danger');
         }
-        elseif (!in_array(needle: $postBatch, haystack: $activeBatchList, strict: true)) {
+        elseif (!validateBatchCodeFormat(code: $postBatch) ||
+                !in_array(needle: $postBatch, haystack: $activeBatchList, strict: true)) {
           setToast(message: 'Action denied: The selected batch is inactive or invalid.', type: 'danger');
         }
         else {

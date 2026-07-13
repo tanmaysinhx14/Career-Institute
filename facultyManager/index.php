@@ -27,6 +27,7 @@
     $enteredName = normalizeInput(value: $_POST['faculty_name'] ?? '');
     $enteredEmail = normalizeInput(value: $_POST['faculty_email'] ?? '');
     $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
+
     $rawPairsJson = $_POST['faculty_batch_subject_map'] ?? '[]';
     $rawPairs = json_decode(json: $rawPairsJson, associative: true) ?: [];
 
@@ -42,20 +43,36 @@
       elseif (!validateName(name: $enteredName)) {
         $facultyNameValidationStatus = 'is-invalid';
         $facultyNameHelpText = buildFieldError(message: 'Please enter a valid full name (alphabets only, min. 3 characters).');
+
+        setToast(message: 'Please enter a valid full name.', type: 'danger');
       }
       elseif (!validateEmailForRegistration(email: $enteredEmail)) {
         $facultyEmailValidationStatus = 'is-invalid';
         $facultyEmailHelpText = buildFieldError(message: 'Please enter a valid email address.');
+
+        setToast(message: 'Please enter a valid email address.', type: 'danger');
       }
       elseif (checkUserRecord(db1: $db1, tname: 'faculty_details', conditions: ['faculty_email' => $enteredEmail], db2: $db2)) {
         $facultyEmailValidationStatus = 'is-invalid';
         $facultyEmailHelpText = buildFieldError(message: 'This email address is already associated with another faculty member.');
+
+        setToast(message: 'The email address is already associated with another faculty member.', type: 'danger');
       }
       else {
         $generatedCode = generateReferenceCode();
         $hashedPassword = password_hash(password: $generatedCode, algo: PASSWORD_DEFAULT);
         $creationTimestamp = getCurrentTimestamp();
-        insertFacultyRecords(db1: $db1, email: $enteredEmail, name: $enteredName, password: $hashedPassword, refCode: $generatedCode, batchDetails: $batchValue, timestamp: $creationTimestamp, db2: $db2);
+
+        insertFacultyRecords(
+          db1: $db1,
+          email: $enteredEmail,
+          name: $enteredName,
+          password: $hashedPassword,
+          refCode: $generatedCode,
+          batchDetails: $batchValue,
+          timestamp: $creationTimestamp,
+          db2: $db2
+        );
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
@@ -78,10 +95,10 @@
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
 
-      if (validateNonNegativeInteger(value: $editId)) {
+      if (!validateNonZeroInteger(value: $editId)) {
         setToast(message: 'Invalid faculty record. Please try again.', type: 'danger');
       }
-      elseif (validateName($editNamee)) {
+      elseif (!validateName($editName)) {
         setToast(message: 'Please enter a valid full name (min. 2 characters).', type: 'danger');
       }
       elseif (!validateEmailForRegistration(email: $editEmail)) {
@@ -90,8 +107,11 @@
       elseif (empty($editValidPairs)) {
         setToast(message: 'Please select at least one batch and subject combination for this faculty member.', type: 'danger');
       }
-      elseif ($editUsername !== '' && !validateUsername(username: $editUsername)) {
+      elseif (!empty($editUsername) && !validateUsername(username: $editUsername)) {
         setToast(message: 'Please enter a valid username.', type: 'danger');
+      }
+      elseif (!validateBioField(bio: $editBio)) {
+        setToast(message: 'Please enter a valid bio.', type: 'danger');
       }
       else {
         $finalUsername = !empty($editUsername) ? $editUsername : null;
@@ -104,7 +124,17 @@
           setToast(message: 'This username is already taken by another faculty member.', type: 'danger');
         }
         else {
-          updateFacultyRecords(db1: $db1, editId: $editId, editName: $editName, editEmail: $editEmail, finalUsername: $finalUsername, finalBio: $finalBio, editActivation: $editActivation, editBatchValue: $editBatchValue, db2: $db2);
+          updateFacultyRecords(
+            db1: $db1,
+            editId: $editId,
+            editName: $editName,
+            editEmail: $editEmail,
+            finalUsername: $finalUsername,
+            finalBio: $finalBio,
+            editActivation: $editActivation,
+            editBatchValue: $editBatchValue,
+            db2: $db2
+          );
         }
       }
     }
@@ -119,7 +149,7 @@
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
 
-      if (!is_null(value: $deleteId)) {
+      if (!validateNonZeroInteger(value: $deleteId)) {
         deleteFacultyRecord(db1: $db1, db2: $db2, deleteId: $deleteId);
       }
       else setToast(message: 'Invalid faculty record. Please try again.', type: 'danger');

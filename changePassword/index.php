@@ -31,7 +31,9 @@
 
   $passwordResetChallenge = getPasswordResetChallenge();
 
-  if (!is_null(value: $passwordResetChallenge) && isPasswordResetChallengeExpired(challenge: $passwordResetChallenge) && $_SESSION['changePasswordFormStatus'] !== 'OTP_REQUEST_PENDING') {
+  if (!is_null(value: $passwordResetChallenge) &&
+      isPasswordResetChallengeExpired(challenge: $passwordResetChallenge) &&
+      $_SESSION['changePasswordFormStatus'] !== 'OTP_REQUEST_PENDING') {
     clearPasswordResetChallenge();
     $_SESSION['changePasswordFormStatus'] = 'OTP_REQUEST_PENDING';
     setToast(message: 'Your reset code has expired. Please request a new OTP.', type: 'danger');
@@ -117,10 +119,22 @@
             setToast(message: 'Please choose the account type for password reset.', type: 'danger');
           }
           else {
-            $resetRecord = fetchUserRecordByRoleAndLookup(db1: $db1, role: $requestedRole, lookupColumn: $roleMap['email_column'], lookupValue: $enteredEmail, db2: $db2);
+            $resetRecord =
+              fetchUserRecordByRoleAndLookup(
+                db1: $db1,
+                role: $requestedRole,
+                lookupColumn: $roleMap['email_column'],
+                lookupValue: $enteredEmail,
+                db2: $db2
+              );
 
             if (!is_null(value: $resetRecord)) {
-              $resetIdentity = ['role' => $requestedRole, 'usercode' => $resetRecord[$roleMap['usercode_column']], 'email' => $enteredEmail, 'record' => $resetRecord,];
+              $resetIdentity = [
+                'role' => $requestedRole,
+                'usercode' => $resetRecord[$roleMap['usercode_column']],
+                'email' => $enteredEmail,
+                'record' => $resetRecord
+              ];
               $knownIdentity = true;
             }
           }
@@ -150,7 +164,16 @@
           }
           else {
             // Setup for OTP Verification Stage
-            proceedToVerifyOTPStage($db2, $resetIdentity, $generatedOTP, $db1, $userRole, $currentTimestamp, $passwordResetRequestRateLimitKey, $passwordResetRequestRateLimitIdentity);
+            proceedToVerifyOTPStage(
+              db2: $db2,
+              resetIdentity: $resetIdentity,
+              generatedOTP: $generatedOTP,
+              db1: $db1,
+              userRole: $userRole,
+              currentTimestamp: $currentTimestamp,
+              passwordResetRequestRateLimitKey: $passwordResetRequestRateLimitKey,
+              passwordResetRequestRateLimitIdentity: $passwordResetRequestRateLimitIdentity
+            );
           }
         }
         // Pseudo Case. Mail not sent.
@@ -196,8 +219,11 @@
       unsetCsrfToken(token: $csrfTokenValue);
 
       $passwordResetChallenge = getPasswordResetChallenge();
-      $passwordResetVerifyScope = getRateLimitRecordKey(
-        actionKey: $passwordResetVerifyRateLimitKey, identityHash: strtolower(string: ($passwordResetChallenge['role'] ?? '') . '|' . ($passwordResetChallenge['usercode'] ?? '') . '|' . ($passwordResetChallenge['email'] ?? '')));
+      $passwordResetVerifyScope =
+        getRateLimitRecordKey(
+          actionKey: $passwordResetVerifyRateLimitKey,
+          identityHash: strtolower(string: ($passwordResetChallenge['role'] ?? '') . '|' . ($passwordResetChallenge['usercode'] ?? '') . '|' . ($passwordResetChallenge['email'] ?? ''))
+        );
       $passwordResetVerifyRateLimitIdentity = buildRequestRateLimitIdentity(extra: $passwordResetVerifyScope);
       $verifyRateLimit = getDatabaseRateLimitStatus(
         db2: $db2,
@@ -228,7 +254,8 @@
         setToast(message: 'Too many incorrect OTP attempts. Please request a new OTP.', type: 'danger');
         redirectTo(url: './?stage=requestOTP');
       }
-      elseif (!preg_match(pattern: '/^\d{6}$/', subject: (string)$enteredOTP) || !password_verify(password: (string)$enteredOTP, hash: (string)($passwordResetChallenge['otp_hash'] ?? ''))) {
+      elseif (!validateOTPFormat(otp: $enteredOTP) ||
+              !password_verify(password: (string)$enteredOTP, hash: (string)($passwordResetChallenge['otp_hash'] ?? ''))) {
         $passwordResetChallenge['attempts'] = (int)($passwordResetChallenge['attempts'] ?? 0) + 1;
         storePasswordResetChallenge(challenge: $passwordResetChallenge);
         $retryAfter = registerDatabaseRateLimitFailure(
@@ -287,9 +314,9 @@
   }
 
   elseif (isset($_POST['submitPasswordChanges'])) {
-    $updatedNewPassword = isset($_POST['new_password']) ? readPasswordInput(value: $_POST['new_password']) : null;
+    $updatedNewPassword     = isset($_POST['new_password']) ? readPasswordInput(value: $_POST['new_password']) : null;
     $updatedConfirmPassword = isset($_POST['confirm_password']) ? readPasswordInput(value: $_POST['confirm_password']) : null;
-    $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
+    $csrfTokenValue         = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
@@ -317,7 +344,11 @@
         $newPasswordValidationStatus = 'is-invalid';
         $newPasswordHelpText = buildFieldError(message: 'Cannot reuse the existing password.');
       }
-      elseif (is_null(value: $passwordResetChallenge) || ($passwordResetChallenge['verified'] ?? false) !== true || ($passwordResetChallenge['known_identity'] ?? false) !== true || isPasswordResetChallengeExpired(challenge: $passwordResetChallenge)) {
+      elseif (is_null(value: $passwordResetChallenge) ||
+             ($passwordResetChallenge['verified'] ?? false) !== true ||
+             ($passwordResetChallenge['known_identity'] ?? false) !== true ||
+             isPasswordResetChallengeExpired(challenge: $passwordResetChallenge)
+      ) {
         clearPasswordResetChallenge();
         $_SESSION['changePasswordFormStatus'] = 'OTP_REQUEST_PENDING';
         setToast(message: 'Your reset session expired. Please request a new OTP.', type: 'danger');
@@ -333,7 +364,15 @@
         $roleMap = getRoleDatabaseMap(userRole: $resetIdentity['role']);
         $hashedPassword = password_hash(password: $updatedNewPassword, algo: PASSWORD_DEFAULT);
 
-        updateUserPassword(db1: $db1, db2: $db2, roleMap: $roleMap, resetIdentity: $resetIdentity, hashedPassword: $hashedPassword, passwordResetChallenge: $passwordResetChallenge, passwordResetVerifyRateLimitKey: $passwordResetVerifyRateLimitKey);
+        updateUserPassword(
+          db1: $db1,
+          db2: $db2,
+          roleMap: $roleMap,
+          resetIdentity: $resetIdentity,
+          hashedPassword: $hashedPassword,
+          passwordResetChallenge: $passwordResetChallenge,
+          passwordResetVerifyRateLimitKey: $passwordResetVerifyRateLimitKey
+        );
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');

@@ -23,11 +23,11 @@
     $profileComplete = checkForEquality(value1: $userRecord['student_has_updated_username'], value2: 1, equalityType: 'strict');
 
     if (isset($_POST['saveAdditionalDetails'])) {
-      $updatedUsername = normalizeInput(value: $_POST['updatedUsername'] ?? null);
-      $updatedFatherName = normalizeInput(value: $_POST['fatherName'] ?? null);
-      $updatedGuardianName = normalizeInput(value: $_POST['guardianName'] ?? null);
-      $batchDetails = normalizeInput(value: $_POST['batchDetails'] ?? null);
-      $updatedSchoolName = normalizeInput(value: $_POST['schoolName'] ?? null);
+      $updatedUsername = normalizeInput(value: $_POST['studentUsername'] ?? null);
+      $updatedFatherName = normalizeInput(value: $_POST['studentFatherName'] ?? null);
+      $updatedGuardianName = normalizeInput(value: $_POST['studentGuardianName'] ?? null);
+      $batchDetails = normalizeInput(value: $_POST['studentBatchDetails'] ?? null);
+      $updatedSchoolName = normalizeInput(value: $_POST['studentSchoolName'] ?? null);
       $updatedStudentBio = normalizeInput(value: $_POST['studentBio'] ?? null);
       $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
@@ -43,7 +43,13 @@
           // student_batch_details is intentionally omitted from validation and the UPDATE query here.
           // By design, first-time users cannot modify their pre-assigned batch. Batch edits unlock only after the 24-hour cooldown.
           elseif (!$profileComplete) {
-            $usernameCheckStatus = checkUserRecord(db1: $db1, tname: 'student_details', conditions: ['student_username' => $updatedUsername], db2: $db2);
+            $usernameCheckStatus =
+              checkUserRecord(
+                db1: $db1,
+                tname: 'student_details',
+                conditions: ['student_username' => $updatedUsername],
+                db2: $db2
+              );
 
             if (checkForEquality(value1: $usernameCheckStatus, value2: true, equalityType: 'strict')) {
               setToast(message: 'This Username has already been taken. Please try another one.', type: 'danger');
@@ -77,19 +83,29 @@
           elseif ($isProfileEditable) {
             $currentTimestamp = getCurrentTimestamp();
 
-            // Strict backend validation using in_array() ensures the POSTed batch exactly matches an active batch.
-            // This prevents arbitrary string injection if a user bypasses the frontend dropdown.
-            if ($isBatchEditable) {
-              $isProfileFormFieldsValidated = (validateRequiredFormFields(fields: [$updatedFatherName, $updatedGuardianName, $batchDetails, $updatedSchoolName]) && (in_array(needle: $batchDetails, haystack: $activeBatches, strict: true)));
+            $isProfileFormFieldsValidated = true;
+
+            if (!validateName(name: $updatedFatherName)) {
+              $isProfileFormFieldsValidated = false;
             }
-            else {
-              $isProfileFormFieldsValidated = validateRequiredFormFields(fields: [$updatedFatherName, $updatedGuardianName, $updatedSchoolName]);
+            if ($isProfileFormFieldsValidated && !validateName(name: $updatedGuardianName)) {
+              $isProfileFormFieldsValidated = false;
             }
+            if ($isProfileFormFieldsValidated && $isBatchEditable) {
+             if (!validateBatchCodeFormat(code: $updatedBatchCode) || !validateBatch(db2: $db2, batchToCheck: $updatedBatchCode)) {
+               $isProfileFormFieldsValidated = false;
+             }
+             $isProfileFormFieldsValidated = true;
+            }
+            if ($isProfileFormFieldsValidated && !validateInstitutionName(name: $updatedSchoolName)) {
+              $isProfileFormFieldsValidated = false;
+            }
+            if ($isProfileFormFieldsValidated && !validateBioField(bio: $updatedStudentBio)) {
+              setToast(message: 'Bio must be 255 characters or fewer.', type: 'danger');
+            }
+
             if (!$isProfileFormFieldsValidated) {
               setToast(message: 'One or more required fields cannot be validated!', type: 'danger');
-            }
-            elseif (!validateBioField(bio: $updatedStudentBio)) {
-              setToast(message: 'Bio must be 255 characters or fewer.', type: 'danger');
             }
             else {
               updateStudentProfile(
@@ -432,7 +448,7 @@
                   <div class="row mb-4">
                     <div class="col-12 col-md-6">
                       <div class="form-group">
-                        <label class="form-label d-flex align-items-center" for="updatedUsername">
+                        <label class="form-label d-flex align-items-center" for="studentUsername">
                           <?php if (!$profileComplete): ?>
                             <span class="col">Username
                               <span class="text-danger">*</span>
@@ -445,10 +461,14 @@
                         <?php if (!$profileComplete): ?>
                           <input
                             class="form-control"
-                            id="updatedUsername"
+                            id="studentUsername"
                             type="text"
-                            name="updatedUsername"
+                            name="studentUsername"
                             placeholder="Choose your username carefully"
+                            minlength="3"
+                            maxlength="16"
+                            pattern="^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{3,16}$"
+                            title="3-16 alphanumeric characters, must include at least one letter and one number."
                             required/>
                           <div class="form-text text-muted mt-1">
                             <ul class="mb-0">
@@ -476,31 +496,39 @@
                   <div class="row">
                     <div class="col-12 col-md-6">
                       <div class="form-group">
-                        <label class="form-label" for="fatherName">Father's Name
+                        <label class="form-label" for="studentFatherName">Father's Name
                           <span class="text-danger">*</span>
                         </label>
                         <input
                           class="form-control"
-                          id="fatherName"
+                          id="studentFatherName"
                           type="text"
-                          name="fatherName"
+                          name="studentFatherName"
                           value="<?= escapeOutput(value: $userRecord['student_father_name'] ?? '') ?>"
                           placeholder="Enter your Father's Name"
+                          minlength="3"
+                          maxlength="255"
+                          pattern="^[a-zA-Z ]{3,255}$"
+                          title="Only letters and spaces are allowed."
                           <?= ($profileComplete && !$isProfileEditable) ? 'disabled' : 'required' ?> />
                       </div>
                     </div>
                     <div class="col-12 col-md-6">
                       <div class="form-group">
-                        <label class="form-label" for="guardianName">Guardian's Name
+                        <label class="form-label" for="studentGuardianName">Guardian's Name
                           <span class="text-danger">*</span>
                         </label>
                         <input
                           class="form-control"
-                          id="guardianName"
+                          id="studentGuardianName"
                           type="text"
-                          name="guardianName"
+                          name="studentGuardianName"
                           value="<?= escapeOutput(value: $userRecord['student_guardian_name'] ?? '') ?>"
                           placeholder="Enter your Guardian's Name"
+                          minlength="3"
+                          maxlength="255"
+                          pattern="^[a-zA-Z ]{3,255}$"
+                          title="Only letters and spaces are allowed."
                           <?= ($profileComplete && !$isProfileEditable) ? 'disabled' : 'required' ?> />
                       </div>
                     </div>
@@ -514,7 +542,7 @@
                           <button id="batchBtn" class="btn btn-primary dropdown-toggle mb-3" type="button" disabled>
                             <?= isset($userRecord['student_batch_details']) ? escapeOutput(value: prettyPrintClassCode(code: $userRecord['student_batch_details'])) : 'Select Your Batch Details' ?>
                           </button>
-                          <input type="hidden" name="batchDetails" value="<?= escapeOutput(value: $userRecord['student_batch_details'] ?? '') ?>"/>
+                          <input type="hidden" name="studentBatchDetails" value="<?= escapeOutput(value: $userRecord['student_batch_details'] ?? '') ?>"/>
                         </div>
                       </div>
                     </div>
@@ -558,7 +586,7 @@
                             Select Your Batch Details
                           </button>
                           <ul class="dropdown-menu" id="batchMenu"></ul>
-                          <input type="hidden" name="batchDetails" id="batchInput">
+                          <input type="hidden" name="studentBatchDetails" id="batchInput">
                         </div>
                       </div>
 
@@ -601,16 +629,20 @@
                   <div class="row">
                     <div class="col-12 col-md-6">
                       <div class="form-group">
-                        <label class="form-label" for="schoolName">School Name
+                        <label class="form-label" for="studentSchoolName">School Name
                           <span class="text-danger">*</span>
                         </label>
                         <input
                           class="form-control"
-                          id="schoolName"
+                          id="studentSchoolName"
                           type="text"
-                          name="schoolName"
+                          name="studentSchoolName"
                           value="<?= escapeOutput(value: $userRecord['student_school_name'] ?? '') ?>"
                           placeholder="Enter your School Name"
+                          minlength="2"
+                          maxlength="255"
+                          pattern="^[a-zA-Z0-9 .,'&\-()]{2,255}$"
+                          title="2-255 characters. Letters, numbers, and common punctuation only."
                           <?= ($profileComplete && !$isProfileEditable) ? 'disabled' : 'required' ?> />
                       </div>
                     </div>
@@ -795,7 +827,7 @@
   <?php if (!$profileComplete): ?>
     <script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
       function confirmFirstTimeSave() {
-        const input = document.getElementById('updatedUsername');
+        const input = document.getElementById('studentUsername');
 
         const username =
           input instanceof HTMLInputElement
@@ -961,6 +993,10 @@
                             type="text"
                             name="facultyUsername"
                             placeholder="Choose your username carefully"
+                            minlength="3"
+                            maxlength="16"
+                            pattern="^(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9]{3,16}$"
+                            title="3-16 alphanumeric characters, must include at least one letter and one number."
                             required/>
                           <div class="form-text text-muted mt-1">
                             <ul class="mb-0">
@@ -1222,7 +1258,7 @@
   <?php if (!$profileComplete): ?>
     <script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
       function confirmFirstTimeSave() {
-        const input = document.getElementById('updatedUsername');
+        const input = document.getElementById('facultyUsername');
 
         const username =
           input instanceof HTMLInputElement
@@ -1434,7 +1470,7 @@
   document.addEventListener('click', function(e) {
     const firstTimeSaveBtn = e.target.closest('[data-action="confirm-first-time-save"]');
     if (firstTimeSaveBtn) {
-      const input = document.getElementById('updatedUsername') || document.getElementById('facultyUsername');
+      const input = document.getElementById('studentUsername') || document.getElementById('facultyUsername');
       const username = input instanceof HTMLInputElement ? input.value.trim() : '';
 
       if (!username) {

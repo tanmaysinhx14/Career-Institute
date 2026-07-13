@@ -46,18 +46,18 @@
           setToast(message: 'Enter a valid 10-digit Indian mobile number.', type: 'danger');
           $isValidEnquiry = false;
         }
-        if (isset($data['faculty_experience']) && !validateNonNegativeInteger(value: $data['faculty_experience'])) {
+        if (isset($data['faculty_experience']) && !validateNonZeroInteger(value: $data['faculty_experience'])) {
           setToast(message: 'Invalid Experience Duration.', type: 'danger');
           $isValidEnquiry = false;
         }
-        if (isset($data['minimum_tuition_fee']) && !validateNonNegativeInteger(value: $data['minimum_tuition_fee'])) {
+        if (isset($data['minimum_tuition_fee']) && !validateNonZeroInteger(value: $data['minimum_tuition_fee'])) {
           setToast(message: 'Minimum fee cannot be zero.', type: 'danger');
           $isValidEnquiry = false;
         }
 
         if ($isValidEnquiry) {
           $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-          if (validateShortText(text: $meta, max: 5000)) {
+          if (validateHigherCappedRequiredText(text: $meta, max: 5000)) {
             setToast(message: 'Enquiry data exceeds the maximum allowed size.', type: 'danger');
           }
           else {
@@ -97,7 +97,7 @@
 
         $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
-        if (validateShortText(text: $meta, max: 5000)) {
+        if (validateHigherCappedRequiredText(text: $meta, max: 5000)) {
           setToast(message: 'Enquiry data exceeds the maximum allowed size.', type: 'danger');
         }
         else {

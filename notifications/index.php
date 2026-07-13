@@ -17,10 +17,10 @@
 
   // Create Notifications
   if (isset($_POST['createNotificationBtn'])) {
-    $notificationHeading    = normalizeInput(value: $_POST['notification_heading'] ?? '');
-    $notificationSubheading = normalizeInput(value: $_POST['notification_subheading'] ?? '');
+    $notificationHeading    = normalizeInput(value: $_POST['notification_heading']          ?? '');
+    $notificationSubheading = normalizeInput(value: $_POST['notification_subheading']       ?? '');
     $notificationExpiry     = normalizeInput(value: $_POST['notification_expire_timestamp'] ?? '');
-    $notificationRole       = normalizeInput(value: $_POST['notification_user_role'] ?? '');
+    $notificationRole       = normalizeInput(value: $_POST['notification_user_role']        ?? '');
 
     $rawBatches = ($notificationRole === 'student' && isset($_POST['notification_batches']) && is_array(value: $_POST['notification_batches'])) ? $_POST['notification_batches'] : [];
     $rawPairs = array_map(callback: fn($b) => ['batch' => $b, 'subject' => 'NA'], array: $rawBatches);
@@ -35,12 +35,12 @@
 
       $isValidNotification = true;
 
-      if (!validateShortRequiredText(text: $notificationHeading, min: 3, max: 255)) {
-        setToast(message: 'Heading must be between 3 and 255 characters.', type: 'danger');
+      if (!validateDoublyCappedRequiredText(text: $notificationHeading)) {
+        setToast(message: 'Notification Heading cannot be empty.', type: 'danger');
         $isValidNotification = false;
       }
-      if ($isValidNotification && !validateShortRequiredText(text: $notificationSubheading, min: 1, max: 255)) {
-        setToast(message: 'Subheading cannot be empty.', type: 'danger');
+      if ($isValidNotification && !validateDoublyCappedRequiredText(text: $notificationSubheading)) {
+        setToast(message: 'Notification Subheading cannot be empty.', type: 'danger');
         $isValidNotification = false;
       }
       if ($isValidNotification && !validateDatetimeLocalFormat(datetime: $notificationExpiry)) {
@@ -92,16 +92,16 @@
 
       $isValidNotification = true;
 
-      if (!validateNonNegativeInteger(value: $notificationEditID)) {
+      if (!validateNonZeroInteger(value: $notificationEditID)) {
         setToast(message: 'Invalid notification record.', type: 'danger');
         $isValidNotification = false;
       }
-      if ($isValidNotification && !validateShortRequiredText(text: $notificationHeading, min: 3, max: 255)) {
-        setToast(message: 'Heading must be between 3 and 255 characters.', type: 'danger');
+      if ($isValidNotification && !validateDoublyCappedRequiredText(text: $notificationHeading)) {
+        setToast(message: 'Notification Heading cannot be empty.', type: 'danger');
         $isValidNotification = false;
       }
-      if ($isValidNotification && !validateShortRequiredText(text: $notificationSubheading, min: 1, max: 255)) {
-        setToast(message: 'Subheading cannot be empty.', type: 'danger');
+      if ($isValidNotification && !validateDoublyCappedRequiredText(text: $notificationSubheading)) {
+        setToast(message: 'Notification Subheading cannot be empty.', type: 'danger');
         $isValidNotification = false;
       }
       if ($isValidNotification && !validateDatetimeLocalFormat(datetime: $notificationExpiry)) {
@@ -141,8 +141,7 @@
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
 
-      if (!validateNonNegativeInteger(value: $notificationDeleteID)) {
-        // Deletes the selected notification record.
+      if (validateNonZeroInteger(value: $notificationDeleteID)) {// Deletes the selected notification record.
         deleteNotificationRecord(
           db2: $db2,
           notificationDeleteID: $notificationDeleteID

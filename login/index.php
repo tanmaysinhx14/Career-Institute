@@ -44,14 +44,14 @@
       }
 
       if (!validateEmail(email: $enteredEmail)) {
-        setToast(message: 'Invalid email or password.', type: 'danger');
+        setToast(message: 'Invalid email entered.', type: 'danger');
         $emailValidationStatus = 'is-invalid';
         $emailHelpText = buildFieldError(message: 'Invalid credentials.');
         break;
       }
 
-      if (in_array(needle: $userRole, haystack: ['student', 'admin'], strict: true) && !validatePassword(password: $enteredPassword)) {
-        setToast(message: 'Invalid email or password.', type: 'danger');
+      if (!validatePassword(password: $enteredPassword)) {
+        setToast(message: 'Invalid password entered.', type: 'danger');
         $passwordValidationStatus = 'is-invalid';
         $passwordHelpText = buildFieldError(message: 'Invalid credentials.');
         break;

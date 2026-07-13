@@ -26,35 +26,38 @@
 
       $fetchedUserRecord = null;
 
-      foreach ($approvalRecords as $record) {
-        if ($record['approval_email'] === $approvedEmail) {
-          $fetchedUserRecord = $record;
-          break;
+      if (validateEmail($approvedEmail)) {
+        foreach ($approvalRecords as $record) {
+          if ($record['approval_email'] === $approvedEmail) {
+            $fetchedUserRecord = $record;
+            break;
+          }
+        }
+
+        if (is_null(value: $fetchedUserRecord)) {
+          setToast(message: 'User not found.', type: 'danger');
+        }
+        else {
+          $approvedName                         = $fetchedUserRecord['approval_name'];
+          $approvedPassword                     = $fetchedUserRecord['approval_password'];
+          $approvedFatherName                   = $fetchedUserRecord['approval_father_name'];
+          $approvedBatchDetails                 = $fetchedUserRecord['approval_batch_details'];
+          $approvedEmailCommunicationPreference = $fetchedUserRecord['approval_opted_email_communication'];
+
+          // Inserts Approval User Record into Students Table
+          approveStudentRecord(
+            db1: $db1,
+            approvedEmail: $approvedEmail,
+            approvedName: $approvedName,
+            approvedPassword: $approvedPassword,
+            approvedFatherName: $approvedFatherName,
+            approvedBatchDetails: $approvedBatchDetails,
+            hasOptedEmailCommunication: $approvedEmailCommunicationPreference,
+            db2: $db2
+          );
         }
       }
-
-      if (is_null(value: $fetchedUserRecord)) {
-        setToast(message: 'User not found.', type: 'danger');
-      }
-      else {
-        $approvedName                         = $fetchedUserRecord['approval_name'];
-        $approvedPassword                     = $fetchedUserRecord['approval_password'];
-        $approvedFatherName                   = $fetchedUserRecord['approval_father_name'];
-        $approvedBatchDetails                 = $fetchedUserRecord['approval_batch_details'];
-        $approvedEmailCommunicationPreference = $fetchedUserRecord['approval_opted_email_communication'];
-
-        // Inserts Approval User Record into Students Table
-        approveStudentRecord(
-          db1: $db1,
-          approvedEmail: $approvedEmail,
-          approvedName: $approvedName,
-          approvedPassword: $approvedPassword,
-          approvedFatherName: $approvedFatherName,
-          approvedBatchDetails: $approvedBatchDetails,
-          hasOptedEmailCommunication: $approvedEmailCommunicationPreference,
-          db2: $db2
-        );
-      }
+      else setToast(message: 'Student to be approved could not be validated. Please try again.', type: 'danger');
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }
@@ -67,8 +70,10 @@
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
 
-      // Deletes Approval User Record
-      deleteApprovalUser(db1: $db1, deleteEmail: $deleteEmail, db2: $db2);
+      if (validateEmail($deleteEmail)) { // Deletes Approval User Record
+        deleteApprovalUser(db1: $db1, deleteEmail: $deleteEmail, db2: $db2);
+      }
+      else setToast(message: 'Student to be deleted could not be validated. Please try again.', type: 'danger');
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
   }

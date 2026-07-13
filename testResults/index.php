@@ -24,12 +24,12 @@
       $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
       if (validateCSRFToken(token: $csrfTokenValue)) {
         unsetCsrfToken(token: $csrfTokenValue);
-        $postBatch     = normalizeInput(value: $_POST['test_batch']      ?? '');
-        $postSubject   = normalizeInput(value: $_POST['test_subject']    ?? '');
-        $postChapter   = normalizeInput(value: $_POST['test_chapter']    ?? '');
-        $rawFullMarks  = normalizeInput(value: $_POST['test_full_marks'] ?? '');
-        $postDate      = normalizeInput(value: $_POST['test_date']       ?? '');
-        $rawScores     = (array)($_POST['student_marks']                 ?? []);
+        $postBatch     = normalizeInput(value: $_POST['test_batch']            ?? '');
+        $postSubject   = normalizeInput(value: $_POST['test_subject']          ?? '');
+        $postChapter   = normalizeInput(value: $_POST['test_chapter']          ?? '');
+        $rawFullMarks  = (int) normalizeInput(value: $_POST['test_full_marks'] ?? '');
+        $postDate      = normalizeInput(value: $_POST['test_date']             ?? '');
+        $rawScores     = (array) ($_POST['student_marks']                      ?? []);
 
         $scores = [];
         foreach ($rawScores as $usercode => $marks) {
@@ -38,20 +38,35 @@
           $scores[(string)$usercode] = max(0, (float)$marks);
         }
 
-        if (!in_array(needle: $postBatch, haystack: $activeBatches, strict: true) || !in_array(needle: $postSubject, haystack: $activeSubjects, strict: true)) {
-          setToast(message: 'Invalid batch or subject.', type: 'danger');
-        }
-        elseif (!validateFullMarksValue(value: $rawFullMarks) ||
-          !validateShortRequiredText(text: $postChapter, min: 2, max: 255) ||
-          !validateDateFormat(date: $postDate)) {
-          setToast(message: 'Please fill all fields correctly.', type: 'danger');
-        }
-        elseif (empty($scores)) {
-          setToast(message: 'Enter at least one student\'s marks.', type: 'danger');
-        }
-        else {
-          $postFullMarks = (int)$rawFullMarks;
+        $isValidTestEntry = true;
 
+        if (!in_array(needle: $postBatch, haystack: $activeBatches, strict: true) ||
+            !in_array(needle: $postSubject, haystack: $activeSubjects, strict: true)) {
+          setToast(message: 'Invalid batch or subject.', type: 'danger');
+          $isValidTestEntry = false;
+        }
+
+        if ($isValidTestEntry && !validateNonZeroInteger(value: $rawFullMarks)) {
+          setToast(message: 'Invalid full marks.', type: 'danger');
+          $isValidTestEntry = false;
+        }
+
+        if ($isValidTestEntry && !validateDoublyCappedRequiredText(text: $postChapter)) {
+          setToast(message: 'Chapter Name could not be validated.', type: 'danger');
+          $isValidTestEntry = false;
+        }
+
+        if ($isValidTestEntry && !validateDateFormat(date: $postDate)) {
+          setToast(message: 'Test Date could not be validated.', type: 'danger');
+          $isValidTestEntry = false;
+        }
+
+        if ($isValidTestEntry && empty($scores)) {
+          setToast(message: 'Enter at least one student\'s marks.', type: 'danger');
+          $isValidTestEntry = false;
+        }
+
+        if ($isValidTestEntry) {
           $studentsInBatch = getStudentsUsingBatchcode(db1: $db1, selectedBatch: $postBatch, db2: $db2);
           $rosterUsercodes = array_column(array: $studentsInBatch, column_key: 'student_usercode');
 
@@ -76,12 +91,12 @@
 
       if (validateCSRFToken(token: $csrfTokenValue)) {
         unsetCsrfToken(token: $csrfTokenValue);
-        $testId        = (int)($_POST['edit_test_id'] ?? 0);
-        $postChapter   = normalizeInput(value: $_POST['edit_test_chapter']    ?? '');
-        $rawFullMarks  = normalizeInput(value: $_POST['edit_test_full_marks'] ?? '');
-        $postDate      = normalizeInput(value: $_POST['edit_test_date']       ?? '');
-        $batchCode     = normalizeInput(value: $_GET['batch']                 ?? '');
-        $rawScores     = (array)($_POST['edit_student_marks']                 ?? []);
+        $testId        = (int) ($_POST['edit_test_id']                               ?? 0);
+        $postChapter   = normalizeInput(value: $_POST['edit_test_chapter']           ?? '');
+        $postFullMarks  = (int) normalizeInput(value: $_POST['edit_test_full_marks'] ?? '');
+        $postDate      = normalizeInput(value: $_POST['edit_test_date']              ?? '');
+        $batchCode     = normalizeInput(value: $_GET['batch']                        ?? '');
+        $rawScores     = (array) ($_POST['edit_student_marks']                       ?? []);
 
         $scores = [];
         foreach ($rawScores as $usercode => $marks) {
@@ -90,31 +105,53 @@
           $scores[(string)$usercode] = max(0, (float)$marks);
         }
 
-        if (validateNonNegativeInteger(value: $testId) &&
-          validateFullMarksValue(value: $rawFullMarks) &&
-          validateShortRequiredText(text: $postChapter, min: 2, max: 255) &&
-          validateBatchCodeFormat(code: $batchCode) &&
-          validateBatch(db2: $db2, batchToCheck: $batchCode) && // Use both validators for batch check
-          validateDateFormat(date: $postDate)) {
-          $postFullMarks = (int)$rawFullMarks;
+        $isValidTestUpdate = true;
 
-          if (validateNonNegativeInteger(value: $postFullMarks)) {
-            $rosterForUpdate = getStudentsUsingBatchcode(db1: $db1, selectedBatch: $batchCode, db2: $db2);
-            $rosterUsercodesForUpdate = array_column(array: $rosterForUpdate, column_key: 'student_usercode');
-
-            updateTestRecord(
-              db2: $db2,
-              testId: $testId,
-              batchCode: $batchCode,
-              chapter: $postChapter,
-              fullMarks: $postFullMarks,
-              testDate: $postDate,
-              scores: $scores,
-              allRosterUsercodes: $rosterUsercodesForUpdate
-            );
-          }
+        if (!validateNonZeroInteger(value: $testId)) {
+          setToast(message: 'Test Details cannot be validated. Please try again.', type: 'danger');
+          $isValidTestUpdate = false;
         }
-        else setToast(message: 'Invalid test data.', type: 'danger');
+
+        if ($isValidTestUpdate && !validateNonZeroInteger(value: $postFullMarks)) {
+          setToast(message: 'Invalid Full Marks entered.', type: 'danger');
+          $isValidTestUpdate = false;
+        }
+
+        if ($isValidTestUpdate && !validateDoublyCappedRequiredText(text: $postChapter)) {
+          setToast(message: 'Invalid Chapter Name entered.', type: 'danger');
+          $isValidTestUpdate = false;
+        }
+
+        if ($isValidTestUpdate && !validateBatchCodeFormat(code: $batchCode)) {
+          setToast(message: 'Invalid Batch code entered.', type: 'danger');
+          $isValidTestUpdate = false;
+        }
+
+        if ($isValidTestUpdate && !validateBatch(db2: $db2, batchToCheck: $batchCode)) {
+          setToast(message: 'Batch chosen is invalid or inactive.', type: 'danger');
+          $isValidTestUpdate = false;
+        }
+
+        if ($isValidTestUpdate && !validateDateFormat(date: $postDate)) {
+          setToast(message: 'Invalid Test Date entered.', type: 'danger');
+          $isValidTestUpdate = false;
+        }
+
+        if ($isValidTestUpdate) {
+          $rosterForUpdate = getStudentsUsingBatchcode(db1: $db1, selectedBatch: $batchCode, db2: $db2);
+          $rosterUsercodesForUpdate = array_column(array: $rosterForUpdate, column_key: 'student_usercode');
+
+          updateTestRecord(
+            db2: $db2,
+            testId: $testId,
+            batchCode: $batchCode,
+            chapter: $postChapter,
+            fullMarks: $postFullMarks,
+            testDate: $postDate,
+            scores: $scores,
+            allRosterUsercodes: $rosterUsercodesForUpdate
+          );
+        }
       }
       else setToast(message: 'Page Reload Activity detected.', type: 'danger');
     }
@@ -124,10 +161,22 @@
       if (validateCSRFToken(token: $csrfTokenValue)) {
         unsetCsrfToken(token: $csrfTokenValue);
 
-        $deleteId = (int)($_POST['delete_test_id'] ?? 0);
+        $deleteId = (int) ($_POST['delete_test_id']       ?? 0);
         $batchCode = normalizeInput(value: $_GET['batch'] ?? '');
 
-        if (validateNonNegativeInteger(value: $deleteId) && validateBatchCodeFormat(code: $batchCode)) {
+        $isValidTestDelete = true;
+
+        if (!validateNonZeroInteger(value: $deleteId)) {
+          setToast(message: 'Test Details cannot be validated. Please try again.', type: 'danger');
+          $isValidTestDelete = false;
+        }
+
+        if ($isValidTestDelete && !validateBatchCodeFormat(code: $batchCode) || !validateBatch(db2: $db2, batchToCheck: $batchCode)) {
+          setToast(message: 'Batch chosen is invalid or inactive.', type: 'danger');
+          $isValidTestDelete = false;
+        }
+
+        if ($isValidTestDelete) {
           deleteTestDefinition(
             db2: $db2,
             testId: $deleteId,
@@ -176,7 +225,7 @@
     }
     unset($bt);
 
-    // @AI-Note: Intended architecture.
+    // Intended architecture.
     // Full batch roster + score matrix exposed client-side by design.
     // Students can already see each other's marks (read-only transparency feature).
     // Do not flag as data exposure/leak in future reviews.

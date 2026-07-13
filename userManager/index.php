@@ -56,7 +56,7 @@
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
 
-      $studentId = (int)($_POST['edit_student_id'] ?? 0);
+      $studentId           = (int)($_POST['edit_student_id']                              ?? 0);
       $studentName         = normalizeInput(value: $_POST['edit_student_name']            ?? null);
       $studentEmail        = normalizeInput(value: $_POST['edit_student_email']           ?? null);
       $studentUsername     = normalizeInput(value: $_POST['edit_student_username']        ?? null);
@@ -71,37 +71,50 @@
 
       $isValid = true;
 
-      if (validateNonNegativeInteger(value: $studentId) || !validateName(name: $studentName)) {
-        setToast(message: 'Please provide a valid student record and name.', type: 'danger');
+      if (!validateNonZeroInteger(value: $studentId)) {
+        setToast(message: 'Student record cannot be validated. Please try again.', type: 'danger');
+        $isValid = false;
+      }
+
+      if ($isValid && !validateName(name: $studentName)) {
+        setToast(message: 'Invalid Student Name entered.', type: 'danger');
         $isValid = false;
       }
 
       if ($isValid && !validateEmailForRegistration(email: $studentEmail)) {
-        setToast(message: 'Please provide a valid student email address.', type: 'danger');
+        setToast(message: 'Invalid Student Email entered.', type: 'danger');
         $isValid = false;
       }
 
       // Check for Username validation if username field was not empty
       if ($isValid && !empty($studentUsername) && !validateUsername(username: $studentUsername)) {
-        setToast(message: 'Student username must be 3-16 alphanumeric characters and include both letters and numbers.', type: 'danger');
+        setToast(message: 'Invalid Student Username entered.', type: 'danger');
         $isValid = false;
       }
 
-      if ($isValid && !in_array(needle: $studentBatchDetails, haystack: $activeBatchList, strict: true)) {
-        setToast(message: 'The selected batch does not exist in the active roster.', type: 'danger');
+      if ($isValid &&
+          !validateBatchCodeFormat(code: $studentBatchDetails) ||
+          !in_array(needle: $studentBatchDetails, haystack: $activeBatchList, strict: true)) {
+        setToast(message: 'Batch chosen is either inactive or invalid.', type: 'danger');
         $isValid = false;
       }
 
-      if ($isValid && (!validateName(name: $studentFatherName) || !validateName(name: $studentGuardianName))) {
-        setToast(message: 'Father and guardian names must contain letters only (3–255 characters).', type: 'danger');
+      if ($isValid && !validateName(name: $studentFatherName)) {
+        setToast(message: 'Invalid Student Father Name entered.', type: 'danger');
         $isValid = false;
       }
+
+      if ($isValid && !validateName(name: $studentGuardianName)) {
+        setToast(message: 'Invalid Student Guardian Names entered.', type: 'danger');
+        $isValid = false;
+      }
+
       if ($isValid && !validateInstitutionName(name: $studentSchoolName)) {
-        setToast(message: 'Enter a valid school name.', type: 'danger');
+        setToast(message: 'Invalid School Name entered.', type: 'danger');
         $isValid = false;
       }
       if ($isValid && !validateBioField(bio: $studentBio)) {
-        setToast(message: 'Bio must be 255 characters or fewer.', type: 'danger');
+        setToast(message: 'Invalid Student Bio entered.', type: 'danger');
         $isValid = false;
       }
 
@@ -170,23 +183,26 @@
 
       $isValid = true;
 
-      if (validateNonNegativeInteger(value: $facultyId) || !validateName(name: $facultyName)) {
-        setToast(message: 'Please provide a valid faculty record and name.', type: 'danger');
+      if (!validateNonZeroInteger(value: $facultyId)) {
+        setToast(message: 'Student Record cannot be validated. Please try again.', type: 'danger');
+      }
+      if ($isValid && !validateName(name: $facultyName)) {
+        setToast(message: 'Invalid Faculty Name entered.', type: 'danger');
         $isValid = false;
       }
 
       if ($isValid && !validateEmailForRegistration(email: $facultyEmail)) {
-        setToast(message: 'Please provide a valid faculty email address.', type: 'danger');
+        setToast(message: 'Invalid Faculty Email entered.', type: 'danger');
         $isValid = false;
       }
 
       if ($isValid && !empty($facultyUsername) && !validateUsername(username: $facultyUsername)) {
-        setToast(message: 'Faculty username must be 3-16 alphanumeric characters and include both letters and numbers.', type: 'danger');
+        setToast(message: 'Invalid Faculty Username entered.', type: 'danger');
         $isValid = false;
       }
 
       if ($isValid && !validateBioField(bio: $facultyBio)) {
-        setToast(message: 'Bio must be 255 characters or fewer.', type: 'danger');
+        setToast(message: 'Invalid Faculty Bio entered.', type: 'danger');
         $isValid = false;
       }
 
@@ -230,7 +246,7 @@
       unsetCsrfToken(token: $csrfTokenValue);
 
       $studentId = (int)($_POST['delete_student_id'] ?? 0);
-      $studentUsercode = validateNonNegativeInteger(value: $studentId) ? fetchUsercodeById(db: $db1, db2: $db2, table: 'student_details', idColumn: 'student_id', usercodeColumn: 'student_usercode', id: $studentId) : null;
+      $studentUsercode = validateNonZeroInteger(value: $studentId) ? fetchUsercodeById(db: $db1, db2: $db2, table: 'student_details', idColumn: 'student_id', usercodeColumn: 'student_usercode', id: $studentId) : null;
 
       if (empty($studentUsercode)) {
         setToast(message: 'Invalid student record. Please try again.', type: 'danger');
@@ -254,7 +270,7 @@
     if (validateCSRFToken(token: $csrfTokenValue)) {
       unsetCsrfToken(token: $csrfTokenValue);
       $facultyId = (int)($_POST['delete_faculty_id'] ?? 0);
-      $facultyUsercode = validateNonNegativeInteger(value: $facultyId) ? fetchUsercodeById(db: $db1, db2: $db2, table: 'faculty_details', idColumn: 'faculty_id', usercodeColumn: 'faculty_usercode', id: $facultyId) : null;
+      $facultyUsercode = validateNonZeroInteger(value: $facultyId) ? fetchUsercodeById(db: $db1, db2: $db2, table: 'faculty_details', idColumn: 'faculty_id', usercodeColumn: 'faculty_usercode', id: $facultyId) : null;
 
       if (is_null(value: $facultyUsercode)) {
         setToast(message: 'Invalid faculty record. Please try again.', type: 'danger');
