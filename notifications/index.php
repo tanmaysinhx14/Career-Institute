@@ -330,8 +330,7 @@
                 </div>
                 <div class="card-body p-4 d-flex flex-column gap-3">
 
-                  <div>
-                    <label class="form-label fw-semibold fs-sm mb-1" for="notification_heading">Heading</label>
+                  <div class="form-floating">
                     <input
                       class="form-control"
                       id="notification_heading"
@@ -344,38 +343,37 @@
                       title="Notification Heading must be between 1 and 255 characters"
                       value="<?php echo escapeOutput(value: $_POST['notification_heading'] ?? ''); ?>"
                       required />
+                    <label class="fw-semibold fs-sm" for="notification_heading">Heading</label>
                   </div>
 
-                  <div>
-                    <label class="form-label fw-semibold fs-sm mb-1" for="notification_subheading">Subheading</label>
+                  <div class="form-floating">
                     <textarea class="form-control"
                               id="notification_subheading"
                               name="notification_subheading"
-                              rows="2"
+                              style="height: 80px"
                               minlength="1"
                               maxlength="255"
                               title="Upto 255 characters long. Only alphanumeric and basic punctuation allowed."
                               placeholder="Enter notification subheading..."
-                              required>
-                      <?php echo escapeOutput(value: $_POST['notification_subheading'] ?? ''); ?>
-                    </textarea>
+                              required><?php echo escapeOutput(value: $_POST['notification_subheading'] ?? ''); ?></textarea>
+                    <label class="fw-semibold fs-sm" for="notification_subheading">Subheading</label>
                   </div>
 
-                  <div>
-                    <label class="form-label fw-semibold fs-sm mb-1" for="notification_expire_timestamp">Expiry Date &amp; Time</label>
+                  <div class="form-floating">
                     <input
                       class="form-control"
                       id="notification_expire_timestamp"
                       type="datetime-local"
                       name="notification_expire_timestamp"
+                      placeholder="Expiry Date &amp; Time"
                       pattern="^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$"
                       title="Format required: YYYY-MM-DD HH:MM"
                       value="<?php echo escapeOutput(value: $_POST['notification_expire_timestamp'] ?? ''); ?>"
                       required />
+                    <label class="fw-semibold fs-sm" for="notification_expire_timestamp">Expiry Date &amp; Time</label>
                   </div>
 
-                  <div>
-                    <label class="form-label fw-semibold fs-sm mb-1" for="notification_user_role">Target Role</label>
+                  <div class="form-floating">
                     <select class="form-select"
                             id="notification_user_role"
                             name="notification_user_role"
@@ -386,6 +384,7 @@
                       <option value="faculty" <?php echo escapeOutput(value: (($_POST['notification_user_role'] ?? '') === 'faculty') ? 'selected' : ''); ?>>Faculty</option>
                       <option value="student" <?php echo escapeOutput(value: (($_POST['notification_user_role'] ?? '') === 'student') ? 'selected' : ''); ?>>Student</option>
                     </select>
+                    <label class="fw-semibold fs-sm" for="notification_user_role">Target Role</label>
                   </div>
 
                   <!-- Batch selector (student only) -->
@@ -472,53 +471,62 @@
       <input type="hidden" name="edit_notification_id" id="edit_notification_id">
 
       <div>
-        <label class="form-label fw-semibold fs-sm mb-1" for="edit_notification_heading">Heading</label>
-        <input
-          class="form-control"
-          id="edit_notification_heading"
-          type="text"
-          name="edit_notification_heading"
-          minlength="1"
-          maxlength="255"
-          pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
-          title="Notification Heading must be between 1 and 255 characters"
-          required />
+        <div class="form-floating">
+          <input
+            class="form-control"
+            id="edit_notification_heading"
+            type="text"
+            name="edit_notification_heading"
+            placeholder="Heading"
+            minlength="1"
+            maxlength="255"
+            pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
+            title="Notification Heading must be between 1 and 255 characters"
+            required />
+          <label class="fw-semibold fs-sm" for="edit_notification_heading">Heading</label>
+        </div>
       </div>
 
       <div>
-        <label class="form-label fw-semibold fs-sm mb-1" for="edit_notification_subheading">Subheading</label>
-        <textarea
-          class="form-control"
-          id="edit_notification_subheading"
-          name="edit_notification_subheading"
-          rows="2"
-          maxlength="255"></textarea>
+        <div class="form-floating">
+          <textarea
+            class="form-control"
+            id="edit_notification_subheading"
+            name="edit_notification_subheading"
+            placeholder="Subheading"
+            style="height: 80px"
+            maxlength="255"></textarea>
+          <label class="fw-semibold fs-sm" for="edit_notification_subheading">Subheading</label>
+        </div>
       </div>
 
       <div>
-        <label class="form-label fw-semibold fs-sm mb-1" for="edit_notification_expire_timestamp">Expiry Date &amp; Time</label>
-        <input
-          class="form-control"
-          id="edit_notification_expire_timestamp"
-          type="datetime-local"
-          name="edit_notification_expire_timestamp"
-          pattern="^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$"
-          title="Format required: YYYY-MM-DD HH:MM"
-          required />
+        <div class="form-floating">
+          <textarea
+            class="form-control"
+            id="edit_notification_subheading"
+            name="edit_notification_subheading"
+            placeholder="Subheading"
+            style="height: 80px"
+            maxlength="255"></textarea>
+          <label class="fw-semibold fs-sm" for="edit_notification_subheading">Subheading</label>
+        </div>
       </div>
 
       <div>
-        <label class="form-label fw-semibold fs-sm mb-1" for="edit_notification_user_role">Target Role</label>
-        <select
-          class="form-select"
-          id="edit_notification_user_role"
-          name="edit_notification_user_role"
-          data-action="toggle-batch-section"
-          data-prefix="edit"
-          required>
-          <option value="faculty">Faculty</option>
-          <option value="student">Student</option>
-        </select>
+        <div class="form-floating">
+          <select
+            class="form-select"
+            id="edit_notification_user_role"
+            name="edit_notification_user_role"
+            data-action="toggle-batch-section"
+            data-prefix="edit"
+            required>
+            <option value="faculty">Faculty</option>
+            <option value="student">Student</option>
+          </select>
+          <label class="fw-semibold fs-sm" for="edit_notification_user_role">Target Role</label>
+        </div>
       </div>
 
       <div id="edit_batch_section" class="d-none">

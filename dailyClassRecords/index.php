@@ -1074,28 +1074,34 @@
                       </select>
                     </div>
                     <div class="col-auto">
-                      <label class="form-label fw-semibold fs-sm mb-1" for="payFromDate">From</label>
-                      <input
-                        type="date"
-                        class="form-control"
-                        id="payFromDate"
-                        name="pay_from"
-                        pattern="^\d{4}-\d{2}-\d{2}$"
-                        title="Format required: YYYY-MM-DD"
-                        value="<?php echo escapeOutput(value: $paymentPreviewFrom); ?>"
-                        required>
+                      <div class="form-floating">
+                        <input
+                          type="date"
+                          class="form-control"
+                          id="payFromDate"
+                          name="pay_from"
+                          placeholder="From"
+                          pattern="^\d{4}-\d{2}-\d{2}$"
+                          title="Format required: YYYY-MM-DD"
+                          value="<?php echo escapeOutput(value: $paymentPreviewFrom); ?>"
+                          required>
+                        <label class="fw-semibold fs-sm" for="payFromDate">From</label>
+                      </div>
                     </div>
                     <div class="col-auto">
-                      <label class="form-label fw-semibold fs-sm mb-1" for="payToDate">To</label>
-                      <input
-                        type="date"
-                        class="form-control"
-                        id="payToDate"
-                        name="pay_to"
-                        pattern="^\d{4}-\d{2}-\d{2}$"
-                        title="Format required: YYYY-MM-DD"
-                        value="<?php echo escapeOutput(value: $paymentPreviewTo); ?>"
-                        required>
+                      <div class="form-floating">
+                        <input
+                          type="date"
+                          class="form-control"
+                          id="payToDate"
+                          name="pay_to"
+                          placeholder="To"
+                          pattern="^\d{4}-\d{2}-\d{2}$"
+                          title="Format required: YYYY-MM-DD"
+                          value="<?php echo escapeOutput(value: $paymentPreviewTo); ?>"
+                          required>
+                        <label class="fw-semibold fs-sm" for="payToDate">To</label>
+                      </div>
                     </div>
                     <div class="col-auto">
                       <button type="submit" class="btn btn-primary w-100">Fetch Class Records</button>
@@ -1167,18 +1173,18 @@
                         <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                         <div class="row g-3 align-items-end">
                           <div class="col-12 col-md-8">
-                            <label class="form-label fw-semibold fs-sm mb-1" for="payNotesInput">
-                              Payment Notes (optional)
-                            </label>
-                            <input
-                              type="text"
-                              class="form-control"
-                              id="payNotesInput"
-                              name="pay_notes"
-                              placeholder="e.g. June 2026 salary, advance…"
-                              maxlength="255"
-                              pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{0,255}$"
-                              title="Pay Notes must be up to 255 characters">
+                            <div class="form-floating">
+                              <input
+                                type="text"
+                                class="form-control"
+                                id="payNotesInput"
+                                name="pay_notes"
+                                placeholder="e.g. June 2026 salary, advance…"
+                                maxlength="255"
+                                pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{0,255}$"
+                                title="Pay Notes must be up to 255 characters">
+                              <label class="fw-semibold fs-sm" for="payNotesInput">Payment Notes (optional)</label>
+                            </div>
                           </div>
                           <div class="col-12 col-md-4">
                             <button type="submit" name="markRecordsPaid" class="btn btn-success w-100">

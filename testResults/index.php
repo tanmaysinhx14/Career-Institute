@@ -575,57 +575,65 @@
 
           <div class="row g-3 mb-4">
             <div class="col-12 col-md-6">
-              <label class="form-label fw-semibold fs-sm mb-1" for="test_subject">Subject</label>
-              <select
-                class="form-select form-select-sm"
-                name="test_subject"
-                id="test_subject"
-                required>
-                <option value="">Select subject...</option>
-                <?php foreach ($activeSubjects as $subj): ?>
-                  <option value="<?php echo escapeOutput(value: $subj); ?>">
-                    <?php echo escapeOutput(value: $subj); ?>
-                  </option>
-                <?php endforeach; ?>
-              </select>
+              <div class="form-floating">
+                <select
+                  class="form-select"
+                  name="test_subject"
+                  id="test_subject"
+                  required>
+                  <option value="">Select subject...</option>
+                  <?php foreach ($activeSubjects as $subj): ?>
+                    <option value="<?php echo escapeOutput(value: $subj); ?>">
+                      <?php echo escapeOutput(value: $subj); ?>
+                    </option>
+                  <?php endforeach; ?>
+                </select>
+                <label class="fw-semibold fs-sm" for="test_subject">Subject</label>
+              </div>
             </div>
             <div class="col-12 col-md-6">
-              <label class="form-label fw-semibold fs-sm mb-1" for="test_date">Test Date</label>
-              <input
-                type="date"
-                class="form-control form-control-sm"
-                name="test_date"
-                id="test_date"
-                pattern="^\d{4}-\d{2}-\d{2}$"
-                title="Format required: YYYY-MM-DD"
-                required>
+              <div class="form-floating">
+                <input
+                  type="date"
+                  class="form-control"
+                  name="test_date"
+                  id="test_date"
+                  placeholder="Test Date"
+                  pattern="^\d{4}-\d{2}-\d{2}$"
+                  title="Format required: YYYY-MM-DD"
+                  required>
+                <label class="fw-semibold fs-sm" for="test_date">Test Date</label>
+              </div>
             </div>
             <div class="col-12 col-md-8">
-              <label class="form-label fw-semibold fs-sm mb-1"
-                     for="test_chapter">Chapter / Topic</label>
-              <input
-                type="text"
-                class="form-control form-control-sm"
-                name="test_chapter"
-                id="test_chapter"
-                placeholder="e.g. Kinematics"
-                minlength="1"
-                maxlength="255"
-                pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
-                title="Test Chapter Name must be between 1 and 255 characters"
-                required>
+              <div class="form-floating">
+                <input
+                  type="text"
+                  class="form-control"
+                  name="test_chapter"
+                  id="test_chapter"
+                  placeholder="e.g. Kinematics"
+                  minlength="1"
+                  maxlength="255"
+                  pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
+                  title="Test Chapter Name must be between 1 and 255 characters"
+                  required>
+                <label class="fw-semibold fs-sm" for="test_chapter">Chapter / Topic</label>
+              </div>
             </div>
             <div class="col-12 col-md-4">
-              <label class="form-label fw-semibold fs-sm mb-1"
-                     for="test_full_marks">Full Marks</label>
-              <input
-                type="number"
-                class="form-control form-control-sm"
-                name="test_full_marks"
-                min="1"
-                id="test_full_marks"
-                title="Test Full Marks must be an integer greater than zero"
-                required>
+              <div class="form-floating">
+                <input
+                  type="number"
+                  class="form-control"
+                  name="test_full_marks"
+                  min="1"
+                  id="test_full_marks"
+                  placeholder="Full Marks"
+                  title="Test Full Marks must be an integer greater than zero"
+                  required>
+                <label class="fw-semibold fs-sm" for="test_full_marks">Full Marks</label>
+              </div>
             </div>
           </div>
 
@@ -733,39 +741,48 @@
           <input type="hidden" name="edit_test_id" id="editTestIdInput">
           <div class="row g-3 mb-4">
             <div class="col-12 col-md-6">
-              <label class="form-label fw-semibold fs-sm mb-1" for="editTestDateInput">Test Date</label>
-              <input
-                type="date"
-                class="form-control form-control-sm"
-                name="edit_test_date"
-                id="editTestDateInput"
-                pattern="^\d{4}-\d{2}-\d{2}$"
-                title="Format required: YYYY-MM-DD"
-                required>
+              <div class="form-floating">
+                <input
+                  type="date"
+                  class="form-control"
+                  name="edit_test_date"
+                  id="editTestDateInput"
+                  placeholder="Test Date"
+                  pattern="^\d{4}-\d{2}-\d{2}$"
+                  title="Format required: YYYY-MM-DD"
+                  required>
+                <label class="fw-semibold fs-sm" for="editTestDateInput">Test Date</label>
+              </div>
             </div>
             <div class="col-12 col-md-6">
-              <label class="form-label fw-semibold fs-sm mb-1" for="editTestFullMarksInput">Full Marks</label>
-              <input
-                type="number"
-                class="form-control form-control-sm"
-                name="edit_test_full_marks"
-                id="editTestFullMarksInput"
-                min="1"
-                title="Test Full Marks must be an integer greater than zero"
-                required>
+              <div class="form-floating">
+                <input
+                  type="number"
+                  class="form-control"
+                  name="edit_test_full_marks"
+                  id="editTestFullMarksInput"
+                  placeholder="Full Marks"
+                  min="1"
+                  title="Test Full Marks must be an integer greater than zero"
+                  required>
+                <label class="fw-semibold fs-sm" for="editTestFullMarksInput">Full Marks</label>
+              </div>
             </div>
             <div class="col-12">
-              <label class="form-label fw-semibold fs-sm mb-1" for="editTestChapterInput">Chapter / Topic</label>
-              <input
-                type="text"
-                class="form-control form-control-sm"
-                name="edit_test_chapter"
-                id="editTestChapterInput"
-                minlength="1"
-                maxlength="255"
-                pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
-                title="Test Chapter Name must be between 1 and 255 characters"
-                required>
+              <div class="form-floating">
+                <input
+                  type="text"
+                  class="form-control"
+                  name="edit_test_chapter"
+                  id="editTestChapterInput"
+                  placeholder="Chapter / Topic"
+                  minlength="1"
+                  maxlength="255"
+                  pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
+                  title="Test Chapter Name must be between 1 and 255 characters"
+                  required>
+                <label class="fw-semibold fs-sm" for="editTestChapterInput">Chapter / Topic</label>
+              </div>
             </div>
           </div>
 

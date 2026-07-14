@@ -175,7 +175,7 @@
     return false;
   }
 
-  /** Plain date: YYYY-MM-DD (used by <input type="date">)
+  /** Plain date: YYYY-MM-DD (used by input type="date">)
    ** Required Field always
    ** No Length Validation. Only Format Validation.
    ** Regex Pattern Required:

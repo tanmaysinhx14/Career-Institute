@@ -17,7 +17,7 @@
 
     $options = [
       PDO::ATTR_ERRMODE => $connectionMode,
-      PDO::ATTR_TIMEOUT => 5,
+      PDO::ATTR_TIMEOUT => 3,
       PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
       PDO::ATTR_PERSISTENT => true,
       PDO::ATTR_EMULATE_PREPARES => false
@@ -136,17 +136,10 @@
   function isRetryablePdoException(PDOException $ex): bool {
     // MySQL error codes that MAY succeed on retry (transient failures)
     $retryable = [
-      1205, // Lock wait timeout exceeded
-      1213, // Deadlock found
-      2002, // Connection attempt failed
-      2006, // MySQL server has gone away
-      2013, // Lost connection to MySQL server during query
       1040, // Too many connections
       1158, // Network error reading from socket
       1159, // Network error writing to socket
       1161, // Got an error writing communication packets
-      1180, // Error during COMMIT
-      1181, // Error during ROLLBACK
     ];
 
     if (!isset($ex->errorInfo[1])) {

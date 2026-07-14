@@ -218,10 +218,11 @@
                   <!-- STUDENT + INSTITUTE -->
                   <div id="student-institute" class="d-none">
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="studentNameInput"
                           name="student_name"
                           placeholder="Student Full Name"
                           autocomplete="name"
@@ -230,14 +231,16 @@
                           pattern="^[a-zA-Z ]+$"
                           title="Name must be 3-255 characters, containing only letters and spaces"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="studentNameInput">Student Full Name</label>
+                      </div>
                       <div class="form-text">Enter the student's full name.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="guardianNameInput"
                           name="guardian_name"
                           placeholder="Guardian Full Name"
                           autocomplete="name"
@@ -246,14 +249,16 @@
                           pattern="^[a-zA-Z ]+$"
                           title="Name must be 3-255 characters, containing only letters and spaces"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="guardianNameInput">Guardian Full Name</label>
+                      </div>
                       <div class="form-text">Enter the guardian's full name.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="batchDetailsInput"
                           name="batch_details"
                           placeholder="Batch (e.g., Grade 5 CBSE)"
                           minlength="1"
@@ -261,14 +266,16 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{0,255}$"
                           title="Batch Details must be up to 255 characters"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="batchDetailsInput">Batch (e.g., Grade 5 CBSE)</label>
+                      </div>
                       <div class="form-text">Enter the student's batch details.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="subjectsInterestedInput"
                           name="subjects_interested"
                           placeholder="Subjects (e.g., Maths, Science)"
                           minlength="1"
@@ -276,14 +283,16 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{0,255}$"
                           title="Interested Subjects must be up to 255 characters"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="subjectsInterestedInput">Subjects (e.g., Maths, Science)</label>
+                      </div>
                       <div class="form-text">Subjects of interest.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="studentAddressInput"
                           name="student_address"
                           placeholder="Student Address"
                           autocomplete="street-address"
@@ -292,14 +301,16 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{0,255}$"
                           title="Street Address must be up to 255 characters"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="studentAddressInput">Student Address</label>
+                      </div>
                       <div class="form-text">Full residential address.</div>
                     </div>
                     <div class="mb-0">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="tel"
                           class="form-control"
+                          id="studentMobileNumberInput"
                           name="student_mobile_number"
                           placeholder="Mobile Number"
                           inputmode="numeric"
@@ -309,7 +320,8 @@
                           title="Must be a 10-digit Indian mobile number starting with 6, 7, 8, or 9"
                           autocomplete="tel"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="studentMobileNumberInput">Mobile Number</label>
+                      </div>
                       <div class="form-text">10-digit contact number.</div>
                     </div>
                   </div>
@@ -317,10 +329,11 @@
                   <!-- STUDENT + TUITION -->
                   <div id="student-tuition" class="d-none">
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="tuitionStudentNameInput"
                           name="student_name"
                           placeholder="Student Full Name"
                           autocomplete="name"
@@ -329,14 +342,16 @@
                           pattern="^[a-zA-Z ]+$"
                           title="Name must be 3-255 characters, containing only letters and spaces"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="tuitionStudentNameInput">Student Full Name</label>
+                      </div>
                       <div class="form-text">Enter the student's full name.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="tuitionGuardianNameInput"
                           name="guardian_name"
                           placeholder="Guardian Full Name"
                           autocomplete="name"
@@ -345,14 +360,16 @@
                           pattern="^[a-zA-Z ]+$"
                           title="Name must be 3-255 characters, containing only letters and spaces"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="tuitionGuardianNameInput">Guardian Full Name</label>
+                      </div>
                       <div class="form-text">Enter the guardian's full name.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="tuitionBatchDetailsInput"
                           name="batch_details"
                           placeholder="Batch (e.g., Grade 5 CBSE)"
                           minlength="1"
@@ -360,14 +377,16 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{0,255}$"
                           title="Batch Details must be up to 255 characters"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="tuitionBatchDetailsInput">Batch (e.g., Grade 5 CBSE)</label>
+                      </div>
                       <div class="form-text">Enter the student's batch details.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="tuitionSubjectsInterestedInput"
                           name="subjects_interested"
                           placeholder="Subjects (e.g., Maths, Science)"
                           minlength="1"
@@ -375,14 +394,16 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{0,255}$"
                           title="Interested Subjects must be up to 255 characters"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="tuitionSubjectsInterestedInput">Subjects (e.g., Maths, Science)</label>
+                      </div>
                       <div class="form-text">Subjects of interest.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="tuitionPreferredTimingSlotsInput"
                           name="preferred_timing_slots"
                           placeholder="Time Slots (e.g., 6–8 p.m.)"
                           minlength="1"
@@ -390,14 +411,16 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{0,255}$"
                           title="Time Slots must be up to 255 characters"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="tuitionPreferredTimingSlotsInput">Time Slots (e.g., 6–8 p.m.)</label>
+                      </div>
                       <div class="form-text">Preferred tuition time slots.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="tuitionFeeRangeInput"
                           name="tuition_fee_range"
                           minlength="1"
                           maxlength="255"
@@ -405,14 +428,16 @@
                           title="Upto 255 characters long. Only alphanumeric and basic punctuation allowed."
                           placeholder="Fee Range (e.g.,₹3,000–₹10,000)"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="tuitionFeeRangeInput">Fee Range (e.g.,₹3,000–₹10,000)</label>
+                      </div>
                       <div class="form-text">Preferred tuition fee range.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="tuitionTeacherGenderPreferenceInput"
                           name="teacher_gender_preference"
                           placeholder="Teacher Gender Preference"
                           minlength="1"
@@ -420,14 +445,16 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                           title="Gender Preference must be between 1 and 255 characters"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="tuitionTeacherGenderPreferenceInput">Teacher Gender Preference</label>
+                      </div>
                       <div class="form-text">Preferred teacher gender.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="tuitionStudentAddressInput"
                           name="student_address"
                           placeholder="Student Address"
                           autocomplete="street-address"
@@ -436,14 +463,16 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                           title="Street Address must be between 1 and 255 characters"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="tuitionStudentAddressInput">Student Address</label>
+                      </div>
                       <div class="form-text">Full residential address.</div>
                     </div>
                     <div class="mb-0">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="tel"
                           class="form-control"
+                          id="tuitionStudentMobileNumberInput"
                           name="student_mobile_number"
                           placeholder="Mobile Number"
                           inputmode="numeric"
@@ -453,7 +482,8 @@
                           title="Must be a 10-digit Indian mobile number starting with 6, 7, 8, or 9"
                           autocomplete="tel"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="tuitionStudentMobileNumberInput">Mobile Number</label>
+                      </div>
                       <div class="form-text">10-digit contact number.</div>
                     </div>
                   </div>
@@ -461,10 +491,11 @@
                   <!-- FACULTY + INSTITUTE -->
                   <div id="faculty-institute" class="d-none">
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="facultyNameInput"
                           name="faculty_name"
                           placeholder="Faculty Full Name"
                           autocomplete="name"
@@ -473,14 +504,16 @@
                           pattern="^[a-zA-Z ]+$"
                           title="Name must be 3-255 characters, containing only letters and spaces"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="facultyNameInput">Faculty Full Name</label>
+                      </div>
                       <div class="form-text">Enter the faculty member's full name.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="facultyLastQualificationInput"
                           name="faculty_last_qualification"
                           placeholder="Highest Qualification"
                           minlength="1"
@@ -488,27 +521,31 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                           title="Last Qualification must be between 1 and 255 characters"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="facultyLastQualificationInput">Highest Qualification</label>
+                      </div>
                       <div class="form-text">Faculty member's highest qualification.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="number"
                           class="form-control"
+                          id="facultyExperienceInput"
                           name="faculty_experience"
                           placeholder="Experience (Years)"
                           min="1"
                           title="Faculty Experience must be an integer greater than zero"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="facultyExperienceInput">Experience (Years)</label>
+                      </div>
                       <div class="form-text">Teaching experience in years.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="facultyClassesInterestedInput"
                           name="classes_interested"
                           placeholder="Classes (e.g., Grade 6–8)"
                           minlength="1"
@@ -516,14 +553,16 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                           title="Classes Interested must be between 1 and 255 characters"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="facultyClassesInterestedInput">Classes (e.g., Grade 6–8)</label>
+                      </div>
                       <div class="form-text">Classes the faculty wishes to teach.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="facultySubjectsInterestedInput"
                           name="subjects_interested"
                           placeholder="Subjects (e.g., Maths, Science)"
                           minlength="1"
@@ -531,14 +570,16 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                           title="Interested Subjects must be between 1 and 255 characters"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="facultySubjectsInterestedInput">Subjects (e.g., Maths, Science)</label>
+                      </div>
                       <div class="form-text">Subjects the faculty wishes to teach.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="facultyPreferredTimingSlotsInput"
                           name="preferred_timing_slots"
                           placeholder="Time Slots (e.g., 6–8 p.m.)"
                           minlength="1"
@@ -546,31 +587,36 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                           title="Time Slots must be between 1 and 255 characters"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="facultyPreferredTimingSlotsInput">Time Slots (e.g., 6–8 p.m.)</label>
+                      </div>
                       <div class="form-text">Preferred teaching time slots.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="number"
                           class="form-control"
+                          id="facultyMinimumTuitionFeeInput"
                           name="minimum_tuition_fee"
                           placeholder="Minimum Fee (₹)"
                           min="1"
                           title="Minimum Tuition Fee must be an integer greater than zero"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="facultyMinimumTuitionFeeInput">Minimum Fee (₹)</label>
+                      </div>
                       <div class="form-text">Minimum tuition fee expected.</div>
                     </div>
                     <div class="mb-0">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="facultyTeacherGenderInput"
                           name="teacher_gender"
                           placeholder="Gender (e.g., Male, Female)"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="facultyTeacherGenderInput">Gender (e.g., Male, Female)</label>
+                      </div>
                       <div class="form-text">Faculty member's gender.</div>
                     </div>
                   </div>
@@ -578,10 +624,11 @@
                   <!-- FACULTY + TUITION -->
                   <div id="faculty-tuition" class="d-none">
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="facultyTuitionNameInput"
                           name="faculty_name"
                           placeholder="Faculty Full Name"
                           autocomplete="name"
@@ -590,14 +637,16 @@
                           pattern="^[a-zA-Z ]+$"
                           title="Name must be 3-255 characters, containing only letters and spaces"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="facultyTuitionNameInput">Faculty Full Name</label>
+                      </div>
                       <div class="form-text">Enter the faculty member's full name.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="facultyTuitionLastQualificationInput"
                           name="faculty_last_qualification"
                           placeholder="Highest Qualification"
                           minlength="1"
@@ -605,27 +654,31 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                           title="Highest Qualification must be between 1 and 255 characters"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="facultyTuitionLastQualificationInput">Highest Qualification</label>
+                      </div>
                       <div class="form-text">Faculty member's highest qualification.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="number"
                           class="form-control"
+                          id="facultyTuitionExperienceInput"
                           name="faculty_experience"
                           placeholder="Experience (Years)"
                           min="1"
                           title="Faculty Experience must be an integer greater than 1 year"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="facultyTuitionExperienceInput">Experience (Years)</label>
+                      </div>
                       <div class="form-text">Teaching experience in years.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="facultyTuitionClassesInterestedInput"
                           name="classes_interested"
                           placeholder="Classes (e.g.,Grade 6–8)"
                           minlength="1"
@@ -633,14 +686,16 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                           title="Classes Interested must be between 1 and 255 characters"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="facultyTuitionClassesInterestedInput">Classes (e.g.,Grade 6–8)</label>
+                      </div>
                       <div class="form-text">Classes the faculty wishes to teach.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="facultyTuitionSubjectsInterestedInput"
                           name="subjects_interested"
                           placeholder="Subjects (e.g., Maths, Science)"
                           minlength="1"
@@ -648,14 +703,16 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                           title="Interested Subjects must be between 1 and 255 characters"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="facultyTuitionSubjectsInterestedInput">Subjects (e.g., Maths, Science)</label>
+                      </div>
                       <div class="form-text">Subjects the faculty wishes to teach.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="facultyTuitionPreferredTimingSlotsInput"
                           name="preferred_timing_slots"
                           placeholder="Time Slots(e.g., 6–8 p.m.)"
                           minlength="1"
@@ -663,27 +720,31 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                           title="Time Slots must be between 1 and 255 characters"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="facultyTuitionPreferredTimingSlotsInput">Time Slots(e.g., 6–8 p.m.)</label>
+                      </div>
                       <div class="form-text">Preferred teaching time slots.</div>
                     </div>
                     <div class="mb-3">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="number"
                           class="form-control"
+                          id="facultyTuitionMinimumFeeInput"
                           name="minimum_tuition_fee"
                           placeholder="Minimum Fee (₹)"
                           min="1"
                           title="Minimum Fee must be an integer greater than 0"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="facultyTuitionMinimumFeeInput">Minimum Fee (₹)</label>
+                      </div>
                       <div class="form-text">Minimum tuition fee expected.</div>
                     </div>
                     <div class="mb-0">
-                      <label>
+                      <div class="form-floating">
                         <input
                           type="text"
                           class="form-control"
+                          id="facultyTuitionTeacherGenderInput"
                           name="teacher_gender"
                           placeholder="Gender (e.g.,Male, Female)"
                           minlength="1"
@@ -691,7 +752,8 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                           title="Gender Preference must be between 1 and 255 characters"
                           required>
-                      </label>
+                        <label class="fw-semibold fs-sm" for="facultyTuitionTeacherGenderInput">Gender (e.g.,Male, Female)</label>
+                      </div>
                       <div class="form-text">Faculty member's gender.</div>
                     </div>
                   </div>

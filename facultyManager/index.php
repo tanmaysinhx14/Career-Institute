@@ -343,37 +343,41 @@
                 <div class="card-body p-4">
 
                   <div class="mb-3">
-                    <label class="visually-hidden" for="faculty_name">Full Name</label>
-                    <input
-                      class="form-control <?php echo $facultyNameValidationStatus ?? ''; ?>"
-                      id="faculty_name"
-                      type="text"
-                      name="faculty_name"
-                      placeholder="Enter Full Name..."
-                      minlength="3"
-                      maxlength="255"
-                      pattern="^[a-zA-Z ]+$"
-                      title="Name must be 3-255 characters, containing only letters and spaces"
-                      value="<?php echo escapeOutput(value: $_POST['faculty_name'] ?? ''); ?>"
-                      required>
+                    <div class="form-floating">
+                      <input
+                        class="form-control <?php echo $facultyNameValidationStatus ?? ''; ?>"
+                        id="faculty_name"
+                        type="text"
+                        name="faculty_name"
+                        placeholder="Enter Full Name..."
+                        minlength="3"
+                        maxlength="255"
+                        pattern="^[a-zA-Z ]+$"
+                        title="Name must be 3-255 characters, containing only letters and spaces"
+                        value="<?php echo escapeOutput(value: $_POST['faculty_name'] ?? ''); ?>"
+                        required>
+                      <label for="faculty_name">Full Name</label>
+                    </div>
                     <div class="form-text">
                       <?= $facultyNameHelpText ?? 'Enter the faculty member\'s full name.'; ?>
                     </div>
                   </div>
 
                   <div class="mb-0">
-                    <label class="visually-hidden" for="faculty_email">Email Address</label>
-                    <input
-                      class="form-control <?php echo $facultyEmailValidationStatus ?? ''; ?>"
-                      id="faculty_email"
-                      type="email"
-                      name="faculty_email"
-                      placeholder="Enter Email Address..."
-                      maxlength="255"
-                      pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{0,255}$"
-                      title="Please enter a valid email address up to 255 characters"
-                      value="<?php echo escapeOutput(value: $_POST['faculty_email'] ?? ''); ?>"
-                      required>
+                    <div class="form-floating">
+                      <input
+                        class="form-control <?php echo $facultyEmailValidationStatus ?? ''; ?>"
+                        id="faculty_email"
+                        type="email"
+                        name="faculty_email"
+                        placeholder="Enter Email Address..."
+                        maxlength="255"
+                        pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{0,255}$"
+                        title="Please enter a valid email address up to 255 characters"
+                        value="<?php echo escapeOutput(value: $_POST['faculty_email'] ?? ''); ?>"
+                        required>
+                      <label for="faculty_email">Email Address</label>
+                    </div>
                     <div class="form-text">
                       <?= $facultyEmailHelpText ?? 'This will be used for login and communication.'; ?>
                     </div>
@@ -474,61 +478,67 @@
       <input type="hidden" name="edit_faculty_id" id="edit_faculty_id">
 
       <div class="mb-3">
-        <label class="form-label fw-semibold fs-sm mb-1" for="edit_faculty_name">Full Name</label>
-        <input
-          class="form-control"
-          id="edit_faculty_name"
-          type="text"
-          name="edit_faculty_name"
-          placeholder="Enter Full Name..."
-          minlength="3"
-          maxlength="255"
-          pattern="^[a-zA-Z ]+$"
-          title="Name must be 3-255 characters, containing only letters and spaces"
-          required>
+        <div class="form-floating">
+          <input
+            class="form-control"
+            id="edit_faculty_name"
+            type="text"
+            name="edit_faculty_name"
+            placeholder="Enter Full Name..."
+            minlength="3"
+            maxlength="255"
+            pattern="^[a-zA-Z ]+$"
+            title="Name must be 3-255 characters, containing only letters and spaces"
+            required>
+          <label class="fw-semibold fs-sm" for="edit_faculty_name">Full Name</label>
+        </div>
       </div>
 
       <div class="mb-3">
-        <label class="form-label fw-semibold fs-sm mb-1" for="edit_faculty_email">Email Address</label>
-        <input
-          class="form-control"
-          id="edit_faculty_email"
-          type="email"
-          name="edit_faculty_email"
-          placeholder="Enter Email Address..."
-          maxlength="255"
-          pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{0,255}$"
-          title="Please enter a valid email address up to 255 characters"
-          required>
+        <div class="form-floating">
+          <input
+            class="form-control"
+            id="edit_faculty_email"
+            type="email"
+            name="edit_faculty_email"
+            placeholder="Enter Email Address..."
+            maxlength="255"
+            pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{0,255}$"
+            title="Please enter a valid email address up to 255 characters"
+            required>
+          <label class="fw-semibold fs-sm" for="edit_faculty_email">Email Address</label>
+        </div>
       </div>
 
       <div class="mb-3">
-        <label class="form-label fw-semibold fs-sm mb-1" for="edit_faculty_username">
-          Username
-          <span class="text-body-tertiary fw-normal">(optional)</span>
-        </label>
-        <input
-          class="form-control"
-          id="edit_faculty_username"
-          type="text"
-          name="edit_faculty_username"
-          title="Username must be 3-16 characters containing at least one letter and one number"
-          placeholder="Enter Username..."/>
+        <div class="form-floating">
+          <input
+            class="form-control"
+            id="edit_faculty_username"
+            type="text"
+            name="edit_faculty_username"
+            title="Username must be 3-16 characters containing at least one letter and one number"
+            placeholder="Enter Username..."/>
+          <label class="fw-semibold fs-sm" for="edit_faculty_username">
+            Username <span class="text-body-tertiary fw-normal">(optional)</span>
+          </label>
+        </div>
         <div class="form-text">Leave blank to keep unset.</div>
       </div>
 
       <div class="mb-3">
-        <label class="form-label fw-semibold fs-sm mb-1" for="edit_faculty_bio">
-          Bio
-          <span class="text-body-tertiary fw-normal">(optional)</span>
-        </label>
-        <textarea
-          class="form-control"
-          id="edit_faculty_bio"
-          name="edit_faculty_bio"
-          rows="2"
-          maxlength="255"
-          placeholder="Short bio..."></textarea>
+        <div class="form-floating">
+          <textarea
+            class="form-control"
+            id="edit_faculty_bio"
+            name="edit_faculty_bio"
+            style="height: 80px"
+            maxlength="255"
+            placeholder="Short bio..."></textarea>
+          <label class="fw-semibold fs-sm" for="edit_faculty_bio">
+            Bio <span class="text-body-tertiary fw-normal">(optional)</span>
+          </label>
+        </div>
       </div>
 
       <div class="d-flex align-items-center gap-2 border rounded-3 px-3 py-3">
