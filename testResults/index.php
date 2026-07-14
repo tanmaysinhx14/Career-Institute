@@ -338,7 +338,11 @@
                   <div class="d-flex align-items-center gap-2">
                     <label class="form-check-label fs-sm mb-0" for="matrixScopeToggle">Show whole class</label>
                     <div class="form-check form-switch mb-0">
-                      <input class="form-check-input" type="checkbox" role="switch" id="matrixScopeToggle">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        role="switch"
+                        id="matrixScopeToggle">
                     </div>
                   </div>
                 </div>
@@ -425,7 +429,12 @@
                 <div class="position-relative">
                   <span class="material-symbols-outlined position-absolute text-body-tertiary" style="top:50%;right:1rem;transform:translateY(-50%);font-size:1.1rem;pointer-events:none;">search</span>
                   <label for="testSearchInput">
-                    <input type="search" id="testSearchInput" class="form-control form-control-sm ps-3 pe-5" placeholder="Search subject, chapter..." autocomplete="off"/>
+                    <input
+                      type="search"
+                      id="testSearchInput"
+                      class="form-control form-control-sm ps-3 pe-5"
+                      placeholder="Search subject, chapter..."
+                      autocomplete="off" />
                   </label>
                 </div>
               </div>
@@ -567,10 +576,11 @@
           <div class="row g-3 mb-4">
             <div class="col-12 col-md-6">
               <label class="form-label fw-semibold fs-sm mb-1" for="test_subject">Subject</label>
-              <select class="form-select form-select-sm"
-                      name="test_subject"
-                      id="test_subject"
-                      required>
+              <select
+                class="form-select form-select-sm"
+                name="test_subject"
+                id="test_subject"
+                required>
                 <option value="">Select subject...</option>
                 <?php foreach ($activeSubjects as $subj): ?>
                   <option value="<?php echo escapeOutput(value: $subj); ?>">
@@ -581,38 +591,41 @@
             </div>
             <div class="col-12 col-md-6">
               <label class="form-label fw-semibold fs-sm mb-1" for="test_date">Test Date</label>
-              <input type="date"
-                     class="form-control form-control-sm"
-                     name="test_date"
-                     id="test_date"
-                     pattern="^\d{4}-\d{2}-\d{2}$"
-                     title="Format required: YYYY-MM-DD"
-                     required>
+              <input
+                type="date"
+                class="form-control form-control-sm"
+                name="test_date"
+                id="test_date"
+                pattern="^\d{4}-\d{2}-\d{2}$"
+                title="Format required: YYYY-MM-DD"
+                required>
             </div>
             <div class="col-12 col-md-8">
               <label class="form-label fw-semibold fs-sm mb-1"
                      for="test_chapter">Chapter / Topic</label>
-              <input type="text"
-                     class="form-control form-control-sm"
-                     name="test_chapter"
-                     id="test_chapter"
-                     placeholder="e.g. Kinematics"
-                     minlength="1"
-                     maxlength="255"
-                     pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
-                     title="Test Chapter Name must be between 1 and 255 characters"
-                     required>
+              <input
+                type="text"
+                class="form-control form-control-sm"
+                name="test_chapter"
+                id="test_chapter"
+                placeholder="e.g. Kinematics"
+                minlength="1"
+                maxlength="255"
+                pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
+                title="Test Chapter Name must be between 1 and 255 characters"
+                required>
             </div>
             <div class="col-12 col-md-4">
               <label class="form-label fw-semibold fs-sm mb-1"
                      for="test_full_marks">Full Marks</label>
-              <input type="number"
-                     class="form-control form-control-sm"
-                     name="test_full_marks"
-                     min="1"
-                     id="test_full_marks"
-                     title="Test Full Marks must be an integer greater than zero"
-                     required>
+              <input
+                type="number"
+                class="form-control form-control-sm"
+                name="test_full_marks"
+                min="1"
+                id="test_full_marks"
+                title="Test Full Marks must be an integer greater than zero"
+                required>
             </div>
           </div>
 
@@ -633,13 +646,14 @@
                   </div>
                   <div style="width: 100px;">
                     <label for="student_marks"></label>
-                    <input type="number"
-                           step="0.5"
-                           min="0"
-                           class="form-control form-control-sm text-center"
-                           name="student_marks[<?php echo escapeOutput(value: $student['student_usercode']); ?>]"
-                           id="student_marks"
-                           placeholder="Absent">
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="0"
+                      class="form-control form-control-sm text-center"
+                      name="student_marks[<?php echo escapeOutput(value: $student['student_usercode']); ?>]"
+                      id="student_marks"
+                      placeholder="Absent">
                   </div>
                 </div>
               <?php endforeach; ?>

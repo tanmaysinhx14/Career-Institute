@@ -6,35 +6,46 @@
    * @return PDO|null
    */
   function connectDatabase(string $dbPrefix, int $connectionMode = PDO::ERRMODE_EXCEPTION): ?PDO {
-    $dbhost = $_ENV["{$dbPrefix}_HOST"] ?? null;
+    $dbhost     = $_ENV["{$dbPrefix}_HOST"]     ?? null;
     $dbusername = $_ENV["{$dbPrefix}_USERNAME"] ?? null;
     $dbpassword = $_ENV["{$dbPrefix}_PASSWORD"] ?? null;
-    $dbname = $_ENV["{$dbPrefix}_NAME"] ?? null;
+    $dbname     = $_ENV["{$dbPrefix}_NAME"]     ?? null;
 
     if (is_null(value: $dbhost) || is_null(value: $dbusername) || is_null(value: $dbpassword) || is_null(value: $dbname)) {
       return null;
     }
 
-    $options = [PDO::ATTR_ERRMODE => $connectionMode, PDO::ATTR_TIMEOUT => 15, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_PERSISTENT => false, PDO::ATTR_EMULATE_PREPARES => false,];
+    $options = [
+      PDO::ATTR_ERRMODE => $connectionMode,
+      PDO::ATTR_TIMEOUT => 5,
+      PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+      PDO::ATTR_PERSISTENT => true,
+      PDO::ATTR_EMULATE_PREPARES => false
+    ];
 
     $maxRetriesForDatabaseConnection = 3;
 
-    for ($currentAttemptForDatabaseConnection = 1; $currentAttemptForDatabaseConnection <= $maxRetriesForDatabaseConnection; $currentAttemptForDatabaseConnection++) {
+    for ($currentAttemptForDatabaseConnection = 1;
+         $currentAttemptForDatabaseConnection <= $maxRetriesForDatabaseConnection;
+         $currentAttemptForDatabaseConnection++) {
       try {
         return new PDO(
-          dsn: "mysql:host=$dbhost;dbname=$dbname;charset=utf8mb4", username: $dbusername, password: $dbpassword, options: $options);
+          dsn: "mysql:host=$dbhost;dbname=$dbname;charset=utf8mb4",
+          username: $dbusername,
+          password: $dbpassword,
+          options: $options
+        );
       }
       catch (PDOException $ex) {
         if (!isRetryablePdoException(ex: $ex)) {
           return null;
         }
-
-        if ($currentAttemptForDatabaseConnection === $maxRetriesForDatabaseConnection) {
-          break;
-        }
-
-        sleep(seconds: 2 ** $currentAttemptForDatabaseConnection);
       }
+      if ($currentAttemptForDatabaseConnection === $maxRetriesForDatabaseConnection) {
+        break;
+      }
+
+      sleep(seconds: 2 ** $currentAttemptForDatabaseConnection);
     }
 
     return null;
@@ -127,6 +138,7 @@
     $retryable = [
       1205, // Lock wait timeout exceeded
       1213, // Deadlock found
+      2002, // Connection attempt failed
       2006, // MySQL server has gone away
       2013, // Lost connection to MySQL server during query
       1040, // Too many connections

@@ -43,7 +43,8 @@
     $db1 = connectDatabase(dbPrefix: 'DB1', connectionMode: $dbErrorMode);
     $db2 = connectDatabase(dbPrefix: 'DB2', connectionMode: $dbErrorMode);
 
-    if (checkForEquality(value1: $db1, value2: null, equalityType: 'strict') || checkForEquality(value1: $db2, value2: null, equalityType: 'strict')) {
+    if (checkForEquality(value1: $db1, value2: null, equalityType: 'strict') ||
+        checkForEquality(value1: $db2, value2: null, equalityType: 'strict')) {
       throw new RuntimeException(message: 'Unable to connect to the application database.');
     }
 
