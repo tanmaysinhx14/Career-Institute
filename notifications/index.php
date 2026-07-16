@@ -169,7 +169,7 @@
 
   require_once '../components/breadcrumb.php';
 ?>
-
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <section class="flex-grow-1 justify-content-start">
   <div class="container-xxl d-flex flex-column">
 
@@ -198,17 +198,16 @@
                 </div>
 
                 <?php if (!empty($notificationRecords)): ?>
-                  <div class="position-relative">
+                  <div class="position-relative form-group">
                     <span class="material-symbols-outlined position-absolute text-body-tertiary"
                           style="top:50%;right:1rem;transform:translateY(-50%);font-size:1.1rem;pointer-events:none;">search</span>
-                    <label for="notifSearchInput">
-                      <input
-                        type="search"
-                        id="notifSearchInput"
-                        class="form-control ps-5"
-                        placeholder="Search by heading or subheading…"
-                        autocomplete="off" />
-                    </label>
+                    <label class="form-label visually-hidden" for="notifSearchInput"></label>
+                    <input
+                      type="search"
+                      id="notifSearchInput"
+                      class="form-control form-control-sm ps-5"
+                      placeholder="Search by heading or subheading…"
+                      autocomplete="off" />
 
                   </div>
                 <?php endif; ?>
@@ -224,12 +223,12 @@
 
                 <?php else: ?>
                   <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0" id="notifTable">
+                    <table class="table table-striped table-hover align-start mb-0" id="notifTable">
                       <thead class="table-light">
                         <tr>
-                          <th class="ps-4 py-3 fw-semibold text-body-secondary text-uppercase fs-xs">Notification</th>
+                          <th class="ps-4 pe-0 py-3 fw-semibold text-body-secondary text-uppercase fs-xs">Notification</th>
                           <th class="py-3 fw-semibold text-body-secondary text-uppercase fs-xs">Target</th>
-                          <th class="py-3 fw-semibold text-body-secondary text-uppercase fs-xs">Expires</th>
+                          <th class="px-0 py-3 fw-semibold text-body-secondary text-uppercase fs-xs">Expires</th>
                           <th class="pe-4 py-3 fw-semibold text-body-secondary text-uppercase fs-xs">Actions</th>
                         </tr>
                       </thead>
@@ -247,7 +246,7 @@
                         ?>
                         <tr data-search-heading="<?php echo strtolower(string: $displayHeading); ?>"
                             data-search-sub="<?php echo strtolower(string: $displaySub); ?>">
-                          <td class="ps-4 py-3">
+                          <td class="ps-4 pe-0 py-3">
                             <div class="fw-semibold lh-sm"><?php echo $displayHeading; ?></div>
                             <div class="text-body-secondary fs-xs mt-1"><?php echo $displaySub; ?></div>
                           </td>
@@ -263,7 +262,7 @@
                               </div>
                             <?php endif; ?>
                           </td>
-                          <td class="py-3">
+                          <td class="px-0 py-3">
                             <span class="<?php echo $isExpired ? 'text-danger' : 'text-body-secondary'; ?> fs-xs">
                               <?php echo $displayExpiry; ?>
                               <?php if ($isExpired): ?>
@@ -272,9 +271,9 @@
                             </span>
                           </td>
                           <td class="pe-4 py-3">
-                            <div class="d-flex align-items-center gap-2">
+                            <div class="d-flex flex-column align-items-center gap-2">
                               <button type="button"
-                                      class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1 px-3"
+                                      class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1 px-3 py-1"
                                       data-action="open-edit-modal"
                                       data-id="<?php echo $notifId; ?>"
                                       data-heading="<?php echo $displayHeading; ?>"
@@ -290,7 +289,7 @@
                               </button>
                               <button
                                 type="button"
-                                class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1 px-3"
+                                class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1 px-3 py-1"
                                 data-action="open-delete-modal"
                                 data-id="<?php echo $notifId; ?>"
                                 data-heading="<?php echo $displayHeading; ?>"
@@ -343,7 +342,10 @@
                       title="Notification Heading must be between 1 and 255 characters"
                       value="<?php echo escapeOutput(value: $_POST['notification_heading'] ?? ''); ?>"
                       required />
-                    <label class="fw-semibold fs-sm" for="notification_heading">Heading</label>
+                    <label class="form-label" for="notification_heading">
+                      Notification Heading
+                      <span class="text-danger">*</span>
+                    </label>
                   </div>
 
                   <div class="form-floating">
@@ -356,21 +358,27 @@
                               title="Upto 255 characters long. Only alphanumeric and basic punctuation allowed."
                               placeholder="Enter notification subheading..."
                               required><?php echo escapeOutput(value: $_POST['notification_subheading'] ?? ''); ?></textarea>
-                    <label class="fw-semibold fs-sm" for="notification_subheading">Subheading</label>
+                    <label class="form-label" for="notification_subheading">
+                      Notification Subheading
+                      <span class="text-danger">*</span>
+                    </label>
                   </div>
 
                   <div class="form-floating">
                     <input
                       class="form-control"
                       id="notification_expire_timestamp"
-                      type="datetime-local"
+                      type="text"
                       name="notification_expire_timestamp"
-                      placeholder="Expiry Date &amp; Time"
+                      placeholder="DD - MM - YYYY HH:MM"
                       pattern="^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$"
                       title="Format required: YYYY-MM-DD HH:MM"
                       value="<?php echo escapeOutput(value: $_POST['notification_expire_timestamp'] ?? ''); ?>"
                       required />
-                    <label class="fw-semibold fs-sm" for="notification_expire_timestamp">Expiry Date &amp; Time</label>
+                    <label class="form-label" for="notification_expire_timestamp">
+                      Notification Expiry Timestamp
+                      <span class="text-danger">*</span>
+                    </label>
                   </div>
 
                   <div class="form-floating">
@@ -384,12 +392,15 @@
                       <option value="faculty" <?php echo escapeOutput(value: (($_POST['notification_user_role'] ?? '') === 'faculty') ? 'selected' : ''); ?>>Faculty</option>
                       <option value="student" <?php echo escapeOutput(value: (($_POST['notification_user_role'] ?? '') === 'student') ? 'selected' : ''); ?>>Student</option>
                     </select>
-                    <label class="fw-semibold fs-sm" for="notification_user_role">Target Role</label>
+                    <label class="form-label" for="notification_user_role">
+                      Notification Target Role
+                      <span class="text-danger">*</span>
+                    </label>
                   </div>
 
                   <!-- Batch selector (student only) -->
                   <div id="create_batch_section" class="<?php echo (($_POST['notification_user_role'] ?? '') === 'student') ? '' : 'd-none'; ?>">
-                    <label class="form-label fw-semibold fs-sm mb-2">Target Batches</label>
+                    <span class="fw-semibold fs-sm mb-2">Target Batches</span>
                     <?php if (!empty($activeBatchList)): ?>
                       <div class="border rounded-3 p-3 d-flex flex-column gap-2" style="max-height:200px;overflow-y:auto;">
                         <?php foreach ($activeBatchList as $batchCode): ?>
@@ -401,7 +412,7 @@
                               id="create_batch_<?php echo escapeOutput(value: $batchCode); ?>"
                               value="<?php echo escapeOutput(value: $batchCode); ?>"
                               <?php echo (isset($_POST['notification_batches']) && in_array(needle: $batchCode, haystack: $_POST['notification_batches'])) ? 'checked' : ''; ?> />
-                            <label class="form-check-label fs-sm" for="create_batch_<?php echo escapeOutput(value: $batchCode); ?>">
+                            <label class="form-check-label" for="create_batch_<?php echo escapeOutput(value: $batchCode); ?>">
                               <?php echo escapeOutput(value: formatBatchLabel(code: $batchCode)); ?>
                             </label>
                           </div>
@@ -483,7 +494,7 @@
             pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
             title="Notification Heading must be between 1 and 255 characters"
             required />
-          <label class="fw-semibold fs-sm" for="edit_notification_heading">Heading</label>
+          <label class="form-label" for="edit_notification_heading">Heading</label>
         </div>
       </div>
 
@@ -496,7 +507,7 @@
             placeholder="Subheading"
             style="height: 80px"
             maxlength="255"></textarea>
-          <label class="fw-semibold fs-sm" for="edit_notification_subheading">Subheading</label>
+          <label class="form-label" for="edit_notification_subheading">Subheading</label>
         </div>
       </div>
 
@@ -509,7 +520,7 @@
             placeholder="Subheading"
             style="height: 80px"
             maxlength="255"></textarea>
-          <label class="fw-semibold fs-sm" for="edit_notification_subheading">Subheading</label>
+          <label class="form-label" for="edit_notification_subheading">Subheading</label>
         </div>
       </div>
 
@@ -525,12 +536,12 @@
             <option value="faculty">Faculty</option>
             <option value="student">Student</option>
           </select>
-          <label class="fw-semibold fs-sm" for="edit_notification_user_role">Target Role</label>
+          <label class="form-label" for="edit_notification_user_role">Target Role</label>
         </div>
       </div>
 
       <div id="edit_batch_section" class="d-none">
-        <label class="form-label fw-semibold fs-sm mb-2">Target Batches</label>
+        <label class="form-label mb-2">Target Batches</label>
         <?php if (!empty($activeBatchList)): ?>
           <div class="border rounded-3 p-3 d-flex flex-column gap-2" style="max-height:200px;overflow-y:auto;" id="edit_batch_list">
             <?php foreach ($activeBatchList as $batchCode): ?>
@@ -541,7 +552,7 @@
                   name="edit_notification_batches[]"
                   id="create_batch_<?php echo escapeOutput(value: $batchCode); ?>"
                   value="<?php echo escapeOutput(value: $batchCode); ?>">
-                <label class="form-check-label fs-sm" for="create_batch_<?php echo escapeOutput(value: $batchCode); ?>">
+                <label class="form-check-label" for="create_batch_<?php echo escapeOutput(value: $batchCode); ?>">
                   <?php echo escapeOutput(value: formatBatchLabel(code: $batchCode)); ?>
                 </label>
               </div>
@@ -636,6 +647,20 @@
 <script type="text/javascript" src="../library/js/utils.js" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
 
 <script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
+  document.addEventListener('DOMContentLoaded', function() {
+    flatpickr("#notification_expire_timestamp", {
+      enableTime: true,
+      dateFormat: "Y-m-d\\TH:i",   // The format sent to the backend (matches your regex pattern)
+      altInput: true,              // Creates a hidden input for backend, shows formatted input to user
+      altFormat: "d-m-Y  H:i",  // The visual format the user sees
+      time_24hr: true,
+      allowInput: true             // Allows users to type directly into the field
+    });
+  });
+</script>
+
+<script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
+
   document.addEventListener('change', function(e) {
     const batchToggle = e.target.closest('[data-action="toggle-batch-section"]');
     if (batchToggle) {
@@ -729,5 +754,7 @@
     });
   }
 </script>
+
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/flatpickr" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
 
 <?php require_once __DIR__ . '/../components/accounts/footer.php'; ?>

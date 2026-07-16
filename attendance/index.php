@@ -65,7 +65,7 @@
               $validStudentCodesForPost = array_column(array: $studentsInPostBatch, column_key: 'student_usercode');
 
               $rawPresentCodes = array_values(array: array_map(callback: 'strval', array: (array)($_POST['present_students'] ?? [])));
-              $presentCodes = array_values(array: array_intersect(array: $rawPresentCodes, arrays: $validStudentCodesForPost));
+              $presentCodes = array_values(array: array_intersect($rawPresentCodes, $validStudentCodesForPost));
               $attendanceValue = json_encode(value: $presentCodes);
 
               createAttendanceRecord(
@@ -189,7 +189,7 @@
             <?php else: ?>
               <form method="GET" action="./" class="row g-3 align-items-end" style="max-width: 520px;">
                 <div class="col">
-                  <label class="form-label fw-semibold" for="batchSelector">Select Batch</label>
+                  <label class="form-label" for="batchSelector">Select Batch</label>
                   <select name="batch"
                           class="form-select form-select-lg"
                           id="batchSelector"
@@ -213,7 +213,7 @@
             <div class="d-flex row align-items-center justify-content-center mb-5">
               <div class="col">
                 <h2 class="fw-bold mb-1">
-                  Attendance &mdash;
+                  Attendance for
                   <span class="text-primary"><?= escapeOutput(value: prettyPrintClassCode(code: $selectedBatch)); ?></span>
                 </h2>
                 <p class="text-body-secondary mb-0">
@@ -221,7 +221,7 @@
                   <?= count(value: $batchAttendance); ?> recorded session(s)
                 </p>
               </div>
-              <a href="./" class="col-auto btn btn-secondary rounded-pill px-4 ">Change Batch</a>
+              <a href="./" class="col-auto btn btn-sm btn-secondary rounded-pill px-4 ">Change Batch</a>
             </div>
 
             <?php if (empty($studentsInBatch)): ?>
@@ -231,7 +231,7 @@
               <div class="d-flex gap-2 mb-10">
                 <button type="button"
                         id="btnManageMode"
-                        class="btn btn-primary rounded-pill px-4"
+                        class="btn btn-sm btn-primary rounded-pill px-4"
                         data-action="set-mode"
                         data-mode="manage">
                   <span class="material-symbols-outlined align-middle me-1" style="font-size:1rem;">edit_calendar</span>
@@ -239,7 +239,7 @@
                 </button>
                 <button type="button"
                         id="btnViewMode"
-                        class="btn btn-outline-secondary rounded-pill px-4"
+                        class="btn btn-sm btn-outline-secondary rounded-pill px-4"
                         data-action="set-mode"
                         data-mode="view">
                   <span class="material-symbols-outlined align-middle me-1" style="font-size:1rem;">table_view</span>
@@ -297,7 +297,7 @@
                       <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
 
                       <div class="d-flex align-items-center justify-content-center mb-2">
-                        <label class="col fw-semibold fs-sm">Students Present</label>
+                        <label class="col form-label">Students Present</label>
                         <div class="col-auto d-flex gap-2">
                           <button type="button"
                                   class="btn btn-xs btn-success rounded-pill px-2 py-0"
@@ -682,38 +682,40 @@
     <div class="container-xxl d-flex flex-column">
       <div class="row gx-0 align-items-center justify-content-center">
 
-        <div class="col-12 col-xl-5 px-8 py-8">
-          <div class="d-flex row align-items-center mb-3 text-center mb-5">
-            <button
-              type="button"
-              class="col-auto btn btn-xs btn-secondary"
-              id="prevMonth"
-              style="position: relative; left: 20px;">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <path fill-rule="evenodd" clip-rule="evenodd" d="M10.5303 5.46967C10.8232 5.76256 10.8232 6.23744 10.5303 6.53033L5.81066 11.25H20C20.4142 11.25 20.75 11.5858 20.75 12C20.75 12.4142 20.4142 12.75 20 12.75H5.81066L10.5303 17.4697C10.8232 17.7626 10.8232 18.2374 10.5303 18.5303C10.2374 18.8232 9.76256 18.8232 9.46967 18.5303L3.46967 12.5303C3.17678 12.2374 3.17678 11.7626 3.46967 11.4697L9.46967 5.46967C9.76256 5.17678 10.2374 5.17678 10.5303 5.46967Z" fill="#fff"/>
-              </svg>
-            </button>
-            <strong class="col" id="calendarTitle"></strong>
-            <button
-              type="button"
-              class="col-auto btn btn-xs btn-secondary"
-              id="nextMonth"
-              style="position: relative; right: 20px;">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <path fill-rule="evenodd" clip-rule="evenodd" d="M13.4697 5.46967C13.7626 5.17678 14.2374 5.17678 14.5303 5.46967L20.5303 11.4697C20.8232 11.7626 20.8232 12.2374 20.5303 12.5303L14.5303 18.5303C14.2374 18.8232 13.7626 18.8232 13.4697 18.5303C13.1768 18.2374 13.1768 17.7626 13.4697 17.4697L18.1893 12.75H4C3.58579 12.75 3.25 12.4142 3.25 12C3.25 11.5858 3.58579 11.25 4 11.25H18.1893L13.4697 6.53033C13.1768 6.23744 13.1768 5.76256 13.4697 5.46967Z" fill="#fff"/>
-              </svg>
-            </button>
-          </div>
-          <div class="calendar-grid" id="calendarGrid"></div>
-          <div class="mt-4" id="calendar-data">
-            <p class="my-1 fs-sm text-body-secondary">
-              Days present this year (<?= date(format: 'Y'); ?>):
-              <strong class="text-body" id="yearTotal"></strong>
-            </p>
-            <p class="my-1 fs-sm text-body-secondary">
-              Days present this month:
-              <strong class="text-body" id="monthTotal"></strong>
-            </p>
+        <div class="col-12 col-xl-5 my-5 px-5 px-lg-6" style="max-width: 550px;">
+          <div class="card shadow-lg px-7 py-6">
+            <div class="d-flex row align-items-center mb-3 text-center mb-5">
+              <button
+                type="button"
+                class="col-auto btn btn-xs btn-secondary"
+                id="prevMonth"
+                style="position: relative; left: 20px;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M10.5303 5.46967C10.8232 5.76256 10.8232 6.23744 10.5303 6.53033L5.81066 11.25H20C20.4142 11.25 20.75 11.5858 20.75 12C20.75 12.4142 20.4142 12.75 20 12.75H5.81066L10.5303 17.4697C10.8232 17.7626 10.8232 18.2374 10.5303 18.5303C10.2374 18.8232 9.76256 18.8232 9.46967 18.5303L3.46967 12.5303C3.17678 12.2374 3.17678 11.7626 3.46967 11.4697L9.46967 5.46967C9.76256 5.17678 10.2374 5.17678 10.5303 5.46967Z" fill="#fff"/>
+                </svg>
+              </button>
+              <strong class="col" id="calendarTitle"></strong>
+              <button
+                type="button"
+                class="col-auto btn btn-xs btn-secondary"
+                id="nextMonth"
+                style="position: relative; right: 20px;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M13.4697 5.46967C13.7626 5.17678 14.2374 5.17678 14.5303 5.46967L20.5303 11.4697C20.8232 11.7626 20.8232 12.2374 20.5303 12.5303L14.5303 18.5303C14.2374 18.8232 13.7626 18.8232 13.4697 18.5303C13.1768 18.2374 13.1768 17.7626 13.4697 17.4697L18.1893 12.75H4C3.58579 12.75 3.25 12.4142 3.25 12C3.25 11.5858 3.58579 11.25 4 11.25H18.1893L13.4697 6.53033C13.1768 6.23744 13.1768 5.76256 13.4697 5.46967Z" fill="#fff"/>
+                </svg>
+              </button>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+            <div class="mt-4" id="calendar-data">
+              <p class="my-1 fs-sm text-body-secondary">
+                Days present this year (<?= date(format: 'Y'); ?>):
+                <strong class="text-body" id="yearTotal"></strong>
+              </p>
+              <p class="my-1 fs-sm text-body-secondary">
+                Days present this month:
+                <strong class="text-body" id="monthTotal"></strong>
+              </p>
+            </div>
           </div>
         </div>
 

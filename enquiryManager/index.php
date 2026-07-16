@@ -172,38 +172,35 @@
           <!-- LEFT PANEL: ENQUIRY FORM -->
           <div class="col-12 col-lg-5 col-xl-4">
             <form class="d-flex flex-column gap-4" method="POST" action="./">
-              <input type="hidden" name="enquiry_type" id="enquiryType">
-              <input type="hidden" name="enquiry_category" id="enquiryCategory">
-
               <div class="card border shadow-lg">
                 <div class="card-header py-3">
                   <h4 class="mb-0 fw-semibold">Enquiry Type</h4>
                   <small class="text-body-secondary">Select role and category first</small>
                 </div>
                 <div class="card-body p-4 d-flex flex-column gap-3">
-                  <div>
-                    <label class="form-label fw-semibold fs-sm mb-1">Role</label>
-                    <div class="dropdown">
-                      <button class="btn btn-outline-secondary w-100 text-start dropdown-toggle" type="button" id="roleDropdownBtn" data-bs-toggle="dropdown">
-                        Choose Role
-                      </button>
-                      <div class="dropdown-menu w-100">
-                        <a class="dropdown-item" href="#" data-target="role" data-value="student">Student</a>
-                        <a class="dropdown-item" href="#" data-target="role" data-value="faculty">Faculty</a>
-                      </div>
-                    </div>
+                  <div class="form-floating">
+
+                    <select class="form-select" name="enquiry_type" id="enquiryType" required>
+                      <option value="" selected disabled>Choose Role</option>
+                      <option value="student">Student</option>
+                      <option value="faculty">Faculty</option>
+                    </select>
+                    <label class="form-label mb-1" for="enquiryType">
+                      Role
+                      <span class="text-danger">*</span>
+                    </label>
                   </div>
-                  <div>
-                    <label class="form-label fw-semibold fs-sm mb-1">Category</label>
-                    <div class="dropdown">
-                      <button class="btn btn-outline-secondary w-100 text-start dropdown-toggle" type="button" id="categoryDropdownBtn" data-bs-toggle="dropdown">
-                        Choose Category
-                      </button>
-                      <div class="dropdown-menu w-100">
-                        <a class="dropdown-item" href="#" data-target="category" data-value="institute">Institute</a>
-                        <a class="dropdown-item" href="#" data-target="category" data-value="tuition">Home Tuition</a>
-                      </div>
-                    </div>
+                  <div class="form-floating">
+
+                    <select class="form-select" name="enquiry_category" id="enquiryCategory" required>
+                      <option value="" selected disabled>Choose Category</option>
+                      <option value="institute">Institute</option>
+                      <option value="tuition">Home Tuition</option>
+                    </select>
+                    <label class="form-label mb-1" for="enquiryCategory">
+                      Category
+                      <span class="text-danger">*</span>
+                    </label>
                   </div>
                 </div>
               </div>
@@ -231,9 +228,12 @@
                           pattern="^[a-zA-Z ]+$"
                           title="Name must be 3-255 characters, containing only letters and spaces"
                           required>
-                        <label class="fw-semibold fs-sm" for="studentNameInput">Student Full Name</label>
+                        <label class="form-label" for="studentNameInput">
+                          Student Full Name
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Enter the student's full name.</div>
+                      <div class="form-text fs-xs">Enter the student's full name.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -249,9 +249,12 @@
                           pattern="^[a-zA-Z ]+$"
                           title="Name must be 3-255 characters, containing only letters and spaces"
                           required>
-                        <label class="fw-semibold fs-sm" for="guardianNameInput">Guardian Full Name</label>
+                        <label class="form-label" for="guardianNameInput">
+                          Guardian Full Name
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Enter the guardian's full name.</div>
+                      <div class="form-text fs-xs">Enter the guardian's full name.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -266,9 +269,12 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{0,255}$"
                           title="Batch Details must be up to 255 characters"
                           required>
-                        <label class="fw-semibold fs-sm" for="batchDetailsInput">Batch (e.g., Grade 5 CBSE)</label>
+                        <label class="form-label" for="batchDetailsInput">
+                          Batch (e.g., Grade 5 CBSE)
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Enter the student's batch details.</div>
+                      <div class="form-text fs-xs">Enter the student's batch details.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -283,9 +289,12 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{0,255}$"
                           title="Interested Subjects must be up to 255 characters"
                           required>
-                        <label class="fw-semibold fs-sm" for="subjectsInterestedInput">Subjects (e.g., Maths, Science)</label>
+                        <label class="form-label" for="subjectsInterestedInput">
+                          Subjects (e.g., Maths, Science)
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Subjects of interest.</div>
+                      <div class="form-text fs-xs">Subjects of interest.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -301,9 +310,12 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{0,255}$"
                           title="Street Address must be up to 255 characters"
                           required>
-                        <label class="fw-semibold fs-sm" for="studentAddressInput">Student Address</label>
+                        <label class="form-label" for="studentAddressInput">
+                          Student Address
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Full residential address.</div>
+                      <div class="form-text fs-xs">Full residential address.</div>
                     </div>
                     <div class="mb-0">
                       <div class="form-floating">
@@ -320,9 +332,12 @@
                           title="Must be a 10-digit Indian mobile number starting with 6, 7, 8, or 9"
                           autocomplete="tel"
                           required>
-                        <label class="fw-semibold fs-sm" for="studentMobileNumberInput">Mobile Number</label>
+                        <label class="form-label" for="studentMobileNumberInput">
+                          Mobile Number
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">10-digit contact number.</div>
+                      <div class="form-text fs-xs">10-digit contact number.</div>
                     </div>
                   </div>
 
@@ -342,9 +357,12 @@
                           pattern="^[a-zA-Z ]+$"
                           title="Name must be 3-255 characters, containing only letters and spaces"
                           required>
-                        <label class="fw-semibold fs-sm" for="tuitionStudentNameInput">Student Full Name</label>
+                        <label class="form-label" for="tuitionStudentNameInput">
+                          Student Full Name
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Enter the student's full name.</div>
+                      <div class="form-text fs-xs">Enter the student's full name.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -360,9 +378,12 @@
                           pattern="^[a-zA-Z ]+$"
                           title="Name must be 3-255 characters, containing only letters and spaces"
                           required>
-                        <label class="fw-semibold fs-sm" for="tuitionGuardianNameInput">Guardian Full Name</label>
+                        <label class="form-label" for="tuitionGuardianNameInput">
+                          Guardian Full Name
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Enter the guardian's full name.</div>
+                      <div class="form-text fs-xs">Enter the guardian's full name.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -377,9 +398,12 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{0,255}$"
                           title="Batch Details must be up to 255 characters"
                           required>
-                        <label class="fw-semibold fs-sm" for="tuitionBatchDetailsInput">Batch (e.g., Grade 5 CBSE)</label>
+                        <label class="form-label" for="tuitionBatchDetailsInput">
+                          Batch (e.g., Grade 5 CBSE)
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Enter the student's batch details.</div>
+                      <div class="form-text fs-xs">Enter the student's batch details.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -394,9 +418,12 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{0,255}$"
                           title="Interested Subjects must be up to 255 characters"
                           required>
-                        <label class="fw-semibold fs-sm" for="tuitionSubjectsInterestedInput">Subjects (e.g., Maths, Science)</label>
+                        <label class="form-label" for="tuitionSubjectsInterestedInput">
+                          Subjects (e.g., Maths, Science)
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Subjects of interest.</div>
+                      <div class="form-text fs-xs">Subjects of interest.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -411,9 +438,12 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{0,255}$"
                           title="Time Slots must be up to 255 characters"
                           required>
-                        <label class="fw-semibold fs-sm" for="tuitionPreferredTimingSlotsInput">Time Slots (e.g., 6–8 p.m.)</label>
+                        <label class="form-label" for="tuitionPreferredTimingSlotsInput">
+                          Time Slots (e.g., 6–8 p.m.)
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Preferred tuition time slots.</div>
+                      <div class="form-text fs-xs">Preferred tuition time slots.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -428,9 +458,12 @@
                           title="Upto 255 characters long. Only alphanumeric and basic punctuation allowed."
                           placeholder="Fee Range (e.g.,₹3,000–₹10,000)"
                           required>
-                        <label class="fw-semibold fs-sm" for="tuitionFeeRangeInput">Fee Range (e.g.,₹3,000–₹10,000)</label>
+                        <label class="form-label" for="tuitionFeeRangeInput">
+                          Fee Range (e.g.,₹3,000–₹10,000)
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Preferred tuition fee range.</div>
+                      <div class="form-text fs-xs">Preferred tuition fee range.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -445,9 +478,12 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                           title="Gender Preference must be between 1 and 255 characters"
                           required>
-                        <label class="fw-semibold fs-sm" for="tuitionTeacherGenderPreferenceInput">Teacher Gender Preference</label>
+                        <label class="form-label" for="tuitionTeacherGenderPreferenceInput">
+                          Teacher Gender Preference
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Preferred teacher gender.</div>
+                      <div class="form-text fs-xs">Preferred teacher gender.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -463,9 +499,12 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                           title="Street Address must be between 1 and 255 characters"
                           required>
-                        <label class="fw-semibold fs-sm" for="tuitionStudentAddressInput">Student Address</label>
+                        <label class="form-label" for="tuitionStudentAddressInput">
+                          Student Address
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Full residential address.</div>
+                      <div class="form-text fs-xs">Full residential address.</div>
                     </div>
                     <div class="mb-0">
                       <div class="form-floating">
@@ -482,9 +521,12 @@
                           title="Must be a 10-digit Indian mobile number starting with 6, 7, 8, or 9"
                           autocomplete="tel"
                           required>
-                        <label class="fw-semibold fs-sm" for="tuitionStudentMobileNumberInput">Mobile Number</label>
+                        <label class="form-label" for="tuitionStudentMobileNumberInput">
+                          Mobile Number
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">10-digit contact number.</div>
+                      <div class="form-text fs-xs">10-digit contact number.</div>
                     </div>
                   </div>
 
@@ -504,9 +546,12 @@
                           pattern="^[a-zA-Z ]+$"
                           title="Name must be 3-255 characters, containing only letters and spaces"
                           required>
-                        <label class="fw-semibold fs-sm" for="facultyNameInput">Faculty Full Name</label>
+                        <label class="form-label" for="facultyNameInput">
+                          Faculty Full Name
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Enter the faculty member's full name.</div>
+                      <div class="form-text fs-xs">Enter the faculty member's full name.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -521,9 +566,12 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                           title="Last Qualification must be between 1 and 255 characters"
                           required>
-                        <label class="fw-semibold fs-sm" for="facultyLastQualificationInput">Highest Qualification</label>
+                        <label class="form-label" for="facultyLastQualificationInput">
+                          Highest Qualification
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Faculty member's highest qualification.</div>
+                      <div class="form-text fs-xs">Faculty member's highest qualification.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -536,9 +584,12 @@
                           min="1"
                           title="Faculty Experience must be an integer greater than zero"
                           required>
-                        <label class="fw-semibold fs-sm" for="facultyExperienceInput">Experience (Years)</label>
+                        <label class="form-label" for="facultyExperienceInput">
+                          Experience (Years)
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Teaching experience in years.</div>
+                      <div class="form-text fs-xs">Teaching experience in years.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -553,9 +604,12 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                           title="Classes Interested must be between 1 and 255 characters"
                           required>
-                        <label class="fw-semibold fs-sm" for="facultyClassesInterestedInput">Classes (e.g., Grade 6–8)</label>
+                        <label class="form-label" for="facultyClassesInterestedInput">
+                          Classes (e.g., Grade 6–8)
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Classes the faculty wishes to teach.</div>
+                      <div class="form-text fs-xs">Classes the faculty wishes to teach.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -570,9 +624,12 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                           title="Interested Subjects must be between 1 and 255 characters"
                           required>
-                        <label class="fw-semibold fs-sm" for="facultySubjectsInterestedInput">Subjects (e.g., Maths, Science)</label>
+                        <label class="form-label" for="facultySubjectsInterestedInput">
+                          Subjects (e.g., Maths, Science)
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Subjects the faculty wishes to teach.</div>
+                      <div class="form-text fs-xs">Subjects the faculty wishes to teach.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -587,9 +644,12 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                           title="Time Slots must be between 1 and 255 characters"
                           required>
-                        <label class="fw-semibold fs-sm" for="facultyPreferredTimingSlotsInput">Time Slots (e.g., 6–8 p.m.)</label>
+                        <label class="form-label" for="facultyPreferredTimingSlotsInput">
+                          Time Slots (e.g., 6–8 p.m.)
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Preferred teaching time slots.</div>
+                      <div class="form-text fs-xs">Preferred teaching time slots.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -602,9 +662,12 @@
                           min="1"
                           title="Minimum Tuition Fee must be an integer greater than zero"
                           required>
-                        <label class="fw-semibold fs-sm" for="facultyMinimumTuitionFeeInput">Minimum Fee (₹)</label>
+                        <label class="form-label" for="facultyMinimumTuitionFeeInput">
+                          Minimum Fee (₹)
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Minimum tuition fee expected.</div>
+                      <div class="form-text fs-xs">Minimum tuition fee expected.</div>
                     </div>
                     <div class="mb-0">
                       <div class="form-floating">
@@ -615,9 +678,12 @@
                           name="teacher_gender"
                           placeholder="Gender (e.g., Male, Female)"
                           required>
-                        <label class="fw-semibold fs-sm" for="facultyTeacherGenderInput">Gender (e.g., Male, Female)</label>
+                        <label class="form-label" for="facultyTeacherGenderInput">
+                          Gender (e.g., Male, Female)
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Faculty member's gender.</div>
+                      <div class="form-text fs-xs">Faculty member's gender.</div>
                     </div>
                   </div>
 
@@ -637,9 +703,12 @@
                           pattern="^[a-zA-Z ]+$"
                           title="Name must be 3-255 characters, containing only letters and spaces"
                           required>
-                        <label class="fw-semibold fs-sm" for="facultyTuitionNameInput">Faculty Full Name</label>
+                        <label class="form-label" for="facultyTuitionNameInput">
+                          Faculty Full Name
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Enter the faculty member's full name.</div>
+                      <div class="form-text fs-xs">Enter the faculty member's full name.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -654,9 +723,12 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                           title="Highest Qualification must be between 1 and 255 characters"
                           required>
-                        <label class="fw-semibold fs-sm" for="facultyTuitionLastQualificationInput">Highest Qualification</label>
+                        <label class="form-label" for="facultyTuitionLastQualificationInput">
+                          Highest Qualification
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Faculty member's highest qualification.</div>
+                      <div class="form-text fs-xs">Faculty member's highest qualification.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -669,9 +741,12 @@
                           min="1"
                           title="Faculty Experience must be an integer greater than 1 year"
                           required>
-                        <label class="fw-semibold fs-sm" for="facultyTuitionExperienceInput">Experience (Years)</label>
+                        <label class="form-label" for="facultyTuitionExperienceInput">
+                          Experience (Years)
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Teaching experience in years.</div>
+                      <div class="form-text fs-xs">Teaching experience in years.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -686,9 +761,12 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                           title="Classes Interested must be between 1 and 255 characters"
                           required>
-                        <label class="fw-semibold fs-sm" for="facultyTuitionClassesInterestedInput">Classes (e.g.,Grade 6–8)</label>
+                        <label class="form-label" for="facultyTuitionClassesInterestedInput">
+                          Classes (e.g.,Grade 6–8)
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Classes the faculty wishes to teach.</div>
+                      <div class="form-text fs-xs">Classes the faculty wishes to teach.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -703,9 +781,12 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                           title="Interested Subjects must be between 1 and 255 characters"
                           required>
-                        <label class="fw-semibold fs-sm" for="facultyTuitionSubjectsInterestedInput">Subjects (e.g., Maths, Science)</label>
+                        <label class="form-label" for="facultyTuitionSubjectsInterestedInput">
+                          Subjects (e.g., Maths, Science)
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Subjects the faculty wishes to teach.</div>
+                      <div class="form-text fs-xs">Subjects the faculty wishes to teach.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -720,9 +801,12 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                           title="Time Slots must be between 1 and 255 characters"
                           required>
-                        <label class="fw-semibold fs-sm" for="facultyTuitionPreferredTimingSlotsInput">Time Slots(e.g., 6–8 p.m.)</label>
+                        <label class="form-label" for="facultyTuitionPreferredTimingSlotsInput">
+                          Time Slots(e.g., 6–8 p.m.)
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Preferred teaching time slots.</div>
+                      <div class="form-text fs-xs">Preferred teaching time slots.</div>
                     </div>
                     <div class="mb-3">
                       <div class="form-floating">
@@ -735,9 +819,12 @@
                           min="1"
                           title="Minimum Fee must be an integer greater than 0"
                           required>
-                        <label class="fw-semibold fs-sm" for="facultyTuitionMinimumFeeInput">Minimum Fee (₹)</label>
+                        <label class="form-label" for="facultyTuitionMinimumFeeInput">
+                          Minimum Fee (₹)
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Minimum tuition fee expected.</div>
+                      <div class="form-text fs-xs">Minimum tuition fee expected.</div>
                     </div>
                     <div class="mb-0">
                       <div class="form-floating">
@@ -752,9 +839,12 @@
                           pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                           title="Gender Preference must be between 1 and 255 characters"
                           required>
-                        <label class="fw-semibold fs-sm" for="facultyTuitionTeacherGenderInput">Gender (e.g.,Male, Female)</label>
+                        <label class="form-label" for="facultyTuitionTeacherGenderInput">
+                          Gender (e.g.,Male, Female)
+                          <span class="text-danger">*</span>
+                        </label>
                       </div>
-                      <div class="form-text">Faculty member's gender.</div>
+                      <div class="form-text fs-xs">Faculty member's gender.</div>
                     </div>
                   </div>
 
@@ -1070,17 +1160,8 @@
     }
   }
 
-  document.querySelectorAll('.dropdown-item').forEach(item => {
-    item.addEventListener('click', function (e) {
-      e.preventDefault();
-      const target = this.dataset.target;
-      const value = this.dataset.value;
-      this.closest('.dropdown').querySelector('.dropdown-toggle').textContent = this.textContent;
-      if (target === 'role') enquiryTypeInput.value = value;
-      if (target === 'category') enquiryCategoryInput.value = value;
-      updateFormVisibility();
-    });
-  });
+  enquiryTypeInput.addEventListener('change', updateFormVisibility);
+  enquiryCategoryInput.addEventListener('change', updateFormVisibility);
 
   function escapeHtml(str) {
     return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');

@@ -336,7 +336,7 @@
                   <h5 class="mb-0 fw-semibold">Class Comparison — Test Scores</h5>
                   <small class="text-body-secondary">View-only. Marks obtained by your batch across all recorded tests this academic year.</small>
                   <div class="d-flex align-items-center gap-2">
-                    <label class="form-check-label fs-sm mb-0" for="matrixScopeToggle">Show whole class</label>
+                    <label class="form-check-label mb-0" for="matrixScopeToggle">Show whole class</label>
                     <div class="form-check form-switch mb-0">
                       <input
                         class="form-check-input"
@@ -395,7 +395,7 @@
             <div class="card-header py-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
               <h5 class="mb-0 fw-semibold">Batch Selection</h5>
               <form method="GET" action="./" class="d-flex gap-2 m-0">
-                <label for="batchSelector" class="col-auto">
+                <label class="col-auto form-label" for="batchSelector">
                   <select
                     name="batch"
                     class="form-select form-select-sm"
@@ -428,7 +428,7 @@
                 </div>
                 <div class="position-relative">
                   <span class="material-symbols-outlined position-absolute text-body-tertiary" style="top:50%;right:1rem;transform:translateY(-50%);font-size:1.1rem;pointer-events:none;">search</span>
-                  <label for="testSearchInput">
+                  <label class="form-label" for="testSearchInput">
                     <input
                       type="search"
                       id="testSearchInput"
@@ -588,7 +588,7 @@
                     </option>
                   <?php endforeach; ?>
                 </select>
-                <label class="fw-semibold fs-sm" for="test_subject">Subject</label>
+                <label class="form-label" for="test_subject">Subject</label>
               </div>
             </div>
             <div class="col-12 col-md-6">
@@ -602,7 +602,7 @@
                   pattern="^\d{4}-\d{2}-\d{2}$"
                   title="Format required: YYYY-MM-DD"
                   required>
-                <label class="fw-semibold fs-sm" for="test_date">Test Date</label>
+                <label class="form-label" for="test_date">Test Date</label>
               </div>
             </div>
             <div class="col-12 col-md-8">
@@ -618,7 +618,7 @@
                   pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                   title="Test Chapter Name must be between 1 and 255 characters"
                   required>
-                <label class="fw-semibold fs-sm" for="test_chapter">Chapter / Topic</label>
+                <label class="form-label" for="test_chapter">Chapter / Topic</label>
               </div>
             </div>
             <div class="col-12 col-md-4">
@@ -632,7 +632,7 @@
                   placeholder="Full Marks"
                   title="Test Full Marks must be an integer greater than zero"
                   required>
-                <label class="fw-semibold fs-sm" for="test_full_marks">Full Marks</label>
+                <label class="form-label" for="test_full_marks">Full Marks</label>
               </div>
             </div>
           </div>
@@ -653,7 +653,7 @@
                     </code>
                   </div>
                   <div style="width: 100px;">
-                    <label for="student_marks"></label>
+                    <label class="form-label" for="student_marks"></label>
                     <input
                       type="number"
                       step="0.5"
@@ -751,7 +751,7 @@
                   pattern="^\d{4}-\d{2}-\d{2}$"
                   title="Format required: YYYY-MM-DD"
                   required>
-                <label class="fw-semibold fs-sm" for="editTestDateInput">Test Date</label>
+                <label class="form-label" for="editTestDateInput">Test Date</label>
               </div>
             </div>
             <div class="col-12 col-md-6">
@@ -765,7 +765,7 @@
                   min="1"
                   title="Test Full Marks must be an integer greater than zero"
                   required>
-                <label class="fw-semibold fs-sm" for="editTestFullMarksInput">Full Marks</label>
+                <label class="form-label" for="editTestFullMarksInput">Full Marks</label>
               </div>
             </div>
             <div class="col-12">
@@ -781,13 +781,13 @@
                   pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{1,255}$"
                   title="Test Chapter Name must be between 1 and 255 characters"
                   required>
-                <label class="fw-semibold fs-sm" for="editTestChapterInput">Chapter / Topic</label>
+                <label class="form-label" for="editTestChapterInput">Chapter / Topic</label>
               </div>
             </div>
           </div>
 
           <div class="d-flex align-items-center justify-content-center mb-2">
-            <label class="col fw-semibold fs-sm">Student Marks</label>
+            <label class="col form-label">Student Marks</label>
             <div class="col-auto">
               <button
                 type="button"

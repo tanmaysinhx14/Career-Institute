@@ -134,26 +134,28 @@
 
             <div class="d-flex flex-wrap align-items-center justify-content-center w-100">
               <?php else: ?>
-                <form method="GET" action="./" class="mb-5 d-flex flex-column">
-                  <div class="row g-3 align-items-center justify-content-between w-100">
+                <form method="GET" action="./" class="">
+                  <div class="d-flex row g-3 align-items-center justify-content-between w-100 mb-5">
                     <div class="col form-group">
-                      <label class="form-label fw-semibold">Select Batch</label>
-                      <label>
-                        <select class="form-select form-select-lg" name="batch" required>
-                          <option value="" disabled <?php echo is_null(value: $selectedBatch) ? 'selected' : ''; ?>>
-                            Choose Batch for Routine Viewing
+                      <label class="form-label" for="batchSelect">Select Batch</label>
+                      <select
+                        class="form-select form-select-sm"
+                        id="batchSelect"
+                        name="batch"
+                        required>
+                        <option value="" disabled <?php echo !is_null(value: $selectedBatch) ? 'selected' : ''; ?>>
+                          Choose Batch for Routine Viewing
+                        </option>
+                        <?php foreach ($activeBatchList as $batch): ?>
+                          <?php $normalizedBatch = normalizeBatchCode(batchCode: (string) $batch); ?>
+                          <option value="<?php echo escapeOutput(value: (string) $normalizedBatch); ?>" <?php echo checkForEquality(value1: $selectedBatch, value2: $normalizedBatch, equalityType: 'strict') ? 'selected' : ''; ?>>
+                            <?php echo escapeOutput(value: prettyPrintClassCode(code: (string) $normalizedBatch)); ?>
                           </option>
-                          <?php foreach ($activeBatchList as $batch): ?>
-                            <?php $normalizedBatch = normalizeBatchCode(batchCode: (string) $batch); ?>
-                            <option value="<?php echo escapeOutput(value: (string) $normalizedBatch); ?>" <?php echo checkForEquality(value1: $selectedBatch, value2: $normalizedBatch, equalityType: 'strict') ? 'selected' : ''; ?>>
-                              <?php echo escapeOutput(value: prettyPrintClassCode(code: (string) $normalizedBatch)); ?>
-                            </option>
-                          <?php endforeach; ?>
-                        </select>
-                      </label>
+                        <?php endforeach; ?>
+                      </select>
                     </div>
                     <div class="col-12 col-md-auto">
-                      <button class="btn btn-primary rounded-pill position-relative" 
+                      <button class="btn btn-sm btn-primary rounded-pill position-relative"
                               style="top: 7px;"
                               type="submit">
                         Load Routine
@@ -205,21 +207,23 @@
               <?php else: ?>
                 <form method="GET" action="./" class="mb-5 d-flex flex-column">
                   <div class="row g-3 align-items-start justify-content-center w-100">
-                    <label class="form-label fw-semibold">Select Batch</label>
                     <div class="col">
-                      <label>
-                        <select class="form-select form-select-lg" name="batch" required>
-                          <option value="" disabled <?php echo is_null(value: $selectedBatch) ? 'selected' : ''; ?>>
-                            Choose Batch for Routine Viewing
+                      <label class="form-label" for="batchSelect">Select Batch</label>
+                      <select
+                        class="form-select form-select-lg"
+                        id="batchSelect"
+                        name="batch"
+                        required>
+                        <option value="" disabled <?php echo is_null(value: $selectedBatch) ? 'selected' : ''; ?>>
+                          Choose Batch for Routine Viewing
+                        </option>
+                        <?php foreach ($activeBatchList as $batch): ?>
+                          <?php $normalizedBatch = normalizeBatchCode(batchCode: (string) $batch); ?>
+                          <option value="<?php echo escapeOutput(value: (string) $normalizedBatch); ?>" <?php echo checkForEquality(value1: $selectedBatch, value2: $normalizedBatch, equalityType: 'strict') ? 'selected' : ''; ?>>
+                            <?php echo escapeOutput(value: prettyPrintClassCode(code: (string) $normalizedBatch)); ?>
                           </option>
-                          <?php foreach ($activeBatchList as $batch): ?>
-                            <?php $normalizedBatch = normalizeBatchCode(batchCode: (string) $batch); ?>
-                            <option value="<?php echo escapeOutput(value: (string) $normalizedBatch); ?>" <?php echo checkForEquality(value1: $selectedBatch, value2: $normalizedBatch, equalityType: 'strict') ? 'selected' : ''; ?>>
-                              <?php echo escapeOutput(value: prettyPrintClassCode(code: (string) $normalizedBatch)); ?>
-                            </option>
-                          <?php endforeach; ?>
-                        </select>
-                      </label>
+                        <?php endforeach; ?>
+                      </select>
                     </div>
                     <div class="col-12 col-md-auto">
                       <button class="btn btn-primary rounded-pill" type="submit">
@@ -323,20 +327,22 @@
               <form method="GET" action="./" class="mb-5 d-flex flex-column">
                 <div class="row g-3 align-items-center justify-content-between w-100">
                   <div class="col form-group">
-                    <label class="form-label fw-semibold">Select Batch</label>
-                    <label>
-                      <select class="form-select form-select-lg" name="batch" required>
-                        <option value="" disabled <?php echo is_null(value: $selectedBatch) ? 'selected' : ''; ?>>
-                          Choose Batch for Routine Viewing
+                    <label class="form-label" for="batchSelect">Select Batch</label>
+                    <select
+                      class="form-select form-select-lg"
+                      id="batchSelect"
+                      name="batch"
+                      required>
+                      <option value="" disabled <?php echo is_null(value: $selectedBatch) ? 'selected' : ''; ?>>
+                        Choose Batch for Routine Viewing
+                      </option>
+                      <?php foreach ($activeBatchList as $batch): ?>
+                        <?php $normalizedBatch = normalizeBatchCode(batchCode: (string) $batch); ?>
+                        <option value="<?php echo escapeOutput(value: (string) $normalizedBatch); ?>" <?php echo checkForEquality(value1: $selectedBatch, value2: $normalizedBatch, equalityType: 'strict') ? 'selected' : ''; ?>>
+                          <?php echo escapeOutput(value: prettyPrintClassCode(code: (string) $normalizedBatch)); ?>
                         </option>
-                        <?php foreach ($activeBatchList as $batch): ?>
-                          <?php $normalizedBatch = normalizeBatchCode(batchCode: (string) $batch); ?>
-                          <option value="<?php echo escapeOutput(value: (string) $normalizedBatch); ?>" <?php echo checkForEquality(value1: $selectedBatch, value2: $normalizedBatch, equalityType: 'strict') ? 'selected' : ''; ?>>
-                            <?php echo escapeOutput(value: prettyPrintClassCode(code: (string) $normalizedBatch)); ?>
-                          </option>
-                        <?php endforeach; ?>
-                      </select>
-                    </label>
+                      <?php endforeach; ?>
+                    </select>
                   </div>
                   <div class="col-12 col-md-auto">
                     <button class="btn btn-primary rounded-pill position-relative" 

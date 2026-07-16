@@ -54,7 +54,7 @@
         <h1 class="display-4 fw-bold">
           Are you sure you want to deactivate your account?
         </h1>
-        <p class="mb-7">
+        <p class="mb-7 text-body-secondary">
           Deactivating your account will temporarily suspend access to all associated services for a designated grace period. If the account remains inactive for 30 days, all related data will be permanently deleted from our servers and cannot be restored.
             <br><br>
           Signing in before the grace period expires will automatically reactivate your account.

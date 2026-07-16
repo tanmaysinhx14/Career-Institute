@@ -13,5 +13,6 @@
     <orderEntry type="library" name="vendor.bundle" level="application" />
     <orderEntry type="library" name="theme.bundle" level="application" />
     <orderEntry type="library" name="dba62debdb" level="application" />
+    <orderEntry type="library" name="flatpickr" level="application" />
   </component>
 </module>

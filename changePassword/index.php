@@ -427,9 +427,7 @@
               <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
             </form>
             <p class="text-center text-body-secondary mb-0">
-              Back to
-              <a href="<?php echo escapeOutput(value: $passwordResetBackUrl); ?>"><?php echo escapeOutput(value: $passwordResetBackLabel); ?></a>
-              .
+              Back to <a class="text-decoration-none" href="<?php echo escapeOutput(value: $passwordResetBackUrl); ?>"><?php echo escapeOutput(value: $passwordResetBackLabel); ?></a>.
             </p>
           </div>
         </div>
@@ -496,11 +494,11 @@
                     pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{0,255}$"
                     title="Please enter a valid email address up to 255 characters"
                     required>
-                  <label for="email">Email Address
+                  <label class="form-label" for="email">Email Address
                     <span class="text-danger">*</span>
                   </label>
                 </div>
-                <div id="email" class="form-text">
+                <div id="email" class="form-text fs-xs">
                   <?= $emailHelpText ?? 'Enter your registered email address.'; ?>
                 </div>
               </div>
@@ -515,9 +513,7 @@
               <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
             </form>
             <p class="text-center text-body-secondary mb-0">
-              Back to
-              <a href="<?php echo escapeOutput(value: $passwordResetBackUrl); ?>"><?php echo escapeOutput(value: $passwordResetBackLabel); ?></a>
-              .
+              Back to <a class="text-decoration-none" href="<?php echo escapeOutput(value: $passwordResetBackUrl); ?>"><?php echo escapeOutput(value: $passwordResetBackLabel); ?></a>.
             </p>
           </div>
         </div>
@@ -541,7 +537,7 @@
 
               <div class="d-flex justify-content-center gap-3 mb-2" id="otpInputGroup">
                 <?php for ($i = 1; $i <= 6; $i++): ?>
-                  <label for="otp_<?= $i ?>">
+                  <label class="form-label" for="otp_<?= $i ?>">
                     <input
                       type="text"
                       inputmode="numeric"
@@ -558,7 +554,7 @@
               <!-- Hidden field that PHP reads -->
               <input type="hidden" name="OTP" id="OTP_hidden">
 
-              <div class="form-text text-center mt-2">
+              <div class="form-text fs-xs text-center mt-2">
                 <?= $OTPHelpText ?? 'Enter the OTP sent to your registered email address.'; ?>
               </div>
             </div>
@@ -575,9 +571,7 @@
             <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
           </form>
           <p class="text-center text-body-secondary mb-0">
-            Back to
-            <a href="<?php echo escapeOutput(value: $passwordResetBackUrl); ?>"><?php echo escapeOutput(value: $passwordResetBackLabel); ?></a>
-            .
+            Back to <a class="text-decoration-none" href="<?php echo escapeOutput(value: $passwordResetBackUrl); ?>"><?php echo escapeOutput(value: $passwordResetBackLabel); ?></a>.
           </p>
         </div>
       </div>
@@ -607,7 +601,10 @@
                   pattern="^(?=.*\d)(?=.*[\W_])\S{8,255}$"
                   title="Password must be 8-255 characters with at least one number and one special character"
                   required>
-                <label for="new_password">New Password</label>
+                <label class="form-label" for="new_password">
+                  New Password
+                  <span class="text-danger">*</span>
+                </label>
                 <button type="button"
                         class="btn p-0 border-0 bg-transparent"
                         style="position: absolute;
@@ -624,7 +621,7 @@
                   </svg>
                 </button>
               </div>
-              <div class="form-text">
+              <div class="form-text fs-xs">
                 <?= $newPasswordHelpText ?? 'Please enter your new account password.'; ?>
               </div>
             </div>
@@ -642,7 +639,10 @@
                   pattern="^(?=.*\d)(?=.*[\W_])\S{8,255}$"
                   title="Password must be 8-255 characters with at least one number and one special character"
                   required>
-                <label for="confirm_password">Confirm Password</label>
+                <label class="form-label" for="confirm_password">
+                  Confirm Password
+                  <span class="text-danger">*</span>
+                </label>
                 <button type="button"
                         class="btn p-0 border-0 bg-transparent"
                         style="position: absolute;
@@ -659,7 +659,7 @@
                   </svg>
                 </button>
               </div>
-              <div class="form-text">
+              <div class="form-text fs-xs">
                 <?= $confirmPasswordHelpText ?? 'Please re-enter your password for confirmation.'; ?>
               </div>
             </div>
@@ -676,12 +676,8 @@
             <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
           </form>
           <p class="text-center text-body-secondary mb-0">
-            Back to
-            <a href="<?php echo escapeOutput(value: $passwordResetBackUrl); ?>"><?php echo escapeOutput(value: $passwordResetBackLabel); ?></a>
-            .
-          </p><div class="form-text">
-            <?= $confirmPasswordHelpText ?? 'Please re-enter your password for confirmation.'; ?>
-          </div>
+            Back to <a class="text-decoration-none" href="<?= escapeOutput(value: $passwordResetBackUrl); ?>"><?= escapeOutput(value: $passwordResetBackLabel); ?></a>.
+          </p>
         </div>
       </div>
     </div>

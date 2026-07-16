@@ -351,7 +351,7 @@
             class="mb-8 <?php echo ($viewParameter) ? 'd-none' : 'd-block'; ?>">
             <div class="d-flex row justify-content-center align-items-center mb-10">
               <div class="col form-group mb-7">
-                <label class="form-label fw-semibold" for="userRoleSelector">Select User Role</label>
+                <label class="form-label" for="userRoleSelector">Select User Role</label>
                 <select
                   class="form-select form-select-lg"
                   name="user_role"
@@ -389,7 +389,7 @@
                          pointer-events:none;">
                     search
                   </span>
-                  <label for="recordSearchInput">
+                  <label class="form-label" for="recordSearchInput">
                     <input
                       type="search"
                       id="recordSearchInput"

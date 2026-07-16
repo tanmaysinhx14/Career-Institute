@@ -208,7 +208,7 @@
                       style="top:50%;right:1rem;transform:translateY(-50%);font-size:1.1rem;pointer-events:none;">
                       search
                     </span>
-                    <label for="facultySearchInput">
+                    <label class="form-label" for="facultySearchInput">
                       <input
                         type="search"
                         id="facultySearchInput"
@@ -356,9 +356,9 @@
                         title="Name must be 3-255 characters, containing only letters and spaces"
                         value="<?php echo escapeOutput(value: $_POST['faculty_name'] ?? ''); ?>"
                         required>
-                      <label for="faculty_name">Full Name</label>
+                      <label class="form-label" for="faculty_name">Full Name</label>
                     </div>
-                    <div class="form-text">
+                    <div class="form-text fs-xs">
                       <?= $facultyNameHelpText ?? 'Enter the faculty member\'s full name.'; ?>
                     </div>
                   </div>
@@ -376,9 +376,9 @@
                         title="Please enter a valid email address up to 255 characters"
                         value="<?php echo escapeOutput(value: $_POST['faculty_email'] ?? ''); ?>"
                         required>
-                      <label for="faculty_email">Email Address</label>
+                      <label class="form-label" for="faculty_email">Email Address</label>
                     </div>
-                    <div class="form-text">
+                    <div class="form-text fs-xs">
                       <?= $facultyEmailHelpText ?? 'This will be used for login and communication.'; ?>
                     </div>
                   </div>
@@ -394,7 +394,7 @@
                 <div class="card-body p-4">
                   <?php if (!empty($activeBatchList) && !empty($activeSubjectsList)): ?>
                     <div class="d-flex gap-2 mb-3">
-                      <label for="pickerBatch" class="col">
+                      <label class="col form-label" for="pickerBatch">
                         <select class="form-select form-select-sm" id="pickerBatch">
                           <option value="">Select batch...</option>
                           <?php foreach ($activeBatchList as $code): ?>
@@ -405,7 +405,7 @@
                         </select>
                       </label>
 
-                      <label for="pickerSubject" class="col">
+                      <label class="col form-label" for="pickerSubject">
                         <select class="form-select form-select-sm" id="pickerSubject">
                           <option value="">Select subject...</option>
                           <?php foreach ($activeSubjectsList as $subj): ?>
@@ -490,7 +490,7 @@
             pattern="^[a-zA-Z ]+$"
             title="Name must be 3-255 characters, containing only letters and spaces"
             required>
-          <label class="fw-semibold fs-sm" for="edit_faculty_name">Full Name</label>
+          <label class="form-label" for="edit_faculty_name">Full Name</label>
         </div>
       </div>
 
@@ -506,7 +506,7 @@
             pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{0,255}$"
             title="Please enter a valid email address up to 255 characters"
             required>
-          <label class="fw-semibold fs-sm" for="edit_faculty_email">Email Address</label>
+          <label class="form-label" for="edit_faculty_email">Email Address</label>
         </div>
       </div>
 
@@ -519,11 +519,11 @@
             name="edit_faculty_username"
             title="Username must be 3-16 characters containing at least one letter and one number"
             placeholder="Enter Username..."/>
-          <label class="fw-semibold fs-sm" for="edit_faculty_username">
+          <label class="form-label" for="edit_faculty_username">
             Username <span class="text-body-tertiary fw-normal">(optional)</span>
           </label>
         </div>
-        <div class="form-text">Leave blank to keep unset.</div>
+        <div class="form-text fs-xs">Leave blank to keep unset.</div>
       </div>
 
       <div class="mb-3">
@@ -535,7 +535,7 @@
             style="height: 80px"
             maxlength="255"
             placeholder="Short bio..."></textarea>
-          <label class="fw-semibold fs-sm" for="edit_faculty_bio">
+          <label class="form-label" for="edit_faculty_bio">
             Bio <span class="text-body-tertiary fw-normal">(optional)</span>
           </label>
         </div>
@@ -554,10 +554,10 @@
       </div>
 
       <div class="mt-3">
-        <label class="form-label fw-semibold fs-sm mb-2">Assigned Batches & Subjects</label>
+        <span class="fw-semibold fs-sm mb-2">Assigned Batches & Subjects</span>
         <?php if (!empty($activeBatchList) && !empty($activeSubjectsList)): ?>
           <div class="d-flex gap-2 mb-3">
-            <label for="editPickerBatch" class="col">
+            <label class="col form-label" for="editPickerBatch">
               <select class="form-select form-select-sm" id="editPickerBatch">
                 <option value="">Select batch...</option>
                 <?php foreach ($activeBatchList as $code): ?>
@@ -568,7 +568,7 @@
               </select>
             </label>
 
-            <label for="editPickerSubject" class="col">
+            <label class="col form-label" for="editPickerSubject">
               <select class="form-select form-select-sm" id="editPickerSubject">
                 <option value="">Select subject...</option>
                 <?php foreach ($activeSubjectsList as $subj): ?>

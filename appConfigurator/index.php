@@ -155,7 +155,7 @@
             <!-- CBSE Single Batch Options -->
             <div class="form-group row">
               <div class="form-check form-switch mt-3">
-                <label>
+                <label class="form-label">
                   <input
                     class="form-check-input"
                     type="checkbox"
@@ -166,7 +166,7 @@
                 <label class="form-check-label" for="CBSEOptions[]">V CBSE</label>
               </div>
               <div class="form-check form-switch mt-3">
-                <label>
+                <label class="form-label">
                   <input
                     class="form-check-input"
                     type="checkbox"
@@ -177,7 +177,7 @@
                 <label class="form-check-label" for="CBSEOptions[]">VI CBSE</label>
               </div>
               <div class="form-check form-switch mt-3">
-                <label>
+                <label class="form-label">
                   <input
                     class="form-check-input"
                     type="checkbox"
@@ -188,7 +188,7 @@
                 <label class="form-check-label" for="CBSEOptions[]">VII CBSE</label>
               </div>
               <div class="form-check form-switch mt-3">
-                <label>
+                <label class="form-label">
                   <input
                     class="form-check-input"
                     type="checkbox"
@@ -199,7 +199,7 @@
                 <label class="form-check-label" for="CBSEOptions[]">VIII CBSE</label>
               </div>
               <div class="form-check form-switch mt-3">
-                <label>
+                <label class="form-label">
                   <input
                     class="form-check-input"
                     type="checkbox"
@@ -217,7 +217,7 @@
             <!-- CBSE Xth Options -->
             <div class="form-group row row-cols-2 justify-content-center">
               <div class="col form-check form-switch mt-3">
-                <label>
+                <label class="form-label">
                   <input
                     class="form-check-input"
                     type="checkbox"
@@ -228,7 +228,7 @@
                 <label class="form-check-label" for="CBSEOptions[]">X CBSE</label>
               </div>
               <div class="col form-check form-switch mt-3">
-                <label>
+                <label class="form-label">
                   <input
                     class="form-check-input"
                     type="checkbox"
@@ -240,7 +240,7 @@
               </div>
 
               <div class="col form-check form-switch mt-3">
-                <label>
+                <label class="form-label">
                   <input
                     class="form-check-input"
                     type="checkbox"
@@ -252,7 +252,7 @@
               </div>
 
               <div class="col form-check form-switch mt-3">
-                <label>
+                <label class="form-label">
                   <input
                     class="form-check-input"
                     type="checkbox"

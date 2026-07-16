@@ -83,7 +83,7 @@
 
         <p class="mb-7 text-body-secondary">
           <?php if ($rememberMeEnabled): ?>
-            <span class="fw-semibold">Logout</span> to keep your account safe from unauthorized access always.
+            Always <span class="fw-semibold">Logout</span> to keep your account safe from unauthorized access.
           <?php else: ?>
             <span class="fw-semibold">Logging out by Clearing Saved Details</span> will remove the current saved session from this device. The next login will require you to enter your credentials manually.
           <?php endif; ?>

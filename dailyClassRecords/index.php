@@ -485,7 +485,7 @@
                                    font-size:1.5rem;
                                    pointer-events:none;">search
                         </span>
-                        <label for="recordSearchInput" class="w-100">
+                        <label class="form-label w-100" for="recordSearchInput">
                           <input
                             type="search"
                             id="recordSearchInput"
@@ -494,7 +494,7 @@
                             autocomplete="off"/>
                         </label>
                       </div>
-                      <label for="recordBatchFilter">
+                      <label class="form-label" for="recordBatchFilter">
                         <select id="recordBatchFilter" class="form-select form-select-sm" style="max-width:180px;">
                           <option value="">All Batches</option>
                           <?php
@@ -639,7 +639,7 @@
                                 </option>
                               <?php endforeach; ?>
                             </select>
-                            <label for="pair_select">
+                            <label class="form-label" for="pair_select">
                               Batch & Subject
                               <span class="text-danger">*</span>
                             </label class="form-label fw-semibold fs-sm mb-1">
@@ -670,7 +670,7 @@
                               title="Chapter Name must be between 1 and 255 characters"
                               required>
                             <datalist id="chapter_datalist"></datalist>
-                            <label for="chapter_input">
+                            <label class="form-label" for="chapter_input">
                               Chapter
                               <span class="text-danger">*</span>
                             </label>
@@ -699,7 +699,7 @@
                             title="Chapter Topic must be between 1 and 255 characters"
                             required>
                           <datalist id="topic_datalist"></datalist>
-                          <label for="topic_input">
+                          <label class="form-label" for="topic_input">
                             Topic
                             <span class="text-danger">*</span>
                           </label>
@@ -719,7 +719,7 @@
                             style="height: 120px;"
                             maxlength="1000"
                             placeholder="Briefly describe what was covered, key points discussed, homework assigned…"></textarea>
-                          <label for="description_input">
+                          <label class="form-label" for="description_input">
                             Class Description
                             <span class="badge badge-sm px-2 py-1 ms-1 bg-primary-desat rounded-pill fs-xs">Optional</span>
                           </label>
@@ -890,7 +890,7 @@
                                      pointer-events:none;">
                           search
                         </span>
-                        <label for="adminSearchInput" class="w-100">
+                        <label class="form-label w-100" for="adminSearchInput">
                           <input
                             type="search"
                             id="adminSearchInput"
@@ -899,7 +899,7 @@
                             autocomplete="off"/>
                         </label>
                       </div>
-                      <label for="adminFacultyFilter" class="col">
+                      <label class="form-label col" for="adminFacultyFilter">
                         <select id="adminFacultyFilter" class="form-select form-select-sm" style="max-width:200px;">
                           <option value="">All Faculty</option>
                           <?php foreach (array_unique(array: array_column(array: $allRecords, column_key: 'faculty_usercode')) as $uc): ?>
@@ -909,7 +909,7 @@
                           <?php endforeach; ?>
                         </select>
                       </label>
-                      <label for="adminQualityFilter" class="col">
+                      <label class="form-label col" for="adminQualityFilter">
                         <select id="adminQualityFilter" class="form-select form-select-sm" style="max-width:160px;">
                           <option value="">All Quality</option>
                           <option value="Detailed">Detailed</option>
@@ -1060,9 +1060,13 @@
                 <div class="card-body px-4 py-4">
 
                   <form method="GET" action="#paymentSection" class="row g-3 align-items-end mb-7">
-                    <div class="col">
-                      <label class="form-label fw-semibold fs-sm mb-1" for="payFacultySelect">Faculty</label>
-                      <select class="form-select" id="payFacultySelect" name="pay_uc" required>
+                    <div class="col-auto col-lg">
+                      <label class="form-label mb-1" for="payFacultySelect">Faculty</label>
+                      <select
+                        class="form-select"
+                        id="payFacultySelect"
+                        name="pay_uc"
+                        required>
                         <option value="">Select faculty…</option>
                         <?php foreach ($facultyNameMap as $uc => $name): ?>
                           <option
@@ -1085,7 +1089,7 @@
                           title="Format required: YYYY-MM-DD"
                           value="<?php echo escapeOutput(value: $paymentPreviewFrom); ?>"
                           required>
-                        <label class="fw-semibold fs-sm" for="payFromDate">From</label>
+                        <label class="form-label" for="payFromDate">From</label>
                       </div>
                     </div>
                     <div class="col-auto">
@@ -1100,11 +1104,15 @@
                           title="Format required: YYYY-MM-DD"
                           value="<?php echo escapeOutput(value: $paymentPreviewTo); ?>"
                           required>
-                        <label class="fw-semibold fs-sm" for="payToDate">To</label>
+                        <label class="form-label" for="payToDate">To</label>
                       </div>
                     </div>
                     <div class="col-auto">
-                      <button type="submit" class="btn btn-primary w-100">Fetch Class Records</button>
+                      <button
+                        type="submit"
+                        class="btn btn-primary w-100">
+                        Fetch Class Records
+                      </button>
                     </div>
                   </form>
 
@@ -1183,7 +1191,7 @@
                                 maxlength="255"
                                 pattern="^[a-zA-Z0-9 \-:,.&()'!#/?+]{0,255}$"
                                 title="Pay Notes must be up to 255 characters">
-                              <label class="fw-semibold fs-sm" for="payNotesInput">Payment Notes (optional)</label>
+                              <label class="form-label" for="payNotesInput">Payment Notes (optional)</label>
                             </div>
                           </div>
                           <div class="col-12 col-md-4">

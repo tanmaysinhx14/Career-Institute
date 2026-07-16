@@ -17,7 +17,7 @@
 
     $options = [
       PDO::ATTR_ERRMODE => $connectionMode,
-      PDO::ATTR_TIMEOUT => 3,
+      PDO::ATTR_TIMEOUT => 5,
       PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
       PDO::ATTR_PERSISTENT => true,
       PDO::ATTR_EMULATE_PREPARES => false

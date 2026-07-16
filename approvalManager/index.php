@@ -108,21 +108,20 @@
           <?php if (!empty($approvalRecords)): ?>
 
             <!-- Search Box -->
-            <div class="mb-4 d-flex align-items-center gap-3 flex-wrap">
-              <div class="position-relative grow" style="max-width:420px;">
+            <div class="mb-4 d-flex align-items-center gap-3">
+              <div class="position-relative form-group mb-0" style="max-width:420px;">
                 <span
                   class="material-symbols-outlined position-absolute text-body-tertiary"
                   style="top:50%;right:.75rem;transform:translateY(-50%);font-size:1.1rem;pointer-events:none;">
                   search
                 </span>
-                <label for="approvalSearchInput">
-                  <input
-                    type="search"
-                    id="approvalSearchInput"
-                    class="form-control ps-5"
-                    placeholder="Search by name or email…"
-                    autocomplete="off"/>
-                </label>
+                <label class="form-label visually-hidden" for="approvalSearchInput"></label>
+                <input
+                  type="search"
+                  id="approvalSearchInput"
+                  class="form-control form-control-sm ps-5"
+                  placeholder="Search by name or email…"
+                  autocomplete="off"/>
               </div>
               <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fs-sm" id="approvalCountBadge">
                 <?php echo count(value: $approvalRecords); ?> Pending
@@ -138,10 +137,10 @@
 
             <!-- Table -->
             <div class="table-responsive">
-              <table class="table table-bordered table-striped table-sm align-middle text-center" id="approvalTable">
+              <table class="table table-hover table-striped table-sm align-start text-center" id="approvalTable">
 
                 <!-- THEAD -->
-                <thead class="table-primary">
+                <thead class="table-dark">
                   <tr>
                     <?php foreach ($columns as $column): ?>
                       <th>
