@@ -90,15 +90,15 @@
   /** Required Field always
    ** No Length Validation. Only Format Validation.
    ** Regex Pattern Required: ^CI-(ST|FC|AD)\d{8}$
-   * @param string|null $userCode
+   * @param string|null $usercode
    * @return bool
    */
-  function validateUserCodeFormat(?string $userCode): bool {
+  function validateUserCodeFormat(?string $usercode): bool {
     global $patternForUsercode;
 
-    if ($userCode === null || $userCode === '') return false;
+    if ($usercode === null || $usercode === '') return false;
 
-    if (!preg_match(pattern: $patternForUsercode, subject: $userCode)) return false;
+    if (!preg_match(pattern: $patternForUsercode, subject: $usercode)) return false;
 
     return true;
   }

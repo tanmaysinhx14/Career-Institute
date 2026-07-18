@@ -26,7 +26,7 @@
       $updatedUsername = normalizeInput(value: $_POST['studentUsername'] ?? null);
       $updatedFatherName = normalizeInput(value: $_POST['studentFatherName'] ?? null);
       $updatedGuardianName = normalizeInput(value: $_POST['studentGuardianName'] ?? null);
-      $batchDetails = normalizeInput(value: $_POST['studentBatchDetails'] ?? null);
+      $updatedBatchCode = normalizeInput(value: $_POST['studentBatchDetails'] ?? null);
       $updatedSchoolName = normalizeInput(value: $_POST['studentSchoolName'] ?? null);
       $updatedStudentBio = normalizeInput(value: $_POST['studentBio'] ?? null);
       $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
@@ -91,11 +91,8 @@
             if ($isProfileFormFieldsValidated && !validateName(name: $updatedGuardianName)) {
               $isProfileFormFieldsValidated = false;
             }
-            if ($isProfileFormFieldsValidated && $isBatchEditable) {
-             if (!validateBatchCodeFormat(code: $updatedBatchCode) || !validateBatch(db2: $db2, batchToCheck: $updatedBatchCode)) {
-               $isProfileFormFieldsValidated = false;
-             }
-             $isProfileFormFieldsValidated = true;
+            if ($isProfileFormFieldsValidated && $isBatchEditable && (!validateBatchCodeFormat(code: $updatedBatchCode) || !validateBatch(db2: $db2, batchToCheck: $updatedBatchCode))) {
+              $isProfileFormFieldsValidated = false;
             }
             if ($isProfileFormFieldsValidated && !validateInstitutionName(name: $updatedSchoolName)) {
               $isProfileFormFieldsValidated = false;
@@ -114,7 +111,7 @@
                 isBatchEditable: $isBatchEditable, // Based on this variable, batch details will be updated.
                 updatedFatherName: $updatedFatherName,
                 updatedGuardianName: $updatedGuardianName,
-                batchDetails: $batchDetails,
+                batchDetails: $updatedBatchCode,
                 updatedSchoolName: $updatedSchoolName,
                 updatedStudentBio: $updatedStudentBio,
                 currentTimestamp: $currentTimestamp

@@ -24,12 +24,12 @@
       $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
       if (validateCSRFToken(token: $csrfTokenValue)) {
         unsetCsrfToken(token: $csrfTokenValue);
-        $postBatch     = normalizeInput(value: $_POST['test_batch']            ?? '');
-        $postSubject   = normalizeInput(value: $_POST['test_subject']          ?? '');
-        $postChapter   = normalizeInput(value: $_POST['test_chapter']          ?? '');
-        $rawFullMarks  = (int) normalizeInput(value: $_POST['test_full_marks'] ?? '');
-        $postDate      = normalizeInput(value: $_POST['test_date']             ?? '');
-        $rawScores     = (array) ($_POST['student_marks']                      ?? []);
+        $postBatch      = normalizeInput(value: $_POST['test_batch']            ?? '');
+        $postSubject    = normalizeInput(value: $_POST['test_subject']          ?? '');
+        $postChapter    = normalizeInput(value: $_POST['test_chapter']          ?? '');
+        $postFullMarks  = (int) normalizeInput(value: $_POST['test_full_marks'] ?? '');
+        $postDate       = normalizeInput(value: $_POST['test_date']             ?? '');
+        $rawScores      = (array) ($_POST['student_marks']                      ?? []);
 
         $scores = [];
         foreach ($rawScores as $usercode => $marks) {
@@ -46,7 +46,7 @@
           $isValidTestEntry = false;
         }
 
-        if ($isValidTestEntry && !validateNonZeroInteger(value: $rawFullMarks)) {
+        if ($isValidTestEntry && !validateNonZeroInteger(value: $postFullMarks)) {
           setToast(message: 'Invalid full marks.', type: 'danger');
           $isValidTestEntry = false;
         }

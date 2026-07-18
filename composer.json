@@ -6,5 +6,8 @@
       "ext-openssl": "*",
       "ext-ctype": "*",
       "ext-mbstring": "*"
+    },
+    "scripts": {
+      "test:rbac": "php tests/rbac/run.php"
     }
 }

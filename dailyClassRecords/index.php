@@ -129,7 +129,7 @@
 
       $deleteId = (int)($_POST['record_id'] ?? 0);
 
-      if (validateNonZeroInteger(value: $deleteId)) {
+      if (!validateNonZeroInteger(value: $deleteId)) {
         setToast(message: 'Invalid record ID.', type: 'danger');
       }
       else {
@@ -161,7 +161,7 @@
 
       $isValidPaymentMarking = true;
 
-      if (validateUserCodeFormat(usercode: $payFacUc)) {
+      if (!validateUserCodeFormat(usercode: $payFacUc)) {
         setToast(message: 'Invalid faculty details.', type: 'danger');
         $isValidPaymentMarking = false;
       }

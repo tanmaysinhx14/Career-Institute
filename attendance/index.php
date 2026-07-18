@@ -90,7 +90,7 @@
         $postId = isset($_POST['attendance_id']) ? (int)$_POST['attendance_id'] : 0;
         $postBatch = normalizeInput(value: $_POST['attendance_batch'] ?? '');
 
-        if (validateNonZeroInteger(value: $postId)) {
+        if (!validateNonZeroInteger(value: $postId)) {
           setToast(message: 'Invalid attendance record.', type: 'danger');
         }
         elseif (!validateBatchCodeFormat(code: $postBatch) ||
@@ -125,7 +125,7 @@
         $postBatch = normalizeInput(value: $_POST['attendance_batch'] ?? '');
         $postId = (int)($_POST['attendance_id'] ?? 0);
 
-        if (validateNonZeroInteger(value: $postId)) {
+        if (!validateNonZeroInteger(value: $postId)) {
           setToast(message: 'Invalid attendance record.', type: 'danger');
         }
         elseif (!validateBatchCodeFormat(code: $postBatch) ||

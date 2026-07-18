@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Jul 11, 2026 at 05:09 PM
+-- Generation Time: Jul 18, 2026 at 09:08 AM
 -- Server version: 11.8.8-MariaDB-log
 -- PHP Version: 7.2.34
 
@@ -123,6 +123,13 @@ CREATE TABLE `attendance_records` (
   `attendance_value` mediumtext NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `attendance_records`
+--
+
+INSERT INTO `attendance_records` (`attendance_id`, `attendance_batch_code`, `attendance_timestamp`, `attendance_value`) VALUES
+(1, '12-CBSE-Science', '2026-07-01 03:30:00', '[\"CI-ST20260001\"]');
+
 -- --------------------------------------------------------
 
 --
@@ -198,13 +205,13 @@ CREATE TABLE `cron_run_log` (
 --
 
 INSERT INTO `cron_run_log` (`cron_name`, `last_run_timestamp`, `last_status`, `last_summary`) VALUES
-('clearDeviceDetails', '2026-07-11 19:23:06', 'OK', 'Sessions deleted: 0'),
-('clearExpiredNotifications', '2026-07-11 19:23:06', 'OK', 'Notifications deleted: 0'),
-('clearExpiredRateLimits', '2026-07-11 03:15:06', 'OK', 'Rate limit rows deleted: 0'),
-('decayMalpracticeCounters', '2026-07-11 03:15:06', 'OK', 'Counters decayed: 0'),
-('deleteDeactivatedUsers', '2026-07-11 14:41:04', 'OK', 'Students deleted: 0'),
-('reportMalpracticeActivity', '2026-07-11 19:26:06', 'OK', 'Report emails queued: 0'),
-('sendQueuedEmails', '2026-07-11 22:39:05', 'OK', 'Sent: 0, \n    Failed: 0');
+('clearDeviceDetails', '2026-07-16 18:23:27', 'OK', 'Sessions deleted: 0'),
+('clearExpiredNotifications', '2026-07-16 18:23:28', 'OK', 'Notifications deleted: 0'),
+('clearExpiredRateLimits', '2026-07-16 18:23:30', 'OK', 'Rate limit rows deleted: 0'),
+('decayMalpracticeCounters', '2026-07-16 18:23:29', 'OK', 'Counters decayed: 0'),
+('deleteDeactivatedUsers', '2026-07-16 18:23:28', 'OK', 'Students deleted: 0'),
+('reportMalpracticeActivity', '2026-07-16 18:23:30', 'OK', 'Report emails queued: 0'),
+('sendQueuedEmails', '2026-07-16 18:23:26', 'OK', 'Sent: 3, \r\n    Failed: 0');
 
 -- --------------------------------------------------------
 
@@ -220,6 +227,13 @@ CREATE TABLE `email_records` (
   `email_recipient` varchar(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `email_records`
+--
+
+INSERT INTO `email_records` (`email_id`, `email_usercode`, `email_subject`, `email_body`, `email_recipient`) VALUES
+(18, 'CI-AD20250001', 'Login Attempt Notification | Career Institute', '<!DOCTYPE html>\r\n            <html lang=\"en\">\r\n            <head>\r\n              <meta charset=\"UTF-8\">\r\n              <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\r\n              <title>New Login Detected</title>\r\n            </head>\r\n            <body style=\"margin:0; padding:0; background-color:#f4f7f9; font-family:-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif;\">\r\n              <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#f4f7f9; padding:20px 0;\">\r\n                <tr>\r\n                  <td align=\"center\" style=\"padding:40px 16px;\">\r\n                    <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px; background-color:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.05);\">\r\n  \r\n                      <tr>\r\n                        <td align=\"center\" style=\"background-color:#007BFF; padding:15px 24px;\">\r\n                          <h1 style=\"margin:0; font-size:28px; font-weight:700; color:#ffffff; letter-spacing:-0.5px;\">Career Institute</h1>\r\n                        </td>\r\n                      </tr>\r\n  \r\n                      <tr>\r\n                        <td style=\"padding:36px 32px 24px;\">\r\n                          <h2 style=\"margin:0 0 16px; font-size:20px; font-weight:600; color:#111827;\">New Login Detected</h2>\r\n                          <p style=\"margin:0 0 24px; font-size:15px; color:#4b5563; line-height:1.6;\">\r\n                            A successful login was recorded for <strong style=\"color:#111827;\">careerinstitutepatna@gmail.com</strong>.\r\n                            Here are the details of the session:\r\n                          </p>\r\n  \r\n                          <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"border-collapse:collapse; border-radius:8px; overflow:hidden; border:1px solid #e5e7eb;\">\r\n                            \r\n    <tr>\r\n      <td style=\"padding:14px 16px; font-size:13px; color:#6b7280; background-color:#f9fafb; width:120px; font-weight:600; border-bottom:1px solid #f3f4f6;\">Time</td>\r\n      <td style=\"padding:14px 16px; font-size:13px; color:#111827; background-color:#f9fafb; font-weight:500; border-bottom:1px solid #f3f4f6;\">2026-07-17 23:08:43</td>\r\n    </tr>\r\n    <tr>\r\n      <td style=\"padding:14px 16px; font-size:13px; color:#6b7280; background-color:#ffffff; width:120px; font-weight:600; border-bottom:1px solid #f3f4f6;\">IP Address</td>\r\n      <td style=\"padding:14px 16px; font-size:13px; color:#111827; background-color:#ffffff; font-weight:500; border-bottom:1px solid #f3f4f6;\">::1</td>\r\n    </tr>\r\n    <tr>\r\n      <td style=\"padding:14px 16px; font-size:13px; color:#6b7280; background-color:#f9fafb; width:120px; font-weight:600; border-bottom:1px solid #f3f4f6;\">Browser</td>\r\n      <td style=\"padding:14px 16px; font-size:13px; color:#111827; background-color:#f9fafb; font-weight:500; border-bottom:1px solid #f3f4f6;\">Google Chrome 150.0.0.0</td>\r\n    </tr>\r\n    <tr>\r\n      <td style=\"padding:14px 16px; font-size:13px; color:#6b7280; background-color:#ffffff; width:120px; font-weight:600; border-bottom:1px solid #f3f4f6;\">Platform</td>\r\n      <td style=\"padding:14px 16px; font-size:13px; color:#111827; background-color:#ffffff; font-weight:500; border-bottom:1px solid #f3f4f6;\">Windows</td>\r\n    </tr>\r\n    <tr>\r\n      <td style=\"padding:14px 16px; font-size:13px; color:#6b7280; background-color:#f9fafb; width:120px; font-weight:600; border-bottom:1px solid #f3f4f6;\">Device Type</td>\r\n      <td style=\"padding:14px 16px; font-size:13px; color:#111827; background-color:#f9fafb; font-weight:500; border-bottom:1px solid #f3f4f6;\">Desktop</td>\r\n    </tr>\r\n                          </table>\r\n  \r\n                          <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:28px 0 0; background-color:#fffbeb; border-left:4px solid #f59e0b; border-radius:4px;\">\r\n                            <tr>\r\n                              <td style=\"padding:16px;\">\r\n                                <p style=\"margin:0; font-size:14px; color:#92400e; line-height:1.6;\">\r\n                                  <strong>Don\'t recognize this activity?</strong> Change your password immediately or contact\r\n                                  <a href=\"mailto:careerinstitutepatna@gmail.com\" style=\"color:#d97706; text-decoration:underline; font-weight:500;\">Career Institute support</a>.\r\n                                </p>\r\n                              </td>\r\n                            </tr>\r\n                          </table>\r\n                        </td>\r\n                      </tr>\r\n  \r\n                      <tr>\r\n                        <td style=\"padding:0 32px 32px;\">\r\n                          <hr style=\"border:none; border-top:1px solid #e5e7eb; margin:0 0 20px;\">\r\n                          <p style=\"margin:0 0 4px; font-size:14px; color:#4b5563;\">Best regards,</p>\r\n                          <p style=\"margin:0 0 4px; font-size:14px; font-weight:600; color:#111827;\">The Career Institute Team</p>\r\n                          <p style=\"margin:0; font-size:13px; color:#9ca3af; font-style:italic;\">Your Future, Our Commitment.</p>\r\n                        </td>\r\n                      </tr>\r\n  \r\n                    </table>\r\n                    \r\n                    <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;\">\r\n                      <tr>\r\n                        <td align=\"center\" style=\"padding:24px 20px; color:#9ca3af;\">\r\n                          <p style=\"margin:0 0 8px; font-size:12px; line-height:1.6;\">\r\n                            You received this because a login was detected on your\r\n                            <a href=\"https://careerinstitute.co.in\" style=\"color:#9ca3af; text-decoration:underline;\">Career Institute</a> account.\r\n                          </p>\r\n                          <p style=\"margin:0; font-size:12px;\">\r\n                            K-180 Shashi Complex (2nd Floor), Kali Mandir Road, Kankarbagh, Patna 800020\r\n                          </p>\r\n                        </td>\r\n                      </tr>\r\n                    </table>\r\n  \r\n                  </td>\r\n                </tr>\r\n              </table>\r\n            </body>\r\n            </html>', 'careerinstitutepatna@gmail.com');
+
 -- --------------------------------------------------------
 
 --
@@ -234,6 +248,14 @@ CREATE TABLE `notification_records` (
   `notification_user_role` varchar(255) NOT NULL,
   `notification_batch_value` mediumtext NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `notification_records`
+--
+
+INSERT INTO `notification_records` (`id`, `notification_heading`, `notification_subheading`, `notification_expire_timestamp`, `notification_user_role`, `notification_batch_value`) VALUES
+(1, 'Welcome to Career Institute', 'This application enables everyone to access their personal information, academic data and services at one platform.', '2026-07-20T00:00', 'student', '[\"5-CBSE-NULL\",\"6-CBSE-NULL\",\"7-CBSE-NULL\",\"8-CBSE-NULL\",\"9-CBSE-NULL\",\"10-CBSE-NULL\",\"11-CBSE-Science\",\"11-CBSE-Arts\",\"12-CBSE-Science\",\"12-CBSE-Arts\",\"7-BSEB-NULL\",\"8-BSEB-NULL\",\"9-BSEB-NULL\",\"10-BSEB-NULL\",\"11-BSEB-Science\",\"11-BSEB-Arts\",\"12-BSEB-Science\",\"12-BSEB-Arts\"]'),
+(2, 'Welcome to Career Institute', 'This application enables everyone to access their personal information, academic data and services at one platform.', '2026-07-20T12:00', 'faculty', '[]');
 
 -- --------------------------------------------------------
 
@@ -439,7 +461,7 @@ ALTER TABLE `app_rate_limits`
 -- AUTO_INCREMENT for table `attendance_records`
 --
 ALTER TABLE `attendance_records`
-  MODIFY `attendance_id` int(10) NOT NULL AUTO_INCREMENT;
+  MODIFY `attendance_id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `class_records`
@@ -457,13 +479,13 @@ ALTER TABLE `class_record_payments`
 -- AUTO_INCREMENT for table `email_records`
 --
 ALTER TABLE `email_records`
-  MODIFY `email_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `email_id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- AUTO_INCREMENT for table `notification_records`
 --
 ALTER TABLE `notification_records`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `test_definitions`
