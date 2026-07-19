@@ -147,6 +147,7 @@
 
     }
     while (false);
+    redirectTo(url: './');
   }
 
   if (checkRememberMeCookiePresence()) {

@@ -34,19 +34,15 @@
   if (isset($_POST['viewUserBtn'])) {
     $selectedUserRole = normalizeInput(value: $_POST['user_role'] ?? null);
 
-    switch ($selectedUserRole) {
+    switch ($selectedUserRole) { // Redirect To Function is equivalent of using break; statement
       case 'student':
         redirectTo(url: './?view=student');
-      // Redirect To Function is equivalent of using break; statement
       case 'faculty':
         redirectTo(url: './?view=faculty');
-      // Redirect To Function is equivalent of using break; statement
       case 'admin':
         redirectTo(url: './?view=admin');
-      // Redirect To Function is equivalent of using break; statement
       default:
         redirectTo(url: './');
-      // Redirect To Function is equivalent of using break; statement
     }
   }
 
@@ -148,6 +144,7 @@
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './?view=student');
   }
 
   if (isset($_POST['editFacultyRecord'])) {
@@ -237,6 +234,7 @@
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './?view=faculty');
   }
 
   if (isset($_POST['deleteStudentRecord'])) {
@@ -262,6 +260,7 @@
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './?view=student');
   }
 
   if (isset($_POST['deleteFacultyRecord'])) {
@@ -286,6 +285,7 @@
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './?view=faculty');
   }
 
   $fetchedRecords = [];

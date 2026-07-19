@@ -51,6 +51,7 @@
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './');
   }
 
   if (isset($_POST['submitAppStatus'])) {
@@ -65,6 +66,7 @@
       updateAppStatus(db2: $db2, newStatus: $newStatus);
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './');
   }
 
   if (isset($_POST['submitActiveSubjectlist'])) {
@@ -94,6 +96,7 @@
       updateActiveSubjectList(db2: $db2, activeSubjectlist: $activeSubjectlist);
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './');
   }
 
   $csrfTokenValue = generateCsrfToken();

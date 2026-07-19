@@ -79,6 +79,7 @@
         }
       }
       else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+      redirectTo(url: './?batch=' . rawurlencode(string: $selectedBatch ?? ''));
     }
 
     if (isset($_POST['updateAttendance'])) {
@@ -114,6 +115,7 @@
         }
       }
       else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+      redirectTo(url: './?batch=' . rawurlencode(string: $selectedBatch ?? ''));
     }
 
     if (isset($_POST['deleteAttendance'])) {
@@ -141,6 +143,7 @@
         }
       }
       else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+      redirectTo(url: './?batch=' . rawurlencode(string: $selectedBatch ?? ''));
     }
 
     $csrfTokenValue = generateCsrfToken();

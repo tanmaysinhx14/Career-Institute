@@ -124,6 +124,7 @@
         }
       }
       else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+      redirectTo(url: './#basic');
     }
 
     elseif (isset($_POST['saveConfigurations'])) {
@@ -142,6 +143,7 @@
         }
       }
       else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+      redirectTo(url: './#communication');
     }
   }
 
@@ -206,6 +208,7 @@
         }
       }
       else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+      redirectTo(url: './#basic');
     }
 
     elseif (isset($_POST['saveConfigurations'])) {
@@ -225,6 +228,7 @@
         }
       }
       else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+      redirectTo(url: './#communication');
     }
   }
 
@@ -246,6 +250,7 @@
         }
       }
       else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+      redirectTo(url: './#communication');
     }
   }
 
@@ -263,9 +268,10 @@
         removeRememberMeDevice(db1: $db1, db2: $db2, role: $currentUserRole, usercode: $_SESSION['usercode'], sessionID: $targetSessionID);
         setToast(message: 'Session revoked successfully.', type: 'success');
       }
-      redirectTo(url: './');
+      redirectTo(url: './#sessions');
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './#sessions');
   }
 
   if (isset($_POST['revokeAllOtherSessions'])) {
@@ -279,10 +285,8 @@
       }
       setToast(message: 'Signed out of all other sessions.', type: 'success');
     }
-    else {
-      setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
-    }
-    redirectTo(url: './');
+    else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './#sessions');
   }
 
   $csrfTokenValue = generateCsrfToken();
@@ -1322,6 +1326,9 @@
                     </li>
                     <li class="list-item">
                       <a class="list-link text-reset" href="#communication" data-scroll='{"offset": 0}'>Communication Preferences</a>
+                    </li>
+                    <li class="list-item">
+                      <a class="list-link text-reset" href="#sessions" data-scroll='{"offset": 0}'>Active Sessions</a>
                     </li>
                   </ul>
                   <div class="alert alert-info p-3 mb-0" role="alert" style="font-size: 0.8rem;">

@@ -83,7 +83,8 @@
           );
         }
       }
-      else setToast(message: 'Page Reload Activity detected.', type: 'danger');
+      else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+      redirectTo(url: './');
     }
 
     if (isset($_POST['updateTest'])) {
@@ -153,7 +154,8 @@
           );
         }
       }
-      else setToast(message: 'Page Reload Activity detected.', type: 'danger');
+      else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+      redirectTo(url: './');
     }
 
     if (isset($_POST['deleteTest'])) {
@@ -184,7 +186,8 @@
           );
         }
       }
-      else setToast(message: 'Page Reload Activity detected.', type: 'danger');
+      else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+      redirectTo(url: './');
     }
 
     $selectedBatch = isset($_GET['batch']) ? escapeOutput(value: $_GET['batch']) : null;

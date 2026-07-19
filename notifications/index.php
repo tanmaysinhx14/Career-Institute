@@ -69,6 +69,7 @@
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './');
   }
 
   // Edit Notifications
@@ -131,6 +132,7 @@
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './');
   }
 
   // Delete Notifications
@@ -150,6 +152,7 @@
       else setToast(message: 'Invalid notification record.', type: 'danger');
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './');
   }
 
   // Fetches notification records for admin display.

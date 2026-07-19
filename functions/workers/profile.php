@@ -122,7 +122,7 @@
 
         $db1->commit();
         setToast(message: 'Profile created successfully.', type: 'success');
-        redirectTo(url: './');
+        redirectTo(url: './#basic');
         // Redirect To Function is equivalent of using return; statement
       }
       catch (PDOException $ex) {
@@ -236,7 +236,7 @@
 
         $db1->commit();
         setToast(message: 'Profile Details updated successfully.', type: 'success');
-        redirectTo(url: './');
+        redirectTo(url: './#basic');
         // Redirect To Function is equivalent of using return; statement
       }
       catch (PDOException $ex) {
@@ -296,7 +296,7 @@
 
         $updateStudentEmailPreference->execute();
         setToast(message: 'Email Communication Preference saved successfully.', type: 'success');
-        redirectTo(url: './');
+        redirectTo(url: './#communication');
         // Redirect To Function is equivalent of using return; statement
       }
       catch (PDOException $ex) {
@@ -410,7 +410,7 @@
 
         $db1->commit();
         setToast(message: 'Profile saved successfully.', type: 'success');
-        redirectTo(url: './');
+        redirectTo(url: './#basic');
         // Redirect To Function is equivalent of using return; statement
       }
       catch (PDOException $ex) {
@@ -489,7 +489,7 @@
 
         $db1->commit();
         setToast(message: 'Profile updated successfully.', type: 'success');
-        redirectTo(url: './');
+        redirectTo(url: './#basic');
         // Redirect To Function is equivalent of using return; statement
       }
       catch (PDOException $ex) {
@@ -548,7 +548,7 @@
         $updateFacultyEmailPreference->execute();
 
         setToast(message: 'Email Communication Preference saved successfully.', type: 'success');
-        redirectTo(url: './');
+        redirectTo(url: './#communication');
         // Redirect To Function is equivalent of using return; statement
       }
       catch (PDOException $ex) {
@@ -637,7 +637,7 @@
         $updateAdminEmailPreference->execute();
 
         setToast(message: 'Email Communication Preference saved successfully.', type: 'success');
-        redirectTo(url: './');
+        redirectTo(url: './#communication');
         // Redirect To Function is equivalent of using return; statement
       }
       catch (PDOException $ex) {

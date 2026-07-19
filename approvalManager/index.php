@@ -60,6 +60,7 @@
       else setToast(message: 'Student to be approved could not be validated. Please try again.', type: 'danger');
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './');
   }
 
   // Deletion Button Logic
@@ -76,6 +77,7 @@
       else setToast(message: 'Student to be deleted could not be validated. Please try again.', type: 'danger');
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './');
   }
 
   $approvalRecords = fetchApprovalRecords(db1: $db1, db2: $db2);

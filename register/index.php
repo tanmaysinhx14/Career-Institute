@@ -150,6 +150,7 @@
       }
           }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './');
   }
 
   $csrfTokenValue = generateCsrfToken();

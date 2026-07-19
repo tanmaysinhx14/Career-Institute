@@ -45,9 +45,8 @@
         redirectTo(url: '../login/');
       }
     }
-    else {
-      setToast(message: 'Page reload activity detected. Please try again.', type: 'danger');
-    }
+    else setToast(message: 'Page reload activity detected. Please try again.', type: 'danger');
+    redirectTo(url: './');
   }
 
   $csrfTokenValue = generateCsrfToken();

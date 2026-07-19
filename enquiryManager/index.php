@@ -72,7 +72,8 @@
         }
       }
     }
-    else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');
+    else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './');
   }
 
   if (isset($_POST['editEnquiryBtn'])) {
@@ -112,7 +113,8 @@
         }
       }
     }
-    else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');
+    else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './');
   }
 
   if (isset($_POST['toggleReviewedBtn'])) {
@@ -123,9 +125,9 @@
     if (validateCSRFToken(token: $csrfTokenValue)) {
       unsetCsrfToken(token: $csrfTokenValue);
       toggleEnquiryReviewedStatus(db1: $db1, db2: $db2, toggleId: $toggleId, newStatus: $newStatus);
-    } else {
-      setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');
     }
+    else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');
+    redirectTo(url: './');
   }
 
   if (isset($_POST['deleteEnquiryBtn'])) {
@@ -135,9 +137,9 @@
     if (validateCSRFToken(token: $csrfTokenValue)) {
       unsetCsrfToken(token: $csrfTokenValue);
       deleteEnquiryRecord(db1: $db1, db2: $db2, deleteId: $deleteId);
-    } else {
-      setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');
     }
+    else setToast(message: 'Page reload detected. Please avoid reloading.', type: 'danger');
+    redirectTo(url: './');
   }
 
   $enquiryRecords = fetchEnquiryRecords(db1: $db1, db2: $db2);

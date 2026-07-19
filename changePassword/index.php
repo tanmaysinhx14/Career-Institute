@@ -206,9 +206,8 @@
         }
       }
     }
-    else {
-      setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
-    }
+    else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './?stage=requestOTP');
   }
 
   elseif (isset($_POST['verifyOTPButton'])) {
@@ -308,9 +307,8 @@
         redirectTo(url: './?stage=changePassword');
       }
     }
-    else {
-      setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
-    }
+    else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './?stage=verifyOTP');
   }
 
   elseif (isset($_POST['submitPasswordChanges'])) {
@@ -376,6 +374,7 @@
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './?stage=changePassword');
   }
 
   $csrfTokenValue = generateCsrfToken();

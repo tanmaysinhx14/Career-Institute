@@ -76,6 +76,7 @@
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './');
   }
 
   // Backend for Faculty Account Editing (using Dialog Box)
@@ -139,6 +140,7 @@
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './');
   }
 
   // Backend for Faculty Account Deletion (using Dialog Box)
@@ -149,12 +151,13 @@
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
 
-      if (!validateNonZeroInteger(value: $deleteId)) {
+      if (validateNonZeroInteger(value: $deleteId)) {
         deleteFacultyRecord(db1: $db1, db2: $db2, deleteId: $deleteId);
       }
       else setToast(message: 'Invalid faculty record. Please try again.', type: 'danger');
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './');
   }
 
   $facultyRecords = fetchFacultyRecords(db: $db1, db2: $db2);

@@ -117,6 +117,7 @@
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './');
   }
 ?>
 
@@ -144,6 +145,7 @@
       }
     }
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './');
   }
 ?>
 
@@ -197,7 +199,8 @@
         exit;
       }
     }
-    else setToast(message: 'Page Reload Activity detected.', type: 'danger');
+    else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
+    redirectTo(url: './');
   }
 ?>
 
