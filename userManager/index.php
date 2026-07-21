@@ -389,14 +389,13 @@
                          pointer-events:none;">
                     search
                   </span>
-                  <label class="form-label" for="recordSearchInput">
-                    <input
-                      type="search"
-                      id="recordSearchInput"
-                      class="form-control form-control-lg ps-5"
-                      placeholder="Search by name, email, or user code..."
-                      autocomplete="off"/>
-                  </label>
+                  <label class="form-label visually-hidden" for="recordSearchInput"></label>
+                  <input
+                    type="search"
+                    id="recordSearchInput"
+                    class="form-control form-control-lg ps-5"
+                    placeholder="Search by name, email, or user code..."
+                    autocomplete="off"/>
                 </div>
                 <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 fs-sm" id="recordCountBadge">
                   <?php echo count(value: $fetchedRecords); ?> Record(s)
@@ -691,7 +690,7 @@
 
         <div class="row g-3">
           <div class="col-12 col-md-6">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_name">
+            <label class="form-label" for="edit_student_name">
               Full Name
               <span class="text-danger">*</span>
             </label>
@@ -707,7 +706,7 @@
               required>
           </div>
           <div class="col-12 col-md-6">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_email">
+            <label class="form-label" for="edit_student_email">
               Email
               <span class="text-danger">*</span>
             </label>
@@ -722,7 +721,7 @@
               required>
           </div>
           <div class="col-12 col-md-6">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_username">
+            <label class="form-label" for="edit_student_username">
               Username
               <span class="badge badge-sm px-2 py-1 ms-1 bg-primary-desat rounded-pill fs-xs">Optional</span>
             </label>
@@ -736,7 +735,7 @@
               title="Username must be 3-16 characters containing at least one letter and one number">
           </div>
           <div class="col-12 col-md-6">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_batch_details">
+            <label class="form-label" for="edit_student_batch_details">
               Batch
               <span class="text-danger">*</span>
             </label>
@@ -748,7 +747,7 @@
             </select>
           </div>
           <div class="col-12 col-md-6">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_father_name">
+            <label class="form-label" for="edit_student_father_name">
               Father Name
               <span class="text-danger">*</span>
             </label>
@@ -764,7 +763,7 @@
               required>
           </div>
           <div class="col-12 col-md-6">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_guardian_name">
+            <label class="form-label" for="edit_student_guardian_name">
               Guardian Name
               <span class="text-danger">*</span>
             </label>
@@ -780,7 +779,7 @@
               required>
           </div>
           <div class="col-12">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_school_name">
+            <label class="form-label" for="edit_student_school_name">
               School Name
               <span class="text-danger">*</span>
             </label>
@@ -796,14 +795,14 @@
               required>
           </div>
           <div class="col-12">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_bio">
+            <label class="form-label" for="edit_student_bio">
               Bio
               <span class="badge badge-sm px-2 py-1 ms-1 bg-primary-desat rounded-pill fs-xs">Optional</span>
             </label>
             <textarea class="form-control" id="edit_student_bio" name="edit_student_bio" rows="2" maxlength="255"></textarea>
           </div>
           <div class="col-12 col-md-6">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_student_malpractice_counter">
+            <label class="form-labe" for="edit_student_malpractice_counter">
               Malpractice Counter
               <span class="text-danger">*</span>
             </label>
@@ -831,7 +830,9 @@
                   type="checkbox"
                   id="<?php echo $toggleId; ?>"
                   name="<?php echo $toggleId; ?>">
-                <label class="form-check-label fs-sm fw-semibold" for="<?php echo $toggleId; ?>"><?php echo $toggleLabel; ?></label>
+                <label class="form-check-label" for="<?php echo $toggleId; ?>">
+                  <?php echo $toggleLabel; ?>
+                </label>
               </div>
             </div>
           <?php endforeach; ?>
@@ -875,7 +876,7 @@
 
         <div class="row g-3">
           <div class="col-12 col-md-6">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_faculty_name">
+            <label class="form-label" for="edit_faculty_name">
               Full Name
               <span class="text-danger">*</span>
             </label>
@@ -891,7 +892,7 @@
               required>
           </div>
           <div class="col-12 col-md-6">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_faculty_email">
+            <label class="form-label" for="edit_faculty_email">
               Email
               <span class="text-danger">*</span>
             </label>
@@ -906,7 +907,7 @@
               required>
           </div>
           <div class="col-12 col-md-6">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_faculty_username">
+            <label class="form-label" for="edit_faculty_username">
               Username
               <span class="badge badge-sm px-2 py-1 ms-1 bg-primary-desat rounded-pill fs-xs">Optional</span>
             </label>
@@ -920,7 +921,7 @@
               placeholder="Enter a username...">
           </div>
           <div class="col-12">
-            <label class="form-label fw-semibold fs-sm mb-1" for="edit_faculty_bio">
+            <label class="form-label" for="edit_faculty_bio">
               Bio
               <span class="badge badge-sm px-2 py-1 ms-1 bg-primary-desat rounded-pill fs-xs">Optional</span>
             </label>
@@ -940,13 +941,15 @@
                   type="checkbox"
                   id="<?php echo $toggleId; ?>"
                   name="<?php echo $toggleId; ?>">
-                <label class="form-check-label fs-sm fw-semibold" for="<?php echo $toggleId; ?>"><?php echo $toggleLabel; ?></label>
+                <label class="form-check-label" for="<?php echo $toggleId; ?>">
+                  <?php echo $toggleLabel; ?>
+                </label>
               </div>
             </div>
           <?php endforeach; ?>
 
           <div class="col-12">
-            <label class="form-label fw-semibold fs-sm mb-2">
+            <label class="form-label">
               Assigned Batches & Subjects
               <span class="text-danger">*</span>
             </label>
@@ -956,24 +959,24 @@
             ?>
             <?php if (!empty($activeBatchList) && !empty($activeSubjectsList)): ?>
               <div class="d-flex gap-2 mb-3">
-                <label for="umPickerBatch" class="col">
-                  <select class="form-select form-select-sm" id="umPickerBatch">
-                    <option value="">Select batch...</option>
-                    <?php foreach ($activeBatchList as $batchCode): ?>
-                      <option value="<?php echo escapeOutput(value: $batchCode); ?>">
-                        <?php echo escapeOutput(value: prettyPrintClassCode(code: $batchCode)); ?>
-                      </option>
-                    <?php endforeach; ?>
-                  </select>
-                </label>
-                <label for="umPickerSubject" class="col">
-                  <select class="form-select form-select-sm" id="umPickerSubject">
-                    <option value="">Select subject...</option>
-                    <?php foreach ($activeSubjectsList as $subj): ?>
-                      <option value="<?php echo escapeOutput(value: $subj); ?>"><?php echo escapeOutput(value: $subj); ?></option>
-                    <?php endforeach; ?>
-                  </select>
-                </label>
+                <label class="col form-label visually-hidden" for="umPickerBatch"></label>
+                <select class="form-select form-select-sm" id="umPickerBatch">
+                  <option value="">Select batch...</option>
+                  <?php foreach ($activeBatchList as $batchCode): ?>
+                    <option value="<?php echo escapeOutput(value: $batchCode); ?>">
+                      <?php echo escapeOutput(value: prettyPrintClassCode(code: $batchCode)); ?>
+                    </option>
+                  <?php endforeach; ?>
+                </select>
+
+                <label class="col form-label visually-hidden" for="umPickerSubject"></label>
+                <select class="form-select form-select-sm" id="umPickerSubject">
+                  <option value="">Select subject...</option>
+                  <?php foreach ($activeSubjectsList as $subj): ?>
+                    <option value="<?php echo escapeOutput(value: $subj); ?>"><?php echo escapeOutput(value: $subj); ?></option>
+                  <?php endforeach; ?>
+                </select>
+
                 <button
                   type="button"
                   class="btn btn-sm btn-outline-primary"

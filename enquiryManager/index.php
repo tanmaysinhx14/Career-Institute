@@ -181,25 +181,23 @@
                 </div>
                 <div class="card-body p-4 d-flex flex-column gap-3">
                   <div class="form-floating">
-
                     <select class="form-select" name="enquiry_type" id="enquiryType" required>
                       <option value="" selected disabled>Choose Role</option>
                       <option value="student">Student</option>
                       <option value="faculty">Faculty</option>
                     </select>
-                    <label class="form-label mb-1" for="enquiryType">
+                    <label class="form-label" for="enquiryType">
                       Role
                       <span class="text-danger">*</span>
                     </label>
                   </div>
                   <div class="form-floating">
-
                     <select class="form-select" name="enquiry_category" id="enquiryCategory" required>
                       <option value="" selected disabled>Choose Category</option>
                       <option value="institute">Institute</option>
                       <option value="tuition">Home Tuition</option>
                     </select>
-                    <label class="form-label mb-1" for="enquiryCategory">
+                    <label class="form-label" for="enquiryCategory">
                       Category
                       <span class="text-danger">*</span>
                     </label>
@@ -876,35 +874,34 @@
 
                 <?php if (!empty($enquiryRecords)): ?>
                   <div class="d-flex flex-wrap gap-2">
-                    <label for="filterType">
-                      <select class="form-select form-select-sm w-auto" id="filterType">
-                        <option value="">All Roles</option>
-                        <option value="student">Student</option>
-                        <option value="faculty">Faculty</option>
-                      </select>
-                    </label>
-                    <label for="filterCategory">
-                      <select class="form-select form-select-sm w-auto" id="filterCategory">
-                        <option value="">All Categories</option>
-                        <option value="institute">Institute</option>
-                        <option value="tuition">Tuition</option>
-                      </select>
-                    </label>
-                    <label for="filterStatus">
-                      <select class="form-select form-select-sm w-auto" id="filterStatus">
-                        <option value="">All Status</option>
-                        <option value="0">New</option>
-                        <option value="1">Reviewed</option>
-                      </select>
-                    </label>
-                    <label for="enquirySearchInput">
-                      <input
-                        type="search" id="enquirySearchInput"
-                        class="form-control form-control-sm"
-                        placeholder="Search by name…"
-                        autocomplete="off"
-                        style="min-width:160px;">
-                    </label>
+                    <label class="form-label visually-hidden" for="filterType"></label>
+                    <select class="form-select form-select-sm w-auto" id="filterType">
+                      <option value="">All Roles</option>
+                      <option value="student">Student</option>
+                      <option value="faculty">Faculty</option>
+                    </select>
+
+                    <label class="form-label visually-hidden" for="filterCategory"></label>
+                    <select class="form-select form-select-sm w-auto" id="filterCategory">
+                      <option value="">All Categories</option>
+                      <option value="institute">Institute</option>
+                      <option value="tuition">Tuition</option>
+                    </select>
+
+                    <label class="form-label visually-hidden" for="filterStatus"></label>
+                    <select class="form-select form-select-sm w-auto" id="filterStatus">
+                      <option value="">All Status</option>
+                      <option value="0">New</option>
+                      <option value="1">Reviewed</option>
+                    </select>
+
+                    <label class="form-label visually-hidden" for="enquirySearchInput"></label>
+                    <input
+                      type="search" id="enquirySearchInput"
+                      class="form-control form-control-sm"
+                      placeholder="Search by name…"
+                      autocomplete="off"
+                      style="min-width:160px;">
                   </div>
 
                 <?php endif; ?>
@@ -1190,7 +1187,7 @@
           const label = key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
           const inputType = /mobile|phone/.test(key) ? 'tel' : (/experience|fee/.test(key) ? 'number' : 'text');
           return `<div class="mb-3">
-            <label class="form-label fw-semibold fs-sm mb-1">${escapeHtml(label)}</label>
+            <label class="form-label">${escapeHtml(label)}</label>
             <input class="form-control" type="${inputType}" name="${escapeHtml(key)}" value="${escapeHtml(value)}">
           </div>`;
         }).join('');

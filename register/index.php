@@ -286,7 +286,8 @@
                         pattern="^[a-zA-Z ]+$"
                         title="Father Name must be 3-255 characters, containing only letters and spaces"
                         required>
-                      <label class="form-label" for="father_name">Father Name
+                      <label class="form-label" for="father_name">
+                        Father Name
                         <span class="text-danger">*</span>
                       </label>
                     </div>
@@ -306,7 +307,8 @@
                         <option value="BSEB">BSEB</option>
                         <option value="ICSE">ICSE</option>
                       </select>
-                      <label class="form-label" for="boardSelect">Board of Education
+                      <label class="form-label" for="boardSelect">
+                        Board of Education
                         <span class="text-danger">*</span>
                       </label>
                     </div>
@@ -337,7 +339,8 @@
                           }
                         ?>
                       </select>
-                      <label class="form-label" for="batchSelect">Select Batch
+                      <label class="form-label" for="batchSelect">
+                        Select Batch
                         <span class="text-danger">*</span>
                       </label>
                     </div>
@@ -361,7 +364,8 @@
                         pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{0,255}$"
                         title="Please enter a valid email address up to 255 characters"
                         required>
-                      <label class="form-label" for="email">Email Address
+                      <label class="form-label" for="email">
+                        Email Address
                         <span class="text-danger">*</span>
                       </label>
                     </div>
@@ -396,7 +400,8 @@
                           title="Password must be 8-255 characters with at least one number and one special character"
                           required>
 
-                        <label class="form-label" for="new_password">Password
+                        <label class="form-label" for="new_password">
+                          Password
                           <span class="text-danger">*</span>
                         </label>
                       </div>
@@ -438,7 +443,8 @@
                           pattern="^(?=.*\d)(?=.*[\W_])\S{8,255}$"
                           title="Password must be 8-255 characters with at least one number and one special character"
                           required>
-                        <label class="form-label" for="confirm_password">Confirm Password
+                        <label class="form-label" for="confirm_password">
+                          Confirm Password
                           <span class="text-danger">*</span>
                         </label>
                       </div>

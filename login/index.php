@@ -251,12 +251,6 @@
               </button>
             </div>
           </form>
-          <p class="mb-0 lead text-center text-body-secondary">
-            Don't have an account yet?
-            <br>
-            <a href="../register/">Register</a>
-            .
-          </p>
         </div>
       </div>
     </div>

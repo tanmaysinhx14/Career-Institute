@@ -211,14 +211,13 @@
                       style="top:50%;right:1rem;transform:translateY(-50%);font-size:1.1rem;pointer-events:none;">
                       search
                     </span>
-                    <label class="form-label" for="facultySearchInput">
-                      <input
-                        type="search"
-                        id="facultySearchInput"
-                        class="form-control ps-5"
-                        placeholder="Search by name or email…"
-                        autocomplete="off"/>
-                    </label>
+                    <label class="form-label visually-hidden" for="facultySearchInput"></label>
+                    <input
+                      type="search"
+                      id="facultySearchInput"
+                      class="form-control ps-5"
+                      placeholder="Search by name or email…"
+                      autocomplete="off"/>
                   </div>
                 <?php endif; ?>
 
@@ -397,27 +396,25 @@
                 <div class="card-body p-4">
                   <?php if (!empty($activeBatchList) && !empty($activeSubjectsList)): ?>
                     <div class="d-flex gap-2 mb-3">
-                      <label class="col form-label" for="pickerBatch">
-                        <select class="form-select form-select-sm" id="pickerBatch">
-                          <option value="">Select batch...</option>
-                          <?php foreach ($activeBatchList as $code): ?>
-                            <option value="<?php echo escapeOutput(value: $code); ?>">
-                              <?php echo escapeOutput(value: formatBatchLabel(code: $code)); ?>
-                            </option>
-                          <?php endforeach; ?>
-                        </select>
-                      </label>
+                      <label class="col form-label visually-hidden" for="pickerBatch"></label>
+                      <select class="form-select form-select-sm" id="pickerBatch">
+                        <option value="">Select batch...</option>
+                        <?php foreach ($activeBatchList as $code): ?>
+                          <option value="<?php echo escapeOutput(value: $code); ?>">
+                            <?php echo escapeOutput(value: formatBatchLabel(code: $code)); ?>
+                          </option>
+                        <?php endforeach; ?>
+                      </select>
 
-                      <label class="col form-label" for="pickerSubject">
-                        <select class="form-select form-select-sm" id="pickerSubject">
-                          <option value="">Select subject...</option>
-                          <?php foreach ($activeSubjectsList as $subj): ?>
-                            <option value="<?php echo escapeOutput(value: $subj); ?>">
-                              <?php echo escapeOutput(value: $subj); ?>
-                            </option>
-                          <?php endforeach; ?>
-                        </select>
-                      </label>
+                      <label class="col form-label visually-hidden" for="pickerSubject"></label>
+                      <select class="form-select form-select-sm" id="pickerSubject">
+                        <option value="">Select subject...</option>
+                        <?php foreach ($activeSubjectsList as $subj): ?>
+                          <option value="<?php echo escapeOutput(value: $subj); ?>">
+                            <?php echo escapeOutput(value: $subj); ?>
+                          </option>
+                        <?php endforeach; ?>
+                      </select>
 
                       <button
                         type="button"
@@ -550,7 +547,7 @@
           type="checkbox"
           name="edit_faculty_account_activation_status"
           id="edit_faculty_account_activation_status"/>
-        <label class="form-check-label fs-sm" for="edit_faculty_account_activation_status">
+        <label class="form-check-label" for="edit_faculty_account_activation_status">
           <span class="fw-semibold">Mark as Activated</span>
           <span class="d-block text-body-secondary">Activating will hide the credential sharing buttons for this member.</span>
         </label>
@@ -560,27 +557,25 @@
         <span class="fw-semibold fs-sm mb-2">Assigned Batches & Subjects</span>
         <?php if (!empty($activeBatchList) && !empty($activeSubjectsList)): ?>
           <div class="d-flex gap-2 mb-3">
-            <label class="col form-label" for="editPickerBatch">
-              <select class="form-select form-select-sm" id="editPickerBatch">
-                <option value="">Select batch...</option>
-                <?php foreach ($activeBatchList as $code): ?>
-                  <option value="<?php echo escapeOutput(value: $code); ?>">
-                    <?php echo escapeOutput(value: formatBatchLabel(code: $code)); ?>
-                  </option>
-                <?php endforeach; ?>
-              </select>
-            </label>
+            <label class="col form-label visually-hidden" for="editPickerBatch"></label>
+            <select class="form-select form-select-sm" id="editPickerBatch">
+              <option value="">Select batch...</option>
+              <?php foreach ($activeBatchList as $code): ?>
+                <option value="<?php echo escapeOutput(value: $code); ?>">
+                  <?php echo escapeOutput(value: formatBatchLabel(code: $code)); ?>
+                </option>
+              <?php endforeach; ?>
+            </select>
 
-            <label class="col form-label" for="editPickerSubject">
-              <select class="form-select form-select-sm" id="editPickerSubject">
-                <option value="">Select subject...</option>
-                <?php foreach ($activeSubjectsList as $subj): ?>
-                  <option value="<?php echo escapeOutput(value: $subj); ?>">
-                    <?php echo escapeOutput(value: $subj); ?>
-                  </option>
-                <?php endforeach; ?>
-              </select>
-            </label>
+            <label class="col form-label visually-hidden" for="editPickerSubject"></label>
+            <select class="form-select form-select-sm" id="editPickerSubject">
+              <option value="">Select subject...</option>
+              <?php foreach ($activeSubjectsList as $subj): ?>
+                <option value="<?php echo escapeOutput(value: $subj); ?>">
+                  <?php echo escapeOutput(value: $subj); ?>
+                </option>
+              <?php endforeach; ?>
+            </select>
 
             <button
               type="button"

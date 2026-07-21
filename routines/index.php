@@ -207,7 +207,7 @@
               <?php else: ?>
                 <form method="GET" action="./" class="mb-5 d-flex flex-column">
                   <div class="row g-3 align-items-start justify-content-center w-100">
-                    <div class="col">
+                    <div class="col form-group">
                       <label class="form-label" for="batchSelect">Select Batch</label>
                       <select
                         class="form-select form-select-lg"

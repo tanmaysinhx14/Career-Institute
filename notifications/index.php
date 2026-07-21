@@ -544,7 +544,7 @@
       </div>
 
       <div id="edit_batch_section" class="d-none">
-        <label class="form-label mb-2">Target Batches</label>
+        <label class="form-label">Target Batches</label>
         <?php if (!empty($activeBatchList)): ?>
           <div class="border rounded-3 p-3 d-flex flex-column gap-2" style="max-height:200px;overflow-y:auto;" id="edit_batch_list">
             <?php foreach ($activeBatchList as $batchCode): ?>

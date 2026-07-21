@@ -456,7 +456,7 @@
                   <div class="row mb-4">
                     <div class="col-12 col-md-6">
                       <div class="form-group">
-                        <label class="form-label d-flex align-items-center" for="studentUsername">
+                        <label class="form-label" for="studentUsername">
                           <?php if (!$profileComplete): ?>
                             <span class="col">Username
                               <span class="text-danger">*</span>
@@ -487,13 +487,13 @@
                             </ul>
                           </div>
                         <?php else: ?>
-                          <label>
-                            <input
-                              class="form-control bg-secondary-subtle"
-                              type="text"
-                              value="<?= escapeOutput(value: $userRecord['student_username'] ?? '') ?>"
-                              disabled />
-                          </label>
+                          <label class="form-label" for="username"></label>
+                          <input
+                            class="form-control bg-secondary-subtle"
+                            type="text"
+                            id="username"
+                            value="<?= escapeOutput(value: $userRecord['student_username'] ?? '') ?>"
+                            disabled />
                           <div class="form-text fs-xs text-muted mt-1">Username is permanent and cannot be changed.</div>
                         <?php endif; ?>
                       </div>
@@ -504,7 +504,8 @@
                   <div class="row">
                     <div class="col-12 col-md-6">
                       <div class="form-group">
-                        <label class="form-label" for="studentFatherName">Father's Name
+                        <label class="form-label" for="studentFatherName">
+                          Father's Name
                           <span class="text-danger">*</span>
                         </label>
                         <input
@@ -523,7 +524,8 @@
                     </div>
                     <div class="col-12 col-md-6">
                       <div class="form-group">
-                        <label class="form-label" for="studentGuardianName">Guardian's Name
+                        <label class="form-label" for="studentGuardianName">
+                          Guardian's Name
                           <span class="text-danger">*</span>
                         </label>
                         <input
@@ -547,7 +549,7 @@
                     <div class="row">
                       <div class="col-auto">
                         <div class="form-group">
-                          <label for="batchBtn">Batch Details</label>
+                          <label class="form-label" for="batchBtn">Batch Details</label>
                           <input
                             class="form-control bg-primary-subtle"
                             id="batchBtn"
@@ -642,7 +644,8 @@
                   <div class="row">
                     <div class="col-12 col-md-6">
                       <div class="form-group">
-                        <label class="form-label" for="studentSchoolName">School Name
+                        <label class="form-label" for="studentSchoolName">
+                          School Name
                           <span class="text-danger">*</span>
                         </label>
                         <input
@@ -728,15 +731,14 @@
                         </div>
                         <div class="col-auto">
                           <div class="form-check form-switch">
-                            <label for="emailNotifications">
-                              <input
-                                class="form-check-input"
-                                type="checkbox"
-                                role="switch"
-                                id="emailNotifications"
-                                name="emailConfiguration"
-                                <?= (isset($userRecord['student_has_opted_email_communication']) && $userRecord['student_has_opted_email_communication'] === 1) ? 'checked' : '' ?> />
-                            </label>
+                            <label class="form-label visually-hidden" for="emailNotifications"></label>
+                            <input
+                              class="form-check-input"
+                              type="checkbox"
+                              role="switch"
+                              id="emailNotifications"
+                              name="emailConfiguration"
+                              <?= (isset($userRecord['student_has_opted_email_communication']) && $userRecord['student_has_opted_email_communication'] === 1) ? 'checked' : '' ?> />
                           </div>
                         </div>
                       </div>

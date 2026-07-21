@@ -488,28 +488,27 @@
                                    font-size:1.5rem;
                                    pointer-events:none;">search
                         </span>
-                        <label class="form-label w-100" for="recordSearchInput">
-                          <input
-                            type="search"
-                            id="recordSearchInput"
-                            class="form-control form-control-sm"
-                            placeholder="Search chapter, topic, batch…"
-                            autocomplete="off"/>
-                        </label>
+                        <label class="form-label visually-hidden" for="recordSearchInput"></label>
+                        <input
+                          type="search"
+                          id="recordSearchInput"
+                          class="form-control form-control-sm"
+                          placeholder="Search chapter, topic, batch…"
+                          autocomplete="off"/>
                       </div>
-                      <label class="form-label" for="recordBatchFilter">
-                        <select id="recordBatchFilter" class="form-select form-select-sm" style="max-width:180px;">
-                          <option value="">All Batches</option>
-                          <?php
-                            $uniqueBatches = array_unique(array: array_column(array: $facultyDailyClassRecords, column_key: 'batch_code'));
-                            foreach ($uniqueBatches as $ub):
-                              ?>
-                              <option value="<?php echo escapeOutput(value: $ub); ?>">
-                                <?php echo escapeOutput(value: dcrFormatBatchLabel(code: $ub)); ?>
-                              </option>
-                            <?php endforeach; ?>
-                        </select>
-                      </label>
+                      <label class="form-label visually-hidden" for="recordBatchFilter"></label>
+                      <select id="recordBatchFilter" class="form-select form-select-sm" style="max-width:180px;">
+                        <option value="">All Batches</option>
+                        <?php
+                          $uniqueBatches = array_unique(array: array_column(array: $facultyDailyClassRecords, column_key: 'batch_code'));
+                          foreach ($uniqueBatches as $ub):
+                            ?>
+                            <option value="<?php echo escapeOutput(value: $ub); ?>">
+                              <?php echo escapeOutput(value: dcrFormatBatchLabel(code: $ub)); ?>
+                            </option>
+                          <?php endforeach; ?>
+                      </select>
+
                     </div>
                   <?php endif; ?>
                 </div>
@@ -645,7 +644,7 @@
                             <label class="form-label" for="pair_select">
                               Batch & Subject
                               <span class="text-danger">*</span>
-                            </label class="form-label fw-semibold fs-sm mb-1">
+                            </label>
                           </div>
                           <div class="form-text fs-xs">
                             <?= $chapterBatchHelpText ?? 'Select your batch and subject details.'; ?>
@@ -893,34 +892,32 @@
                                      pointer-events:none;">
                           search
                         </span>
-                        <label class="form-label w-100" for="adminSearchInput">
-                          <input
-                            type="search"
-                            id="adminSearchInput"
-                            class="form-control ps-5 form-control-sm"
-                            placeholder="Search faculty, batch, chapter, topic…"
-                            autocomplete="off"/>
-                        </label>
+                        <label class="form-label visually-hidden" for="adminSearchInput"></label>
+                        <input
+                          type="search"
+                          id="adminSearchInput"
+                          class="form-control ps-5 form-control-sm"
+                          placeholder="Search faculty, batch, chapter, topic…"
+                          autocomplete="off"/>
                       </div>
-                      <label class="form-label col" for="adminFacultyFilter">
-                        <select id="adminFacultyFilter" class="form-select form-select-sm" style="max-width:200px;">
-                          <option value="">All Faculty</option>
-                          <?php foreach (array_unique(array: array_column(array: $allRecords, column_key: 'faculty_usercode')) as $uc): ?>
-                            <option value="<?php echo escapeOutput(value: $uc); ?>">
-                              <?php echo escapeOutput(value: $facultyNameMap[$uc] ?? $uc); ?>
-                            </option>
-                          <?php endforeach; ?>
-                        </select>
-                      </label>
-                      <label class="form-label col" for="adminQualityFilter">
-                        <select id="adminQualityFilter" class="form-select form-select-sm" style="max-width:160px;">
-                          <option value="">All Quality</option>
-                          <option value="Detailed">Detailed</option>
-                          <option value="Good">Good</option>
-                          <option value="Brief">Brief</option>
-                          <option value="Very Low">Very Low</option>
-                        </select>
-                      </label>
+                      <label class="col form-label" for="adminFacultyFilter"></label>
+                      <select id="adminFacultyFilter" class="form-select form-select-sm" style="max-width:200px;">
+                        <option value="">All Faculty</option>
+                        <?php foreach (array_unique(array: array_column(array: $allRecords, column_key: 'faculty_usercode')) as $uc): ?>
+                          <option value="<?php echo escapeOutput(value: $uc); ?>">
+                            <?php echo escapeOutput(value: $facultyNameMap[$uc] ?? $uc); ?>
+                          </option>
+                        <?php endforeach; ?>
+                      </select>
+
+                      <label class="col form-label" for="adminQualityFilter"></label>
+                      <select id="adminQualityFilter" class="form-select form-select-sm" style="max-width:160px;">
+                        <option value="">All Quality</option>
+                        <option value="Detailed">Detailed</option>
+                        <option value="Good">Good</option>
+                        <option value="Brief">Brief</option>
+                        <option value="Very Low">Very Low</option>
+                      </select>
                     </div>
                   <?php endif; ?>
                 </div>
@@ -1064,7 +1061,7 @@
 
                   <form method="GET" action="#paymentSection" class="row g-3 align-items-end mb-7">
                     <div class="col-auto col-lg">
-                      <label class="form-label mb-1" for="payFacultySelect">Faculty</label>
+                      <label class="form-label" for="payFacultySelect">Faculty</label>
                       <select
                         class="form-select"
                         id="payFacultySelect"

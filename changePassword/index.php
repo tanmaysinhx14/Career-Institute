@@ -493,7 +493,8 @@
                     pattern="^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{0,255}$"
                     title="Please enter a valid email address up to 255 characters"
                     required>
-                  <label class="form-label" for="email">Email Address
+                  <label class="form-label" for="email">
+                    Email Address
                     <span class="text-danger">*</span>
                   </label>
                 </div>
@@ -532,21 +533,20 @@
           </p>
           <form class="my-5 mt-7" method="POST" action="./?stage=verifyOTP" id="otpForm">
             <div class="my-7">
-              <label class="visually-hidden" for="otp_1">OTP</label>
+              <label class="form-label" for="otp_1">OTP</label>
 
               <div class="d-flex justify-content-center gap-3 mb-2" id="otpInputGroup">
                 <?php for ($i = 1; $i <= 6; $i++): ?>
-                  <label class="form-label" for="otp_<?= $i ?>">
-                    <input
-                      type="text"
-                      inputmode="numeric"
-                      maxlength="1"
-                      id="otp_<?= $i ?>"
-                      class="form-control border border-primary focus-ring focus-ring-primary text-center fw-bold fs-4 otp-digit <?php echo escapeOutput(value: $i === 1 ? ($OTPValidationStatus ?? '') : ''); ?>"
-                      style="width:58px; height:58px;"
-                      autocomplete="off"
-                      pattern="[0-9]">
-                  </label>
+                  <label class="form-label visually-hidden" for="otp_<?= $i ?>"></label>
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="1"
+                    id="otp_<?= $i ?>"
+                    class="form-control border border-primary focus-ring focus-ring-primary text-center fw-bold fs-4 otp-digit <?php echo escapeOutput(value: $i === 1 ? ($OTPValidationStatus ?? '') : ''); ?>"
+                    style="width:58px; height:58px;"
+                    autocomplete="off"
+                    pattern="[0-9]">
                 <?php endfor; ?>
               </div>
 

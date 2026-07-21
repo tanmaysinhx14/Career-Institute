@@ -190,20 +190,22 @@
       redirectTo(url: './');
     }
 
-    $selectedBatch = isset($_GET['batch']) ? escapeOutput(value: $_GET['batch']) : null;
-    $testsForBatch = $selectedBatch ? fetchTestsForBatch(db2: $db2, batchCode: $selectedBatch) : [];
+    $rawBatch = isset($_GET['batch']) ? $_GET['batch'] : null;
+    $selectedBatch = $rawBatch ? escapeOutput(value: $rawBatch) : null;
 
-    $studentsInBatch = $selectedBatch ? getStudentsUsingBatchcode(db1: $db1, selectedBatch: $selectedBatch, db2: $db2) : [];
-
-    $testScoresMap = ($selectedBatch && !empty($testsForBatch)) ? fetchScoresForTests(db2: $db2, testIds: array_column(array: $testsForBatch, column_key: 'test_id')) : [];
+    $testsForBatch = $rawBatch ? fetchTestsForBatch(db2: $db2, batchCode: $rawBatch) : [];
+    $studentsInBatch = $rawBatch ? getStudentsUsingBatchcode(db1: $db1, selectedBatch: $rawBatch, db2: $db2) : [];
+    $testScoresMap = ($rawBatch && !empty($testsForBatch)) ? fetchScoresForTests(db2: $db2, testIds: array_column(array: $testsForBatch, column_key: 'test_id')) : [];
   }
 
   elseif ($currentUserRole === 'faculty') {
     $facultyBatches = getFacultyTaughtBatches(db1: $db1, currentUsercode: $_SESSION['usercode'], activeBatches: $activeBatches, db2: $db2);
-    $selectedBatch = (isset($_GET['batch']) && in_array(needle: $_GET['batch'], haystack: $facultyBatches, strict: true)) ? escapeOutput(value: $_GET['batch']) : null;
-    $testsForBatch = $selectedBatch ? fetchTestsForBatch(db2: $db2, batchCode: $selectedBatch) : [];
-    $studentsInBatch = $selectedBatch ? getStudentsUsingBatchcode(db1: $db1, selectedBatch: $selectedBatch, db2: $db2) : [];
-    $testScoresMap = ($selectedBatch && !empty($testsForBatch)) ? fetchScoresForTests(db2: $db2, testIds: array_column(array: $testsForBatch, column_key: 'test_id')) : [];
+    $rawBatch = (isset($_GET['batch']) && in_array(needle: $_GET['batch'], haystack: $facultyBatches, strict: false)) ? $_GET['batch'] : null;
+    $selectedBatch = $rawBatch ? escapeOutput(value: $rawBatch) : null;
+
+    $testsForBatch = $rawBatch ? fetchTestsForBatch(db2: $db2, batchCode: $rawBatch) : [];
+    $studentsInBatch = $rawBatch ? getStudentsUsingBatchcode(db1: $db1, selectedBatch: $rawBatch, db2: $db2) : [];
+    $testScoresMap = ($rawBatch && !empty($testsForBatch)) ? fetchScoresForTests(db2: $db2, testIds: array_column(array: $testsForBatch, column_key: 'test_id')) : [];
   }
 
   elseif ($currentUserRole === 'student') {
@@ -339,7 +341,7 @@
                   <h5 class="mb-0 fw-semibold">Class Comparison — Test Scores</h5>
                   <small class="text-body-secondary">View-only. Marks obtained by your batch across all recorded tests this academic year.</small>
                   <div class="d-flex align-items-center gap-2">
-                    <label class="form-check-label mb-0" for="matrixScopeToggle">Show whole class</label>
+                    <label class="form-check-label" for="matrixScopeToggle">Show whole class</label>
                     <div class="form-check form-switch mb-0">
                       <input
                         class="form-check-input"
@@ -398,24 +400,24 @@
             <div class="card-header py-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
               <h5 class="mb-0 fw-semibold">Batch Selection</h5>
               <form method="GET" action="./" class="d-flex gap-2 m-0">
-                <label class="col-auto form-label" for="batchSelector">
-                  <select
-                    name="batch"
-                    class="form-select form-select-sm"
-                    id="batchSelector"
-                    style="min-width: 250px;"
-                    data-action="submit-form">
-                    <option value="">Select a batch...</option>
-                    <?php
-                      $loopBatches = $currentUserRole === 'faculty' ? $facultyBatches : $activeBatches;
-                      foreach ($loopBatches as $code):
-                        ?>
-                        <option value="<?php echo escapeOutput(value: $code); ?>" <?php echo $selectedBatch === $code ? 'selected' : ''; ?>>
-                          <?php echo escapeOutput(value: trFormatBatchLabel(code: $code)); ?>
-                        </option>
-                      <?php endforeach; ?>
-                  </select>
-                </label>
+                <label class="col-auto form-label visually-hidden" for="batchSelector"></label>
+                <select
+                  name="batch"
+                  class="form-select form-select-sm"
+                  id="batchSelector"
+                  style="min-width: 250px;"
+                  data-action="submit-form">
+                  <option value="">Select a batch...</option>
+                  <?php
+                    $loopBatches = $currentUserRole === 'faculty' ? $facultyBatches : $activeBatches;
+                    $compareBatch = $_GET['batch'] ?? null;
+                    foreach ($loopBatches as $code):
+                      ?>
+                      <option value="<?php echo escapeOutput(value: $code); ?>" <?php echo $compareBatch == $code ? 'selected' : ''; ?>>
+                        <?php echo escapeOutput(value: trFormatBatchLabel(code: $code)); ?>
+                      </option>
+                    <?php endforeach; ?>
+                </select>
               </form>
             </div>
           </div>
@@ -431,14 +433,13 @@
                 </div>
                 <div class="position-relative">
                   <span class="material-symbols-outlined position-absolute text-body-tertiary" style="top:50%;right:1rem;transform:translateY(-50%);font-size:1.1rem;pointer-events:none;">search</span>
-                  <label class="form-label" for="testSearchInput">
-                    <input
-                      type="search"
-                      id="testSearchInput"
-                      class="form-control form-control-sm ps-3 pe-5"
-                      placeholder="Search subject, chapter..."
-                      autocomplete="off" />
-                  </label>
+                  <label class="form-label visually-hidden" for="testSearchInput"></label>
+                  <input
+                    type="search"
+                    id="testSearchInput"
+                    class="form-control form-control-sm ps-3 pe-5"
+                    placeholder="Search subject, chapter..."
+                    autocomplete="off" />
                 </div>
               </div>
 
@@ -560,7 +561,7 @@
 
   <?php if ($currentUserRole === 'admin'): ?>
     <dialog class="ci-dialog" id="createTestDialog" aria-labelledby="createTestTitle">
-      <form method="POST" action="./?batch=<?php echo urlencode(string: $selectedBatch); ?>">
+      <form method="POST" action="./?batch=<?php echo urlencode(string: $selectedBatch ?? ''); ?>">
         <div class="ci-dialog__header">
           <div>
             <h5 class="fw-semibold mb-0" id="createTestTitle">Create New Test</h5>
@@ -656,7 +657,7 @@
                     </code>
                   </div>
                   <div style="width: 100px;">
-                    <label class="form-label" for="student_marks"></label>
+                    <label class="form-label visually-hidden" for="student_marks"></label>
                     <input
                       type="number"
                       step="0.5"
@@ -691,7 +692,7 @@
     </dialog>
 
     <dialog class="ci-dialog ci-dialog--sm" id="deleteTestDialog" aria-labelledby="deleteTestTitle">
-      <form method="POST" action="./?batch=<?php echo urlencode(string: $selectedBatch); ?>">
+      <form method="POST" action="./?batch=<?php echo urlencode(string: $selectedBatch ?? ''); ?>">
         <div class="ci-dialog__header">
           <h5 class="fw-semibold mb-0" id="deleteTestTitle">Delete Test</h5>
           <button
@@ -730,7 +731,7 @@
     </dialog>
 
     <dialog class="ci-dialog" id="editTestDialog" aria-labelledby="editTestTitle">
-      <form method="POST" action="./?batch=<?php echo urlencode(string: $selectedBatch); ?>">
+      <form method="POST" action="./?batch=<?php echo urlencode(string: $selectedBatch ?? ''); ?>">
         <div class="ci-dialog__header">
           <h5 class="fw-semibold mb-0" id="editTestTitle">Edit Test</h5>
           <button
@@ -824,291 +825,293 @@
 
 <?php endif; ?>
 
-  <script type="text/javascript" src="../library/js/chart.js" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
+  <script type="text/javascript" src="/library/js/chart.js" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
   <script type="text/javascript" src="../library/js/utils.js" nonce="<?= escapeOutput(value: CSP_NONCE); ?>"></script>
   <script type="text/javascript" nonce="<?= escapeOutput(value: CSP_NONCE); ?>">
-    /* global Chart, openDialog, closeDialog */
-    Chart.defaults.font = {family: "'Inter', sans-serif", size: 12};
-    Chart.defaults.color = '#6c757d';
 
     <?php if ($currentUserRole === 'admin' || $currentUserRole === 'faculty'): ?>
-    const STUDENTS_IN_BATCH = <?php echo json_encode(value: array_values(array: $studentsInBatch), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
-    const TEST_SCORES = <?php echo json_encode(value: $testScoresMap, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+      const STUDENTS_IN_BATCH = <?php echo json_encode(value: array_values(array: $studentsInBatch), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+      const TEST_SCORES = <?php echo json_encode(value: $testScoresMap, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
 
-    // Live search logic
-    const searchInput = document.getElementById('testSearchInput');
-    const tableBody = document.getElementById('testTableBody');
-    const noResults = document.getElementById('noSearchResults');
+      // Live search logic
+      const searchInput = document.getElementById('testSearchInput');
+      const tableBody = document.getElementById('testTableBody');
+      const noResults = document.getElementById('noSearchResults');
 
-    if (searchInput && tableBody) {
-      searchInput.addEventListener('input', () => {
-        const query = searchInput.value.toLowerCase();
-        let visible = 0;
-        tableBody.querySelectorAll('tr').forEach(row => {
-          const sSubject = row.dataset.searchSubject || '';
-          const sChapter = row.dataset.searchChapter || '';
-          const show = sSubject.includes(query) || sChapter.includes(query);
-          row.classList.toggle('d-none', !show);
-          if (show) visible++;
+      if (searchInput && tableBody) {
+        searchInput.addEventListener('input', () => {
+          const query = searchInput.value.toLowerCase();
+          let visible = 0;
+          tableBody.querySelectorAll('tr').forEach(row => {
+            const sSubject = row.dataset.searchSubject || '';
+            const sChapter = row.dataset.searchChapter || '';
+            const show = sSubject.includes(query) || sChapter.includes(query);
+            row.classList.toggle('d-none', !show);
+            if (show) visible++;
+          });
+          if (noResults) noResults.classList.toggle('d-none', visible > 0);
         });
-        if (noResults) noResults.classList.toggle('d-none', visible > 0);
+      }
+
+      function escT(str) {
+        return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+      }
+
+      document.addEventListener('change', function(e) {
+        if (e.target.matches('[data-action="submit-form"]')) {
+          e.target.form.submit();
+        }
       });
-    }
 
-    function escT(str) {
-      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
-    }
+      document.addEventListener('click', function(e) {
+        const openDialogBtn = e.target.closest('[data-action="open-dialog"]');
+        if (openDialogBtn) {
+          const targetId = openDialogBtn.getAttribute('data-target');
+          if (typeof openDialog === 'function') openDialog(targetId);
+          return;
+        }
 
-    document.addEventListener('change', function(e) {
-      if (e.target.matches('[data-action="submit-form"]')) {
-        e.target.form.submit();
-      }
-    });
+        const closeDialogBtn = e.target.closest('[data-action="close-dialog"]');
+        if (closeDialogBtn) {
+          const targetId = closeDialogBtn.getAttribute('data-target');
+          if (typeof closeDialog === 'function') closeDialog(targetId);
+          return;
+        }
 
-    document.addEventListener('click', function(e) {
-      const openDialogBtn = e.target.closest('[data-action="open-dialog"]');
-      if (openDialogBtn) {
-        const targetId = openDialogBtn.getAttribute('data-target');
-        if (typeof openDialog === 'function') openDialog(targetId);
-        return;
-      }
+        const editTestBtn = e.target.closest('[data-action="open-edit-test-modal"]');
+        if (editTestBtn) {
+          const testStr = editTestBtn.getAttribute('data-test');
+          const test = testStr ? JSON.parse(testStr) : {};
+          document.getElementById('editTestIdInput').value = test.id;
+          document.getElementById('editTestDateInput').value = test.test_date;
+          document.getElementById('editTestFullMarksInput').value = test.full_marks;
+          document.getElementById('editTestChapterInput').value = test.chapter;
 
-      const closeDialogBtn = e.target.closest('[data-action="close-dialog"]');
-      if (closeDialogBtn) {
-        const targetId = closeDialogBtn.getAttribute('data-target');
-        if (typeof closeDialog === 'function') closeDialog(targetId);
-        return;
-      }
+          const scores = TEST_SCORES[test.id] || {};
+          const list = document.getElementById('editStudentMarksList');
+          list.innerHTML = '';
+          STUDENTS_IN_BATCH.forEach(s => {
+            const existing = scores[s.student_usercode];
+            const val = (existing === null || existing === undefined) ? '' : existing;
+            const wrapper = document.createElement('div');
+            wrapper.className = 'd-flex align-items-center justify-content-between border rounded p-2';
+            wrapper.innerHTML =
+              `<div>
+                 <div class="fw-medium fs-sm">${escT(s.student_name || 'Unknown')}</div>
+                 <code class="text-body-secondary fs-xs">${escT(s.student_usercode)}</code>
+               </div>
+               <div style="width:100px;">
+                 <input type="number" step="0.5" min="0" class="form-control form-control-sm text-center edit-mark-input"
+                        name="edit_student_marks[${escT(s.student_usercode)}]" value="${val}" placeholder="Absent">
+               </div>`;
+            list.appendChild(wrapper);
+          });
 
-      const editTestBtn = e.target.closest('[data-action="open-edit-test-modal"]');
-      if (editTestBtn) {
-        const testStr = editTestBtn.getAttribute('data-test');
-        const test = testStr ? JSON.parse(testStr) : {};
-        document.getElementById('editTestIdInput').value = test.id;
-        document.getElementById('editTestDateInput').value = test.test_date;
-        document.getElementById('editTestFullMarksInput').value = test.full_marks;
-        document.getElementById('editTestChapterInput').value = test.chapter;
+          if (typeof openDialog === 'function') openDialog('editTestDialog');
+          return;
+        }
 
-        const scores = TEST_SCORES[test.id] || {};
-        const list = document.getElementById('editStudentMarksList');
-        list.innerHTML = '';
-        STUDENTS_IN_BATCH.forEach(s => {
-          const existing = scores[s.student_usercode];
-          const val = (existing === null || existing === undefined) ? '' : existing;
-          const wrapper = document.createElement('div');
-          wrapper.className = 'd-flex align-items-center justify-content-between border rounded p-2';
-          wrapper.innerHTML =
-            `<div>
+        const deleteTestBtn = e.target.closest('[data-action="open-delete-test-modal"]');
+        if (deleteTestBtn) {
+          document.getElementById('deleteTestIdInput').value = deleteTestBtn.getAttribute('data-id');
+          document.getElementById('deleteTestChapterDisplay').textContent = deleteTestBtn.getAttribute('data-chapter') + '?';
+          if (typeof openDialog === 'function') openDialog('deleteTestDialog');
+          return;
+        }
+
+        const facultyScoreBtn = e.target.closest('[data-action="render-faculty-score-view"]');
+        if (facultyScoreBtn) {
+          const testId = facultyScoreBtn.getAttribute('data-id');
+          const scores = TEST_SCORES[testId] || {};
+          const list = document.getElementById('facultyScoreList');
+          if (!list) return;
+          list.innerHTML = '';
+          STUDENTS_IN_BATCH.forEach(s => {
+            const mark = scores[s.student_usercode];
+            const display = (mark === null || mark === undefined) ? 'Absent' : mark;
+            const row = document.createElement('div');
+            row.className = 'd-flex align-items-center justify-content-between border rounded p-2';
+            row.innerHTML = `<div>
                <div class="fw-medium fs-sm">${escT(s.student_name || 'Unknown')}</div>
                <code class="text-body-secondary fs-xs">${escT(s.student_usercode)}</code>
              </div>
-             <div style="width:100px;">
-               <input type="number" step="0.5" min="0" class="form-control form-control-sm text-center edit-mark-input"
-                      name="edit_student_marks[${escT(s.student_usercode)}]" value="${val}" placeholder="Absent">
-             </div>`;
-          list.appendChild(wrapper);
-        });
+             <div class="fw-semibold">${escT(display)}</div>`;
+            list.appendChild(row);
+          });
+          if (typeof openDialog === 'function') openDialog('facultyScoreDialog');
+          return;
+        }
 
-        if (typeof openDialog === 'function') openDialog('editTestDialog');
-        return;
-      }
-
-      const deleteTestBtn = e.target.closest('[data-action="open-delete-test-modal"]');
-      if (deleteTestBtn) {
-        document.getElementById('deleteTestIdInput').value = deleteTestBtn.getAttribute('data-id');
-        document.getElementById('deleteTestChapterDisplay').textContent = deleteTestBtn.getAttribute('data-chapter') + '?';
-        if (typeof openDialog === 'function') openDialog('deleteTestDialog');
-        return;
-      }
-
-      const facultyScoreBtn = e.target.closest('[data-action="render-faculty-score-view"]');
-      if (facultyScoreBtn) {
-        const testId = facultyScoreBtn.getAttribute('data-id');
-        const scores = TEST_SCORES[testId] || {};
-        const list = document.getElementById('facultyScoreList');
-        if (!list) return;
-        list.innerHTML = '';
-        STUDENTS_IN_BATCH.forEach(s => {
-          const mark = scores[s.student_usercode];
-          const display = (mark === null || mark === undefined) ? 'Absent' : mark;
-          const row = document.createElement('div');
-          row.className = 'd-flex align-items-center justify-content-between border rounded p-2';
-          row.innerHTML = `<div>
-             <div class="fw-medium fs-sm">${escT(s.student_name || 'Unknown')}</div>
-             <code class="text-body-secondary fs-xs">${escT(s.student_usercode)}</code>
-           </div>
-           <div class="fw-semibold">${escT(display)}</div>`;
-          list.appendChild(row);
-        });
-        if (typeof openDialog === 'function') openDialog('facultyScoreDialog');
-        return;
-      }
-
-      const clearMarksBtn = e.target.closest('[data-action="clear-edit-marks"]');
-      if (clearMarksBtn) {
-        document.querySelectorAll('#editStudentMarksList .edit-mark-input').forEach(inp => inp.value = '');
-      }
-    });
+        const clearMarksBtn = e.target.closest('[data-action="clear-edit-marks"]');
+        if (clearMarksBtn) {
+          document.querySelectorAll('#editStudentMarksList .edit-mark-input').forEach(inp => inp.value = '');
+        }
+      });
     <?php endif; ?>
 
     <?php if ($currentUserRole === 'student'): ?>
-    const p = ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6f42c1'];
+      /* global Chart, openDialog, closeDialog */
+      if (typeof Chart !== 'undefined') {
+        Chart.defaults.font = {family: "'Inter', sans-serif", size: 12};
+        Chart.defaults.color = '#6c757d';
+      }
+      const p = ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6f42c1'];
 
-    // 1. Monthly Trend (Line Chart)
-    <?php
-    $mLabels = array_keys(array: $monthlyTrend);
-    $mData = array_column(array: $monthlyTrend, column_key: 'pct');
-    $mSafeData = array_map(callback: function ($v) { return $v === null ? 'null' : $v; }, array: $mData);
-    ?>
+      // 1. Monthly Trend (Line Chart)
+      <?php
+        $mLabels = array_keys(array: $monthlyTrend);
+        $mData = array_column(array: $monthlyTrend, column_key: 'pct');
+        $mSafeData = array_map(callback: function ($v) { return $v === null ? 'null' : $v; }, array: $mData);
+      ?>
 
-    new Chart(document.getElementById('monthlyTrendChart'), {
-      type: 'line',
-      data: {
-        labels: <?php echo json_encode(value: $mLabels, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
-        datasets: [{
-          label: 'Average %',
-          data: [<?php echo implode(separator: ',', array: $mSafeData); ?>],
-          borderColor: p[0],
-          backgroundColor: p[0] + '1a',
-          borderWidth: 2, pointRadius: 4, fill: true, tension: 0.3, spanGaps: true
-        }]
-      },
-      options: {responsive: true, maintainAspectRatio: false, scales: {y: {beginAtZero: true, max: 100}}}
-    });
+      new Chart(document.getElementById('monthlyTrendChart'), {
+        type: 'line',
+        data: {
+          labels: <?php echo json_encode(value: $mLabels, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
+          datasets: [{
+            label: 'Average %',
+            data: [<?php echo implode(separator: ',', array: $mSafeData); ?>],
+            borderColor: p[0],
+            backgroundColor: p[0] + '1a',
+            borderWidth: 2, pointRadius: 4, fill: true, tension: 0.3, spanGaps: true
+          }]
+        },
+        options: {responsive: true, maintainAspectRatio: false, scales: {y: {beginAtZero: true, max: 100}}}
+      });
 
     // 2. Class Comparison (Horizontal Bar Chart)
     <?php
-    $cSubjects = array_keys(array: $classComparison);
-    $cSelf = array_column(array: array_values(array: $classComparison), column_key: 'self');
-    $cClass = array_column(array: array_values(array: $classComparison), column_key: 'class');
-    $cSafeSelf = array_map(callback: function ($v) { return $v === null ? 0 : $v; }, array: $cSelf);
-    $cSafeClass = array_map(callback: function ($v) { return $v === null ? 0 : $v; }, array: $cClass);
-    ?>
-    new Chart(document.getElementById('classComparisonChart'), {
-      type: 'bar',
-      data: {
-        labels: <?php echo json_encode(value: $cSubjects, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
-        datasets: [
-          {label: 'You', data: [<?php echo implode(separator: ',', array: $cSafeSelf); ?>], backgroundColor: p[0]},
-          {label: 'Class Avg', data: [<?php echo implode(separator: ',', array: $cSafeClass); ?>], backgroundColor: p[2]}
-        ]
-      },
-      options: {indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: {x: {max: 100}}}
-    });
-
-    // Client-side filtering via matrixScopeToggle is for UX, not security.
-    // Full matrix exposure to the browser is a documented feature requirement for batch transparency.
-    const BATCH_TESTS = <?php echo json_encode(value: $batchTests, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
-    const BATCH_ROSTER = <?php echo json_encode(value: array_values(array: $batchRoster), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
-    const SCORE_MATRIX = <?php echo json_encode(value: $batchScoreMatrix, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
-    const CURRENT_USERCODE = <?php echo json_encode(value: $_SESSION['usercode'], flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
-
-    function escM(str) {
-      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
-    }
-
-    function formatShortDate(ymd) {
-      const [, m, d] = ymd.split('-');
-      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-      return `${d} ${months[parseInt(m, 10) - 1]}`;
-    }
-
-    function renderScoreMatrix() {
-      const table = document.getElementById('scoreMatrixTable');
-      if (!table || BATCH_TESTS.length === 0 || BATCH_ROSTER.length === 0) return;
-
-      const showAll = document.getElementById('matrixScopeToggle')?.checked ?? false;
-
-      let theadRow = '<tr><th class="text-start px-3"></th><th class="tr-name-cell text-start px-3">Student Details</th>';
-      BATCH_TESTS.forEach(t => {
-        theadRow += `<th class="tr-test-head">
-            <div class="tr-test-head-stack">
-              <span class="tr-test-subject">${escM(t.subject_abbr)}</span>
-              <span class="tr-test-date">${formatShortDate(t.test_date)}</span>
-              <span class="tr-test-full mt-2">${escM(t.full_marks)}</span>
-            </div>
-          </th>`;
+      $cSubjects = array_keys(array: $classComparison);
+      $cSelf = array_column(array: array_values(array: $classComparison), column_key: 'self');
+      $cClass = array_column(array: array_values(array: $classComparison), column_key: 'class');
+      $cSafeSelf = array_map(callback: function ($v) { return $v === null ? 0 : $v; }, array: $cSelf);
+      $cSafeClass = array_map(callback: function ($v) { return $v === null ? 0 : $v; }, array: $cClass);
+      ?>
+      new Chart(document.getElementById('classComparisonChart'), {
+        type: 'bar',
+        data: {
+          labels: <?php echo json_encode(value: $cSubjects, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
+          datasets: [
+            {label: 'You', data: [<?php echo implode(separator: ',', array: $cSafeSelf); ?>], backgroundColor: p[0]},
+            {label: 'Class Avg', data: [<?php echo implode(separator: ',', array: $cSafeClass); ?>], backgroundColor: p[2]}
+          ]
+        },
+        options: {indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: {x: {max: 100}}}
       });
-      theadRow += '</tr>';
 
-      const roster = showAll
-        ? [...BATCH_ROSTER].sort((a, b) => a.student_usercode.localeCompare(b.student_usercode))
-        : BATCH_ROSTER.filter(s => s.student_usercode === CURRENT_USERCODE);
+      // Client-side filtering via matrixScopeToggle is for UX, not security.
+      // Full matrix exposure to the browser is a documented feature requirement for batch transparency.
+      const BATCH_TESTS = <?php echo json_encode(value: $batchTests, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+      const BATCH_ROSTER = <?php echo json_encode(value: array_values(array: $batchRoster), flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+      const SCORE_MATRIX = <?php echo json_encode(value: $batchScoreMatrix, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+      const CURRENT_USERCODE = <?php echo json_encode(value: $_SESSION['usercode'], flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
 
-      let tbodyHtml = '';
-      roster.forEach(s => {
-        const isSelf = s.student_usercode === CURRENT_USERCODE;
-        let cells = '';
+      function escM(str) {
+        return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+      }
+
+      function formatShortDate(ymd) {
+        const [, m, d] = ymd.split('-');
+        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        return `${d} ${months[parseInt(m, 10) - 1]}`;
+      }
+
+      function renderScoreMatrix() {
+        const table = document.getElementById('scoreMatrixTable');
+        if (!table || BATCH_TESTS.length === 0 || BATCH_ROSTER.length === 0) return;
+
+        const showAll = document.getElementById('matrixScopeToggle')?.checked ?? false;
+
+        let theadRow = '<tr><th class="text-start px-3"></th><th class="tr-name-cell text-start px-3">Student Details</th>';
         BATCH_TESTS.forEach(t => {
-          const scoreRow = SCORE_MATRIX[t.test_id] || {};
-          const mark = scoreRow[s.student_usercode];
-          const cellText = (mark === null || mark === undefined) ? 'Absent' : mark;
-          const cellClass = (mark === null || mark === undefined) ? 'text-body-tertiary' : '';
-          cells += `<td class="${cellClass}">${cellText}</td>`;
+          theadRow += `<th class="tr-test-head">
+              <div class="tr-test-head-stack">
+                <span class="tr-test-subject">${escM(t.subject_abbr)}</span>
+                <span class="tr-test-date">${formatShortDate(t.test_date)}</span>
+                <span class="tr-test-full mt-2">${escM(t.full_marks)}</span>
+              </div>
+            </th>`;
         });
-        tbodyHtml += `<tr${isSelf ? ' class="table-primary"' : ''}>
-              <td class="text-start px-3">
-                <div class="text-body-secondary fs-xs">${escM(s.student_id)}</div>
-              </td>
-              <td class="tr-name-cell text-start px-3">
-                <div class="fw-semibold">${escM(s.student_name)}${isSelf ? ' <span class="badge bg-primary-subtle text-primary rounded-pill fs-xs ms-1">You</span>' : ''}</div>
-              </td>
-              ${cells}
-            </tr>`;
-      });
+        theadRow += '</tr>';
 
-      table.querySelector('thead').innerHTML = theadRow;
-      table.querySelector('tbody').innerHTML = tbodyHtml;
-    }
+        const roster = showAll
+          ? [...BATCH_ROSTER].sort((a, b) => a.student_usercode.localeCompare(b.student_usercode))
+          : BATCH_ROSTER.filter(s => s.student_usercode === CURRENT_USERCODE);
 
-    document.getElementById('matrixScopeToggle')?.addEventListener('change', renderScoreMatrix);
-    renderScoreMatrix();
+        let tbodyHtml = '';
+        roster.forEach(s => {
+          const isSelf = s.student_usercode === CURRENT_USERCODE;
+          let cells = '';
+          BATCH_TESTS.forEach(t => {
+            const scoreRow = SCORE_MATRIX[t.test_id] || {};
+            const mark = scoreRow[s.student_usercode];
+            const cellText = (mark === null || mark === undefined) ? 'Absent' : mark;
+            const cellClass = (mark === null || mark === undefined) ? 'text-body-tertiary' : '';
+            cells += `<td class="${cellClass}">${cellText}</td>`;
+          });
+          tbodyHtml += `<tr${isSelf ? ' class="table-primary"' : ''}>
+                <td class="text-start px-3">
+                  <div class="text-body-secondary fs-xs">${escM(s.student_id)}</div>
+                </td>
+                <td class="tr-name-cell text-start px-3">
+                  <div class="fw-semibold">${escM(s.student_name)}${isSelf ? ' <span class="badge bg-primary-subtle text-primary rounded-pill fs-xs ms-1">You</span>' : ''}</div>
+                </td>
+                ${cells}
+              </tr>`;
+        });
+
+        table.querySelector('thead').innerHTML = theadRow;
+        table.querySelector('tbody').innerHTML = tbodyHtml;
+      }
+
+      document.getElementById('matrixScopeToggle')?.addEventListener('change', renderScoreMatrix);
+      renderScoreMatrix();
 
     // 3. Subject Trend (Multi-series Line Chart)
     <?php
-    $sLabels = [];
-    foreach ($subjectTrend as $subj => $data) {
-      foreach (array_keys(array: $data) as $ym) {
-        if (!in_array(needle: $ym, haystack: $sLabels)) {
-          $sLabels[] = $ym;
+      $sLabels = [];
+      foreach ($subjectTrend as $subj => $data) {
+        foreach (array_keys(array: $data) as $ym) {
+          if (!in_array(needle: $ym, haystack: $sLabels)) {
+            $sLabels[] = $ym;
+          }
         }
       }
-    }
-    sort(array: $sLabels);
+      sort(array: $sLabels);
 
-    $chartDatasets = [];
-    $cIdx = 0;
-    foreach($subjectTrend as $subj => $data) {
-      $dArr = [];
-      foreach ($sLabels as $ym) {
-        $dArr[] = $data[$ym] ?? null;
+      $chartDatasets = [];
+      $cIdx = 0;
+      foreach($subjectTrend as $subj => $data) {
+        $dArr = [];
+        foreach ($sLabels as $ym) {
+          $dArr[] = $data[$ym] ?? null;
+        }
+        $chartDatasets[] = [
+          'label' => $subj,
+          'data' => $dArr,
+          'borderWidth' => 2,
+          'tension' => 0.3,
+          'spanGaps' => true,
+          'colorIndex' => $cIdx
+        ];
+        $cIdx++;
       }
-      $chartDatasets[] = [
-        'label' => $subj,
-        'data' => $dArr,
-        'borderWidth' => 2,
-        'tension' => 0.3,
-        'spanGaps' => true,
-        'colorIndex' => $cIdx
-      ];
-      $cIdx++;
-    }
     ?>
 
-    const subjLabels = <?php echo json_encode(value: $sLabels, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
-    const baseDatasets = <?php echo json_encode(value: $chartDatasets, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+      const subjLabels = <?php echo json_encode(value: $sLabels, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+      const baseDatasets = <?php echo json_encode(value: $chartDatasets, flags: JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
 
-    const datasets = baseDatasets.map(ds => {
-      ds.borderColor = p[ds.colorIndex % p.length];
-      delete ds.colorIndex;
-      return ds;
-    });
+      const datasets = baseDatasets.map(ds => {
+        ds.borderColor = p[ds.colorIndex % p.length];
+        delete ds.colorIndex;
+        return ds;
+      });
 
-    new Chart(document.getElementById('subjectTrendChart'), {
-      type: 'line',
-      data: {labels: subjLabels, datasets: datasets},
-      options: {responsive: true, maintainAspectRatio: false, scales: {y: {max: 100}}}
-    });
+      new Chart(document.getElementById('subjectTrendChart'), {
+        type: 'line',
+        data: {labels: subjLabels, datasets: datasets},
+        options: {responsive: true, maintainAspectRatio: false, scales: {y: {max: 100}}}
+      });
     <?php endif; ?>
   </script>
 
