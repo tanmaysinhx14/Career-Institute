@@ -24,7 +24,12 @@
       catch (Exception) {}
     }
 
-    $cspPolicy = sprintf("base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self' 'nonce-%s';", CSP_NONCE);
+    $cspPolicy = sprintf(
+      "default-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; " .
+      "object-src 'none'; script-src 'self' 'nonce-%s'; style-src 'self'; " .
+      "img-src 'self' data:; font-src 'self'; connect-src 'self';",
+      CSP_NONCE
+    );
 
     header(header: 'X-Content-Type-Options: nosniff');
     header(header: 'Referrer-Policy: strict-origin-when-cross-origin');
@@ -33,7 +38,7 @@
     header(header: 'Permissions-Policy: geolocation=(), microphone=(), camera=()');
 
     if (isHttpsRequest()) {
-      header(header: 'Strict-Transport-Security: max-age=31536000; includeSubDomains');
+      header(header: 'Strict-Transport-Security: max-age=31536000; includeSubDomains; preload');
     }
   }
 

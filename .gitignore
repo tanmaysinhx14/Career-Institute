@@ -9,5 +9,9 @@ node_modules/
 
 tempCredentials.env
 
+# Repomix Utility Files
+repomix-output.xml
+repomix.config.json
+
 # Local-only RBAC integration-test credentials.
 tests/rbac/.env

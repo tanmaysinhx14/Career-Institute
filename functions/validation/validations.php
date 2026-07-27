@@ -187,7 +187,11 @@
 
     if ($date === null || $date === '') return false;
 
-    return (bool)preg_match(pattern: $patternForDateFormat, subject: $date);
+    if (!preg_match(pattern: $patternForDateFormat, subject: $date)) return false;
+
+    [$y, $m, $d] = explode('-', $date);
+    
+    return checkdate((int)$m, (int)$d, (int)$y);
   }
 
   /** Datetime-local: YYYY-MM-DDTHH:MM
@@ -204,7 +208,14 @@
 
     if (!preg_match(pattern: $patternForDateTimeFormat, subject: $datetime)) return false;
 
-    return true;
+    [$datePart, $timePart] = explode('T', $datetime);
+    
+    [$y, $m, $d] = explode('-', $datePart);
+    if (!checkdate((int)$m, (int)$d, (int)$y)) return false;
+
+    [$h, $i] = explode(':', $timePart);
+    
+    return (int)$h >= 0 && (int)$h <= 23 && (int)$i >= 0 && (int)$i <= 59;
   }
 
   /** Non-Negative integer validation

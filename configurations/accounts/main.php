@@ -1,4 +1,5 @@
 <?php
+  /** @noinspection PhpIllegalStringOffsetInspection */
   if (!function_exists(function: 'normalizeAppStatusValue')) {
     function normalizeAppStatusValue(?string $status): string {
       $normalizedStatus = strtoupper(string: trim(string: (string) $status));
@@ -11,21 +12,20 @@
       };
     }
   }
-  $db1 = connectDatabase(dbPrefix: 'DB1');
-  $db2 = connectDatabase(dbPrefix: 'DB2');
-  $appStatus = retrieveAppStatus(db2: $db2) ?? [
+
+  $appStatusData = retrieveAppStatus(db2: $db2 ?? null) ?? [
     'parameter' => 'app_status',
     'value' => 'MAINTENANCE_MODE',
   ];
 
-  $appStatus['value'] = normalizeAppStatusValue(status: $appStatus['value'] ?? null);
+  $appStatus = normalizeAppStatusValue(status: $appStatusData['value'] ?? null);
 
   $currentScriptPath = str_replace(search: '\\', replace: '/', subject: (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
   $currentScriptDirectory = str_replace(search: '\\', replace: '/', subject: dirname(path: $currentScriptPath));
   $isMaintenancePage = checkForEquality(value1: basename(path: $currentScriptDirectory), value2: 'maintenance', equalityType: 'strict');
 
   $isAdminBypass = !empty($_SESSION['usercode'])
-    && checkLoginStatus(db1: $db1, db2: $db2)
+    && checkLoginStatus(db1: $db1 ?? null, db2: $db2 ?? null)
     && checkForEquality(value1: $_SESSION['role'], value2: 'admin', equalityType: 'strict');
 
   if (checkForEquality(value1: $appStatus['value'], value2: 'MAINTENANCE_MODE', equalityType: 'strict') && !$isAdminBypass) {

@@ -137,7 +137,7 @@ require_once 'components/web/header.php';
                     </svg>
                   </div>
                   <p class="text-success <?= ($index == 1 || $index == 4) ? 'mb-lg-0' : '' ?>">
-                    <?= $text ?>
+                    <?= escapeOutput(value: $text) ?>
                   </p>
                 </div>
               <?php endforeach; ?>

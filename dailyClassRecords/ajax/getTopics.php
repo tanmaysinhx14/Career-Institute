@@ -7,9 +7,9 @@
   header(header: 'Content-Type: application/json');
 
   $currentUsercode = $_SESSION['usercode'];
-  $batchCode = escapeOutput(value: $_GET['batch_code'] ?? '') ?? '';
-  $subject = escapeOutput(value: $_GET['subject'] ?? '') ?? '';
-  $chapter = escapeOutput(value: $_GET['chapter'] ?? '') ?? '';
+  $batchCode = normalizeInput(value: $_GET['batch_code'] ?? '');
+  $subject   = normalizeInput(value: $_GET['subject'] ?? '');
+  $chapter   = normalizeInput(value: $_GET['chapter'] ?? '');
 
   if (empty($batchCode) || empty($subject) || empty($chapter)) {
     echo json_encode(value: []);

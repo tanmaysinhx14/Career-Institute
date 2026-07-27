@@ -1,14 +1,20 @@
 <?php
   require __DIR__ . '/../../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts(options: ['require_login' => true, 'required_roles' => ['faculty'],]);
+  $bootstrapData = bootstrapAccounts(
+    options: [
+      'require_login' => true, 
+      'required_roles' => ['faculty']
+    ]
+  );
+
   extract(array: $bootstrapData);
 
   header(header: 'Content-Type: application/json');
 
   $currentUsercode = $_SESSION['usercode'];
-  $batchCode = escapeOutput(value: $_GET['batch_code'] ?? '') ?? '';
-  $subject = escapeOutput(value: $_GET['subject'] ?? '') ?? '';
+  $batchCode = normalizeInput(value: $_GET['batch_code'] ?? '');
+  $subject   = normalizeInput(value: $_GET['subject'] ?? '');
 
   if (empty($batchCode) || empty($subject)) {
     echo json_encode(value: []);

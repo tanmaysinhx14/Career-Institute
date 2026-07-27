@@ -89,8 +89,8 @@
       }
 
       if ($isValid &&
-          !validateBatchCodeFormat(code: $studentBatchDetails) ||
-          !in_array(needle: $studentBatchDetails, haystack: $activeBatchList, strict: true)) {
+        !validateBatchCodeFormat(code: $studentBatchDetails) ||
+        !in_array(needle: $studentBatchDetails, haystack: $activeBatchList, strict: true)) {
         setToast(message: 'Batch chosen is either inactive or invalid.', type: 'danger');
         $isValid = false;
       }

@@ -26,48 +26,68 @@
     $category       = normalizeInput(value: $_POST['enquiry_category'] ?? '');
     $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
+    $enquiryRateLimitKey = 'enquiry_submission';
+    $enquiryRateLimitIdentity = buildRequestRateLimitIdentity(extra: $enquiryRateLimitKey);
+
     if (validateCSRFToken(token: $csrfTokenValue)) { // CSRF Validation
       unsetCsrfToken(token: $csrfTokenValue);
-      $schemaKey = $type . '_' . $category;
-      $allowedKeys = $enquirySchemas[$schemaKey] ?? [];
 
-      if (empty($allowedKeys)) {
-        setToast(message: 'Invalid enquiry type/category.', type: 'danger');
+      $enquiryRateLimitStatus = getDatabaseRateLimitStatus(db2: $db2, actionKey: $enquiryRateLimitKey, identityHash: $enquiryRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
+
+      if (($enquiryRateLimitStatus['limited'] ?? false) === true) {
+        $retryAfter = max(1, (int)($enquiryRateLimitStatus['retry_after'] ?? 0));
+        $retryAfterMinutes = max(1, (int)ceil(num: $retryAfter / 60));
+
+        setToast(message: 'Too many enquiry requests. Please wait about ' . $retryAfterMinutes . ' minutes before trying again.', type: 'danger');
       }
       else {
-        $data = [];
-        foreach ($allowedKeys as $key) {
-          $data[$key] = normalizeInput(value: $_POST[$key] ?? ''); // Explicitly truncating first 255 characters of each field.
-        }
+        $schemaKey = $type . '_' . $category;
+        $allowedKeys = $enquirySchemas[$schemaKey] ?? [];
 
-        $isValidEnquiry = true;
+        if (empty($allowedKeys)) {
+          registerDatabaseRateLimitFailure(db2: $db2, actionKey: $enquiryRateLimitKey, identityHash: $enquiryRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
+          setToast(message: 'Invalid enquiry type/category.', type: 'danger');
+        }
+        else {
+          $data = [];
+          foreach ($allowedKeys as $key) {
+            $data[$key] = normalizeInput(value: $_POST[$key] ?? ''); // Explicitly truncating first 255 characters of each field.
+          }
 
-        if (isset($data['student_mobile_number']) && !validateMobileNumber(number: $data['student_mobile_number'])) {
-          setToast(message: 'Enter a valid 10-digit Indian mobile number.', type: 'danger');
-          $isValidEnquiry = false;
-        }
-        if (isset($data['faculty_experience']) && !validateNonZeroInteger(value: $data['faculty_experience'])) {
-          setToast(message: 'Invalid Experience Duration.', type: 'danger');
-          $isValidEnquiry = false;
-        }
-        if (isset($data['minimum_tuition_fee']) && !validateNonZeroInteger(value: $data['minimum_tuition_fee'])) {
-          setToast(message: 'Minimum fee cannot be zero.', type: 'danger');
-          $isValidEnquiry = false;
-        }
+          $isValidEnquiry = true;
 
-        if ($isValidEnquiry) {
-          $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-          if (validateHigherCappedRequiredText(text: $meta, max: 5000)) {
-            setToast(message: 'Enquiry data exceeds the maximum allowed size.', type: 'danger');
+          if (isset($data['student_mobile_number']) && !validateMobileNumber(number: $data['student_mobile_number'])) {
+            setToast(message: 'Enter a valid 10-digit Indian mobile number.', type: 'danger');
+            $isValidEnquiry = false;
+          }
+          if (isset($data['faculty_experience']) && !validateNonZeroInteger(value: $data['faculty_experience'])) {
+            setToast(message: 'Invalid Experience Duration.', type: 'danger');
+            $isValidEnquiry = false;
+          }
+          if (isset($data['minimum_tuition_fee']) && !validateNonZeroInteger(value: $data['minimum_tuition_fee'])) {
+            setToast(message: 'Minimum fee cannot be zero.', type: 'danger');
+            $isValidEnquiry = false;
+          }
+
+          if ($isValidEnquiry) {
+            $meta = json_encode(value: $data, flags: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            if (validateHigherCappedRequiredText(text: $meta, max: 5000)) {
+              registerDatabaseRateLimitFailure(db2: $db2, actionKey: $enquiryRateLimitKey, identityHash: $enquiryRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
+              setToast(message: 'Enquiry data exceeds the maximum allowed size.', type: 'danger');
+            }
+            else {
+              submitEnquiryRecord(
+                db1: $db1,
+                db2: $db2,
+                type: $type,
+                category: $category,
+                meta: $meta
+              );
+              clearDatabaseRateLimit(db2: $db2, actionKey: $enquiryRateLimitKey, identityHash: $enquiryRateLimitIdentity);
+            }
           }
           else {
-            submitEnquiryRecord(
-              db1: $db1,
-              db2: $db2,
-              type: $type,
-              category: $category,
-              meta: $meta
-            );
+            registerDatabaseRateLimitFailure(db2: $db2, actionKey: $enquiryRateLimitKey, identityHash: $enquiryRateLimitIdentity, windowSeconds: 3600, blockSeconds: 1800);
           }
         }
       }

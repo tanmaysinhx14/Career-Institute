@@ -160,11 +160,17 @@
     else {
       $rememberMeUsercode = $rememberMePayload['usercode'] ?? null;
       $rememberMeSessionID = $rememberMePayload['session_id'] ?? null;
-      $rememberMeUserRole = getUserRoleUsingUsercode(usercode: $rememberMeUsercode) ?? null;
-
-      if (is_null(value: $rememberMeUserRole) || is_null(value: $rememberMeSessionID) || is_null(value: $rememberMeUsercode)) {
+      
+      if (is_null($rememberMeUsercode) || is_null($rememberMeSessionID)) {
         setToast(message: 'Corrupted Remember Me data cleared.', type: 'danger');
-        deleteRememberMeData(db1: $db1, db2: $db2, role: $rememberMeUserRole, usercode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
+        destroyCookie(cookieName: 'rememberMe');
+        redirectTo(url: './');
+      }
+      
+      $rememberMeUserRole = getUserRoleUsingUsercode(usercode: $rememberMeUsercode) ?? null;
+      if (is_null(value: $rememberMeUsercode)) {
+        setToast(message: 'Corrupted Remember Me data cleared.', type: 'danger');
+        destroyCookie(cookieName: 'rememberMe');
         redirectTo(url: './');
       }
       else {
@@ -174,7 +180,7 @@
 
         if (is_null(value: $rememberMeUserRecord) || is_null(value: $rememberMeEmail)) {
           setToast(message: 'Corrupted Remember Me data cleared.', type: 'danger');
-          deleteRememberMeData(db1: $db1, db2: $db2, role: $rememberMeUserRole, usercode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
+          removeRememberMeDevice(db1: $db1, db2: $db2, role: $rememberMeUserRole, usercode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
           redirectTo(url: './');
         }
         else {
@@ -182,7 +188,7 @@
 
           if (is_null(value: $rememberMeDeviceRecord) || !isDeviceSessionRecordValid(role: $rememberMeUserRole, deviceRecord: $rememberMeDeviceRecord, requireRememberMe: true)) {
             setToast(message: 'This account is already logged in elsewhere. Remember Me data cleared.', type: 'danger');
-            deleteRememberMeData(db1: $db1, db2: $db2, role: $rememberMeUserRole, usercode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
+            removeRememberMeDevice(db1: $db1, db2: $db2, role: $rememberMeUserRole, usercode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
             redirectTo(url: './');
           }
           else {
@@ -203,8 +209,8 @@
               redirectTo(url: '../dashboard/', duration: 3);
             }
             elseif (isset($_POST['deleteUserCookie'])) {
-              deleteRememberMeData(db1: $db1, db2: $db2, role: $rememberMeUserRole, usercode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
-              setToast(message: $success ? 'Remember Me data cleared.' : 'Some error occurred. Remember Me data cleared.', type: 'danger');
+              removeRememberMeDevice(db1: $db1, db2: $db2, role: $rememberMeUserRole, usercode: $rememberMeUsercode, sessionID: $rememberMeSessionID);
+              setToast(message: 'Saved login details cleared.', type: 'success');
               redirectTo(url: './');
             }
           }

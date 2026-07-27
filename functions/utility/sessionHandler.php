@@ -11,13 +11,13 @@
     $charactersLength = strlen(string: $characters);
     $token = '';
 
-    for ($i = 0; $i < $length; $i++) {
-      try {
+    try {
+      for ($i = 0; $i < $length; $i++) {
         $token .= $characters[random_int(min: 0, max: $charactersLength - 1)];
       }
-      catch (Exception) {
-        $token .= null;
-      }
+    } 
+    catch (Exception) {
+      throw new RuntimeException('Session ID generation failed: CSPRNG unavailable.');
     }
 
     return $token;
@@ -439,68 +439,6 @@
     return true;
   }
 
-  // Clears Current Active Session in Database + Saved Device Details in Database + Saved Login Credentials on Device.
-  /**
-   * @param PDO $db1
-   * @param PDO $db2
-   * @param string $role
-   * @param string $usercode
-   * @param string $sessionID
-   * @return void
-   */
-  function deleteRememberMeData(PDO $db1, PDO $db2, string $role, string $usercode, string $sessionID): void {
-    $roleMap = getRoleDatabaseMap(userRole: $role);
-
-    if (is_null(value: $roleMap)) {
-      throw new InvalidArgumentException(message: 'Invalid role');
-    }
-
-    $maxRetriesForDeletingRememberMeData = 3;
-    for ($currentAttemptForDeletingRememberMeData = 1;
-      $currentAttemptForDeletingRememberMeData <= $maxRetriesForDeletingRememberMeData;
-      $currentAttemptForDeletingRememberMeData++) {
-      try {
-        $deleteDeviceDetails = $db1->prepare(
-          query: 'DELETE FROM ' . $roleMap['device_table'] . '
-                  WHERE ' . $roleMap['usercode_column'] . ' = :usercode
-                    AND ' . $roleMap['device_session_column'] . ' = :sessionID'
-        );
-        $deleteDeviceDetails->bindValue(param: ':usercode', value: $usercode);
-        $deleteDeviceDetails->bindValue(param: ':sessionID', value: $sessionID);
-        $deleteDeviceDetails->execute();
-
-        destroyCookie(cookieName: 'rememberMe');
-        return;
-      }
-      catch (PDOException $ex) {
-        if (!isRetryablePdoException(ex: $ex)) {
-          logAppError(
-            db2: $db2,
-            errorCode: ERR_FUNC_DB_W_011,
-            usercode: !empty($usercode) ? $usercode : null,
-            userRole: !empty($role) ? $role : null,
-            url: getCurrentURL(),
-            detail: ucfirst(string: $role) . ' Remember-me deletion failed: ' . $ex->getMessage()
-          );
-          return;
-        }
-      }
-
-      if ($currentAttemptForDeletingRememberMeData === $maxRetriesForDeletingRememberMeData) {
-        logAppError(
-          db2: $db2,
-          errorCode: ERR_FUNC_DB_W_012,
-          usercode: !empty($usercode) ? $usercode : null,
-          userRole: !empty($role) ? $role : null,
-          url: getCurrentURL(),
-          detail: ucfirst(string: $role) . ' Remember-me deletion failed: Max retry attempts exhausted.'
-        );
-        return;
-      }
-      sleep(seconds: 2 ** $currentAttemptForDeletingRememberMeData);
-    }
-  }
-
   // Clears Current Active Session in Database + Saved Login Credentials on Device.
   /**
    * @param PDO $db1
@@ -779,12 +717,12 @@
       $rotatedSessionID = generateSessionID();
 
       if (!rotateRememberMeSession(db1: $db1, userRole: $role, usercode: $usercode, oldSessionID: $sessionID, newSessionID: $rotatedSessionID, db2: $db2)) {
-        deleteRememberMeData(db1: $db1, db2: $db2, role: $role, usercode: $usercode, sessionID: $sessionID);
+        removeRememberMeDevice(db1: $db1, db2: $db2, role: $role, usercode: $usercode, sessionID: $sessionID);
         return;
       }
 
       if (!setupUserSession(userRole: $role, userRecord: $userRecord, generatedSessionID: $rotatedSessionID)) {
-        deleteRememberMeData(db1: $db1, db2: $db2, role: $role, usercode: $usercode, sessionID: $sessionID);
+        removeRememberMeDevice(db1: $db1, db2: $db2, role: $role, usercode: $usercode, sessionID: $sessionID);
         return;
       }
 
@@ -808,7 +746,7 @@
           url: getCurrentURL(),
           detail: 'Remember-me cookie encryption fails during automatic login.'
         );
-        deleteRememberMeData(db1: $db1, db2: $db2, role: $role, usercode: $usercode, sessionID: $sessionID);
+        removeRememberMeDevice(db1: $db1, db2: $db2, role: $role, usercode: $usercode, sessionID: $sessionID);
         return;
       }
 
@@ -817,5 +755,5 @@
       return;
     }
 
-    deleteRememberMeData(db1: $db1, db2: $db2, role: $role, usercode: $usercode, sessionID: $sessionID);
+    removeRememberMeDevice(db1: $db1, db2: $db2, role: $role, usercode: $usercode, sessionID: $sessionID);
   }

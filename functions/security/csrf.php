@@ -25,10 +25,15 @@
       }
     }
 
+    $token = false;
     try {
       $token = bin2hex(string: random_bytes(length: 32));
-    }
+    } 
     catch (Throwable) {}
+
+    if ($token === false) {
+      throw new RuntimeException('CSRF token generation failed: insufficient entropy.');
+    }
 
     $_SESSION['csrf_tokens'][$token] = time() + 1800;
     return $token;

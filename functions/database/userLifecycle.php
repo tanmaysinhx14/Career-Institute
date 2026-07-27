@@ -35,7 +35,9 @@
 
     $maxAttemptsForPurgingUser = 3;
 
-    for ($currentAttemptForPurgingUser = 1; $currentAttemptForPurgingUser <= $maxAttemptsForPurgingUser; $currentAttemptForPurgingUser++) {
+    for ($currentAttemptForPurgingUser = 1;
+         $currentAttemptForPurgingUser <= $maxAttemptsForPurgingUser;
+         $currentAttemptForPurgingUser++) {
       $db1Started = false;
       $db2Started = false;
 
@@ -66,10 +68,11 @@
           }
         }
 
+        $db1->commit();
+
         if ($db2Started) {
           $db2->commit();
         }
-        $db1->commit();
 
         return true;
       }

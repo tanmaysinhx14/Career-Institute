@@ -30,8 +30,6 @@
   require_once __DIR__ . '/vendor/autoload.php';
 
   function bootstrapAccounts(array $options = []): array {
-    static $sharedLoaded = false;
-
     issueSecurityHeaders();
 
     if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -67,15 +65,22 @@
           $staleDeviceRecord = fetchDeviceSessionRecord(db1: $db1, userRole: $staleUserRole, usercode: $staleUsercode, sessionID: $staleSessionID, db2: $db2);
           if (is_null(value: $staleDeviceRecord)) {
             destroyCookie(cookieName: 'rememberMe');
-          } else {
+          } 
+          else {
             $staleRoleMap = getRoleDatabaseMap(userRole: $staleUserRole);
             if ((int) ($staleDeviceRecord[$staleRoleMap['remember_me_column']] ?? 0) === 1) {
-              deleteRememberMeData(db1: $db1, db2: $db2, role: $staleUserRole, usercode: $staleUsercode, sessionID: $staleSessionID);
+              removeRememberMeDevice(
+                db1: $db1,
+                db2: $db2,
+                role: $staleUserRole,
+                usercode: $staleUsercode,
+                sessionID: $staleSessionID
+              );
             }
           }
         }
-      } 
-      clearAuthenticationSession();
+      }
+      clearAuthenticationSession(); // Cleanup to be done by Cron-Jobs since Usercode and Session ID is undefined
     }
 
     $currentUserCode = $isLoggedIn ? ($_SESSION['usercode'] ?? null) : null;
