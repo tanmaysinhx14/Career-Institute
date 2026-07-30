@@ -1,6 +1,6 @@
 # Dependencies
+archives/
 vendor/
-node_modules/
 
 # OS and Editor files
 .DS_Store
@@ -8,10 +8,6 @@ node_modules/
 .vscode/
 
 tempCredentials.env
-
-# Repomix Utility Files
-repomix-output.xml
-repomix.config.json
 
 # Local-only RBAC integration-test credentials.
 tests/rbac/.env

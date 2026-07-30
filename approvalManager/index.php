@@ -147,8 +147,13 @@
                     <?php foreach ($columns as $column): ?>
                       <th>
                         <?php
-                          echo escapeOutput(
-                            value: ucwords(string: str_replace(search: '_', replace: ' ', subject: preg_replace(pattern: '/^approval_/', replacement: '', subject: $column))));
+                          if ($column === 'approval_opted_email_communication') {
+                            echo 'Email Pref.';
+                          } else {
+                            echo escapeOutput(
+                              value: ucwords(string: str_replace(search: '_', replace: ' ', subject: preg_replace(pattern: '/^approval_/', replacement: '', subject: $column)))
+                            );
+                          }
                         ?>
                       </th>
                     <?php endforeach; ?>
@@ -167,20 +172,31 @@
                       data-search-name="<?php echo escapeOutput(value: strtolower(string: $rowName)); ?>">
 
                       <?php foreach ($columns as $column): ?>
-                        <td>
+                        <td class="align-middle">
                           <?php
                             if (checkForEquality(value1: $column, value2: 'approval_batch_details', equalityType: 'strict')) {
                               echo escapeOutput(value: prettyPrintClassCode(code: $record[$column] ?? ''));
                             }
-                            else echo escapeOutput(value: (string)($record[$column] ?? '')); ?>
+                            elseif (checkForEquality(value1: $column, value2: 'approval_opted_email_communication', equalityType: 'strict')) {
+                              if (!empty($record[$column])) {
+                                echo '<span class="badge bg-success-subtle text-success rounded-pill px-2 py-1 fs-xs">Opted</span>';
+                              } else {
+                                echo '<span class="text-body-tertiary">—</span>';
+                              }
+                            }
+                            else {
+                              echo escapeOutput(value: (string)($record[$column] ?? ''));
+                            }
+                          ?>
                         </td>
                       <?php endforeach; ?>
 
-                      <td>
+                      <!-- Actions column remains unchanged... -->
+                      <td class="align-middle">
                         <div class="d-flex align-items-center justify-content-center gap-2">
 
                           <!-- Approve -->
-                          <form method="POST" class="d-inline">
+                          <form method="POST" class="d-inline mb-0">
                             <input type="hidden" name="approved_email" value="<?php echo escapeOutput(value: $rowEmail); ?>">
                             <input type="hidden" name="csrf_token" value="<?= escapeOutput(value: $csrfTokenValue); ?>">
                             <button

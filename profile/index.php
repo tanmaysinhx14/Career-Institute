@@ -326,7 +326,7 @@
 ?>
 
 <?php if ($currentUserRole === 'student'): ?>
-  <section class="flex-grow-1 justify-content-center">
+  <section class="flex-grow-1 justify-content-start">
     <main class="py-8 py-md-11 px-5 px-lg-0 my-md-n6">
       <div class="container-lg">
         <div class="row">
@@ -487,11 +487,10 @@
                             </ul>
                           </div>
                         <?php else: ?>
-                          <label class="form-label" for="username"></label>
                           <input
                             class="form-control bg-secondary-subtle"
                             type="text"
-                            id="username"
+                            id="studentUsername"
                             value="<?= escapeOutput(value: $userRecord['student_username'] ?? '') ?>"
                             disabled />
                           <div class="form-text fs-xs text-muted mt-1">Username is permanent and cannot be changed.</div>
@@ -874,7 +873,7 @@
   <?php endif; ?>
 
 <?php elseif ($currentUserRole === 'faculty'): ?>
-  <section class="flex-grow-1 justify-content-center">
+  <section class="flex-grow-1 justify-content-start">
     <main class="py-8 py-md-11 px-5 px-lg-0 my-md-n6">
       <div class="container-lg">
         <div class="row">
@@ -1311,7 +1310,7 @@
   <?php endif; ?>
 
 <?php elseif ($currentUserRole === 'admin'): ?>
-  <section class="flex-grow-1 justify-content-center">
+  <section class="flex-grow-1 justify-content-start">
     <main class="py-8 py-md-11 px-5 px-lg-0 my-md-n6">
       <div class="container-lg">
         <div class="row">

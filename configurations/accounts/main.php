@@ -1,5 +1,4 @@
 <?php
-  /** @noinspection PhpIllegalStringOffsetInspection */
   if (!function_exists(function: 'normalizeAppStatusValue')) {
     function normalizeAppStatusValue(?string $status): string {
       $normalizedStatus = strtoupper(string: trim(string: (string) $status));
@@ -28,7 +27,7 @@
     && checkLoginStatus(db1: $db1 ?? null, db2: $db2 ?? null)
     && checkForEquality(value1: $_SESSION['role'], value2: 'admin', equalityType: 'strict');
 
-  if (checkForEquality(value1: $appStatus['value'], value2: 'MAINTENANCE_MODE', equalityType: 'strict') && !$isAdminBypass) {
+  if (checkForEquality(value1: $appStatus, value2: 'MAINTENANCE_MODE', equalityType: 'strict') && !$isAdminBypass) {
     if (!$isMaintenancePage) {
       redirectTo(url: '../maintenance/');
     }

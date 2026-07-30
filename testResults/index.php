@@ -222,7 +222,7 @@
     $classComparison = $studentBatch ? fetchSubjectWiseClassComparison(db2: $db2, studentUsercode: $_SESSION['usercode'], batchCode: $studentBatch, academicYearStart: $academicYearStart) : [];
     $rankTable = $studentBatch ? getCachedBatchRankTable(db2: $db2, batchCode: $studentBatch, academicYearStart: $academicYearStart) : [];
     $myRank = $rankTable[$_SESSION['usercode']] ?? null;
-    $classSize = count(value: array_filter($rankTable, fn($studentRankRow ) => $studentRankRow ['eligible']));
+    $classSize = count(value: array_filter($rankTable, fn($studentRankRow ) => $studentRankRow['eligible'] ?? false));
 
     $batchTests = $studentBatch ? fetchBatchTestsWithinYear(db2: $db2, batchCode: $studentBatch, academicYearStart: $academicYearStart) : [];
     foreach ($batchTests as &$bt) {

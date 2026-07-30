@@ -26,8 +26,8 @@
 
     $cspPolicy = sprintf(
       "default-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; " .
-      "object-src 'none'; script-src 'self' 'nonce-%s'; style-src 'self'; " .
-      "img-src 'self' data:; font-src 'self'; connect-src 'self';",
+      "object-src 'none'; script-src 'self' 'nonce-%s'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " .
+      "img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self';",
       CSP_NONCE
     );
 

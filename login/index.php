@@ -12,7 +12,7 @@
   require __DIR__ . '/../functions/workers/login.php';
 ?>
 
-<?php
+<?php // Backend for Login
   $loginRateLimitKey = 'accounts_login';
 
   if (isset($_POST['loginUserBtn'])) {
@@ -229,7 +229,7 @@
 ?>
 
 <?php if (checkForEquality(value1: checkRememberMeCookiePresence(), value2: true, equalityType: 'strict')): // REMEMBER ME Cookie Present ?>
-  <section class="flex-grow-1 justify-content-center">
+  <section class="flex-grow-1 justify-content-start">
     <div class="container d-flex flex-column">
       <div class="row gx-0 align-items-center justify-content-center">
         <div class="col-12 col-md-9 col-lg-6 py-8 py-md-11 px-5 px-sm-0">
@@ -340,25 +340,23 @@
                     id="password"
                     type="password"
                     name="password"
-                    aria-describedby="password"
+                    aria-describedby="passwordHelp"
                     placeholder="Enter your Password..."
                     minlength="8"
                     maxlength="255"
                     pattern="^(?=.*\d)(?=.*[\W_])\S{8,255}$"
                     title="Password must be 8-255 characters with at least one number and one special character"
+                    style="padding-right: 45px;"
                     required>
                   <label class="form-label" for="password">
                     Password
                     <span class="text-danger">*</span>
                   </label>
                 </div>
+
                 <button
                   type="button"
-                  class="btn me-2 p-0 border-0 bg-transparent"
-                  style="position: absolute;
-                         top: 50%;
-                         right: 6px;
-                         transform: translateY(-50%);"
+                  class="btn position-absolute top-50 end-0 translate-middle-y me-3 p-0 border-0 bg-transparent z-3"
                   data-action="toggle-password"
                   data-target="password">
                   <svg width="28" height="28" fill="none" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -368,7 +366,8 @@
                   </svg>
                 </button>
               </div>
-              <div id="password" class="form-text fs-xs">
+
+              <div id="passwordHelp" class="form-text fs-xs">
                 <?= $passwordHelpText ?? 'Enter your Account Password.' ?>
               </div>
             </div>

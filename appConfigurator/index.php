@@ -142,7 +142,7 @@
   require_once '../components/breadcrumb.php';
 ?>
 
-  <section class="flex-grow-1 justify-content-center">
+  <section class="flex-grow-1 justify-content-start">
     <div class="container-xxl d-flex flex-column">
       <div class="row gx-0 align-items-center justify-content-center px-8 py-8">
         <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-6">
