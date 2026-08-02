@@ -30,16 +30,18 @@
   require_once __DIR__ . '/vendor/autoload.php';
 
   function bootstrapAccounts(array $options = []): array {
+    // Security Headers
+    // Content-Security-Policy, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy, Content serving over HTTPS only
     issueSecurityHeaders();
 
+    // Initialize SESSION
     if (session_status() !== PHP_SESSION_ACTIVE) {
       initializeSecureSession();
       session_start();
     }
 
-    $dbErrorMode = $options['db_error_mode'] ?? PDO::ERRMODE_EXCEPTION;
-    $db1 = connectDatabase(dbPrefix: 'DB1', connectionMode: $dbErrorMode);
-    $db2 = connectDatabase(dbPrefix: 'DB2', connectionMode: $dbErrorMode);
+    $db1 = connectDatabase(dbPrefix: 'DB1');
+    $db2 = connectDatabase(dbPrefix: 'DB2');
 
     if (checkForEquality(value1: $db1, value2: null, equalityType: 'strict') ||
         checkForEquality(value1: $db2, value2: null, equalityType: 'strict')) {
@@ -86,6 +88,7 @@
     $currentUserCode = $isLoggedIn ? ($_SESSION['usercode'] ?? null) : null;
     $currentUserRole = $isLoggedIn ? ($_SESSION['role'] ?? null) : null;
 
+    // Redirect to Maintenance Page using app status check
     if (checkForEquality(value1: $appStatus, value2: 'MAINTENANCE_MODE', equalityType: 'strict')
         && !checkForEquality(value1: $currentUserRole, value2: 'admin', equalityType: 'strict')
         && empty($options['skip_maintenance_check'])) {
@@ -105,6 +108,8 @@
       }
     }
 
+
+    // Malpractice Bootstrapper
     $malpracticeThreshold = $options['malpractice_threshold'] ?? retrieveMalpracticeThreshold(db2: $db2);
 
     $isMalpracticeLocked = $isLoggedIn
@@ -117,6 +122,7 @@
       redirectTo(url: $options['malpractice_redirect'] ?? '../restricted/');
     }
 
+    // User Access Controller
     $requiredRoles = $options['required_roles'] ?? [];
     if (is_string(value: $requiredRoles)) {
       $requiredRoles = [$requiredRoles];
@@ -154,8 +160,11 @@
       redirectTo(url: $options['forbidden_redirect'] ?? '../dashboard/');
     }
 
-    // Check if we should enforce the password change (skip if already on the change password page)
-    if (empty($options['skip_password_check']) && $isLoggedIn && checkForEquality(value1: $currentUserRole, value2: 'faculty', equalityType: 'strict')) {
+    // Enforce mandatory password change logic for faculty users
+    // Redirect automatically to changePassword for any user action
+    if (empty($options['skip_password_check']) &&
+        $isLoggedIn &&
+        checkForEquality(value1: $currentUserRole, value2: 'faculty', equalityType: 'strict')) {
 
       $hasChangedOneTimePassword = !is_null(value: $userRecord) && (int) ($userRecord['faculty_has_updated_password'] ?? 0);
 

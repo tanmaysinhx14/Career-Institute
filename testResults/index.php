@@ -1,4 +1,4 @@
-<?php
+<?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
   $bootstrapData = bootstrapAccounts(
@@ -12,7 +12,7 @@
   require __DIR__ . '/../functions/workers/testResults.php';
 ?>
 
-<?php
+<?php // Backend for Test Results
   $activeBatchesRaw = retrieveActiveBatchlist(db2: $db2);
   $activeBatches = json_decode(json: $activeBatchesRaw['value'] ?? '[]', associative: true) ?: [];
 

@@ -1,4 +1,4 @@
-<?php
+<?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
   $bootstrapData = bootstrapAccounts(

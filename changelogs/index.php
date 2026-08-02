@@ -31,7 +31,7 @@
     <div class="row justify-content-center">
       <div class="col-12 col-md-12 col-lg-12 text-center">
         <h1 class="display-2 fw-bold text-white">Changelogs</h1>
-        <p class="lead text-white mb-8">Even the Website needs regular Improvements, in order to keep the Web Experience smoother for you!</p>
+        <p class="lead text-white mb-8">Even the website needs regular improvements, in order to keep the web experience smoother for you!</p>
       </div>
     </div>
   </div>
@@ -71,8 +71,8 @@
       <div class="col-12 col-md-6 col-lg-4">
         <div class="card card-border border-primary shadow-lg mb-6 mb-md-8 lift lift-lg">
           <div class="card-body p-0 pt-5 px-5 text-center">
-            <h4 class="fw-bold">Accounts System</h4>
-            <p class="text-gray-700 mb-5">Account Systems for Students will roll-out this June 2026. Stay tuned!</p>
+            <h4 class="fw-bold">Academic ERP</h4>
+            <p class="text-gray-700 mb-5">Accounts Portal for Students, Faculty and Admin users is live now.</p>
           </div>
         </div>
       </div>

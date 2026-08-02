@@ -1,10 +1,12 @@
-<?php
+<?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts(options: [
-    'require_login' => true,
-    'skip_malpractice_check' => true
-  ]);
+  $bootstrapData = bootstrapAccounts(
+    options: [
+      'require_login' => true,
+      'skip_malpractice_check' => true // Don't remove, Infinite redirections for restricted users
+    ]
+  );
 
   extract(array: $bootstrapData);
 

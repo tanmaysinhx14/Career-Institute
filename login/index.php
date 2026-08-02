@@ -3,7 +3,7 @@
 
   $bootstrapData = bootstrapAccounts(
     options: [
-      'guest_only' => true
+      'guest_only' => true // Page accessible to logged out users only
     ]
   );
 

@@ -4,7 +4,7 @@
   $bootstrapData = bootstrapAccounts(
     options: [
       'require_login' => true,
-      'required_roles' => ['admin']
+      'required_roles' => ['admin'] // Admin only
     ]
   );
 

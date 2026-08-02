@@ -2,14 +2,18 @@
   require __DIR__ . '/../bootstrap.php';
 
   $bootstrapData = bootstrapAccounts(
-    options: ['require_login' => true, 'required_roles' => ['faculty', 'admin']]);
+    options: [
+      'require_login' => true,
+      'required_roles' => ['faculty', 'admin']
+    ]
+  );
 
   extract(array: $bootstrapData);
 
   require __DIR__ . '/../functions/workers/dailyClassRecords.php';
 ?>
 
-<?php
+<?php // Backend for Daily Class Records
   switch ($_SESSION['role']) {
     case 'faculty':
       $isFaculty = true;
@@ -26,9 +30,9 @@
 
   $activeSubjectsRaw = retrieveActiveSubjectlist(db2: $db2);
   $activeSubjects = json_decode(json: $activeSubjectsRaw['value'] ?? '[]', associative: true) ?: [];
-?>
 
-<?php // Faculty Valid Pairs Builder: Batch + Subject
+
+ // Faculty Valid Pairs Builder: Batch + Subject
   // Faculty Assigned Pairs (For Form Rendering + Submission Validation)
   $assignedPairs = [];
 
@@ -42,9 +46,9 @@
         db2: $db2
       );
   }
-?>
 
-<?php // Daily Class Records: Adding Records by Faculty
+
+ // Daily Class Records: Adding Records by Faculty
   if (isset($_POST['submitClassRecord']) && $isFaculty) {
     $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
@@ -119,9 +123,9 @@
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     redirectTo(url: './');
   }
-?>
 
-<?php // Daily Class Records: Delete Records by Admin + Faculty
+
+  // Daily Class Records: Delete Records by Admin + Faculty
   if (isset($_POST['deleteClassRecord'])) {
     $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
@@ -147,9 +151,9 @@
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     redirectTo(url: './');
   }
-?>
 
-<?php // Daily Clas Records: Marking Class Records as Paid
+
+  // Daily Clas Records: Marking Class Records as Paid
   if (isset($_POST['markRecordsPaid']) && $isAdmin) {
     $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 
@@ -202,9 +206,9 @@
     else setToast(message: 'Page Reload Activity detected. Please avoid reloading the page.', type: 'danger');
     redirectTo(url: './');
   }
-?>
 
-<?php // Daily Class Records: Data Fetch for Faculty View
+
+ // Daily Class Records: Data Fetch for Faculty View
   $facultyDailyClassRecords = [];
   $facultyDCRStats = ['total_classes' => 0, 'active_batches' => 0, 'total_chapters' => 0, 'teaching_days' => 0];
 
@@ -249,9 +253,9 @@
     arsort(array: $fChartSubject);
     arsort(array: $fChartBatch);
   }
-?>
 
-<?php // Daily Class Records: Data Fetch for Admin View
+
+  // Daily Class Records: Data Fetch for Admin View
   $allRecords = [];
   $facultyNameMap = [];
   $adminStats = ['total_classes' => 0, 'active_faculty' => 0, 'batches_covered' => 0, 'avg_word_count' => 0];

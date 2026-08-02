@@ -1,10 +1,10 @@
-<?php
+<?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
   $bootstrapData = bootstrapAccounts(
     options: [
       'require_login' => true,
-      'required_roles' => ['admin']
+      'required_roles' => ['admin'] // Admin only
     ]
   );
 
@@ -13,7 +13,7 @@
   require __DIR__ . '/../functions/workers/facultyManager.php';
 ?>
 
-<?php
+<?php // Backend for Faculty Account Creation
   $activeBatchesRaw = retrieveActiveBatchlist(db2: $db2);
   $activeBatchList = json_decode(json: $activeBatchesRaw['value'] ?? '[]', associative: true) ?: [];
 
@@ -22,7 +22,7 @@
 
   $facultyRecords = fetchFacultyRecords(db: $db1, db2: $db2);
 
-  // Backend for Faculty Account Creation
+
   if (isset($_POST['createFacultyBtn'])) {
     $enteredName = normalizeInput(value: $_POST['faculty_name'] ?? '');
     $enteredEmail = normalizeInput(value: $_POST['faculty_email'] ?? '');

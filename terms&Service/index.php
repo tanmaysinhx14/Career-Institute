@@ -26,9 +26,7 @@
           <i class="fe fe-arrow-start"></i>Service Page
         </a>
         <h1 class="display-4 mb-2">Terms of Service</h1>
-        <p class="fs-sm text-gray-700">
-          Last Updated June 2026 by Tanmay Sinha
-        </p>
+        <p class="fs-sm text-gray-700">Last Updated <span><?php echo escapeOutput(value: (new DateTime(datetime: '01-08-2026'))->diff(targetObject: new DateTime())->days); ?> days</span> ago by Tanmay Sinha</p>
       </div>
     </div>
 
@@ -62,7 +60,7 @@
           <li><b>Faculty Eligibility:</b> Faculty accounts are limited to active staff members employed by or affiliated with Career Institute. Access is provisioned by administrative personnel and requires institutional email verification.</li>
           <li><b>Credential Security:</b> Users are solely responsible for maintaining the confidentiality of login credentials, including usernames and passwords. Users must not share credentials with any third party and must immediately report any unauthorized access or suspected account compromise to the administrative team.</li>
           <li><b>Account Termination & Suspension:</b> Career Institute reserves the right to suspend or terminate any account at its discretion for violation of these Terms, misuse of resources, or breach of academic integrity policies. Unauthorized usage, including repeated failed login attempts, accessing others' accounts, or attempting to circumvent security measures, may result in immediate suspension without prior notice.</li>
-          <li><b>Age & Capacity:</b> By creating an account, you represent that you have the legal capacity to enter into contracts and are at least 18 years of age or have obtained parental/guardian consent if under 18.</li>
+          <li><b>Age & Capacity:</b> By creating an account, you represent that you have the legal capacity to enter into contracts and are at least 12 years of age or have obtained parental/guardian consent if under 12.</li>
         </ul>
 
         <h3 class="mb-4">3. User Roles, Responsibilities & Acceptable Conduct</h3>
@@ -71,8 +69,8 @@
         <ul class="text-gray-800 mb-4">
           <li>Access and review personal academic records, course materials, assignments, and institutional updates through the platform</li>
           <li>Must not modify, attempt to alter, or gain unauthorized access to restricted data sections including grades, academic records, or other students' information</li>
-          <li>Must not download or redistribute course materials beyond personal academic use as explicitly permitted by faculty</li>
-          <li>Must maintain academic integrity by not engaging in plagiarism, cheating, or unauthorized collaboration on assessments</li>
+          <li>Must not download or redistribute course materials beyond personal academic use as explicitly permitted by faculty/institution.</li>
+          <li>Must maintain academic integrity by not engaging in plagiarism, cheating, or unauthorized collaboration on assessments being conducted through online-mode</li>
           <li>Must follow all classroom conduct policies and academic codes of conduct applicable to in-platform activities and communications</li>
           <li>Must immediately report any technical issues, data discrepancies, or suspected security breaches to the administrative team</li>
           <li>Responsible for reviewing and adhering to assignment deadlines, attendance requirements, and course policies published on the platform</li>
@@ -103,7 +101,7 @@
 
         <h3 class="mb-4">4. Data Collection, Usage & Privacy</h3>
         <ul class="text-gray-800 mb-5">
-          <li><b>Student Data Collection:</b> Student data collected includes admission records, academic transcripts, course enrollment information, attendance logs, grade records, assessment submissions, and institutional communications. Career Institute may also collect technical data including login timestamps, IP addresses, and device information for security and analytics purposes.</li>
+          <li><b>Student Data Collection:</b> Student data collected includes admission records, academic transcripts, course enrollment information, attendance logs, grade records, assessment submissions, and institutional communications. Career Institute may also collect technical data including activity timestamps (such as login, profile-editing), IP addresses, and device information for security and analytics purposes.</li>
           <li><b>Faculty Data Collection:</b> Faculty data includes professional credentials, employment records, educational background, resume information, course assignments, and contact details for institutional and operational purposes.</li>
           <li><b>Profile Information:</b> All users maintain profiles containing username, institutional email address, avatar or profile picture, full name, role designation, and other basic identity information required for platform functionality.</li>
           <li><b>Data Usage Scope:</b> Collected data is used exclusively for:
@@ -124,7 +122,7 @@
         <h3 class="mb-4">5. Profile System & Content Standards</h3>
         <ul class="text-gray-800 mb-5">
           <li><b>Profile Visibility:</b> Each user maintains a profile visible within the platform to other authorized users based on role-based access permissions. Students can typically view peer profiles in their courses, while faculty can view all student profiles in their classes. Administrative profiles are visible to other administrators and authorized personnel.</li>
-          <li><b>Profile Accuracy:</b> Users must maintain accurate and current information in their profiles. Providing false, misleading, or incomplete information may result in account suspension or termination.</li>
+          <li><b>Profile Accuracy:</b> Users must maintain accurate and current information in their profiles. Providing false, misleading, irrelevant or incomplete information may result in account suspension or termination.</li>
           <li><b>Content Standards:</b> Profile content must be professional, respectful, and appropriate for an academic environment. Inappropriate, offensive, defamatory, or misleading content may be removed by administrators without notice. This includes but is not limited to: hate speech, harassment, sexually explicit content, commercial promotion, or content violating intellectual property rights.</li>
           <li><b>Profile Modification:</b> Users may update their profile information through designated settings. Faculty and administrative profiles may require administrative approval before changes take effect.</li>
         </ul>
@@ -166,7 +164,7 @@
           <li><b>Academic Records Retention:</b> Academic records including grades, transcripts, and enrollment information will be retained indefinitely for institutional, accreditation, and legal compliance purposes, regardless of account termination. This retention does not require continued platform access.</li>
           <li><b>Personal Data Handling:</b> Upon account termination, Career Institute will retain personally identifiable information as required by institutional record-keeping policies and applicable legal requirements. Non-essential personal data may be anonymized or securely deleted after a retention period specified by institutional policy.</li>
           <li><b>Access Revocation:</b> Upon account termination or expiration, all platform access is immediately revoked. Users will not be able to log in, access course materials, retrieve grades, or utilize any platform services. Archived copies of academic records may be provided upon request for a reasonable period after account termination.</li>
-          <li><b>Data Deletion Request:</b> Users may submit formal requests for deletion of non-academic personal data. Career Institute will process deletion requests in accordance with data protection regulations, provided the data is not required for institutional, legal, or regulatory purposes.</li>
+          <li><b>Data Deletion Request:</b> Students exclusively may submit formal requests for deletion of non-academic personal data. Career Institute will process deletion requests in accordance with data protection regulations, provided the data is not required for institutional, legal, or regulatory purposes.</li>
         </ul>
 
         <h3 class="mb-4">9. Intellectual Property Rights & Content Ownership</h3>
@@ -232,8 +230,9 @@
           Email: <a href="mailto:careerinstitutepatna@gmail.com" class="text-primary text-decoration-none">careerinstitutepatna@gmail.com</a><br>
           <br>
           <b>For General Administrative Inquiries & Support:</b><br>
-          Standard Business Hours: Monday - Friday, 9:00 AM - 6:00 PM IST<br>
-          Emergency Technical Support: Contact administration for after-hours emergencies affecting grade reporting or examination access<br>
+          Business Hours: Monday - Friday, 9:00 AM - 6:00 PM IST<br>
+          Administration Support: Contact Office for after-hours emergencies affecting grade reporting or examination access<br>
+          Technical Support: Contact Developer through email.
         </p>
 
       </div>
@@ -253,10 +252,17 @@
               </a>
             </p>
 
-            <h6 class="fw-bold text-uppercase text-gray-700 mb-2">Email</h6>
-            <p class="fs-sm mb-0 text-primary">
+            <h6 class="fw-bold text-uppercase text-gray-700 mb-2">Email (Office)</h6>
+            <p class="fs-sm mb-5 text-primary">
               <a href="mailto:careerinstitutepatna@gmail.com" class="text-reset text-decoration-none">
                 careerinstitutepatna@gmail.com
+              </a>
+            </p>
+
+            <h6 class="fw-bold text-uppercase text-gray-700 mb-2">Email (Developer) - Technical Support Only</h6>
+            <p class="fs-sm mb-0 text-primary">
+              <a href="mailto:mail.tanmaysinha@gmail.com" class="text-reset text-decoration-none">
+                mail.tanmaysinha@gmail.com
               </a>
             </p>
           </div>

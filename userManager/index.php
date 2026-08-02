@@ -1,10 +1,10 @@
-<?php
+<?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
   $bootstrapData = bootstrapAccounts(
     options: [
       'require_login' => true,
-      'required_roles' => ['admin']
+      'required_roles' => ['admin'] // Admin only
     ]
   );
 
@@ -13,7 +13,7 @@
   require __DIR__ . '/../functions/workers/userManager.php';
 ?>
 
-<?php
+<?php // Backend for User Manager
   $allowedParameter = ['student', 'faculty', 'admin', null];
   $viewParameter = $_GET['view'] ?? null;
 

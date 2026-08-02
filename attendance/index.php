@@ -1,4 +1,4 @@
-<?php
+<?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
   $bootstrapData = bootstrapAccounts(
@@ -13,7 +13,7 @@
   require __DIR__ . '/../functions/workers/attendance.php';
 ?>
 
-<?php
+<?php // Backend for Attendance
   if ($currentUserRole === 'admin') {
     $activeBatchListRaw = retrieveActiveBatchlist(db2: $db2);
     $activeBatchList = json_decode(json: (string)($activeBatchListRaw['value'] ?? '[]'), associative: true);

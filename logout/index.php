@@ -1,10 +1,12 @@
-<?php
+<?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts(options: [
-    'require_login' => true,
-    'required_roles' => ['student', 'faculty', 'admin']
-  ]);
+  $bootstrapData = bootstrapAccounts(
+    options: [
+      'require_login' => true,
+      'required_roles' => ['student', 'faculty', 'admin']
+    ]
+  );
 
   extract(array: $bootstrapData);
 ?>

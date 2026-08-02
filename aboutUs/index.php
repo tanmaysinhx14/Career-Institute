@@ -21,7 +21,7 @@
       <div class="col-12 col">
         <a class="fs-sm text-decoration-none mb-3"><i class="fe fe-arrow-start"></i> Information Page</a>
         <h1 class="display-4 mb-2 fw-bold">About Career Institute</h1>
-        <p class="fs-sm text-gray-700">Last Updated <span><?php echo escapeOutput(value: (new DateTime(datetime: '01-06-2026'))->diff(targetObject: new DateTime())->days); ?> days</span> ago by Tanmay Sinha</p>
+        <p class="fs-sm text-gray-700">Last Updated <span><?php echo escapeOutput(value: (new DateTime(datetime: '01-08-2026'))->diff(targetObject: new DateTime())->days); ?> days</span> ago by Tanmay Sinha</p>
       </div>
     </div>
 
@@ -85,10 +85,19 @@
               <a href="tel:+919661430521" 
                   class="text-reset text-decoration-none" target="_blank">(+91) 96614 30521</a>
             </p>
-            <h6 class="fw-bold text-uppercase text-gray-700 mb-2">Email us</h6>
+
+            <h6 class="fw-bold text-uppercase text-gray-700 mb-2">Email (Office)</h6>
+            <p class="fs-sm mb-5 text-primary">
+              <a href="mailto:careerinstitutepatna@gmail.com" class="text-reset text-decoration-none">
+                careerinstitutepatna@gmail.com
+              </a>
+            </p>
+
+            <h6 class="fw-bold text-uppercase text-gray-700 mb-2">Email (Developer) - Technical Support Only</h6>
             <p class="fs-sm mb-0 text-primary">
-              <a href="mailto:careerinstitutepatna@gmail.com" 
-                  class="text-reset text-decoration-none" target="_blank">careerinstitutepatna@gmail.com</a>
+              <a href="mailto:mail.tanmaysinha@gmail.com" class="text-reset text-decoration-none">
+                mail.tanmaysinha@gmail.com
+              </a>
             </p>
           </div>
         </div>

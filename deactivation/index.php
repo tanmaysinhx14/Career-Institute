@@ -1,17 +1,19 @@
 <?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts(options: [
-    'require_login' => true,
-    'required_roles' => ['student']
-  ]);
+  $bootstrapData = bootstrapAccounts(
+    options: [
+      'require_login' => true,
+      'required_roles' => ['student'] // Student only
+    ]
+  );
 
   extract(array: $bootstrapData);
 
   require __DIR__ . '/../functions/workers/deactivation.php';
 ?>
 
-<?php // Logic for Deactivation
+<?php // Backend for Deactivation
   if (isset($_POST['deactivateUserBtn'])) {
     $csrfTokenValue = isset($_POST['csrf_token']) ? normalizeInput(value: $_POST['csrf_token']) : null;
 

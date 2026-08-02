@@ -1,9 +1,11 @@
-<?php
+<?php // Bootstrapper + Page Worker Integration
   require __DIR__ . '/../bootstrap.php';
 
-  $bootstrapData = bootstrapAccounts(options: [
-    'require_login' => false,
-  ]);
+  $bootstrapData = bootstrapAccounts(
+    options: [
+      'require_login' => true,
+    ]
+  );
 
   extract(array: $bootstrapData);
 ?>
