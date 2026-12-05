@@ -1,0 +1,12 @@
+.masked-text {
+  background: rgb(103, 181, 255);
+  background: linear-gradient(
+    135deg,
+    rgba(103, 181, 255, 1) 0%,
+    rgba(186, 0, 241, 1) 67%,
+    rgba(255, 0, 236, 1) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}

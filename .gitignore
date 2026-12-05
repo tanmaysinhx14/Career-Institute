@@ -1,13 +1,15 @@
-# Dependencies
+node_modules/
+.next/
+out/
+.vercel/
+.env*
+credentials.env
+tempCredentials.env
 archives/
 vendor/
-
-# OS and Editor files
+PROGRESS.md
+*.tsbuildinfo
+next-env.d.ts
 .DS_Store
 .idea/
 .vscode/
-
-tempCredentials.env
-
-# Local-only RBAC integration-test credentials.
-tests/rbac/.env
